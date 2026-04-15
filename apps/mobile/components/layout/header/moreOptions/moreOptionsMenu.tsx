@@ -17,12 +17,27 @@ import { IconName } from "@/components/ui/icons/icon-registry";
 import { View } from "react-native";
 import { withSpring, withTiming } from "react-native-reanimated";
 
+type MoreOptionsMenuLinkBase = {
+  label: string;
+  icon: IconName;
+};
+
+type MoreOptionsMenuHrefLink = MoreOptionsMenuLinkBase & {
+  href: Href;
+  component?: never;
+};
+
+type MoreOptionsMenuComponentLink = MoreOptionsMenuLinkBase & {
+  component: React.ReactNode;
+  href?: never;
+};
+
+type MoreOptionsMenuLink =
+  | MoreOptionsMenuHrefLink
+  | MoreOptionsMenuComponentLink;
+
 export type MoreOptionsMenuProps = {
-  links?: {
-    label: string;
-    icon: IconName;
-    href: Href;
-  }[];
+  links?: MoreOptionsMenuLink[];
 };
 
 // ... other imports
@@ -84,17 +99,21 @@ export function MoreOptionsMenu({ links }: MoreOptionsMenuProps) {
               <DropdownMenuGroup>
                 {links.map((link, index) => (
                   <React.Fragment key={link.label}>
-                    <DropdownMenuItem
-                      className="px-3 flex-row gap-3 items-center"
-                      onPress={() => {
-                        setOpen(false);
-                        // Using a small delay to avoid the Android ViewTree crash
-                        setTimeout(() => router.push(link.href), 150);
-                      }}
-                    >
-                      <Icon name={link.icon} size={18} color="background" />
-                      <Typography>{link.label}</Typography>
-                    </DropdownMenuItem>
+                    {link.href !== undefined ? (
+                      <DropdownMenuItem
+                        className="px-3 flex-row gap-3 items-center"
+                        onPress={() => {
+                          setOpen(false);
+                          // Using a small delay to avoid the Android ViewTree crash
+                          setTimeout(() => router.push(link.href), 150);
+                        }}
+                      >
+                        <Icon name={link.icon} size={18} color="background" />
+                        <Typography>{link.label}</Typography>
+                      </DropdownMenuItem>
+                    ) : (
+                      link.component
+                    )}
                     {index !== links.length - 1 && <DropdownMenuSeparator />}
                   </React.Fragment>
                 ))}
