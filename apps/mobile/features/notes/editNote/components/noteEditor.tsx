@@ -9,11 +9,32 @@ import {
 } from "@/components/primitives/bottomSheet/bottom-sheet.native";
 import { Typography } from "@/components/ui";
 import { Icon } from "@/components/ui/icons/icon";
+import { EditNotePreview } from "./editNotePreview";
+import { useControllers } from "@/api/controllers/useControllers";
+import { parseNoteAndThoughts } from "../../shared/utils/parseNoteAndThoughts";
+import { Note } from "@repo/zod-schemas";
 
 // import { useBottomSheetModal } from "@gorhom/bottom-sheet";
 
-export const NoteEditor = () => {
-  //   const { dismiss } = useBottomSheetModal();
+export const NoteEditor = ({ noteId }: { noteId: string }) => {
+  const { useFetchNoteDetails } = useControllers().notesAndThoughts;
+  const { useFetchAllCategoriesQuery } = useControllers().categories;
+  const { data: categoriesData } = useFetchAllCategoriesQuery();
+
+  const { data } = useFetchNoteDetails(noteId);
+
+  const parsedData = parseNoteAndThoughts(data);
+
+  if (!parsedData) return;
+  const { title, thoughts, summary, id } = parsedData[0];
+
+  const note: Note = {
+    id,
+    title,
+    topicId: "test",
+    summary: summary,
+  };
+
   return (
     <>
       <BottomSheet>
@@ -32,15 +53,25 @@ export const NoteEditor = () => {
             className="gap-5 pt-6 bg-background"
             style={{ left: 19 }}
           >
-            <BottomSheetHeader className="bg-background">
-              <Typography className="text-foreground text-xl font-bold  pb-1">
-                Categories
-              </Typography>
-            </BottomSheetHeader>
-            <ScrollView style={{ maxHeight: 300 }}>
-              <View className="flex flex-col w-full flex-wrap gap-2">
-                <Typography>Note Editor</Typography>
+            <BottomSheetHeader className="bg-background  gap-2">
+              <View className="flex-row justify-start items-center gap-2">
+                <Icon name="pencil" color="foreground" />
+                <Typography variant="h3">EDIT NOTE</Typography>
               </View>
+            </BottomSheetHeader>
+            <ScrollView style={{ maxHeight: 800 }}>
+              <EditNotePreview
+                categories={categoriesData ?? []}
+                note={note}
+                thoughts={[...thoughts, ...thoughts]}
+                topic={{
+                  id: "test",
+                  name: "test",
+                  createdAt: "test",
+                  embedding: new Float32Array(),
+                }}
+                onAction={() => {}}
+              />
             </ScrollView>
           </BottomSheetView>
         </BottomSheetContent>
