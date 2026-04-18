@@ -20,6 +20,7 @@ type GenerateNotePreviewProps = {
   categories: Category[];
   topic: Topic;
   onAction: (note: Note, thoughts: Thought[], topic: Topic | null) => void;
+  onCancel: () => void;
 };
 
 export const EditNotePreview = ({
@@ -28,8 +29,9 @@ export const EditNotePreview = ({
   categories,
   topic,
   onAction,
+  onCancel,
 }: GenerateNotePreviewProps) => {
-  const { closeModal, setModalContent } = useModal();
+  const { setModalContent } = useModal();
 
   type FormData = {
     title: string;
@@ -230,7 +232,7 @@ export const EditNotePreview = ({
       </View>
 
       <View className="flex-row gap-2 justify-center">
-        <Button variant="destructive" onPress={closeModal}>
+        <Button variant="destructive" onPress={onCancel}>
           <Typography>Cancel</Typography>
         </Button>
         <Button onPress={handleSubmit(onSubmit)}>

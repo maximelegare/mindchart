@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import Animated from "react-native-reanimated";
 
 import {
@@ -37,13 +37,16 @@ type MoreOptionsMenuLink =
   | MoreOptionsMenuComponentLink;
 
 export type MoreOptionsMenuProps = {
-  links?: MoreOptionsMenuLink[];
+  links: MoreOptionsMenuLink[];
+  state: { open: boolean; setOpen: (open: boolean) => void };
 };
 
 // ... other imports
 
-export function MoreOptionsMenu({ links }: MoreOptionsMenuProps) {
-  const [open, setOpen] = useState(false);
+export function MoreOptionsMenu({
+  links,
+  state: { open, setOpen },
+}: MoreOptionsMenuProps) {
   const router = useRouter();
 
   // Custom Snappy Entrance: Starts -20px up (hidden behind button) and slides to 0
@@ -112,7 +115,12 @@ export function MoreOptionsMenu({ links }: MoreOptionsMenuProps) {
                         <Typography>{link.label}</Typography>
                       </DropdownMenuItem>
                     ) : (
-                      <DropdownMenuItem className="px-3">
+                      <DropdownMenuItem
+                        className="px-3"
+                        onPress={() => {
+                          setOpen(false);
+                        }}
+                      >
                         {link.component}
                       </DropdownMenuItem>
                     )}
