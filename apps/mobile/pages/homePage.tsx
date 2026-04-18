@@ -1,5 +1,5 @@
 import * as React from "react";
-import { NoteCreationFeature } from "@/features/noteCreation/views";
+import { NoteCreationFeature } from "@/features/notes/noteCreation/views";
 import { PageContainer } from "@/components/layout/page/pageContainer";
 
 export const HomeScreen = () => {

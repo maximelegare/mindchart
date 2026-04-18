@@ -12,8 +12,8 @@ import {
 import { fetchAllThoughtsWithEmbeddings } from "@/api/endpoints/thoughts";
 import { useGraphController } from "./useGraphController";
 
-import { useGenerateNoteService } from "../../features/noteCreation/features/generateNote/useGenerateNoteService";
-import { GenerateNoteService } from "../../features/noteCreation/features/generateNote/types";
+import { useGenerateNoteService } from "@/features/notes/noteCreation/features/generateNote/useGenerateNoteService";
+import { GenerateNoteService } from "@/features/notes/noteCreation/features/generateNote/types";
 import { useSeedDatabaseService } from "@/seed/useSeedDatabaseService";
 
 export const useNotesAndThoughtsController = () => {
