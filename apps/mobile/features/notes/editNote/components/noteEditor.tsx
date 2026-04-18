@@ -8,19 +8,19 @@ import {
   BottomSheetView,
 } from "@/components/primitives/bottomSheet/bottom-sheet.native";
 import { Typography } from "@/components/ui";
+import { Icon } from "@/components/ui/icons/icon";
+
 // import { useBottomSheetModal } from "@gorhom/bottom-sheet";
 
 export const NoteEditor = () => {
   //   const { dismiss } = useBottomSheetModal();
-
   return (
     <>
       <BottomSheet>
         <BottomSheetOpenTrigger asChild className="w-fit">
-          <TouchableOpacity className="rounded-full px-2 pw-1 flex-row items-center gap-2 bg-muted absolute w-fit">
-            <Typography variant="h4" className="text-foreground">
-              Note Editor
-            </Typography>
+          <TouchableOpacity className=" flex-row items-center gap-3">
+            <Icon size={18} name="pencil" color="background" />
+            <Typography>Edit Note</Typography>
           </TouchableOpacity>
         </BottomSheetOpenTrigger>
         <BottomSheetContent

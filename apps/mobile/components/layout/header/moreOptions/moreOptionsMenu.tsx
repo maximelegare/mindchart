@@ -90,13 +90,13 @@ export function MoreOptionsMenu({ links }: MoreOptionsMenuProps) {
           align="end" // Tucks the menu slightly "under" the button
         >
           {/* MASK: Keeps the animation "cut off" at the button line */}
-          <View style={{ paddingTop: 5 }}>
+          <View style={{ paddingTop: 3 }}>
             <Animated.View
               entering={CustomEntering}
               // exiting={SlideOutUp.duration(100)}
               className="bg-popover rounded-3xl border border-border"
             >
-              <DropdownMenuGroup>
+              <DropdownMenuGroup className="overflow-hidden my-1">
                 {links.map((link, index) => (
                   <React.Fragment key={link.label}>
                     {link.href !== undefined ? (
@@ -112,7 +112,9 @@ export function MoreOptionsMenu({ links }: MoreOptionsMenuProps) {
                         <Typography>{link.label}</Typography>
                       </DropdownMenuItem>
                     ) : (
-                      link.component
+                      <DropdownMenuItem className="px-3">
+                        {link.component}
+                      </DropdownMenuItem>
                     )}
                     {index !== links.length - 1 && <DropdownMenuSeparator />}
                   </React.Fragment>
