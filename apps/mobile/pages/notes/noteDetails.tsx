@@ -15,7 +15,7 @@ export const NoteDetailsPage = () => {
         links: [
           { label: "Settings", icon: "settings", href: "/settings" },
           {
-            label: "Edit",
+            label: "Edit Note",
             icon: "pencil",
             component: (
               <EditNoteFeature noteId={local.id as string} setOpen={setOpen} />
