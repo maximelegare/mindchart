@@ -13,7 +13,6 @@ export const NoteDetailsPage = () => {
       title="Note"
       moreOptionsMenu={{
         links: [
-          { label: "Settings", icon: "settings", href: "/settings" },
           {
             label: "Edit Note",
             icon: "pencil",
@@ -21,6 +20,7 @@ export const NoteDetailsPage = () => {
               <EditNoteFeature noteId={local.id as string} setOpen={setOpen} />
             ),
           },
+          { label: "Settings", icon: "settings", href: "/settings" },
         ],
         state: { open, setOpen },
       }}

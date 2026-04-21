@@ -228,6 +228,7 @@ export function MoreOptionsMenu({
                             snapPoints={["100%"]}
                             index={0}
                             enableContentPanningGesture={false}
+                            enablePanDownToClose={false}
                           >
                             <BottomSheetView className="flex-1 gap-5 pt-6 bg-background">
                               <BottomSheetHeader
