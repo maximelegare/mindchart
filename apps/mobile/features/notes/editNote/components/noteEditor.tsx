@@ -5,19 +5,25 @@ import { useBottomSheet } from "@/components/primitives/bottomSheet/bottom-sheet
 import { EditNotePreview } from "./editNotePreview";
 import { useControllers } from "@/api/controllers/useControllers";
 import { parseNoteAndThoughts } from "../../shared/utils/parseNoteAndThoughts";
-import { Note } from "@repo/zod-schemas";
+import { Note, Thought } from "@repo/zod-schemas";
 
 interface NoteEditorProps {
   noteId: string;
   setOpen: (open: boolean) => void;
+  onAction: (note: Note, thoughts: Thought[]) => void;
 }
 
-export const NoteEditor = ({ noteId, setOpen }: NoteEditorProps) => {
+export const NoteEditor = ({ noteId, setOpen, onAction }: NoteEditorProps) => {
   // Use the helper hook from your primitive file to get the ref and controls
   const { close } = useBottomSheet();
 
   const { useFetchNoteDetails } = useControllers().notesAndThoughts;
   const { useFetchAllCategoriesQuery } = useControllers().categories;
+
+  // const { useGenerateLocalEmbeddingsMutation, useUpdateEmbeddingsMutation } = useControllers().embeddings;
+  // const { mutateAsync: updateEmbeddingsMutateAsync } = useUpdateEmbeddingsMutation();
+  // const { mutateAsync: generateLocalEmbeddingsMutateAsync } = useGenerateLocalEmbeddingsMutation();
+
   const { data: categoriesData } = useFetchAllCategoriesQuery();
 
   const { data } = useFetchNoteDetails(noteId);
@@ -34,7 +40,16 @@ export const NoteEditor = ({ noteId, setOpen }: NoteEditorProps) => {
     summary: summary,
   };
 
-  const onClose = () => {
+  const onActionHandler = async (note: Note, thoughts: Thought[]) => {
+    onAction(note, thoughts);
+
+    setTimeout(() => {
+      close();
+    }, 150);
+    setOpen(false);
+  };
+
+  const onCancel = () => {
     // Wait for the dropdown to close completely before closing the bottom sheet
     // Makes for a smoother experience
     setTimeout(() => {
@@ -53,15 +68,15 @@ export const NoteEditor = ({ noteId, setOpen }: NoteEditorProps) => {
         categories={categoriesData ?? []}
         note={note}
         // Example logic: doubling thoughts as in your original snippet
-        thoughts={[...thoughts, ...thoughts]}
+        thoughts={thoughts}
         topic={{
           id: "test",
           name: "test",
           createdAt: "test",
           embedding: new Float32Array(),
         }}
-        onAction={onClose}
-        onCancel={onClose}
+        onAction={onActionHandler}
+        onCancel={onCancel}
       />
     </ScrollView>
   );

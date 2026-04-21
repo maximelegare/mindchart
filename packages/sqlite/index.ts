@@ -36,6 +36,9 @@ import { validateIfDBExists } from "./src/queries/dbStatus/validateIfDBExists";
 import { insertEmbeddingsQuery } from "./src/queries/embeddings/insertEmbeddings";
 import { seedDatabaseQuery } from "./src/queries/bulk/seedDatabase";
 import { getAllTopicsQuery } from "./src/queries/topics/getAllTopics";
+import { updateNoteQuery } from "./src/queries/notes/updateNote";
+import { updateThoughtsQuery } from "./src/queries/thoughts/updateThouhts";
+import { updateEmbeddingsQuery } from "./src/queries/embeddings/updateEmbeddings";
 
 export {
   getMigratingStatusQuery,
@@ -73,4 +76,7 @@ export {
   seedDatabaseQuery,
   getAllTopicsQuery,
   insertNewTopicQuery,
+  updateNoteQuery,
+  updateThoughtsQuery,
+  updateEmbeddingsQuery,
 };

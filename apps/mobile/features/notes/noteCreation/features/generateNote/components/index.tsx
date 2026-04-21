@@ -32,6 +32,7 @@ export const GenerateNote = ({
   onSuccess?: () => void;
 }) => {
   const { notesAndThoughts, categories } = useControllers();
+
   const { aiProvider } = useAISettingsPreferences();
   const { openModal, setModalContent, closeModal } = useModal();
 
@@ -82,7 +83,6 @@ export const GenerateNote = ({
   };
 
   const handleGenerateNote = async () => {
-    // Extra safety guard
     if (isDisabled) return;
 
     openModal({

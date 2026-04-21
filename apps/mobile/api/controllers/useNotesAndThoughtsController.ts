@@ -1,5 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { insertNoteAndThoughts } from "@/api/endpoints/notes";
+import {
+  insertNoteAndThoughts,
+  updateNoteAndThoughts,
+} from "@/api/endpoints/notes";
 import {
   InferMutationOptions,
   REACT_QUERY_KEYS,
@@ -17,15 +20,6 @@ import { GenerateNoteService } from "@/features/notes/noteCreation/features/gene
 import { useSeedDatabaseService } from "@/seed/useSeedDatabaseService";
 
 export const useNotesAndThoughtsController = () => {
-  // const useGenerateNoteMutation = (options?: Partial<InferMutationOptions<typeof generateNote>>) =>
-  //   useMutation<Awaited<ReturnType<typeof generateNote>>, Error, FormData>(
-  //     {
-  //       mutationKey: [REACT_QUERY_KEYS.generateNote],
-  //       mutationFn: generateNote,
-  //       ...options,
-  //     }
-  //   );
-
   const useSeedDatabaseMutation = () => {
     const queryClient = useQueryClient();
     const { seedDatabaseService } = useSeedDatabaseService();
@@ -110,6 +104,44 @@ export const useNotesAndThoughtsController = () => {
     });
   };
 
+  const useUpdateNoteAndThoughtsMutation = (
+    options?: Partial<InferMutationOptions<typeof updateNoteAndThoughts>>
+  ) => {
+    const queryClient = useQueryClient();
+    const { useUpdateSyncGraphDataMutation } = useGraphController();
+    const { mutateAsync: mutateAsyncGraphData } =
+      useUpdateSyncGraphDataMutation();
+
+    return useMutation({
+      mutationKey: [REACT_QUERY_KEYS.updateNoteAndThoughts], // unique mutation key
+      mutationFn: updateNoteAndThoughts,
+      onSuccess: async () => {
+        // Runs embeddings service before fetching the rest of the data
+        // await runEmbeddingsService();
+        await mutateAsyncGraphData(true);
+        queryClient.invalidateQueries({
+          queryKey: [REACT_QUERY_KEYS.fetchNotesAndThoughts],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [REACT_QUERY_KEYS.fetchAllThoughtsWithEmbeddings],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [REACT_QUERY_KEYS.fetchGraphData],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [REACT_QUERY_KEYS.fetchThoughts],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [REACT_QUERY_KEYS.seedDatabase],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [REACT_QUERY_KEYS.fetchNoteDetails],
+        });
+      },
+      ...options,
+    });
+  };
+
   const useFetchAllThoughtsWithEmbeddingsQuery = (
     options?: ReactQueryOptions
   ) =>
@@ -140,5 +172,6 @@ export const useNotesAndThoughtsController = () => {
     useFetchNotesAndThoughtsQuery,
     useFetchNoteDetails,
     useSeedDatabaseMutation,
+    useUpdateNoteAndThoughtsMutation,
   };
 };
