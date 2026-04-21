@@ -230,7 +230,7 @@ export function MoreOptionsMenu({
                             enableContentPanningGesture={false}
                             enablePanDownToClose={false}
                           >
-                            <BottomSheetView className="flex-1 gap-5 pt-6 bg-background">
+                            <BottomSheetView className="flex-1 gap-5 pt-6 bg-background h-full">
                               <BottomSheetHeader
                                 className="bg-background gap-2"
                                 onDismiss={() => setOpen(false)}

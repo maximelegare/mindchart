@@ -1,6 +1,6 @@
 import { Category, Note, Thought } from "@repo/zod-schemas";
-import React from "react";
-import { ScrollView, View } from "react-native";
+import React, { useEffect, useState } from "react";
+import { Keyboard, ScrollView, View } from "react-native";
 import { useForm, Controller } from "react-hook-form";
 import { useFieldArray } from "react-hook-form";
 import { Typography } from "@/components/ui";
@@ -32,6 +32,20 @@ export const EditNotePreview = ({
   onCancel,
 }: GenerateNotePreviewProps) => {
   const { setModalContent } = useModal();
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  // Keyboard handling
+  useEffect(() => {
+    const showSub = Keyboard.addListener("keyboardDidShow", (e) =>
+      setKeyboardHeight(e.endCoordinates.height)
+    );
+    const hideSub = Keyboard.addListener("keyboardDidHide", () =>
+      setKeyboardHeight(0)
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   type FormData = {
     title: string;
@@ -115,7 +129,10 @@ export const EditNotePreview = ({
   };
 
   return (
-    <View className="flex-col gap-4 w-full">
+    <View
+      className="flex-col gap-4 w-full"
+      style={{ paddingBottom: keyboardHeight !== 0 ? keyboardHeight : 0 }}
+    >
       <View className="flex-col gap-1">
         <View className="flex-col gap-2">
           <Label nativeID="title">Topic</Label>
@@ -154,6 +171,7 @@ export const EditNotePreview = ({
                 id="title"
                 title="Title"
                 fontSize="lg"
+                inBottomSheet
               />
             </View>
           </View>
@@ -162,7 +180,7 @@ export const EditNotePreview = ({
 
       <View className="flex-col gap-1">
         <Label nativeID="thoughts">Thoughts</Label>
-        <ScrollView style={{ maxHeight: 400 }}>
+        <ScrollView style={{ maxHeight: keyboardHeight !== 0 ? 150 : 400 }}>
           <View className="flex-col gap-4">
             {/* 2. Map over 'fields' instead of Controller 'value' */}
             {fields.map((field, index) => (
@@ -207,6 +225,7 @@ export const EditNotePreview = ({
                       id={`title-${index}`}
                       title="Title"
                       fontSize="md"
+                      inBottomSheet
                     />
                   )}
                 />
@@ -222,6 +241,7 @@ export const EditNotePreview = ({
                       title="Summary"
                       fontSize="sm"
                       fontFamily="QuicksandRegular"
+                      inBottomSheet
                     />
                   )}
                 />

@@ -68,7 +68,7 @@ export const NoteEditor = ({ noteId, setOpen, onAction }: NoteEditorProps) => {
         categories={categoriesData ?? []}
         note={note}
         // Example logic: doubling thoughts as in your original snippet
-        thoughts={thoughts}
+        thoughts={[...thoughts]}
         topic={{
           id: "test",
           name: "test",
