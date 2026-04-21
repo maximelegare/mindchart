@@ -1,6 +1,17 @@
 import React from "react";
-import Animated from "react-native-reanimated";
+import { TouchableOpacity, View } from "react-native";
+import { useRouter, Href } from "expo-router";
 
+// Reanimated
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+  withTiming,
+  Easing,
+} from "react-native-reanimated";
+
+// Local UI Components
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,10 +23,18 @@ import {
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui";
-import { Href, useRouter } from "expo-router";
+
+// Primitives & Types
 import { IconName } from "@/components/ui/icons/icon-registry";
-import { View } from "react-native";
-import { withSpring, withTiming } from "react-native-reanimated";
+import {
+  BottomSheet,
+  BottomSheetHeader,
+  BottomSheetContent,
+  BottomSheetOpenTrigger,
+  BottomSheetView,
+} from "@/components/primitives/bottomSheet/bottom-sheet.native";
+
+// --- Types ---
 
 type MoreOptionsMenuLinkBase = {
   label: string;
@@ -32,7 +51,7 @@ type MoreOptionsMenuComponentLink = MoreOptionsMenuLinkBase & {
   href?: never;
 };
 
-type MoreOptionsMenuLink =
+export type MoreOptionsMenuLink =
   | MoreOptionsMenuHrefLink
   | MoreOptionsMenuComponentLink;
 
@@ -41,7 +60,7 @@ export type MoreOptionsMenuProps = {
   state: { open: boolean; setOpen: (open: boolean) => void };
 };
 
-// ... other imports
+// --- Component ---
 
 export function MoreOptionsMenu({
   links,
@@ -49,32 +68,59 @@ export function MoreOptionsMenu({
 }: MoreOptionsMenuProps) {
   const router = useRouter();
 
-  // Custom Snappy Entrance: Starts -20px up (hidden behind button) and slides to 0
+  // Shared value to control visibility on the UI thread
+  const menuOpacity = useSharedValue(1);
+
+  // Animated style applied to the inner container
+  const animatedMenuOpacity = useAnimatedStyle(() => ({
+    opacity: menuOpacity.value,
+  }));
+
   const CustomEntering = () => {
     "worklet";
-    const animations = {
-      transform: [
-        {
-          translateY: withSpring(-5, {
-            damping: 12, // Lowered from 30 to allow a slight overshoot/bump
-            stiffness: 250, // Increased for a faster, "snappier" drop
-            mass: 0.6, // Lower mass makes it move faster and feel lighter
-          }),
-        },
-      ],
-      opacity: withTiming(1, { duration: 100 }),
+    return {
+      initialValues: {
+        transform: [{ translateY: -30 }],
+        opacity: 0,
+      },
+      animations: {
+        transform: [
+          {
+            translateY: withSpring(-5, {
+              damping: 12,
+              stiffness: 250,
+              mass: 0.6,
+            }),
+          },
+        ],
+        opacity: withTiming(1, { duration: 100 }),
+      },
     };
-    const initialValues = {
-      transform: [{ translateY: -30 }], // Start higher up to ensure it's hidden
-      opacity: 0,
-    };
-    return { initialValues, animations };
+  };
+
+  const hideMenu = () => {
+    menuOpacity.value = withTiming(0, {
+      duration: 150,
+      easing: Easing.out(Easing.quad),
+    });
+  };
+
+  const handleOpenChange = (isOpen: boolean) => {
+    if (isOpen) {
+      // Ensure it's visible whenever we start the opening process
+      menuOpacity.value = 1;
+    }
+    setOpen(isOpen);
   };
 
   if (!links || links.length === 0) return null;
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen} className="relative">
+    <DropdownMenu
+      open={open}
+      onOpenChange={handleOpenChange}
+      className="relative"
+    >
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
@@ -90,46 +136,83 @@ export function MoreOptionsMenu({
           forceMount
           className="w-44 border-none bg-transparent shadow-none top-[-5px] absolute"
           side="bottom"
-          align="end" // Tucks the menu slightly "under" the button
+          align="end"
         >
-          {/* MASK: Keeps the animation "cut off" at the button line */}
-          <View style={{ paddingTop: 3 }}>
-            <Animated.View
-              entering={CustomEntering}
-              // exiting={SlideOutUp.duration(100)}
-              className="bg-popover rounded-3xl border border-border"
-            >
-              <DropdownMenuGroup className="overflow-hidden my-1">
-                {links.map((link, index) => (
-                  <React.Fragment key={link.label}>
-                    {link.href !== undefined ? (
-                      <DropdownMenuItem
-                        className="px-3 flex-row gap-3 items-center"
-                        onPress={() => {
-                          setOpen(false);
-                          // Using a small delay to avoid the Android ViewTree crash
-                          setTimeout(() => router.push(link.href), 150);
-                        }}
-                      >
-                        <Icon name={link.icon} size={18} color="background" />
-                        <Typography>{link.label}</Typography>
-                      </DropdownMenuItem>
-                    ) : (
-                      <DropdownMenuItem
-                        className="px-3"
-                        onPress={() => {
-                          setOpen(false);
-                        }}
-                      >
-                        {link.component}
-                      </DropdownMenuItem>
-                    )}
-                    {index !== links.length - 1 && <DropdownMenuSeparator />}
-                  </React.Fragment>
-                ))}
-              </DropdownMenuGroup>
-            </Animated.View>
-          </View>
+          {/* This Animated.View is the key. By wrapping the content here, 
+              we control the opacity of the rendered pixels directly.
+          */}
+          <Animated.View style={[{ flex: 1 }, animatedMenuOpacity]}>
+            <View style={{ paddingTop: 3 }}>
+              <Animated.View
+                entering={CustomEntering}
+                className="bg-popover rounded-3xl border border-border"
+              >
+                <DropdownMenuGroup className="overflow-hidden my-1">
+                  {links.map((link, index) => (
+                    <React.Fragment key={link.label}>
+                      {link.href !== undefined ? (
+                        <DropdownMenuItem
+                          className="px-3 flex-row gap-3 items-center"
+                          onPress={() => {
+                            hideMenu();
+                            setOpen(false);
+                            setTimeout(() => router.push(link.href), 150);
+                          }}
+                        >
+                          <Icon name={link.icon} size={18} color="background" />
+                          <Typography>{link.label}</Typography>
+                        </DropdownMenuItem>
+                      ) : (
+                        <DropdownMenuItem className="px-3">
+                          <BottomSheet>
+                            <BottomSheetOpenTrigger asChild>
+                              <TouchableOpacity
+                                className="flex-row items-center gap-3 w-full"
+                                onPress={() => {
+                                  // Hide the menu instead of closing it to keep the bottom sheet context opened
+                                  hideMenu();
+                                }}
+                              >
+                                <Icon
+                                  size={18}
+                                  name={link.icon}
+                                  color="background"
+                                />
+                                <Typography>{link.label}</Typography>
+                              </TouchableOpacity>
+                            </BottomSheetOpenTrigger>
+
+                            <BottomSheetContent
+                              snapPoints={["100%"]}
+                              index={0}
+                              enableContentPanningGesture={false}
+                            >
+                              <BottomSheetView className="flex-1 gap-5 pt-6 bg-background">
+                                <BottomSheetHeader
+                                  className="bg-background gap-2"
+                                  onDismiss={() => setOpen(false)}
+                                >
+                                  <View className="flex-row justify-start items-center gap-2">
+                                    <Icon name={link.icon} color="foreground" />
+                                    <Typography variant="h3">
+                                      {link.label}
+                                    </Typography>
+                                  </View>
+                                </BottomSheetHeader>
+
+                                {link.component}
+                              </BottomSheetView>
+                            </BottomSheetContent>
+                          </BottomSheet>
+                        </DropdownMenuItem>
+                      )}
+                      {index !== links.length - 1 && <DropdownMenuSeparator />}
+                    </React.Fragment>
+                  ))}
+                </DropdownMenuGroup>
+              </Animated.View>
+            </View>
+          </Animated.View>
         </DropdownMenuContent>
       )}
     </DropdownMenu>
