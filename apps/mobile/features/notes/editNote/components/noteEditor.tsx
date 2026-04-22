@@ -1,5 +1,4 @@
 import React from "react";
-import { ScrollView } from "react-native";
 import { useBottomSheet } from "@/components/primitives/bottomSheet/bottom-sheet.native";
 
 import { EditNotePreview } from "./editNotePreview";
@@ -60,24 +59,19 @@ export const NoteEditor = ({ noteId, setOpen, onAction }: NoteEditorProps) => {
   };
 
   return (
-    <ScrollView
-      className="flex-1"
-      contentContainerStyle={{ paddingBottom: 40 }}
-    >
-      <EditNotePreview
-        categories={categoriesData ?? []}
-        note={note}
-        // Example logic: doubling thoughts as in your original snippet
-        thoughts={[...thoughts]}
-        topic={{
-          id: "test",
-          name: "test",
-          createdAt: "test",
-          embedding: new Float32Array(),
-        }}
-        onAction={onActionHandler}
-        onCancel={onCancel}
-      />
-    </ScrollView>
+    <EditNotePreview
+      categories={categoriesData ?? []}
+      note={note}
+      // Example logic: doubling thoughts as in your original snippet
+      thoughts={[...thoughts]}
+      topic={{
+        id: "test",
+        name: "test",
+        createdAt: "test",
+        embedding: new Float32Array(),
+      }}
+      onAction={onActionHandler}
+      onCancel={onCancel}
+    />
   );
 };

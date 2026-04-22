@@ -13,6 +13,7 @@ import { CategorySelector } from "../../notePreview/categoriesSelector";
 import { LoadingState } from "@/components/ui/modal/custom/loadingState/loadingState";
 import { Topic } from "@repo/zod-schemas/src/schemas";
 import { TopicSelector } from "../../notePreview/topicSelector";
+import { generateID } from "@/utils/genrateID";
 
 type GenerateNotePreviewProps = {
   note: Note;
@@ -95,7 +96,7 @@ export const EditNotePreview = ({
   });
 
   // 1. Initialize useFieldArray
-  const { fields, remove } = useFieldArray({
+  const { fields, remove, append } = useFieldArray({
     control,
     name: "thoughts",
   });
@@ -130,6 +131,21 @@ export const EditNotePreview = ({
 
   const handleDeleteThought = (index: number) => {
     remove(index);
+  };
+
+  const handleAddThought = () => {
+    const thoughtId = generateID();
+    append({
+      title: "",
+      summary: "",
+      semanticLabel: "",
+      topic: topic.id,
+      id: thoughtId,
+      createdAt: new Date().toISOString(),
+      noteId: note.id,
+      categoryId: "uncategorized",
+      thoughtId: thoughtId,
+    });
   };
 
   return (
@@ -184,7 +200,7 @@ export const EditNotePreview = ({
 
       <View className="flex-col gap-1">
         <Label nativeID="thoughts">Thoughts</Label>
-        <ScrollView style={{ maxHeight: keyboardHeight !== 0 ? 150 : 400 }}>
+        <ScrollView style={{ maxHeight: keyboardHeight !== 0 ? 150 : 300 }}>
           <View className="flex-col gap-4">
             {/* 2. Map over 'fields' instead of Controller 'value' */}
             {fields.map((field, index) => (
@@ -246,6 +262,7 @@ export const EditNotePreview = ({
                       fontSize="md"
                       inBottomSheet
                       className="relative"
+                      placeholder="Enter a Title"
                     />
                   )}
                 />
@@ -262,6 +279,7 @@ export const EditNotePreview = ({
                       fontSize="sm"
                       fontFamily="QuicksandRegular"
                       inBottomSheet
+                      placeholder="Enter a Bullet Point"
                     />
                   )}
                 />
@@ -269,6 +287,19 @@ export const EditNotePreview = ({
             ))}
           </View>
         </ScrollView>
+      </View>
+
+      <View className="flex-row gap-2 justify-center border-b border-input pb-4">
+        <Button
+          className="flex-row gap-2 items-center"
+          onPress={() => handleAddThought()}
+          variant="default"
+          size="sm"
+          cornerRadius="full"
+        >
+          <Icon name="plus" size={20} color="background" />
+          <Typography>Add Thought</Typography>
+        </Button>
       </View>
 
       <View className="flex-row gap-2 justify-center">

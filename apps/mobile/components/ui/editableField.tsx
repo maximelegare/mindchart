@@ -14,6 +14,7 @@ type EditableFieldProps = {
   fontFamily?: "QuicksandRegular" | "QuicksandBold";
   numberOfLines?: number;
   inBottomSheet?: boolean;
+  placeholder?: string;
 };
 
 export const EditableField = ({
@@ -27,6 +28,7 @@ export const EditableField = ({
   fontFamily = "QuicksandBold",
   numberOfLines = 4,
   inBottomSheet = false,
+  placeholder = "Enter text",
 }: EditableFieldProps) => {
   return inBottomSheet ? (
     <BottomSheetTextInput
@@ -47,6 +49,7 @@ export const EditableField = ({
       onChangeText={onChange}
       value={value}
       multiline
+      placeholder={placeholder}
     />
   ) : (
     <Textarea
@@ -67,6 +70,7 @@ export const EditableField = ({
       onChangeText={onChange}
       value={value}
       multiline
+      placeholder={placeholder}
     />
   );
 };
