@@ -95,7 +95,7 @@ export const EditNotePreview = ({
   });
 
   // 1. Initialize useFieldArray
-  const { fields } = useFieldArray({
+  const { fields, remove } = useFieldArray({
     control,
     name: "thoughts",
   });
@@ -126,6 +126,10 @@ export const EditNotePreview = ({
         description: "Error inserting note and thoughts",
       });
     }
+  };
+
+  const handleDeleteThought = (index: number) => {
+    remove(index);
   };
 
   return (
@@ -198,7 +202,22 @@ export const EditNotePreview = ({
                   size={15}
                   style={{ position: "absolute", top: 5, right: 5 }}
                 />
-
+                <Button
+                  onPress={() => handleDeleteThought(index)}
+                  variant="ghost"
+                  style={{
+                    position: "absolute",
+                    zIndex: 100,
+                    top: 30,
+                    right: -13,
+                  }}
+                >
+                  <Icon
+                    name="trash-2"
+                    size={20}
+                    color="destructive-foreground"
+                  />
+                </Button>
                 <Controller
                   control={control}
                   name={`thoughts.${index}.categoryId`}
@@ -226,6 +245,7 @@ export const EditNotePreview = ({
                       title="Title"
                       fontSize="md"
                       inBottomSheet
+                      className="relative"
                     />
                   )}
                 />
