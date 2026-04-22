@@ -14,7 +14,8 @@ export const NoteDetailsPage = () => {
 
   const { useGenerateLocalEmbeddingsMutation, useUpdateEmbeddingsMutation } =
     embeddings;
-  const { useUpdateNoteAndThoughtsMutation } = notesAndThoughts;
+  const { useUpdateNoteAndThoughtsMutation, useDeleteThoughtsByIdsMutation } =
+    notesAndThoughts;
   const { mutateAsync: generateLocalEmbeddingsMutateAsync } =
     useGenerateLocalEmbeddingsMutation();
 
@@ -22,11 +23,18 @@ export const NoteDetailsPage = () => {
     useUpdateEmbeddingsMutation();
   const { mutateAsync: updateNoteAndThoughtsMutateAsync } =
     useUpdateNoteAndThoughtsMutation();
+  const { mutateAsync: deleteThoughtsByIdsMutateAsync } =
+    useDeleteThoughtsByIdsMutation();
 
-  const editNoteAction = async (note: Note, thoughts: Thought[]) => {
+  const editNoteAction = async (
+    note: Note,
+    thoughts: Thought[],
+    thoughtsToDelete: string[]
+  ) => {
     const embeddings = await generateLocalEmbeddingsMutateAsync({ thoughts });
     await updateEmbeddingsMutateAsync({ data: embeddings });
     await updateNoteAndThoughtsMutateAsync({ note, thoughts });
+    await deleteThoughtsByIdsMutateAsync({ ids: thoughtsToDelete });
   };
 
   return (

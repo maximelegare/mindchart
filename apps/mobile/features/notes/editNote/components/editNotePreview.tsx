@@ -7,20 +7,22 @@ import { Typography } from "@/components/ui";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { EditableField } from "@/components/ui/editableField";
-import { useModal } from "@/components/ui/modal/modal";
 import { Icon } from "@/components/ui/icons/icon";
 import { CategorySelector } from "../../notePreview/categoriesSelector";
-import { LoadingState } from "@/components/ui/modal/custom/loadingState/loadingState";
 import { Topic } from "@repo/zod-schemas/src/schemas";
 import { TopicSelector } from "../../notePreview/topicSelector";
 import { generateID } from "@/utils/genrateID";
 
-type GenerateNotePreviewProps = {
+type EditNotePreviewProps = {
   note: Note;
   thoughts: Thought[];
   categories: Category[];
   topic: Topic;
-  onAction: (note: Note, thoughts: Thought[], topic: Topic | null) => void;
+  onAction: (
+    note: Note,
+    thoughts: Thought[],
+    thoughtsToDelete: string[]
+  ) => void;
   onCancel: () => void;
 };
 
@@ -31,8 +33,7 @@ export const EditNotePreview = ({
   topic,
   onAction,
   onCancel,
-}: GenerateNotePreviewProps) => {
-  const { setModalContent } = useModal();
+}: EditNotePreviewProps) => {
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   // Keyboard handling
   useEffect(() => {
@@ -61,6 +62,7 @@ export const EditNotePreview = ({
       noteId: string;
       categoryId: string;
       thoughtId: string;
+      status: "new" | "updated";
     }>;
     topic: {
       id: string;
@@ -91,12 +93,20 @@ export const EditNotePreview = ({
         noteId: thought.noteId,
         categoryId: thought.categoryId,
         thoughtId: thought.thoughtId,
+        status: "updated",
       })),
     },
   });
 
+  const [defaultThoughts] = useState(thoughts.map((thought) => thought.id));
+  const [thoughtsToDelete, setThoughtsToDelete] = useState<string[]>([]);
+
   // 1. Initialize useFieldArray
-  const { fields, remove, append } = useFieldArray({
+  const {
+    fields: thoughtsFields,
+    remove: thoughtsRemove,
+    append: thoughtsAppend,
+  } = useFieldArray({
     control,
     name: "thoughts",
   });
@@ -104,38 +114,34 @@ export const EditNotePreview = ({
   const onSubmit = async (data: FormData) => {
     const { title, summary } = data;
     try {
-      setModalContent({
-        title: "Saving your Note",
-        customContent: () => <LoadingState title="Saving..." size="large" />,
-      });
-
       const noteData = {
         id: note.id,
         title: title,
         summary: summary,
-        topicId: topic.id,
+        topicId: data.topic.id,
       };
 
       // Call the onGeneratedNote callback to handle the note and thoughts
       // This is to be able to use useLlamaEmbeddings without being blocked by the modal
 
-      onAction({ ...noteData }, data.thoughts, topic.isNew ? topic : null);
+      onAction({ ...noteData }, data.thoughts, thoughtsToDelete);
     } catch (error) {
       console.error("Error inserting note and thoughts:", error);
-      setModalContent({
-        title: "Error",
-        description: "Error inserting note and thoughts",
-      });
     }
   };
 
-  const handleDeleteThought = (index: number) => {
-    remove(index);
+  const handleDeleteThought = (index: number, thoughtId: string) => {
+    if (defaultThoughts.includes(thoughtId)) {
+      setThoughtsToDelete((prev) =>
+        prev.includes(thoughtId) ? prev : [...prev, thoughtId]
+      );
+    }
+    thoughtsRemove(index);
   };
 
   const handleAddThought = () => {
     const thoughtId = generateID();
-    append({
+    thoughtsAppend({
       title: "",
       summary: "",
       semanticLabel: "",
@@ -145,6 +151,7 @@ export const EditNotePreview = ({
       noteId: note.id,
       categoryId: "uncategorized",
       thoughtId: thoughtId,
+      status: "new",
     });
   };
 
@@ -203,13 +210,13 @@ export const EditNotePreview = ({
         <ScrollView style={{ maxHeight: keyboardHeight !== 0 ? 150 : 300 }}>
           <View className="flex-col gap-4">
             {/* 2. Map over 'fields' instead of Controller 'value' */}
-            {fields.map((field, index) => (
+            {thoughtsFields.map((field, index) => (
               <View
                 key={field.id}
                 /* CRITICAL: We decrease the zIndex as the index increases.
                    This ensures the top items float ABOVE the bottom items.
                 */
-                style={{ zIndex: fields.length - index }}
+                style={{ zIndex: thoughtsFields.length - index }}
                 className="flex-col gap-1 p-2 rounded-lg bg-card border border-input relative"
               >
                 <Icon
@@ -219,7 +226,7 @@ export const EditNotePreview = ({
                   style={{ position: "absolute", top: 5, right: 5 }}
                 />
                 <Button
-                  onPress={() => handleDeleteThought(index)}
+                  onPress={() => handleDeleteThought(index, field.thoughtId)}
                   variant="ghost"
                   style={{
                     position: "absolute",

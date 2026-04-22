@@ -8,7 +8,11 @@ export const EditNoteFeature = ({
 }: {
   noteId: string;
   setOpen: (open: boolean) => void;
-  onAction: (note: Note, thoughts: Thought[]) => void;
+  onAction: (
+    note: Note,
+    thoughts: Thought[],
+    thoughtsToDelete: string[]
+  ) => void;
 }) => {
   return <NoteEditor noteId={noteId} setOpen={setOpen} onAction={onAction} />;
 };

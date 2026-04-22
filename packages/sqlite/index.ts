@@ -39,6 +39,8 @@ import { getAllTopicsQuery } from "./src/queries/topics/getAllTopics";
 import { updateNoteQuery } from "./src/queries/notes/updateNote";
 import { updateThoughtsQuery } from "./src/queries/thoughts/updateThouhts";
 import { updateEmbeddingsQuery } from "./src/queries/embeddings/updateEmbeddings";
+import { deleteThoughByIdQuery } from "./src/queries/thoughts/deleteThoughById";
+import { deleteThoughtsByIdsQuery } from "./src/queries/thoughts/deleteThoughtsByIds";
 
 export {
   getMigratingStatusQuery,
@@ -79,4 +81,6 @@ export {
   updateNoteQuery,
   updateThoughtsQuery,
   updateEmbeddingsQuery,
+  deleteThoughByIdQuery,
+  deleteThoughtsByIdsQuery,
 };

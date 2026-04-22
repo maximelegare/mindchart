@@ -9,7 +9,11 @@ import { Note, Thought } from "@repo/zod-schemas";
 interface NoteEditorProps {
   noteId: string;
   setOpen: (open: boolean) => void;
-  onAction: (note: Note, thoughts: Thought[]) => void;
+  onAction: (
+    note: Note,
+    thoughts: Thought[],
+    thoughtsToDelete: string[]
+  ) => void;
 }
 
 export const NoteEditor = ({ noteId, setOpen, onAction }: NoteEditorProps) => {
@@ -39,8 +43,12 @@ export const NoteEditor = ({ noteId, setOpen, onAction }: NoteEditorProps) => {
     summary: summary,
   };
 
-  const onActionHandler = async (note: Note, thoughts: Thought[]) => {
-    onAction(note, thoughts);
+  const onActionHandler = async (
+    note: Note,
+    thoughts: Thought[],
+    thoughtsToDelete: string[]
+  ) => {
+    onAction(note, thoughts, thoughtsToDelete);
 
     setTimeout(() => {
       close();
