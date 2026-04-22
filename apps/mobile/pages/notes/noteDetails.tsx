@@ -28,7 +28,7 @@ export const NoteDetailsPage = () => {
 
   const editNoteAction = async (
     note: Note,
-    thoughts: Thought[],
+    thoughts: (Thought & { status: "new" | "updated" })[],
     thoughtsToDelete: string[]
   ) => {
     const embeddings = await generateLocalEmbeddingsMutateAsync({ thoughts });

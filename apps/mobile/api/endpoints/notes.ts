@@ -30,7 +30,7 @@ export const updateNoteAndThoughts = async ({
   thoughts,
 }: {
   note: Note;
-  thoughts: Array<Thought>;
+  thoughts: Array<Thought & { status: "new" | "updated" }>;
 }) => {
   const db = getOPDatabase();
   await updateNoteQuery(db, note);

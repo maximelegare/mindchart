@@ -11,7 +11,7 @@ interface NoteEditorProps {
   setOpen: (open: boolean) => void;
   onAction: (
     note: Note,
-    thoughts: Thought[],
+    thoughts: (Thought & { status: "new" | "updated" })[],
     thoughtsToDelete: string[]
   ) => void;
 }
@@ -45,7 +45,7 @@ export const NoteEditor = ({ noteId, setOpen, onAction }: NoteEditorProps) => {
 
   const onActionHandler = async (
     note: Note,
-    thoughts: Thought[],
+    thoughts: (Thought & { status: "new" | "updated" })[],
     thoughtsToDelete: string[]
   ) => {
     onAction(note, thoughts, thoughtsToDelete);

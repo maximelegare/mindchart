@@ -10,7 +10,7 @@ export const EditNoteFeature = ({
   setOpen: (open: boolean) => void;
   onAction: (
     note: Note,
-    thoughts: Thought[],
+    thoughts: (Thought & { status: "new" | "updated" })[],
     thoughtsToDelete: string[]
   ) => void;
 }) => {

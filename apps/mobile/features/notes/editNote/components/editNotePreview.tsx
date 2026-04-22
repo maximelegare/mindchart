@@ -20,7 +20,7 @@ type EditNotePreviewProps = {
   topic: Topic;
   onAction: (
     note: Note,
-    thoughts: Thought[],
+    thoughts: (Thought & { status: "new" | "updated" })[],
     thoughtsToDelete: string[]
   ) => void;
   onCancel: () => void;
