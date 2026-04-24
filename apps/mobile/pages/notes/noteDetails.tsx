@@ -11,6 +11,10 @@ export const NoteDetailsPage = () => {
 
   const { editNoteAction } = useEditNote();
 
+  const deleteNoteAction = async () => {
+    console.log("deleteNoteAction");
+  };
+
   return (
     <PageContainer
       headerVariant="tab"
@@ -28,6 +32,7 @@ export const NoteDetailsPage = () => {
               />
             ),
           },
+          { label: "Delete Note", icon: "trash-2", action: deleteNoteAction },
           { label: "Settings", icon: "settings", href: "/settings" },
         ],
         state: { open, setOpen },

@@ -45,16 +45,25 @@ type MoreOptionsMenuLinkBase = {
 type MoreOptionsMenuHrefLink = MoreOptionsMenuLinkBase & {
   href: Href;
   component?: never;
+  action?: never;
 };
 
 type MoreOptionsMenuComponentLink = MoreOptionsMenuLinkBase & {
   component: React.ReactNode;
   href?: never;
+  action?: never;
+};
+
+type MoreOptionsMenuActionLink = MoreOptionsMenuLinkBase & {
+  action: () => void;
+  href?: never;
+  component?: never;
 };
 
 export type MoreOptionsMenuLink =
   | MoreOptionsMenuHrefLink
-  | MoreOptionsMenuComponentLink;
+  | MoreOptionsMenuComponentLink
+  | MoreOptionsMenuActionLink;
 
 export type MoreOptionsMenuProps = {
   links: MoreOptionsMenuLink[];
@@ -194,8 +203,20 @@ export function MoreOptionsMenu({
                             {link.label}
                           </Typography>
                         </DropdownMenuItem>
+                      ) : link.action !== undefined ? (
+                        <DropdownMenuItem
+                          className="px-3 w-full"
+                          onPress={link.action}
+                        >
+                          <Icon name={link.icon} size={18} color="background" />
+                          <Typography
+                            variant="h4"
+                            className="text-popover-foreground"
+                          >
+                            {link.label}
+                          </Typography>
+                        </DropdownMenuItem>
                       ) : (
-                        // <DropdownMenuItem className="px-3 w-full" >
                         <BottomSheet>
                           <BottomSheetOpenTrigger
                             asChild
