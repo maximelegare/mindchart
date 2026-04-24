@@ -121,10 +121,14 @@ export const EditNotePreview = ({
         topicId: data.topic.id,
       };
 
+      const thoughtsData = data.thoughts.map((thought) => ({
+        ...thought,
+        semanticLabel: thought.semanticLabel ?? thought.title,
+      }));
       // Call the onGeneratedNote callback to handle the note and thoughts
       // This is to be able to use useLlamaEmbeddings without being blocked by the modal
 
-      onAction({ ...noteData }, data.thoughts, thoughtsToDelete);
+      onAction({ ...noteData }, thoughtsData, thoughtsToDelete);
     } catch (error) {
       console.error("Error inserting note and thoughts:", error);
     }
