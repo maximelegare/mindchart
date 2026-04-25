@@ -13,6 +13,7 @@ import { CategorySelector } from "./categoriesSelector";
 import { LoadingState } from "@/components/ui/modal/custom/loadingState/loadingState";
 import { Topic } from "@repo/zod-schemas/src/schemas";
 import { TopicSelector } from "./topicSelector";
+import { generateID } from "@/utils/genrateID";
 
 type GenerateNotePreviewProps = {
   note: Note;
@@ -79,7 +80,11 @@ export const GenerateNotePreview = ({
   });
 
   // 1. Initialize useFieldArray
-  const { fields } = useFieldArray({
+  const {
+    fields,
+    remove: thoughtsRemove,
+    append: thoughtsAppend,
+  } = useFieldArray({
     control,
     name: "thoughts",
   });
@@ -110,6 +115,25 @@ export const GenerateNotePreview = ({
         description: "Error inserting note and thoughts",
       });
     }
+  };
+
+  const handleDeleteThought = (index: number) => {
+    thoughtsRemove(index);
+  };
+
+  const handleAddThought = () => {
+    const thoughtId = generateID();
+    thoughtsAppend({
+      title: "",
+      summary: "",
+      semanticLabel: "",
+      topic: topic.id,
+      id: thoughtId,
+      createdAt: new Date().toISOString(),
+      noteId: note.id,
+      categoryId: "uncategorized",
+      thoughtId: thoughtId,
+    });
   };
 
   return (
@@ -178,7 +202,22 @@ export const GenerateNotePreview = ({
                   size={15}
                   style={{ position: "absolute", top: 5, right: 5 }}
                 />
-
+                <Button
+                  onPress={() => handleDeleteThought(index)}
+                  variant="ghost"
+                  style={{
+                    position: "absolute",
+                    zIndex: 100,
+                    top: 30,
+                    right: -13,
+                  }}
+                >
+                  <Icon
+                    name="trash-2"
+                    size={20}
+                    color="destructive-foreground"
+                  />
+                </Button>
                 <Controller
                   control={control}
                   name={`thoughts.${index}.categoryId`}
@@ -227,6 +266,19 @@ export const GenerateNotePreview = ({
             ))}
           </View>
         </ScrollView>
+      </View>
+
+      <View className="flex-row gap-2 justify-center border-b border-input pb-4">
+        <Button
+          className="flex-row gap-2 items-center"
+          onPress={() => handleAddThought()}
+          variant="default"
+          size="sm"
+          cornerRadius="full"
+        >
+          <Icon name="plus" size={20} color="background" />
+          <Typography>Add Thought</Typography>
+        </Button>
       </View>
 
       <View className="flex-row gap-2 justify-center">
