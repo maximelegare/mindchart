@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  deleteNoteById,
   insertNoteAndThoughts,
   updateNoteAndThoughts,
 } from "@/api/endpoints/notes";
@@ -204,6 +205,38 @@ export const useNotesAndThoughtsController = () => {
       ...options,
     });
 
+  const useDeleteNoteByIdMutation = (
+    options?: Partial<InferMutationOptions<typeof deleteNoteById>>
+  ) => {
+    const queryClient = useQueryClient();
+    const { useUpdateSyncGraphDataMutation } = useGraphController();
+    const { mutateAsync: mutateAsyncGraphData } =
+      useUpdateSyncGraphDataMutation();
+    return useMutation({
+      mutationKey: [REACT_QUERY_KEYS.deleteNoteById],
+      mutationFn: deleteNoteById,
+      onSuccess: async () => {
+        await mutateAsyncGraphData(true);
+        queryClient.invalidateQueries({
+          queryKey: [REACT_QUERY_KEYS.fetchNotesAndThoughts],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [REACT_QUERY_KEYS.fetchAllThoughtsWithEmbeddings],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [REACT_QUERY_KEYS.fetchGraphData],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [REACT_QUERY_KEYS.fetchThoughts],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [REACT_QUERY_KEYS.seedDatabase],
+        });
+      },
+      ...options,
+    });
+  };
+
   return {
     useGenerateNoteMutation,
     useInsertNoteAndThoughtsMutation,
@@ -213,5 +246,6 @@ export const useNotesAndThoughtsController = () => {
     useSeedDatabaseMutation,
     useUpdateNoteAndThoughtsMutation,
     useDeleteThoughtsByIdsMutation,
+    useDeleteNoteByIdMutation,
   };
 };

@@ -18,6 +18,7 @@ export type InferMutationOptions<F extends (...args: any) => any> =
   >;
 
 export const REACT_QUERY_KEYS = {
+  deleteNoteById: "delete_note_by_id",
   deleteThoughtsByIds: "delete_thoughts_by_ids",
   updateEmbeddings: "update_embeddings",
   updateNoteAndThoughts: "update_note_and_thoughts",

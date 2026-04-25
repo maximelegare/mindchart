@@ -1,5 +1,6 @@
 import { ClientOpenAIRoutes } from "@repo/constants";
 import {
+  deleteNoteByIdQuery,
   insertNoteQuery,
   updateNoteQuery,
   updateThoughtsQuery,
@@ -35,6 +36,11 @@ export const updateNoteAndThoughts = async ({
   const db = getOPDatabase();
   await updateNoteQuery(db, note);
   await updateThoughtsQuery(db, thoughts);
+};
+
+export const deleteNoteById = async ({ noteId }: { noteId: string }) => {
+  const db = getOPDatabase();
+  await deleteNoteByIdQuery(db, noteId);
 };
 
 export const generateNote = async (body: FormData) => {
