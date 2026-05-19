@@ -17,13 +17,22 @@ export const NoteDetailsFeature = () => {
   const parsedData = parseNoteAndThoughts(data);
 
   if (!parsedData) return;
-  const { title, created_at, thoughts } = parsedData[0];
+  const { title, created_at, rawText, thoughts } = parsedData[0];
 
   return (
     <View className="flex-col">
       <Card className="p-2">
         <Typography variant="h3">{title.toUpperCase()}</Typography>
         <DisplayDate size="md" date={created_at} className="pb-4" />
+
+        {rawText ? (
+          <View className="mb-4 gap-1">
+            <Typography variant="h4" className="text-border">
+              Original text
+            </Typography>
+            <Typography variant="p">{rawText}</Typography>
+          </View>
+        ) : null}
 
         <Typography variant="h4" className="text-border">
           Thoughts
