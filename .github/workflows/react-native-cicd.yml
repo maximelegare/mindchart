@@ -10,6 +10,7 @@ on:
       - "**.md"
       - "LICENSE"
       - "docs/**"
+
   workflow_dispatch:
     inputs:
       reason:
@@ -25,7 +26,9 @@ env:
 jobs:
   check-skip:
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip ci]')
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      !contains(github.event.head_commit.message, '[skip ci]')
     steps:
       - name: Skip CI check
         run: echo "Proceeding with workflow"
@@ -34,330 +37,194 @@ jobs:
     needs: check-skip
     runs-on: ubuntu-latest
     steps:
-      - name: 🏗 Checkout repository
+      - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          persist-credentials: true
 
-      - name: 🏗 Setup Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
           cache: yarn
 
-      - name: 📦 Install dependencies
+      - name: Install dependencies
         run: yarn install --immutable
 
-      - name: 🧪 Run TypeScript check
+      - name: Run TypeScript check
         run: yarn check-types
 
-      - name: 🧹 Run ESLint
+      - name: Run ESLint
         run: yarn lint
 
   build-and-release:
     needs: test
-    if: >
+    if: >-
       (github.event_name == 'push' && github.ref == 'refs/heads/QA') ||
       github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+
     steps:
-      - name: 🏗 Checkout repository
+      - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       # TEMPORARY: Android build skipped for faster release testing.
-      # - name: 🧹 Free runner disk space
-      #   run: |
-      #     set -eux
-      #
-      #     echo "===== BEFORE CLEANUP ====="
-      #     df -h /
-      #     df -ih /
-      #
-      #     echo "===== LARGE RUNNER DIRECTORIES ====="
-      #     sudo du -xhd1 / 2>/dev/null | sort -h | tail -20 || true
-      #
-      #     echo "===== REMOVE UNUSED SOFTWARE ====="
-      #
-      #     sudo rm -rf /usr/share/dotnet
-      #     sudo rm -rf /opt/ghc
-      #     sudo rm -rf /usr/local/share/powershell
-      #     sudo rm -rf /usr/local/share/chromium
-      #     sudo rm -rf /usr/local/lib/android/sdk/system-images
-      #     sudo rm -rf /usr/local/lib/android/sdk/emulator
-      #
-      #     echo "===== CLEAN DOCKER ====="
-      #
-      #     sudo docker system prune -af --volumes || true
-      #
-      #     echo "===== CLEAN USER CACHES ====="
-      #
-      #     rm -rf ~/.cache || true
-      #     rm -rf ~/.npm || true
-      #
-      #     echo "===== CLEAN GRADLE TEMPORARY STATE ====="
-      #
-      #     rm -rf ~/.gradle/daemon || true
-      #     rm -rf ~/.gradle/notifications || true
-      #     rm -rf ~/.gradle/native || true
-      #
-      #     echo "===== CLEAN TEMP ====="
-      #
-      #     sudo find /tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + || true
-      #     sudo find /var/tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + || true
-      #
-      #     echo "===== AFTER CLEANUP ====="
-      #
-      #     df -h /
-      #     df -ih /
-      #
-      # - name: 🏗 Setup Node.js
-      #   uses: actions/setup-node@v4
-      #   with:
-      #     node-version: "20"
-      #     cache: yarn
-      #
-      # - name: 📦 Install dependencies
-      #   run: yarn install --immutable
-      #
-      # - name: 🧹 Configure Gradle
-      #   run: |
-      #     mkdir -p ~/.gradle
-      #
-      #     cat > ~/.gradle/gradle.properties <<'EOF'
-      #     org.gradle.daemon=false
-      #     org.gradle.caching=true
-      #     org.gradle.parallel=false
-      #     org.gradle.configureondemand=false
-      #     org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m
-      #     EOF
-      #
-      #     cat ~/.gradle/gradle.properties
-      #
-      # - name: 📱 Configure Android architecture
-      #   run: |
-      #     echo "Using ARM64 Android build"
-      #     echo "ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a" >> "$GITHUB_ENV"
-      #
-      # - name: 🔑 Restore Android Keystore
-      #   run: |
-      #     echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" |
-      #       base64 --decode > apps/mobile/MindChart.keystore
-      #
-      # - name: 📝 Create local credentials.json
-      #   working-directory: apps/mobile
-      #   env:
-      #     EAS_BUILD_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-      #     EAS_BUILD_KEYSTORE_ALIAS: ${{ secrets.KEY_ALIAS }}
-      #     EAS_BUILD_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-      #   run: |
-      #     cat > credentials.json <<EOF
-      #     {
-      #       "android": {
-      #         "keystore": {
-      #           "keystorePath": "./MindChart.keystore",
-      #           "keystorePassword": "${EAS_BUILD_KEYSTORE_PASSWORD}",
-      #           "keyAlias": "${EAS_BUILD_KEYSTORE_ALIAS}",
-      #           "keyPassword": "${EAS_BUILD_KEY_PASSWORD}"
-      #         }
-      #       }
-      #     }
-      #     EOF
-      #
-      # - name: ⚙️ Generate Android project
-      #   working-directory: apps/mobile
-      #   env:
-      #     NODE_ENV: production
-      #     APP_VARIANT: qa
-      #   run: |
-      #     npx expo prebuild \
-      #       --platform android \
-      #       --non-interactive \
-      #       --no-install
-      #
-      # - name: 💾 Check disk before Gradle
-      #   run: |
-      #     echo "===== DISK ====="
-      #     df -h /
-      #     df -ih /
-      #
-      #     echo "===== GRADLE ====="
-      #     du -sh ~/.gradle 2>/dev/null || true
-      #
-      #     echo "===== NODE MODULES ====="
-      #     du -sh node_modules 2>/dev/null || true
-      #     du -sh apps/mobile/node_modules 2>/dev/null || true
-      #
-      #     echo "===== ANDROID ====="
-      #     du -sh apps/mobile/android 2>/dev/null || true
-      #
-      # - name: 📱 Build Android APK
-      #   working-directory: apps/mobile/android
-      #   env:
-      #     NODE_ENV: production
-      #     APP_VARIANT: qa
-      #     GRADLE_OPTS: >-
-      #       -Dorg.gradle.jvmargs=-Xmx4096m
-      #       -XX:MaxMetaspaceSize=1024m
-      #       -Dorg.gradle.daemon=false
-      #       -Dorg.gradle.caching=true
-      #       -Dorg.gradle.parallel=false
-      #   run: |
-      #     ./gradlew assembleRelease \
-      #       --no-daemon \
-      #       --build-cache \
-      #       --max-workers=2
-      #
-      # - name: 📦 Copy APK
-      #   run: |
-      #     set -eux
-      #
-      #     APK=$(find apps/mobile/android/app/build/outputs/apk/release \
-      #       -type f \
-      #       -name "*.apk" \
-      #       | head -n 1)
-      #
-      #     test -n "$APK"
-      #
-      #     cp "$APK" ./MindChart-prod.apk
-      #
-      #     ls -lh ./MindChart-prod.apk
-      #
-      # - name: 💾 Final disk check
-      #   if: always()
-      #   run: |
-      #     echo "===== FILESYSTEM ====="
-      #     df -h /
-      #     df -ih /
-      #
-      #     echo "===== GRADLE ====="
-      #     du -sh ~/.gradle 2>/dev/null || true
-      #
-      #     echo "===== WORKSPACE ====="
-      #     du -xhd2 "$GITHUB_WORKSPACE" 2>/dev/null |
-      #       sort -h |
-      #       tail -30 || true
-      #
-      #     echo "===== TEMP ====="
-      #     sudo du -sh /tmp 2>/dev/null || true
-      #     sudo du -sh /var/tmp 2>/dev/null || true
-      #
-      # - name: 🔑 Generate SHA256
-      #   if: success()
-      #   run: sha256sum ./MindChart-prod.apk > MindChart-prod.apk.sha256
-      #
-      - name: 🔄 Fetch git history
-        if: success()
+      # Restore the Android build steps when ready to publish APKs.
+
+      - name: Fetch git history and tags
         run: |
           git fetch --prune --tags --force
-          git fetch --unshallow || true
 
-      - name: 🏷️ Generate build info & changelog
-        if: success()
+      - name: Generate build info and changelog
         id: build-info
+        shell: bash
         run: |
+          set -euo pipefail
+
           VERSION=$(node -p "require('./apps/mobile/package.json').version")
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
           BUILD_DATE=$(date -u +"%Y-%m-%d")
 
-          LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+          LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
+
           if [ -z "$LAST_TAG" ]; then
-            RANGE="--max-count=50"
+            ALL_LOGS=$(git log -50 --pretty=format:"%s")
           else
-            RANGE="$LAST_TAG..HEAD"
+            ALL_LOGS=$(git log "${LAST_TAG}..HEAD" --pretty=format:"%s")
           fi
 
-          echo "## v$VERSION ($BUILD_DATE)" > changelog.md
+          echo "## v${VERSION} (${BUILD_DATE})" > changelog.md
 
-          ALL_LOGS=$(git log $RANGE --pretty=format:"%s")
+          FEATURE_LOGS=$(printf '%s\n' "$ALL_LOGS" |
+            grep -Ei '^feat(\([^)]*\))?:' || true)
 
-          FEATURE_LOGS=$(echo "$ALL_LOGS" | grep -Ei "^feat\s*(\(.*?\))?\s*:?" || true)
-          NON_FEATURE_LOGS=$(echo "$ALL_LOGS" | grep -Eiv "^feat\s*(\(.*?\))?\s*:?" || true)
+          NON_FEATURE_LOGS=$(printf '%s\n' "$ALL_LOGS" |
+            grep -Eiv '^feat(\([^)]*\))?:' || true)
 
           if [ -n "$FEATURE_LOGS" ]; then
             echo "" >> changelog.md
             echo "## 🚀 Highlights" >> changelog.md
-            echo "$FEATURE_LOGS" | sed 's/^/- /' >> changelog.md
+            printf '%s\n' "$FEATURE_LOGS" | sed 's/^/- /' >> changelog.md
           fi
 
-          categories=(
-            "🐛 Fixes:fix"
-            "⚡ Improvements:perf|refactor|improve"
-            "📝 Docs:docs"
-            "⚙️ Chore:chore"
-            "🔧 Build:build"
-            "🤖 CI:ci"
-            "🔄 Reverts:revert"
-            "🎨 Style:style"
-            "🧪 Tests:test"
-          )
-
-          for entry in "${categories[@]}"; do
-            TITLE="${entry%%:*}"
-            PATTERN="${entry#*:}"
-
-            CATEGORY_LOG=$(echo "$NON_FEATURE_LOGS" | grep -Ei "^($PATTERN)\s*(\(.*?\))?\s*:?" | sed 's/^/- /' || true)
+          while IFS='|' read -r TITLE PATTERN; do
+            CATEGORY_LOG=$(printf '%s\n' "$NON_FEATURE_LOGS" |
+              grep -Ei "^(${PATTERN})(\([^)]*\))?:" || true)
 
             if [ -n "$CATEGORY_LOG" ]; then
               echo "" >> changelog.md
-              echo "### $TITLE" >> changelog.md
-              echo "$CATEGORY_LOG" >> changelog.md
+              echo "### ${TITLE}" >> changelog.md
+              printf '%s\n' "$CATEGORY_LOG" | sed 's/^/- /' >> changelog.md
             fi
-          done
+          done <<'CATEGORIES'
+          🐛 Fixes|fix
+          ⚡ Improvements|perf|refactor|improve
+          📝 Docs|docs
+          ⚙️ Chore|chore
+          🔧 Build|build
+          🤖 CI|ci
+          🔄 Reverts|revert
+          🎨 Style|style
+          🧪 Tests|test
+          CATEGORIES
 
-      - name: 🏷️📤 Publish tag and draft release on public repo
-        if: success()
+          if [ -n "${{ inputs.reason || '' }}" ]; then
+            echo "" >> changelog.md
+            echo "## Release note" >> changelog.md
+            echo "${{ inputs.reason }}" >> changelog.md
+          fi
+
+          echo "===== Generated changelog ====="
+          cat changelog.md
+
+      - name: Publish tag and draft release to public repository
         env:
           GH_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
           VERSION: ${{ steps.build-info.outputs.version }}
+        shell: bash
         run: |
           set -euo pipefail
 
-          TAG="v${VERSION}"
           REPO="${PUBLIC_REPO}"
+          TAG="v${VERSION}"
 
-          if [ -z "$GH_TOKEN" ]; then
-            echo "Missing PUBLIC_REPO_TOKEN"
+          if [ -z "${GH_TOKEN}" ]; then
+            echo "::error::PUBLIC_REPO_TOKEN is missing."
             exit 1
           fi
 
-          gh auth setup-git
+          echo "Publishing ${TAG} to ${REPO}"
+
+          # Verify that the token can access the destination repository.
+          gh api "repos/${REPO}" \
+            --jq '"Repository: " + .full_name'
+
+          # The destination must be accessed with PUBLIC_REPO_TOKEN,
+          # not the GITHUB_TOKEN persisted by actions/checkout.
+          git config --local --unset-all \
+            http.https://github.com/.extraheader || true
 
           git remote remove public-release 2>/dev/null || true
-          git remote add public-release "https://github.com/${REPO}.git"
+          git remote add public-release \
+            "https://github.com/${REPO}.git"
 
+          # Use the PAT explicitly for Git requests.
+          AUTH_HEADER=$(printf 'x-access-token:%s' "$GH_TOKEN" |
+            base64 -w 0)
+
+          git_with_public_token() {
+            git \
+              -c credential.helper= \
+              -c http.https://github.com/.extraheader="AUTHORIZATION: basic ${AUTH_HEADER}" \
+              "$@"
+          }
+
+          # Create an annotated tag for the current source commit if needed.
           if ! git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
-            git tag -a "$TAG" -m "Release ${TAG}"
+            git tag -a "${TAG}" -m "Release ${TAG}"
           fi
 
-          if git ls-remote --exit-code public-release "refs/tags/${TAG}" >/dev/null 2>&1; then
-            echo "Tag ${TAG} already exists on ${REPO}"
+          # Check whether the tag already exists in the destination.
+          if git_with_public_token ls-remote --exit-code \
+              public-release "refs/tags/${TAG}" >/dev/null 2>&1; then
+            echo "Tag ${TAG} already exists in ${REPO}."
           else
-            git push public-release "refs/tags/${TAG}"
+            echo "Pushing tag ${TAG} to ${REPO}..."
+
+            git_with_public_token push \
+              public-release "refs/tags/${TAG}"
+
+            echo "Tag ${TAG} pushed successfully."
           fi
 
-          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-            gh release edit "$TAG" \
-              --repo "$REPO" \
-              --title "$TAG" \
+          # Verify the tag is visible on the destination repository.
+          if ! git_with_public_token ls-remote --exit-code \
+              public-release "refs/tags/${TAG}" >/dev/null; then
+            echo "::error::Tag ${TAG} was not found on ${REPO}."
+            exit 1
+          fi
+
+          # Create or update the GitHub draft release.
+          if gh release view "${TAG}" --repo "${REPO}" >/dev/null 2>&1; then
+            echo "Updating existing draft release ${TAG}..."
+
+            gh release edit "${TAG}" \
+              --repo "${REPO}" \
+              --title "${TAG}" \
               --notes-file changelog.md \
               --draft
           else
-            gh release create "$TAG" \
-              --repo "$REPO" \
-              --title "$TAG" \
+            echo "Creating draft release ${TAG}..."
+
+            gh release create "${TAG}" \
+              --repo "${REPO}" \
+              --title "${TAG}" \
               --notes-file changelog.md \
               --draft
           fi
 
-      # - name: 📦 Upload build artifacts
-      #   if: success()
-      #   uses: actions/upload-artifact@v4
-      #   with:
-      #     name: app-builds
-      #     path: |
-      #       ./MindChart-prod.apk
-      #       ./MindChart-prod.apk.sha256
-      #     retention-days: 7
+          echo "===== Publication complete ====="
+          echo "Repository: https://github.com/${REPO}"
+          echo "Tag: https://github.com/${REPO}/releases/tag/${TAG}"
 
