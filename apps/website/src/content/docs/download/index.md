@@ -7,7 +7,7 @@ MindChart currently ships **Android** APKs for QA. Builds are production binarie
 
 ## Android
 
-See [Android](/download/android/) for how to install a signed APK from GitHub Releases.
+See [Android](/mindchart/download/android/) for how to install a signed APK from GitHub Releases.
 
 ## iOS
 

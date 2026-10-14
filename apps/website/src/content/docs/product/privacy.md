@@ -19,4 +19,4 @@ There is no MindChart account required to write notes.
 
 ## Name and license
 
-The **MindChart** name and marks are reserved. The source is dual-licensed (AGPLv3 and commercial). See [License](/legal/license/) and [Trademark](/legal/trademark/).
+The **MindChart** name and marks are reserved. The source is dual-licensed (AGPLv3 and commercial). See [License](/mindchart/legal/license/) and [Trademark](/mindchart/legal/trademark/).
