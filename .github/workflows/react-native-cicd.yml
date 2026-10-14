@@ -263,9 +263,9 @@ jobs:
 
           LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
           if [ -z "$LAST_TAG" ]; then
-              RANGE="--max-count=50"
+            RANGE="--max-count=50"
           else
-              RANGE="$LAST_TAG..HEAD"
+            RANGE="$LAST_TAG..HEAD"
           fi
 
           echo "## v$VERSION ($BUILD_DATE)" > changelog.md
@@ -306,24 +306,7 @@ jobs:
             fi
           done
 
-      - name: 🔖 Tag source repository
-        if: success()
-        run: |
-          VERSION="${{ steps.build-info.outputs.version }}"
-          TAG="v${VERSION}"
-
-          git config user.name "github-actions"
-          git config user.email "github-actions@github.com"
-
-          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
-            echo "Tag ${TAG} already exists, skipping source tag."
-            exit 0
-          fi
-
-          git tag -a "${TAG}" -m "Release ${TAG}"
-          git push origin "refs/tags/${TAG}"
-
-      - name: 📤 Draft release on public repo
+      - name: 🏷️📤 Publish tag and draft release on public repo
         if: success()
         env:
           GH_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
@@ -331,41 +314,48 @@ jobs:
         run: |
           set -euo pipefail
 
+          TAG="v${VERSION}"
+          REPO="${PUBLIC_REPO}"
+
           if [ -z "${GH_TOKEN}" ]; then
-            echo "Add repository secret PUBLIC_REPO_TOKEN (a PAT with contents:write on ${PUBLIC_REPO})."
+            echo "Missing PUBLIC_REPO_TOKEN."
             exit 1
           fi
 
-          TAG="v${VERSION}"
+          AUTH_HEADER=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)
 
-          if gh release view "${TAG}" --repo "${PUBLIC_REPO}" >/dev/null 2>&1; then
-            # TEMPORARY: APK upload skipped while Android build is disabled.
-            # gh release upload "${TAG}" \
-            #   ./MindChart-prod.apk \
-            #   ./MindChart-prod.apk.sha256 \
-            #   --repo "${PUBLIC_REPO}" \
-            #   --clobber
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic ${AUTH_HEADER}" \
+            ls-remote --exit-code "https://github.com/${REPO}.git" \
+            "refs/tags/${TAG}" >/dev/null 2>&1 && TAG_EXISTS=true || TAG_EXISTS=false
+
+          if [ "$TAG_EXISTS" = false ]; then
+            if ! git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+              git tag -a "${TAG}" -m "Release ${TAG}"
+            fi
+
+            git -c http.https://github.com/.extraheader="AUTHORIZATION: basic ${AUTH_HEADER}" \
+              push "https://github.com/${REPO}.git" "refs/tags/${TAG}"
+
+            echo "Created tag ${TAG} in ${REPO}."
+          else
+            echo "Tag ${TAG} already exists in ${REPO}; skipping tag creation."
+          fi
+
+          if gh release view "${TAG}" --repo "${REPO}" >/dev/null 2>&1; then
             gh release edit "${TAG}" \
-              --repo "${PUBLIC_REPO}" \
+              --repo "${REPO}" \
               --title "${TAG}" \
               --notes-file changelog.md \
               --draft
           else
-            # TEMPORARY: create draft notes only (no APK) while Android build is disabled.
             gh release create "${TAG}" \
-              --repo "${PUBLIC_REPO}" \
+              --repo "${REPO}" \
               --title "${TAG}" \
               --notes-file changelog.md \
               --draft
-            # Restore APKs:
-            # gh release create "${TAG}" \
-            #   ./MindChart-prod.apk \
-            #   ./MindChart-prod.apk.sha256 \
-            #   --repo "${PUBLIC_REPO}" \
-            #   --title "${TAG}" \
-            #   --notes-file changelog.md \
-            #   --draft
           fi
+
+          echo "Published tag and draft release: https://github.com/${REPO}/releases/tag/${TAG}"
 
       # - name: 📦 Upload build artifacts
       #   if: success()
@@ -376,3 +366,4 @@ jobs:
       #       ./MindChart-prod.apk
       #       ./MindChart-prod.apk.sha256
       #     retention-days: 7
+
