@@ -1,0 +1,59 @@
+:root {
+  --sl-font: "Quicksand", ui-sans-serif, system-ui, sans-serif;
+  --sl-font-system: "Quicksand", ui-sans-serif, system-ui, sans-serif;
+
+  --sl-color-accent-low: hsl(145, 32%, 16%);
+  --sl-color-accent: hsl(145, 48%, 52%);
+  --sl-color-accent-high: hsl(145, 50%, 82%);
+  --sl-color-white: hsl(0, 0%, 98%);
+  --sl-color-gray-1: hsl(0, 0%, 94%);
+  --sl-color-gray-2: hsl(0, 0%, 78%);
+  --sl-color-gray-3: hsl(0, 0%, 60%);
+  --sl-color-gray-4: hsl(0, 0%, 32%);
+  --sl-color-gray-5: hsl(0, 0%, 22%);
+  --sl-color-gray-6: hsl(0, 0%, 16%);
+  --sl-color-black: hsl(0, 0%, 12%);
+  --sl-color-bg: hsl(0, 0%, 12%);
+  --sl-color-bg-nav: hsl(0, 0%, 7%);
+  --sl-color-bg-sidebar: hsl(0, 0%, 10%);
+  --sl-color-hairline: hsl(0, 0%, 24%);
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: hsl(145, 35%, 90%);
+  --sl-color-accent: hsl(145, 50%, 34%);
+  --sl-color-accent-high: hsl(150, 45%, 18%);
+  --sl-color-white: hsl(150, 45%, 14%);
+  --sl-color-gray-1: hsl(150, 30%, 18%);
+  --sl-color-gray-2: hsl(150, 18%, 28%);
+  --sl-color-gray-3: hsl(150, 15%, 42%);
+  --sl-color-gray-4: hsl(145, 20%, 70%);
+  --sl-color-gray-5: hsl(145, 25%, 82%);
+  --sl-color-gray-6: hsl(145, 30%, 92%);
+  --sl-color-gray-7: hsl(145, 32%, 95%);
+  --sl-color-black: hsl(145, 35%, 97%);
+  --sl-color-bg: hsl(145, 35%, 90%);
+  --sl-color-bg-nav: hsl(150, 45%, 14%);
+  --sl-color-bg-sidebar: hsl(145, 30%, 95%);
+  --sl-color-hairline: hsl(145, 25%, 80%);
+}
+
+:root[data-theme="light"] .social-icons a,
+:root[data-theme="light"] .site-title,
+:root[data-theme="light"] header.header {
+  --sl-color-text: hsl(145, 35%, 92%);
+  --sl-color-text-accent: hsl(145, 45%, 78%);
+  --sl-color-white: hsl(145, 35%, 96%);
+}
+
+.hero {
+  --sl-color-bg-gradient: transparent;
+}
+
+.hero .sl-link-button.primary {
+  border-radius: 999px;
+}
+
+.hero .sl-link-button.minimal {
+  border-radius: 999px;
+}

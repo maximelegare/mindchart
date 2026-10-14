@@ -1,0 +1,53 @@
+name: Deploy website
+
+on:
+  push:
+    branches: [WEBSITE]
+    paths:
+      - "apps/website/**"
+      - ".github/workflows/website-pages.yml"
+      - "package.json"
+      - "yarn.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-pages
+  cancel-in-progress: true
+
+env:
+  PUBLIC_REPO: maximelegare/mindchart
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Build site
+        run: yarn workspace website build
+
+      - name: Add .nojekyll
+        run: touch apps/website/dist/.nojekyll
+
+      - name: Publish to public repo
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          personal_token: ${{ secrets.PUBLIC_REPO_TOKEN }}
+          external_repository: maximelegare/mindchart
+          publish_branch: main
+          publish_dir: apps/website/dist
+          force_orphan: true
+          commit_message: "docs: deploy website"

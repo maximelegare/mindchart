@@ -1,0 +1,40 @@
+---
+title: MindChart
+description: Local-first notes, knowledge graphs, and on-device AI.
+template: splash
+hero:
+  tagline: Capture thoughts. Connect them. Keep them yours.
+  actions:
+    - text: Get the app
+      link: /mindchart/download/
+      icon: download
+    - text: How it works
+      link: /mindchart/product/overview/
+      icon: right-arrow
+      variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+## Built for thinking, not just storing
+
+MindChart is a local-first notebook. Notes split into thoughts, thoughts sit on a graph, and search understands meaning — all without sending your writing to a server by default.
+
+<CardGrid stagger>
+  <Card title="Local-first" icon="laptop">
+    Notes, thoughts, and embeddings live in SQLite on your device. You keep
+    the files. There is no required cloud account.
+  </Card>
+  <Card title="Thoughts, not blobs" icon="list-format">
+    A note is a sequence of thoughts. Split, merge, and categorize them as you
+    write. Headings fold the rest of a section away.
+  </Card>
+  <Card title="A living graph" icon="puzzle">
+    Categories, people, and related thoughts become a graph you can walk —
+    from a note, from a thought, or from the whole workspace.
+  </Card>
+  <Card title="On-device AI" icon="star">
+    Optional local models for structure, labels, speech-to-text, and semantic
+    search. Use the network only when you choose to.
+  </Card>
+</CardGrid>

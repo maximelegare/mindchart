@@ -18,6 +18,10 @@ This Turborepo monorepo includes the following packages and apps:
   - Semantic search with embeddings
   - Dark/light theme support
 
+- **`website`**: Public site and docs ([Starlight](https://starlight.astro.build/))
+  - Product overview, download, guides, and legal pages
+  - MindChart brand theme (green, Quicksand)
+
 - **`server`**: Express.js backend API server
   - RESTful API endpoints
   - File upload handling
