@@ -1,66 +1,58 @@
 import * as React from "react";
-import { Linking, Platform } from "react-native";
-import List, { ListHeader } from "@/components/ui/list";
-import ListItem from "@/components/ui/list-item";
-import { Muted } from "@/components/ui/typography";
-import * as WebBrowser from "expo-web-browser";
-// import { ThemeSettingItem } from "@/features/settings/theme/ThemeItem";
+import { View } from "react-native";
 import { SpaceFiller } from "@/components/ui/spaceFiller";
 import { useRouter } from "expo-router";
-import { Icon } from "@/components/ui/icons/icon";
+import ListItem from "@/components/ui/list-item";
+import { SettingsSection } from "@/features/settings/components/settingsSection";
+import { ThemeSettingItem } from "@/features/settings/theme/ThemeItem";
+import { LanguageSettingSection } from "@/features/settings/features/translations/components/languageSetting";
+import { AiSettingsSection } from "@/features/settings/features/ai/components/aiSettingsSection";
+import { WorkspacesSettingsSection } from "@/features/settings/features/workspaces/components/workspacesSettingsSection";
+import { LockScreenSettingsSection } from "@/features/lockScreen/views/lockScreenSettingsSection";
+import { AppVersionFeature } from "@/features/settings/features/aboutApp/features/appVersion";
+import { FeedbackSettingsSection } from "@/features/settings/features/feedback/components/feedbackSettingsSection";
+import {
+  SettingsAboutSectionTitle,
+  SettingsAppearanceSectionTitle,
+  SettingsDeveloperSectionTitle,
+  settingsDeveloperOptionsLabel,
+} from "@/features/settings/settingsLabels";
 
 export const SettingsFeature = () => {
   const { push } = useRouter();
 
-  const openExternalURL = (url: string) => {
-    if (Platform.OS === "web") {
-      Linking.openURL(url);
-    } else {
-      WebBrowser.openBrowserAsync(url);
-    }
-  };
   return (
-    <>
-      <List>
-        <ListHeader>
-          <Muted>App</Muted>
-        </ListHeader>
-        {/* <ThemeSettingItem /> */}
+    <View className="flex-col gap-8">
+      <SettingsSection
+        title={<SettingsAppearanceSectionTitle />}
+        icon="palette"
+      >
+        <ThemeSettingItem />
+      </SettingsSection>
+      <LanguageSettingSection />
+      <LockScreenSettingsSection />
+      <AiSettingsSection />
+      <WorkspacesSettingsSection />
+      <SettingsSection title={<SettingsAboutSectionTitle />} icon="info">
+        <AppVersionFeature />
+      </SettingsSection>
+      <FeedbackSettingsSection />
+      <SettingsSection
+        title={<SettingsDeveloperSectionTitle />}
+        icon="brackets-curly"
+      >
         <ListItem
-          className="bg-background"
-          itemLeft={() => <Icon name="cpu" color="foreground" />} // props adds size and color attributes
-          label="Ai Settings"
-          onPress={() => push("/settings/ai")}
-        />
-        <ListItem
-          className="bg-background"
-          itemLeft={() => <Icon name="layers" color="foreground" />}
-          label="Workspaces"
-          onPress={() => push("/settings/workspace")}
-        />
-        <ListItem
-          className="bg-background"
-          itemLeft={() => <Icon name="brackets-curly" color="foreground" />}
-          label="Developer Options"
+          label={settingsDeveloperOptionsLabel()}
+          borderBottom={false}
           onPress={() => push("/settings/developer")}
         />
-        <ListHeader className="pt-8">
-          <Muted>GENERAL</Muted>
-        </ListHeader>
-        <ListItem
-          className="bg-background"
-          itemLeft={() => <Icon name="star" color="foreground" />}
-          label="Give us a star"
-          onPress={() =>
-            openExternalURL("https://github.com/maximelegare/mindchart")
-          }
-        />
-      </List>
+      </SettingsSection>
+
       <SpaceFiller
         sizes={{
-          marginBottom: ["TAB_BAR_PADDING_COMPENSATION", "TAB_BAR_HEIGHT", 20],
+          marginBottom: ["TAB_BAR_HEIGHT", 20],
         }}
       />
-    </>
+    </View>
   );
 };

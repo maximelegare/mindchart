@@ -2,35 +2,37 @@ import React from "react";
 import { cn } from "@/lib/cn";
 import { View } from "react-native";
 import { Typography } from "@/components/ui";
+import { useLocaleContext } from "@/features/translations/context/translations";
+import { DEFAULT_LANGUAGE } from "@/features/translations/constants/lang";
 import { Icon } from "./icons/icon";
 
 type DateProps = {
   date?: string | Date | null;
-  lang?: "en" | "fr";
   showCalendarIcon?: boolean;
   className?: string;
+  showYear?: boolean;
   size?: "sm" | "md";
 };
 
 export const DisplayDate: React.FC<DateProps> = ({
   date,
   showCalendarIcon = true,
+  showYear = true,
   className,
   size = "sm",
 }) => {
+  const { locale } = useLocaleContext();
+
   if (!date) return;
 
-  const dateStr = new Date(date);
+  const dateObj = new Date(date);
+  if (isNaN(dateObj.getTime())) return;
 
-  let formatted: string = "";
-
-  if (typeof date === "string") {
-    formatted = new Intl.DateTimeFormat(`en-CA`, {
-      month: "short",
-      year: "numeric",
-      day: "2-digit",
-    }).format(dateStr);
-  }
+  const formatted = new Intl.DateTimeFormat(locale || DEFAULT_LANGUAGE, {
+    month: "short",
+    year: showYear ? "numeric" : undefined,
+    day: "2-digit",
+  }).format(dateObj);
 
   return (
     <View

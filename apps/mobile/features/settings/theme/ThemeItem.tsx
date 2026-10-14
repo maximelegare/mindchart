@@ -9,20 +9,24 @@ import {
   BottomSheetView,
 } from "@/components/primitives/bottomSheet/bottom-sheet.native";
 import { Typography } from "@/components/ui/typography";
-import { Moon, Palette, Smartphone, Sun } from "@/lib/icons";
+import { Moon, Smartphone, Sun } from "@/lib/icons";
 
 import ListItem from "@/components/ui/list-item";
 import { Check } from "@/lib/icons/Check";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { useBottomSheetModal } from "@gorhom/bottom-sheet";
-import { getItem, setItem } from "@/lib/storage";
-
-import { useColorScheme } from "nativewind";
+import { useColorScheme } from "@/lib/useColorScheme";
+import type { ThemePreference } from "@/lib/themePreference";
+import { resolveThemePreference } from "@/lib/themePreference";
+import { setAndroidNavigationBar } from "@/lib/android-navigation-bar";
+import { hsl } from "@/utils/hsl";
+import {
+  SettingsSelectThemeSheetTitle,
+  settingsThemeRowLabel,
+} from "@/features/settings/settingsLabels";
 
 type ItemData = {
-  title: string;
-  subtitle: string;
-  value: "light" | "dark" | "system";
+  value: ThemePreference;
   icon: React.ReactElement;
 };
 
@@ -32,48 +36,120 @@ type ItemProps = {
   selected: boolean;
 };
 
-function ThemeItem({ item, onPress, selected }: ItemProps) {
+function ThemeOptionTitle({ value }: { value: ThemePreference }) {
+  switch (value) {
+    case "system":
+      return (
+        <fbt desc="Theme option title: follow device settings">
+          Device settings
+        </fbt>
+      );
+    case "dark":
+      return <fbt desc="Theme option title: dark mode">Dark mode</fbt>;
+    case "light":
+      return <fbt desc="Theme option title: light mode">Light mode</fbt>;
+  }
+}
+
+function ThemeOptionSubtitle({ value }: { value: ThemePreference }) {
+  switch (value) {
+    case "system":
+      return (
+        <fbt desc="Theme option subtitle: follow device settings">
+          Default to your device's appearance
+        </fbt>
+      );
+    case "dark":
+      return (
+        <fbt desc="Theme option subtitle: dark mode">Always use Dark mode</fbt>
+      );
+    case "light":
+      return (
+        <fbt desc="Theme option subtitle: light mode">
+          Always use Light mode
+        </fbt>
+      );
+  }
+}
+
+function ThemePreferenceLabel({ value }: { value: ThemePreference }) {
+  switch (value) {
+    case "system":
+      return <fbt desc="Selected theme label: system">System</fbt>;
+    case "dark":
+      return <fbt desc="Selected theme label: dark">Dark</fbt>;
+    case "light":
+      return <fbt desc="Selected theme label: light">Light</fbt>;
+  }
+}
+
+function ThemeOption({ item, onPress, selected }: ItemProps) {
   return (
     <Pressable className="py-4" onPress={onPress}>
-      <View className="flex bg-pink flex-row justify-between">
+      <View className="flex flex-row justify-between">
         <View className="pr-4 pt-1">{item.icon}</View>
         <View className="flex-1">
-          <H4>{item.title}</H4>
+          <H4>
+            <ThemeOptionTitle value={item.value} />
+          </H4>
           <Typography className="text-sm text-muted-foreground">
-            {item.subtitle}
+            <ThemeOptionSubtitle value={item.value} />
           </Typography>
         </View>
-        <View>{selected && <Check className="text-accent-foreground" />}</View>
+        <View>{selected && <Check className="text-primary" />}</View>
       </View>
     </Pressable>
   );
 }
 
-export const ThemeSettingItem = () => {
-  const [selectedTheme, setSelectedTheme] = useState(
-    getItem<"light" | "dark" | "system">("theme")
-  );
-  const { colorScheme, setColorScheme } = useColorScheme();
-
+function ThemePickerBody({
+  themes,
+  selected,
+  onSelect,
+}: {
+  themes: ItemData[];
+  selected: ThemePreference;
+  onSelect: (value: ThemePreference) => void;
+}) {
   const { dismiss } = useBottomSheetModal();
+
+  return (
+    <BottomSheetView className="gap-5 pt-6 bg-background px-4 pb-6">
+      {themes.map((theme) => (
+        <ThemeOption
+          key={theme.value}
+          item={theme}
+          onPress={() => {
+            onSelect(theme.value);
+            dismiss();
+          }}
+          selected={theme.value === selected}
+        />
+      ))}
+    </BottomSheetView>
+  );
+}
+
+export const ThemeSettingItem = ({
+  className,
+  surface,
+}: {
+  className?: string;
+  surface?: "card" | "none";
+}) => {
+  const { themePreference, setColorScheme, colorScheme } = useColorScheme();
 
   const themes: ItemData[] = useMemo(
     () => [
       {
-        title: "Device settings",
-        subtitle: "Default to your device's appearance",
         value: "system",
         icon: <Smartphone className="text-foreground" />,
       },
       {
-        title: "Dark mode",
-        subtitle: "Always use Dark mode",
         value: "dark",
         icon: <Moon className="text-foreground" />,
       },
       {
-        title: "Light mode",
-        subtitle: "Always use Light mode",
         value: "light",
         icon: <Sun className="text-foreground" />,
       },
@@ -82,39 +158,48 @@ export const ThemeSettingItem = () => {
   );
 
   const onSelect = useCallback(
-    (value: "light" | "dark" | "system") => {
+    (value: ThemePreference) => {
       setColorScheme(value);
-      setItem("theme", value);
-      setSelectedTheme(value);
-      dismiss();
+      setAndroidNavigationBar(resolveThemePreference(value));
     },
-    [selectedTheme, colorScheme, setColorScheme]
+    [setColorScheme]
   );
+
   return (
     <BottomSheet>
       <BottomSheetOpenTrigger asChild>
         <ListItem
-          className="bg-background"
-          itemLeft={(props) => <Palette {...props} />} // props adds size and color attributes
-          label="Theme"
+          className={className}
+          surface={surface}
+          label={settingsThemeRowLabel()}
+          borderBottom={false}
+          itemRight={() => (
+            <Typography
+              variant="p"
+              style={{
+                fontSize: 14,
+                color: hsl("muted-foreground", colorScheme),
+                marginRight: 4,
+              }}
+            >
+              <ThemePreferenceLabel value={themePreference} />
+            </Typography>
+          )}
         />
       </BottomSheetOpenTrigger>
-      <BottomSheetContent>
+      <BottomSheetContent
+        backgroundStyle={{ backgroundColor: hsl("background", colorScheme) }}
+      >
         <BottomSheetHeader className="bg-background">
-          <Typography className="text-foreground text-xl font-bold  pb-1">
-            Select Theme
+          <Typography variant="h3" padding={false}>
+            <SettingsSelectThemeSheetTitle />
           </Typography>
         </BottomSheetHeader>
-        <BottomSheetView className="gap-5 pt-6 bg-background">
-          {themes.map((theme) => (
-            <ThemeItem
-              key={theme.title}
-              item={theme}
-              onPress={() => onSelect(theme.value)}
-              selected={theme.value === selectedTheme}
-            />
-          ))}
-        </BottomSheetView>
+        <ThemePickerBody
+          themes={themes}
+          selected={themePreference}
+          onSelect={onSelect}
+        />
       </BottomSheetContent>
     </BottomSheet>
   );

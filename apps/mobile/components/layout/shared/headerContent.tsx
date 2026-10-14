@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
-import { cn } from "@/lib/cn";
 import { useRouter } from "expo-router";
 import React from "react";
 import { View } from "react-native";
@@ -9,40 +8,120 @@ import {
   MoreOptionsMenu,
   MoreOptionsMenuProps,
 } from "../header/moreOptions/moreOptionsMenu";
+import { LogoWithText } from "@/components/ui/logo";
+import { IconName } from "@/components/ui/icons/icon-registry";
 
 type HeaderContentProps = {
-  title: string;
+  title?: string;
+  subtitle?: {
+    text: string;
+    icon?: IconName;
+  };
+  /** Replaces the default subtitle row when provided. */
+  subtitleContent?: React.ReactNode;
   hideBackButton?: boolean;
-  buttons?: React.ReactNode;
-  moreOptionsMenuLinks?: MoreOptionsMenuProps["links"];
+  showLogo?: boolean;
+  /** Actions rendered on the left, after the back button when it is shown. */
+  leftButtons?: React.ReactNode[];
+  /** Header action buttons. Logic stays with the caller; this only renders them. */
+  buttons?: React.ReactNode[];
+  moreOptionsMenu?: {
+    links: MoreOptionsMenuProps["links"];
+    state: { open: boolean; setOpen: (open: boolean) => void };
+    trigger?: MoreOptionsMenuProps["trigger"];
+    currentWorkspace?: boolean;
+  };
 };
 
 export const HeaderContent = ({
   title,
   hideBackButton = false,
+  leftButtons,
   buttons,
-  moreOptionsMenuLinks,
+  moreOptionsMenu,
+  showLogo = false,
+  subtitle,
+  subtitleContent,
 }: HeaderContentProps) => {
+  const { links, state, trigger, currentWorkspace } = moreOptionsMenu ?? {};
   const { back } = useRouter();
 
   return (
-    <View className="w-full h-full flex-row items-end justify-between">
-      <View className="w-fit flex-row  items-center">
+    <View className="w-full flex-row items-center justify-between">
+      <View
+        className="min-w-0 flex-1 flex-row items-center"
+        collapsable={false}
+      >
+        {showLogo && <LogoWithText />}
         {!hideBackButton && (
-          <Button variant="ghost" onPress={() => back()}>
-            <Icon color="background" name="arrow-left" />
+          <Button variant="ghost" size="icon" onPress={() => back()}>
+            <Icon color="popover-foreground" name="arrow-left" />
           </Button>
         )}
-        <Typography
-          variant="h1"
-          className={cn(hideBackButton && "pl-4", "text-popover-foreground")}
+        {leftButtons && leftButtons.length > 0 && (
+          <View className="flex-row items-center" collapsable={false}>
+            {leftButtons.map((button, index) => (
+              <React.Fragment key={index}>{button}</React.Fragment>
+            ))}
+          </View>
+        )}
+        <View
+          className={
+            !title && subtitleContent
+              ? "min-w-0 flex-1 justify-center"
+              : "min-w-0 flex-1"
+          }
         >
-          {title ?? "Page"}
-        </Typography>
+          {title && (
+            <Typography
+              variant="h3"
+              numberOfLines={1}
+              className="shrink text-popover-foreground font-light"
+            >
+              {title}
+            </Typography>
+          )}
+          {subtitleContent ? (
+            <View className="self-start">{subtitleContent}</View>
+          ) : (
+            <View className="flex-row items-center gap-1 mr-1">
+              {subtitle?.icon && (
+                <Icon
+                  size={12}
+                  color="popover-foreground"
+                  name={subtitle.icon}
+                />
+              )}
+              {subtitle && (
+                <Typography
+                  variant="h4"
+                  numberOfLines={1}
+                  className="shrink text-sm text-popover-foreground leading-tight"
+                >
+                  {subtitle.text}
+                </Typography>
+              )}
+            </View>
+          )}
+        </View>
       </View>
-      <View className="flex-row justify-end">
-        {buttons}
-        <MoreOptionsMenu links={moreOptionsMenuLinks} />
+      <View
+        className="shrink-0 flex-row items-center gap-1"
+        collapsable={false}
+      >
+        <View className="flex-row items-center" collapsable={false}>
+          {buttons?.map((button, index) => (
+            <React.Fragment key={index}>{button}</React.Fragment>
+          ))}
+        </View>
+        {links && state && (
+          <MoreOptionsMenu
+            links={links}
+            state={state}
+            trigger={trigger}
+            currentWorkspace={currentWorkspace}
+          />
+        )}
       </View>
     </View>
   );

@@ -1,17 +1,4 @@
-import * as React from "react";
-import { NoteCreationFeature } from "@/features/noteCreation/views";
-import { PageContainer } from "@/components/layout/page/pageContainer";
-
+/** Home route redirects to notes; kept as a stub page. */
 export const HomeScreen = () => {
-  return (
-    <PageContainer
-      headerVariant="stack"
-      title="Home"
-      moreOptionsMenuLinks={[
-        { label: "Settings", icon: "settings", href: "/settings" },
-      ]}
-    >
-      <NoteCreationFeature />
-    </PageContainer>
-  );
+  return null;
 };

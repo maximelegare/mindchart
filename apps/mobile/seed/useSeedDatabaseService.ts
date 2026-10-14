@@ -1,29 +1,28 @@
-import { Note, Thought, Topic } from "@repo/zod-schemas";
+import { Folder, Note, Thought } from "@repo/zod-schemas";
 import { seedFormatNote } from "./utils/seedFormatNote";
 import { useGenerateLocalEmbeddingsService } from "../features/embeddings/services/useGenerateLocalEmbeddingService";
-import { getOPDatabase, seedDatabaseQuery } from "@repo/sqlite";
+import {
+  getOPDatabase,
+  seedDatabaseQuery,
+  clearSeedDataQuery,
+} from "@repo/sqlite";
 import { ServiceResponse } from "@/api/utils/responseObject";
-import seedNotes from "./data/mock.json" with { type: "json" };
-import seedTopics from "./data/mock_topics.json" with { type: "json" };
-import { useLlamaEmbeddings } from "@/features/llama/hooks/useLlamaEmbeddings";
+import { seedFolders, seedNotes } from "./parsedSeedData";
 
 const useSeedDatabaseService = () => {
-  const db = getOPDatabase();
   const { generateEmbeddings } = useGenerateLocalEmbeddingsService();
-  const { embed } = useLlamaEmbeddings();
 
   const seedDatabaseService = async (numberOfNotes: number) => {
-    // const fakeData = generateGraphNotes(numberOfNotes);
     if (numberOfNotes > seedNotes.length) {
-      return ServiceResponse.failure(
-        `Enter a number less than or equal to ${seedNotes.length}`,
-        null
+      throw new Error(
+        `Enter a number less than or equal to ${seedNotes.length}`
       );
     }
 
+    const db = getOPDatabase();
     const formatedNotes = seedNotes
-      .map((note) => seedFormatNote(note))
-      .splice(0, numberOfNotes);
+      .slice(0, numberOfNotes)
+      .map((note) => seedFormatNote(note));
     const formatedStructuredData = formatedNotes.reduce(
       (acc, { note, thoughts }) => {
         acc.notes.push(note);
@@ -41,37 +40,43 @@ const useSeedDatabaseService = () => {
       }
       const embeddings = embeddingsByNote.flat();
 
-      const topics: Topic[] = [];
-
-      for (const topic of seedTopics) {
-        const vector = await embed(topic.name, "clustering");
-
-        const floatArray =
-          vector instanceof Float32Array
-            ? vector.slice()
-            : new Float32Array(vector);
-        topics.push({
-          id: topic.id,
-          name: topic.name,
-          embedding: floatArray.buffer as unknown as Topic["embedding"],
-          createdAt: new Date().toISOString(),
-        });
-      }
+      const folders: Folder[] = seedFolders.map((folder) => ({
+        id: folder.id,
+        path: folder.path,
+        label: folder.label,
+        createdAt: new Date().toISOString(),
+      }));
 
       await seedDatabaseQuery(db, {
         notes: formatedStructuredData.notes,
         thoughts: formatedStructuredData.thoughts,
         embeddings,
-        topics,
+        folders,
       });
 
       return ServiceResponse.success("Database seeded successfully", null);
     } catch (error) {
       console.error(error);
-      return ServiceResponse.failure("Failed to seed database", error);
+      throw error instanceof Error
+        ? error
+        : new Error("Failed to seed database");
     }
   };
-  return { seedDatabaseService };
+
+  const clearSeedDataService = async () => {
+    const db = getOPDatabase();
+    try {
+      await clearSeedDataQuery(db);
+      return ServiceResponse.success("Seed data cleared", null);
+    } catch (error) {
+      console.error(error);
+      throw error instanceof Error
+        ? error
+        : new Error("Failed to clear seed data");
+    }
+  };
+
+  return { seedDatabaseService, clearSeedDataService };
 };
 
 export { useSeedDatabaseService };

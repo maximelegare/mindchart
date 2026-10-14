@@ -2,13 +2,15 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./*"],
       "@/assets/*": ["./assets/*"],
       "@repo/sqlite": ["../../packages/sqlite/index.ts"],
       "@repo/sqlite/*": ["../../packages/sqlite/*"],
       "@repo/zod-schemas": ["../../packages/zod-schemas/client.ts"],
+      "@repo/zod-schemas/client": ["../../packages/zod-schemas/client.ts"],
+      "@repo/zod-schemas/server": ["../../packages/zod-schemas/server.ts"],
+      "@repo/zod-schemas/schemas": ["../../packages/zod-schemas/schemas.ts"],
       "@repo/zod-schemas/*": ["../../packages/zod-schemas/*"],
       "@repo/constants": ["../../packages/constants/index.ts"],
       "@repo/constants/*": ["../../packages/constants/*"],
@@ -26,6 +28,7 @@
     ".expo/types/**/*.ts",
     "expo-env.d.ts",
     "nativewind-env.d.ts",
+    "fbtee-env.d.ts",
     "../../packages/sqlite/src/types/**/*.d.ts"
   ]
 }

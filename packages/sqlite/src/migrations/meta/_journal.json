@@ -15,6 +15,160 @@
       "when": 1774457428105,
       "tag": "0001_concerned_leader",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1777077356988,
+      "tag": "0002_chubby_guardian",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1779222733870,
+      "tag": "0003_puzzling_hitman",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1779298419592,
+      "tag": "0004_mature_sinister_six",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1781104483550,
+      "tag": "0005_glorious_sister_grimm",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1784928566682,
+      "tag": "0006_fresh_red_ghost",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1784935875618,
+      "tag": "0007_same_captain_cross",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1785855776081,
+      "tag": "0008_previous_lester",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1786139025623,
+      "tag": "0009_worthless_la_nuit",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1786145559667,
+      "tag": "0010_robust_gabe_jones",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1786554300000,
+      "tag": "0011_remove_topic",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1787591079424,
+      "tag": "0012_add_category_color",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1787952167497,
+      "tag": "0013_add_category_translations",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1787962561254,
+      "tag": "0014_tense_fat_cobra",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1788360000000,
+      "tag": "0015_thought_checklist",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1788883200000,
+      "tag": "0016_six_categories",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1789160000000,
+      "tag": "0017_note_show_titles",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1789170000000,
+      "tag": "0018_category_theme",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1789300000000,
+      "tag": "0019_thought_typed_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1789400000000,
+      "tag": "0020_thought_position",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1789500000000,
+      "tag": "0021_text_content_style",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1789600000000,
+      "tag": "0022_thought_nlp_source",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1789700000000,
+      "tag": "0023_thought_nlp_structure_lock",
+      "breakpoints": true
     }
   ]
 }

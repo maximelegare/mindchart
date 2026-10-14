@@ -9,15 +9,21 @@
         "buildType": "apk",
         "credentialsSource": "local"
       },
-      "releaseChannel": "production",
-      "distribution": "internal"
+      "channel": "production",
+      "distribution": "internal",
+      "env": {
+        "NODE_ENV": "production",
+        "APP_VARIANT": "qa"
+      }
     },
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "channel": "development"
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "channel": "preview"
     }
   },
   "submit": {

@@ -12,19 +12,19 @@ const buttonVariants = cva(
         default:
           "bg-primary/80 border border-primary/80 web:hover:opacity-90 active:opacity-90",
         destructive:
-          "bg-destructive/50 border border-destructive-foreground/30 web:hover:opacity-90 active:opacity-90",
+          "bg-destructive border border-destructive-foreground/30 web:hover:opacity-90 active:opacity-90",
         outline:
-          "border border-2 border-input bg-background web:hover:bg-accent web:hover:text-accent-foreground active:bg-accent",
+          "border bg-input/20 border-[1px] border-input web:hover:bg-muted active:bg-muted",
         secondary: "bg-secondary web:hover:opacity-80 active:opacity-80",
-        ghost:
-          "web:hover:bg-accent web:hover:text-accent-foreground active:bg-accent",
+        ghost: "web:hover:opacity-80 active:opacity-70",
         link: "web:underline-offset-4 web:hover:underline web:focus:underline ",
       },
       size: {
+        xs: "p1",
         default: "h-10 px-4 py-2 native:h-12 native:px-5 native:py-3",
         sm: "h-9 rounded-md px-3",
         lg: "h-11 rounded-md px-8 native:h-14",
-        icon: "h-14 w-14",
+        icon: "h-10 w-10",
       },
       cornerRadius: {
         sm: "rounded-sm",
@@ -36,7 +36,7 @@ const buttonVariants = cva(
     defaultVariants: {
       variant: "default",
       size: "default",
-      cornerRadius: "md",
+      cornerRadius: "full",
     },
   }
 );
@@ -48,10 +48,10 @@ const buttonTextVariants = cva(
       variant: {
         default: "text-primary-foreground",
         destructive: "text-destructive-foreground",
-        outline: "group-active:text-accent-foreground",
+        outline: "text-foreground",
         secondary:
           "text-secondary-foreground group-active:text-secondary-foreground",
-        ghost: "group-active:text-accent-foreground",
+        ghost: "text-foreground group-active:text-foreground",
         link: "text-primary group-active:underline",
       },
       size: {
@@ -59,6 +59,7 @@ const buttonTextVariants = cva(
         sm: "",
         lg: "native:text-lg",
         icon: "",
+        xs: "",
       },
       cornerRadius: {
         sm: "",
@@ -91,8 +92,9 @@ const Button = React.forwardRef<
     >
       <TouchableOpacity
         className={cn(
+          buttonVariants({ variant, size, cornerRadius, className }),
           props.disabled && "opacity-50 web:pointer-events-none",
-          buttonVariants({ variant, size, cornerRadius, className })
+          props.disabled && variant === "outline" && "bg-muted/50"
         )}
         ref={ref}
         role="button"

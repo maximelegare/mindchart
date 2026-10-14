@@ -4,10 +4,12 @@
 // See LICENSE.md for full license and terms.
 
 import "./global.css";
+import "@/lib/hideScrollIndicators";
 
 import * as React from "react";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
+import { hsl } from "@/utils/hsl";
 
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -20,17 +22,47 @@ import { PaperProvider } from "react-native-paper";
 
 import { PortalHost } from "@/components/primitives/portal";
 import { ModalProvider } from "@/components/ui/modal/modal";
+import { ToastHost } from "@/components/ui/toast";
+import { FolderFormSheetProvider } from "@/features/contentList/features/folderContents/components/folderFormSheet";
+import { WorkspaceActionsSheetProvider } from "@/features/workspaces/components/manageWorkspaces/workspaceActionsSheet";
+import { WorkspaceEditSheetProvider } from "@/features/workspaces/components/manageWorkspaces/workspaceEditSheet";
 
 import { WhisperProvider } from "@/features/whisper/context/whispterContext";
 import { LlamaProvider } from "@/features/llama/context/llamaContext";
 
 import { DARK_THEME, LIGHT_THEME } from "@repo/theme/global";
 import { useColorScheme } from "@/lib/useColorScheme";
-import { getItem, setItem } from "@/lib/storage";
+import { themeVars } from "@/lib/themeVars";
+import {
+  getThemePreference,
+  resolveThemePreference,
+  setThemePreference,
+} from "@/lib/themePreference";
 import { setAndroidNavigationBar } from "@/lib/android-navigation-bar";
 import { useFrameworkReady } from "@/hooks/useFrameworkReady";
 import { cn } from "@/lib/cn";
-import { validateIfDBExists } from "@repo/sqlite";
+import {
+  runMigrations,
+  setActiveWorkspace,
+  setWorkspaceEncryptionKey,
+  validateIfDBExists,
+} from "@repo/sqlite";
+import {
+  useWorkspacesStore,
+  waitForWorkspacesHydration,
+} from "@/features/workspaces/context/workspacesContext";
+import {
+  getKeyForWorkspace,
+  hasKeyForWorkspace,
+} from "@/features/workspaces/services/workspaceKeyService";
+import { migrateLegacyDatabase } from "@/features/workspaces/utils/migrateLegacyDatabase";
+import { recoverOrphanedWorkspaces } from "@/features/workspaces/utils/recoverOrphanedWorkspaces";
+import type { Workspace } from "@/features/workspaces/context/workspacesContext";
+import { KeyboardProvider } from "react-native-keyboard-controller";
+import { AppLockProvider } from "@/features/lockScreen/context/appLockProvider";
+import { AppLockOverlay } from "@/features/lockScreen/components/appLockOverlay";
+import { LocaleContext } from "@/features/translations/context/translations";
+import { LockScreenSettingsUiProvider } from "@/features/lockScreen/context/lockScreenSettingsUiContext";
 
 import { Buffer } from "buffer";
 import { AutoConnectService } from "@/features/settings/features/ai/autoConnect/services/autoConnectService";
@@ -43,8 +75,50 @@ SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient();
 
+async function resolveWorkspaceWithKey(
+  workspaces: Workspace[],
+  activeWorkspaceId: string | null
+): Promise<Workspace | null> {
+  const preferred =
+    workspaces.find((w) => w.id === activeWorkspaceId) ?? workspaces[0];
+  if (preferred && (await hasKeyForWorkspace(preferred.id))) {
+    return preferred;
+  }
+  for (const workspace of workspaces) {
+    if (await hasKeyForWorkspace(workspace.id)) {
+      return workspace;
+    }
+  }
+  return null;
+}
+
+/** Open the active workspace DB (key + migrations) and return whether app_data exists. */
+async function openActiveWorkspaceAndValidate(): Promise<boolean> {
+  const { workspaces, activeWorkspaceId } = useWorkspacesStore.getState();
+  const active = await resolveWorkspaceWithKey(workspaces, activeWorkspaceId);
+
+  if (!active) {
+    return false;
+  }
+
+  if (!activeWorkspaceId || activeWorkspaceId !== active.id) {
+    useWorkspacesStore.getState().setActiveWorkspaceId(active.id);
+  }
+
+  const encryptionKey = await getKeyForWorkspace(active.id);
+  if (!encryptionKey) {
+    return false;
+  }
+
+  await setActiveWorkspace(active.dbFileName);
+  setWorkspaceEncryptionKey(encryptionKey);
+  await runMigrations();
+
+  return validateIfDBExists();
+}
+
 export default function RootLayout() {
-  const { colorScheme, setColorScheme } = useColorScheme();
+  const { colorScheme } = useColorScheme();
 
   const router = useRouter();
   const segments = useSegments();
@@ -64,24 +138,31 @@ export default function RootLayout() {
    */
   useEffect(() => {
     async function initializeApp() {
-      // Theme Logic
-      const storedTheme = getItem("theme");
-      if (storedTheme) {
-        const normalized = storedTheme === "dark" ? "dark" : "light";
-        if (normalized !== colorScheme) setColorScheme(normalized);
-        setAndroidNavigationBar(normalized);
-      } else {
-        setItem("theme", colorScheme);
-        setAndroidNavigationBar(colorScheme);
-      }
+      // Re-apply stored preference so NativeWind / Appearance match MMKV.
+      setThemePreference(getThemePreference());
+      setAndroidNavigationBar(resolveThemePreference());
 
-      // DB Logic
+      // Workspace + DB Logic — persist hydrates asynchronously; reading
+      // workspaces before that looks like "no databases" and can overwrite
+      // the real list when the user is sent to create a new one.
       try {
-        const exists = await validateIfDBExists();
+        await waitForWorkspacesHydration();
+        await migrateLegacyDatabase();
+        await recoverOrphanedWorkspaces();
+        const exists = await openActiveWorkspaceAndValidate();
         setDbExists(exists);
       } catch (e) {
         console.warn(e);
-        setDbExists(false);
+        const { workspaces } = useWorkspacesStore.getState();
+        if (workspaces.length === 0) {
+          setDbExists(false);
+        } else {
+          try {
+            setDbExists(await validateIfDBExists());
+          } catch {
+            setDbExists(false);
+          }
+        }
       } finally {
         setIsDbChecked(true);
       }
@@ -98,9 +179,9 @@ export default function RootLayout() {
 
     const isNavigatingToTabs = segments[0] === "(tabs)";
 
-    // If we're navigating to (tabs) and db was previously false, re-check
+    // If we're navigating to (tabs) and db was previously false, re-open workspace + check
     if (isNavigatingToTabs && dbExists === false) {
-      validateIfDBExists()
+      openActiveWorkspaceAndValidate()
         .then((exists) => {
           if (exists) {
             setDbExists(true);
@@ -132,13 +213,10 @@ export default function RootLayout() {
   }, [isDbChecked, loadedFonts, dbExists, segments, router]);
 
   /**
-   * 4. Sync Theme Changes
+   * 4. Android nav bar follows the resolved scheme (preference is owned elsewhere).
    */
   useEffect(() => {
-    if (colorScheme) {
-      setItem("theme", colorScheme);
-      setAndroidNavigationBar(colorScheme);
-    }
+    setAndroidNavigationBar(colorScheme);
   }, [colorScheme]);
 
   // Handle Font Errors
@@ -158,33 +236,73 @@ export default function RootLayout() {
             : (LIGHT_THEME as Theme)
         }
       >
-        <GestureHandlerRootView style={{ flex: 1 }}>
-          <BottomSheetModalProvider>
-            <PaperProvider>
-              <ModalProvider>
-                <View
-                  className={cn("flex-1", colorScheme === "dark" ? "dark" : "")}
-                >
-                  <StatusBar
-                    style={colorScheme === "dark" ? "light" : "dark"}
-                  />
+        <KeyboardProvider>
+          <GestureHandlerRootView
+            style={{
+              flex: 1,
+              backgroundColor: hsl("background", colorScheme),
+            }}
+          >
+            <View
+              style={[
+                {
+                  flex: 1,
+                  backgroundColor: hsl("background", colorScheme),
+                },
+                themeVars(colorScheme === "dark" ? "dark" : "light"),
+              ]}
+              className={cn("flex-1", colorScheme === "dark" ? "dark" : "")}
+            >
+              <AppLockProvider>
+                <LocaleContext>
+                  <LockScreenSettingsUiProvider>
+                    <BottomSheetModalProvider>
+                      <PaperProvider>
+                        <ModalProvider>
+                          <FolderFormSheetProvider>
+                            <WorkspaceEditSheetProvider>
+                              <WorkspaceActionsSheetProvider>
+                                <LlamaProvider>
+                                  <StatusBar
+                                    style={
+                                      colorScheme === "dark" ? "light" : "dark"
+                                    }
+                                  />
 
-                  <LlamaProvider>
-                    <WhisperProvider>
-                      <AutoConnectService>
-                        <Stack screenOptions={{ headerShown: false }}>
-                          <Stack.Screen name="(tabs)" />
-                          <Stack.Screen name="(stack)" />
-                        </Stack>
-                      </AutoConnectService>
-                    </WhisperProvider>
-                  </LlamaProvider>
-                </View>
-              </ModalProvider>
-              <PortalHost />
-            </PaperProvider>
-          </BottomSheetModalProvider>
-        </GestureHandlerRootView>
+                                  <WhisperProvider>
+                                    <AutoConnectService>
+                                      <Stack
+                                        screenOptions={{
+                                          headerShown: false,
+                                          contentStyle: {
+                                            backgroundColor: hsl(
+                                              "background",
+                                              colorScheme
+                                            ),
+                                          },
+                                        }}
+                                      >
+                                        <Stack.Screen name="(tabs)" />
+                                        <Stack.Screen name="(stack)" />
+                                      </Stack>
+                                    </AutoConnectService>
+                                  </WhisperProvider>
+                                </LlamaProvider>
+                              </WorkspaceActionsSheetProvider>
+                            </WorkspaceEditSheetProvider>
+                          </FolderFormSheetProvider>
+                        </ModalProvider>
+                        <PortalHost />
+                      </PaperProvider>
+                    </BottomSheetModalProvider>
+                    <AppLockOverlay />
+                  </LockScreenSettingsUiProvider>
+                </LocaleContext>
+              </AppLockProvider>
+              <ToastHost />
+            </View>
+          </GestureHandlerRootView>
+        </KeyboardProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );

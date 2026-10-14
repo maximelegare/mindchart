@@ -11,14 +11,17 @@ interface IconProps {
   size?: number;
   opacity?: number;
   color?: Theme | "text";
+  hslColor?: string;
   style?: StyleProp<ViewStyle>;
 }
+
 export const Icon = ({
   name,
   size = 24,
   opacity = 100,
   color = "primary",
   style,
+  hslColor,
 }: IconProps) => {
   const icon = ICON_METADATA[name];
   const { colorScheme } = useColorScheme();
@@ -27,7 +30,9 @@ export const Icon = ({
     console.warn(`Icon "${name}" not found in registry.`);
     return null;
   }
-  const resolvedColor = hsl(color, colorScheme);
+
+  const scheme = colorScheme === "dark" ? "dark" : "light";
+  const resolvedColor = hslColor ?? hsl(color, "theme", scheme);
 
   const xml = `
   <svg viewBox="${icon.viewBox}">
@@ -45,9 +50,11 @@ export const Icon = ({
 
   return (
     <SvgXml
+      key={`${name}-${resolvedColor}`}
       xml={xml}
       width={size}
       height={size}
+      color={resolvedColor}
       style={style}
       opacity={opacity / 100}
     />

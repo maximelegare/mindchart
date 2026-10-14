@@ -8,12 +8,12 @@ import {
   BottomSheetModal,
   BottomSheetFlatList as GBottomSheetFlatList,
   BottomSheetFooter as GBottomSheetFooter,
+  BottomSheetScrollView as GBottomSheetScrollView,
   BottomSheetTextInput as GBottomSheetTextInput,
   BottomSheetView as GBottomSheetView,
   useBottomSheetModal,
 } from "@gorhom/bottom-sheet";
 import type { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
-import { useTheme } from "@react-navigation/native";
 import * as Slot from "../slot";
 import * as React from "react";
 import {
@@ -53,7 +53,7 @@ const BottomSheet = React.forwardRef<BottomSheetRef, BottomSheetProps>(
 
 function useBottomSheetContext() {
   const context = React.useContext(BottomSheetContext);
-  if (!context) {
+  if (!context?.sheetRef) {
     throw new Error(
       "BottomSheet compound components cannot be rendered outside the BottomSheet component"
     );
@@ -74,6 +74,8 @@ type BottomSheetContentProps = Omit<
   >;
 };
 
+const SHEET_TOP_RADIUS = 28;
+
 const CustomHandle = (props: any) => {
   const { colorScheme } = useColorScheme();
   return (
@@ -82,13 +84,13 @@ const CustomHandle = (props: any) => {
       style={{
         padding: 16,
         backgroundColor: hsl("background", colorScheme),
-        borderTopRightRadius: 10,
-        borderTopLeftRadius: 10,
+        borderTopRightRadius: SHEET_TOP_RADIUS,
+        borderTopLeftRadius: SHEET_TOP_RADIUS,
       }}
       indicatorStyle={{
         width: 50,
         height: 5,
-        backgroundColor: hsl("foreground", colorScheme),
+        backgroundColor: hsl("muted-foreground", colorScheme),
       }}
     ></BottomSheetHandle>
   );
@@ -110,16 +112,36 @@ const BottomSheetContent = React.forwardRef<
     ref
   ) => {
     const insets = useSafeAreaInsets();
-    const { isDarkColorScheme } = useColorScheme();
-    const { colors } = useTheme();
+    const { colorScheme, isDarkColorScheme } = useColorScheme();
     const { sheetRef } = useBottomSheetContext();
 
-    React.useImperativeHandle(ref, () => {
-      if (!sheetRef.current) {
-        return {} as BottomSheetModalMethods;
-      }
-      return sheetRef.current;
-    }, [sheetRef.current]);
+    React.useImperativeHandle(
+      ref,
+      () =>
+        ({
+          present: (...args: Parameters<BottomSheetModalMethods["present"]>) =>
+            sheetRef.current?.present(...args),
+          dismiss: (...args: Parameters<BottomSheetModalMethods["dismiss"]>) =>
+            sheetRef.current?.dismiss(...args),
+          snapToIndex: (
+            ...args: Parameters<BottomSheetModalMethods["snapToIndex"]>
+          ) => sheetRef.current?.snapToIndex(...args),
+          snapToPosition: (
+            ...args: Parameters<BottomSheetModalMethods["snapToPosition"]>
+          ) => sheetRef.current?.snapToPosition(...args),
+          expand: (...args: Parameters<BottomSheetModalMethods["expand"]>) =>
+            sheetRef.current?.expand(...args),
+          collapse: (
+            ...args: Parameters<BottomSheetModalMethods["collapse"]>
+          ) => sheetRef.current?.collapse(...args),
+          close: (...args: Parameters<BottomSheetModalMethods["close"]>) =>
+            sheetRef.current?.close(...args),
+          forceClose: (
+            ...args: Parameters<BottomSheetModalMethods["forceClose"]>
+          ) => sheetRef.current?.forceClose(...args),
+        }) as BottomSheetModalMethods,
+      [sheetRef]
+    );
 
     const renderBackdrop = React.useCallback(
       (props: BottomSheetBackdropProps) => {
@@ -150,7 +172,7 @@ const BottomSheetContent = React.forwardRef<
           />
         );
       },
-      [backdropProps, colors]
+      [backdropProps, isDarkColorScheme]
     );
 
     return (
@@ -161,9 +183,16 @@ const BottomSheetContent = React.forwardRef<
         backdropComponent={renderBackdrop}
         handleComponent={CustomHandle}
         enableDynamicSizing={enableDynamicSizing}
-        backgroundStyle={[{ backgroundColor: colors.card }, backgroundStyle]}
+        backgroundStyle={[
+          {
+            backgroundColor: hsl("background", colorScheme),
+            borderTopLeftRadius: SHEET_TOP_RADIUS,
+            borderTopRightRadius: SHEET_TOP_RADIUS,
+          },
+          backgroundStyle,
+        ]}
         handleIndicatorStyle={{
-          backgroundColor: colors.text,
+          backgroundColor: hsl("muted-foreground", colorScheme),
         }}
         topInset={insets.top}
         android_keyboardInputMode={android_keyboardInputMode}
@@ -206,7 +235,7 @@ const BottomSheetCloseTrigger = React.forwardRef<
   return <Trigger ref={ref} onPress={handleOnPress} {...props} />;
 });
 
-const BOTTOM_SHEET_HEADER_HEIGHT = 60; // BottomSheetHeader height
+const BOTTOM_SHEET_HEADER_HEIGHT = 40; // BottomSheetHeader height
 
 type BottomSheetViewProps = Omit<
   React.ComponentPropsWithoutRef<typeof GBottomSheetView>,
@@ -253,7 +282,7 @@ const BottomSheetTextInput = React.forwardRef<
     <GBottomSheetTextInput
       ref={ref}
       className={cn(
-        "rounded-md border border-input bg-background px-3 text-xl h-14 leading-[1.25] text-foreground items-center disabled:opacity-50",
+        "rounded-2xl border border-input bg-background px-3 text-xl h-14 leading-[1.25] text-foreground items-center disabled:opacity-50",
         className
       )}
       placeholderClassName={cn("text-muted-foreground", placeholderClassName)}
@@ -278,36 +307,68 @@ const BottomSheetFlatList = React.forwardRef<
       className={cn("py-4", className)}
       keyboardShouldPersistTaps="handled"
       {...props}
+      showsVerticalScrollIndicator={false}
+      showsHorizontalScrollIndicator={false}
     />
+  );
+});
+
+type BottomSheetScrollViewRef = React.ElementRef<typeof GBottomSheetScrollView>;
+type BottomSheetScrollViewProps = React.ComponentPropsWithoutRef<
+  typeof GBottomSheetScrollView
+>;
+const BottomSheetScrollView = React.forwardRef<
+  BottomSheetScrollViewRef,
+  BottomSheetScrollViewProps
+>(({ className, children, ...props }, ref) => {
+  const insets = useSafeAreaInsets();
+  return (
+    <GBottomSheetScrollView
+      ref={ref}
+      contentContainerStyle={[{ paddingBottom: insets.bottom }]}
+      className={cn("py-4", className)}
+      keyboardShouldPersistTaps="handled"
+      {...props}
+      showsVerticalScrollIndicator={false}
+      showsHorizontalScrollIndicator={false}
+    >
+      {children}
+    </GBottomSheetScrollView>
   );
 });
 
 type BottomSheetHeaderRef = React.ElementRef<typeof View>;
 type BottomSheetHeaderProps = React.ComponentPropsWithoutRef<typeof View>;
+
 const BottomSheetHeader = React.forwardRef<
   BottomSheetHeaderRef,
-  BottomSheetHeaderProps
->(({ className, children, ...props }, ref) => {
+  BottomSheetHeaderProps & { onDismiss?: () => void; closeButton?: boolean }
+>(({ className, children, onDismiss, closeButton = true, ...props }, ref) => {
   const { dismiss } = useBottomSheetModal();
   function close() {
+    onDismiss?.();
     if (Keyboard.isVisible()) {
       Keyboard.dismiss();
     }
-    dismiss();
+    setTimeout(() => {
+      dismiss();
+    }, 150);
   }
   return (
     <View
       ref={ref}
       className={cn(
-        "border-b border-border flex-row items-center justify-between pl-4",
+        "border-b border-border flex-row items-center justify-between px-4",
         className
       )}
       {...props}
     >
       {children}
-      <Button onPress={close} variant="ghost" className="pr-4">
-        <X className="text-muted-foreground" size={24} />
-      </Button>
+      {closeButton && (
+        <Button onPress={close} variant="ghost" size="icon">
+          <X className="text-muted-foreground" size={24} />
+        </Button>
+      )}
     </View>
   );
 });
@@ -363,10 +424,12 @@ export {
   BottomSheetCloseTrigger,
   BottomSheetContent,
   BottomSheetFlatList,
+  BottomSheetScrollView,
   BottomSheetFooter,
   BottomSheetHeader,
   BottomSheetOpenTrigger,
   BottomSheetTextInput,
   BottomSheetView,
   useBottomSheet,
+  useBottomSheetContext,
 };

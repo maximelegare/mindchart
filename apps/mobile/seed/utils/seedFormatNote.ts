@@ -4,42 +4,96 @@ import {
   LocalAIResThought,
   Note,
   Thought,
+  isTextLikeType,
 } from "@repo/zod-schemas";
+import { CATEGORIES_DEFINITIONS, type CategoryKey } from "@repo/sqlite";
 import { generateID } from "@/utils/genrateID";
+import { classifyCategory } from "@/features/categories/utils/classifyCategory";
+
+const CATEGORY_IDS = new Set<string>(
+  CATEGORIES_DEFINITIONS.map((category) => category.id)
+);
+
+const resolveSeedCategory = (
+  thought: LocalAIResThought,
+  text: string
+): CategoryKey => {
+  const fromSeed = thought.category?.trim().toLowerCase();
+  if (fromSeed && CATEGORY_IDS.has(fromSeed)) {
+    return fromSeed as CategoryKey;
+  }
+  return classifyCategory(text, "en-US");
+};
+
+const thoughtFromSeed = (t: LocalAIResThought, noteId: string): Thought => {
+  const recordId = generateID();
+  const thoughtId = t.thoughtId ?? recordId;
+  const thoughtTitle = (t.title ?? "").trim();
+  const thoughtText = (t.content?.text ?? t.summary ?? "").trim();
+  const semanticLabel =
+    (t.semanticLabel ?? "").trim() || thoughtTitle || thoughtText;
+  const type = t.type ?? "li";
+  const base = {
+    noteId,
+    id: recordId,
+    thoughtId,
+    contentId: generateID(),
+    title: thoughtTitle,
+    semanticLabel,
+    categoryId: resolveSeedCategory(
+      t,
+      `${thoughtTitle} ${thoughtText} ${semanticLabel}`
+    ),
+    titleSource: "generated" as const,
+    categorySource: "generated" as const,
+    nlpStructureLocked: false,
+    createdAt: new Date().toISOString(),
+  };
+
+  if (type === "checkbox") {
+    return {
+      ...base,
+      type: "checkbox",
+      content: { text: thoughtText, checked: t.content?.checked ?? false },
+    };
+  }
+
+  if (isTextLikeType(type)) {
+    return {
+      ...base,
+      type,
+      content: { text: thoughtText, style: "block" },
+    };
+  }
+
+  return {
+    ...base,
+    type: "li",
+    content: { text: thoughtText },
+  };
+};
 
 export const seedFormatNote = (
   data: SeedLocalAIResNoteSchemaModel
 ): { note: Note; thoughts: Thought[] } => {
-  console.log("data", data);
-  const { summary, thoughts, title, topicId } =
+  const { summary, thoughts, title, folderId } =
     SeedLocalAIResNoteSchema.parse(data);
 
   const noteId = generateID();
 
   const formatedNote = {
-    topicId,
+    folderId,
     id: noteId,
     title,
     summary,
+    rawText: "",
     createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    lastViewedAt: null,
+    showTitles: thoughts.some((thought) => Boolean(thought.title?.trim())),
   };
 
-  const formatedToughts = thoughts.map((t: LocalAIResThought) => {
-    const recordId = generateID();
-    const categoryId = t.category ?? "uncategorized";
-    const thoughtId = t.thoughtId ?? recordId;
+  const formatedToughts = thoughts.map((t) => thoughtFromSeed(t, noteId));
 
-    return {
-      ...t,
-      noteId,
-      id: recordId,
-      thoughtId,
-      categoryId: categoryId.toLowerCase(),
-      createdAt: new Date().toISOString(),
-    };
-  });
-
-  const ret = { note: formatedNote, thoughts: formatedToughts };
-
-  return ret;
+  return { note: formatedNote, thoughts: formatedToughts };
 };

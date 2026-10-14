@@ -1,9 +1,23 @@
-import { NoteTable } from "../../schema.root";
+import { eq } from "drizzle-orm";
+import { FolderTable, NoteTable } from "../../schema.root";
 import { type DB } from "../../utils/initialize/getOPDatabase";
 
 export const getAllNotesQuery = async (db: DB) => {
   try {
-    return await db.select().from(NoteTable);
+    return await db
+      .select({
+        id: NoteTable.id,
+        title: NoteTable.title,
+        summary: NoteTable.summary,
+        rawText: NoteTable.rawText,
+        folder_id: NoteTable.folderId,
+        folder_label: FolderTable.label,
+        createdAt: NoteTable.createdAt,
+        updatedAt: NoteTable.updatedAt,
+        lastViewedAt: NoteTable.lastViewedAt,
+      })
+      .from(NoteTable)
+      .leftJoin(FolderTable, eq(NoteTable.folderId, FolderTable.id));
   } catch (error) {
     console.error(error);
   }

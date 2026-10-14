@@ -4,7 +4,12 @@ import { THEME_CONFIG } from "../../packages/theme/global";
 
 export default {
   darkMode: "class",
-  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
+  content: [
+    "./app/**/*.{ts,tsx}",
+    "./components/**/*.{ts,tsx}",
+    "./features/**/*.{ts,tsx}",
+    "./pages/**/*.{ts,tsx}",
+  ],
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
@@ -26,6 +31,7 @@ export default {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
         },
+        "foreground-errors": "hsl(var(--foreground-errors))",
         muted: {
           DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))",
@@ -41,6 +47,10 @@ export default {
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
+        },
+        footer: {
+          DEFAULT: "hsl(var(--footer))",
+          foreground: "hsl(var(--footer-foreground))",
         },
       },
       borderWidth: {
@@ -71,7 +81,7 @@ export default {
 
       addBase({
         ":root": vars(THEME_CONFIG.light),
-        ".dark:root": vars(THEME_CONFIG.dark),
+        ".dark": vars(THEME_CONFIG.dark),
       });
     }),
   ],

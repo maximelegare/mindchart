@@ -9,6 +9,13 @@ import pkg from "./package.json";
 const version = pkg.version;
 
 const isDev = process.env.NODE_ENV !== "production";
+/** `qa` uses the sideload package id even for production APKs. */
+const appVariant = process.env.APP_VARIANT ?? (isDev ? "qa" : "production");
+const isQaPackage = appVariant === "qa";
+const androidPackage = isQaPackage
+  ? "com.mindchart.qa.app"
+  : "com.mindchart.app";
+const iosBundle = isQaPackage ? "com.mindchart.qa.app" : "com.mindchart.app";
 
 function versionCode(v: string) {
   const [major, minor, patch] = v.split(".").map(Number);
@@ -28,6 +35,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   runtimeVersion: {
     policy: "appVersion",
   },
+  updates: {
+    url: "https://u.expo.dev/c093ea99-2e9d-4ba7-b127-097a209f3928",
+  },
   splash: {
     image: "./assets/images/splash.png",
     resizeMode: "contain",
@@ -37,8 +47,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     newArchEnabled: true,
     supportsTablet: true,
-    bundleIdentifier: isDev ? "com.mindchart.dev.app" : "com.mindchart.app",
+    bundleIdentifier: iosBundle,
     buildNumber: version,
+    infoPlist: {
+      NSContactsUsageDescription:
+        "MindChart uses your contacts to help you tag people in notes.",
+    },
   },
   android: {
     newArchEnabled: true,
@@ -49,8 +63,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       backgroundColor: "#17302b",
     },
     versionCode: versionCode(version),
-    package: isDev ? "com.mindchart.dev.app" : "com.mindchart.app",
-    permissions: ["RECORD_AUDIO"],
+    package: androidPackage,
+    permissions: ["RECORD_AUDIO", "READ_CONTACTS"],
     softwareKeyboardLayoutMode: "resize",
   },
   web: {
@@ -62,6 +76,28 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-router",
     "expo-font",
     "expo-web-browser",
+    "expo-updates",
+    [
+      "expo-contacts",
+      {
+        contactsPermission:
+          "Allow MindChart to access your contacts to tag people in notes.",
+      },
+    ],
+    [
+      "expo-local-authentication",
+      {
+        faceIDPermission:
+          "Allow MindChart to use Face ID to enable and reveal your recovery passphrase.",
+      },
+    ],
+    [
+      "expo-secure-store",
+      {
+        faceIDPermission:
+          "Allow MindChart to use Face ID to enable and reveal your recovery passphrase.",
+      },
+    ],
     [
       "llama.rn",
       {

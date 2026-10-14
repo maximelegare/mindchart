@@ -1,60 +1,78 @@
-import { LoadingState } from "@/components/ui/modal/custom/loadingState/loadingState";
 import { useModal } from "@/components/ui/modal/modal";
+import { LoadingState } from "@/components/ui/modal/custom/loadingState/loadingState";
+import { settingsAiConnectingTitle } from "@/features/settings/features/ai/labels/settingsAiLabels";
 import { useAiAutoConnect } from "@/features/settings/features/ai/autoConnect/hooks/useAutoConnect";
-import { useRouter } from "expo-router";
-import { useEffect } from "react";
-
-import { useRef } from "react";
+import { useRouter, useSegments } from "expo-router";
+import { useEffect, useRef } from "react";
 
 export const AutoConnectService = ({
   children,
 }: {
   children: React.ReactNode;
 }) => {
-  const { isInitializing, setupRequired, isReady } = useAiAutoConnect();
+  const { setupRequired, isReady, isInitializing } = useAiAutoConnect();
   const { openModal, closeModal } = useModal();
   const router = useRouter();
+  const segments = useSegments();
+  const isMainAppLaunched = segments[0] === "(tabs)";
 
-  const hasMounted = useRef(false);
+  const hasShownSetupModal = useRef(false);
+  const connectingModalOpen = useRef(false);
 
   useEffect(() => {
-    if (!isReady) return; // 🚨 prevents flicker entirely
+    if (!isMainAppLaunched) return;
+
+    if (isInitializing) {
+      connectingModalOpen.current = true;
+      openModal({
+        dismissOnBackgroundPress: false,
+        customContent: () => (
+          <LoadingState title={settingsAiConnectingTitle()} size="large" />
+        ),
+      });
+      return;
+    }
+
+    if (connectingModalOpen.current) {
+      connectingModalOpen.current = false;
+      closeModal();
+    }
+  }, [isInitializing, isMainAppLaunched, openModal, closeModal]);
+
+  useEffect(() => {
+    if (!isMainAppLaunched) return;
+    if (!isReady || isInitializing) return;
 
     let timer: ReturnType<typeof setTimeout> | undefined;
 
-    if (isInitializing) {
-      timer = setTimeout(() => {
-        openModal({
-          dismissOnBackgroundPress: false,
-          customContent: () => (
-            <LoadingState title="Initializing AI Models" size="large" />
-          ),
-        });
-        hasMounted.current = true;
-      }, 300); // slight delay avoids micro flicker
-    } else if (setupRequired) {
-      // Prevent modal from appearing multiple times after the first render
-      if (!hasMounted.current) {
+    if (setupRequired) {
+      // Silent connect otherwise — only surface the embeddings setup modal
+      if (!hasShownSetupModal.current) {
         timer = setTimeout(() => {
           openModal({
             modalName: "AI_SETUP_REQUIRED",
-            confirmButton: { text: "Go to Settings" },
             onConfirm: () => {
-              router.push("/settings/ai");
+              router.push("/settings");
               closeModal();
             },
           });
-          hasMounted.current = true;
+          hasShownSetupModal.current = true;
         }, 300);
       }
-    } else {
-      closeModal();
     }
 
     return () => {
       if (timer) clearTimeout(timer);
     };
-  }, [isInitializing, setupRequired, isReady, openModal, closeModal]);
+  }, [
+    setupRequired,
+    isReady,
+    isInitializing,
+    isMainAppLaunched,
+    openModal,
+    closeModal,
+    router,
+  ]);
 
   return <>{children}</>;
 };

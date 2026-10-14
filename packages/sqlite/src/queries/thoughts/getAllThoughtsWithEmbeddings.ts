@@ -1,9 +1,13 @@
 import { eq, sql } from "drizzle-orm";
+import { assembleThought } from "@repo/zod-schemas";
 import {
+  CheckboxContentTable,
   EmbeddingTable,
+  FolderTable,
+  ListItemContentTable,
   NoteTable,
+  TextContentTable,
   ThoughtTable,
-  TopicTable,
 } from "../../schema.root";
 import { type DB } from "../../utils/initialize/getOPDatabase";
 
@@ -11,45 +15,83 @@ export const getAllThoughtsWithEmbeddingsQuery = async (db: DB) => {
   try {
     const rows = await db
       .select({
-        id: EmbeddingTable.id,
-        thoughtId: EmbeddingTable.thoughtId,
-        summary: ThoughtTable.summary,
+        embeddingId: EmbeddingTable.id,
+        thoughtId: ThoughtTable.id,
         title: ThoughtTable.title,
         categoryId: ThoughtTable.categoryId,
         noteId: ThoughtTable.noteId,
         semanticLabel: ThoughtTable.semanticLabel,
-        topicName: TopicTable.name,
-        topicId: TopicTable.id,
-        // Using raw SQL selection to ensure we get the clean binary blob
-        embedding: sql<Uint8Array>`${EmbeddingTable.embedding}`,
+        type: ThoughtTable.type,
+        contentId: ThoughtTable.contentId,
+        contentText: sql<string>`COALESCE(
+          ${TextContentTable.text},
+          ${ListItemContentTable.text},
+          ${CheckboxContentTable.text},
+          ''
+        )`,
+        contentStyle: TextContentTable.style,
+        checked: CheckboxContentTable.checked,
+        folderId: NoteTable.folderId,
+        folderLabel: FolderTable.label,
+        folderPath: FolderTable.path,
+        showTitles: NoteTable.showTitles,
+        embedding: sql<Uint8Array | null>`${EmbeddingTable.embedding}`,
         createdAt: ThoughtTable.createdAt,
       })
       .from(ThoughtTable)
-      .innerJoin(EmbeddingTable, eq(EmbeddingTable.thoughtId, ThoughtTable.id))
+      .leftJoin(
+        TextContentTable,
+        eq(TextContentTable.id, ThoughtTable.contentId)
+      )
+      .leftJoin(
+        ListItemContentTable,
+        eq(ListItemContentTable.id, ThoughtTable.contentId)
+      )
+      .leftJoin(
+        CheckboxContentTable,
+        eq(CheckboxContentTable.id, ThoughtTable.contentId)
+      )
+      .leftJoin(EmbeddingTable, eq(EmbeddingTable.thoughtId, ThoughtTable.id))
       .innerJoin(NoteTable, eq(ThoughtTable.noteId, NoteTable.id))
-      .innerJoin(TopicTable, eq(NoteTable.topicId, TopicTable.id));
+      .leftJoin(FolderTable, eq(NoteTable.folderId, FolderTable.id));
 
     return rows.map((row) => {
-      const raw = row.embedding;
+      const thought = assembleThought({
+        id: row.thoughtId,
+        thoughtId: row.thoughtId,
+        title: row.title,
+        categoryId: row.categoryId,
+        noteId: row.noteId,
+        semanticLabel: row.semanticLabel,
+        type: row.type,
+        contentId: row.contentId,
+        contentText: row.contentText,
+        contentStyle: row.contentStyle,
+        checked: row.checked,
+        folderId: row.folderId,
+        folderLabel: row.folderLabel,
+        folderPath: row.folderPath,
+        createdAt: row.createdAt,
+      });
 
-      // If it's truly null or undefined, return empty
+      const raw = row.embedding;
       if (!raw) {
-        return { ...row, embedding: new Float32Array() };
+        return {
+          ...thought,
+          showTitles: row.showTitles,
+          embedding: null,
+        };
       }
 
-      /**
-       * The Fix:
-       * 1. Force into a fresh Uint8Array to normalize the driver's output.
-       * 2. Slice the buffer to ensure 4-byte alignment for Float32.
-       */
-      const uint8 = new Uint8Array(raw as any);
+      const uint8 = new Uint8Array(raw);
       const buffer = uint8.buffer.slice(
         uint8.byteOffset,
         uint8.byteOffset + uint8.byteLength
       );
 
       return {
-        ...row,
+        ...thought,
+        showTitles: row.showTitles,
         embedding: new Float32Array(buffer),
       };
     });

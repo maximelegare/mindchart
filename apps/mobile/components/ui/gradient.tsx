@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import { ColorScheme } from "@repo/theme/global";
 import { hsl } from "@/utils/hsl";
 
-export type Variant = "primary" | "destructive" | "none";
+export type Variant = "primary" | "primaryBrand" | "destructive" | "none";
 export type GradientType = "linear" | "radial";
 
 type GradientProps = {
@@ -15,6 +15,7 @@ type GradientProps = {
   type?: GradientType;
   style?: StyleProp<ViewStyle>;
   theme: ColorScheme;
+  custom?: [string, string];
 };
 
 export function Gradient({
@@ -24,20 +25,34 @@ export function Gradient({
   type = "linear",
   style,
   theme,
+  custom,
 }: GradientProps) {
+  const isDark = theme === "dark";
+
   const gradientColors: Record<Exclude<Variant, "none">, [string, string]> = {
-    primary: [
-      hsl("primary", "theme", theme, 10),
-      hsl("foreground", "theme", theme, -70),
-    ],
+    // Header / chrome: deep green wash
+    primary: isDark
+      ? [
+          // Footer (tab bar) → darker green
+          hsl("footer", "theme", "dark"),
+          "hsl(150, 45%, 11%)",
+        ]
+      : [
+          hsl("foreground", "theme", "light"),
+          hsl("primary", "theme", "light", 45),
+        ],
+    // Logo tree: bluer green → paler, greener green
+    primaryBrand: isDark
+      ? ["hsl(165, 42%, 28%)", "hsl(128, 38%, 44%)"]
+      : ["hsl(162, 44%, 34%)", "hsl(122, 40%, 55%)"],
     destructive: ["#ed333b", "#a51d2d"],
   };
 
-  if (!variant || variant === "none") {
+  if (variant === "none" && !custom) {
     return <>{children}</>;
   }
 
-  const colors = gradientColors[variant];
+  const colors = custom ?? gradientColors[variant as Exclude<Variant, "none">];
 
   if (type === "radial") {
     return (

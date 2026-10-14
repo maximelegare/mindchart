@@ -2,67 +2,70 @@ import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
 import { useLlamaEmbeddings } from "@/features/llama/hooks/useLlamaEmbeddings";
 import { useAISettingsPreferences } from "@/features/settings/context/ai";
 import { useWhisper } from "@/features/whisper/hooks/useWhisperModels";
+import { useAppLock } from "@/features/lockScreen/context/appLockProvider";
 import { useEffect, useState } from "react";
 
 export const useAiAutoConnect = () => {
   const { whisper, llamaChat, llamaEmbeddings, autoConnect } =
     useAISettingsPreferences();
 
-  const {
-    initializeModel,
-    modelFiles,
-
-    // isLoaded: whisperLoaded,
-  } = useWhisper();
+  const { initializeModel, modelFiles, hasCheckedDownloadedModels } =
+    useWhisper();
 
   const {
     initializeChatModel,
     downloadedModels: llamaChatModelFiles,
-    // isLoaded: chatLoaded,
+    hasCheckedLocalModels: hasCheckedLlamaChatModels,
   } = useLlamaChat();
 
   const {
     initializeEmbeddingModel,
     downloadedModels: llamaEmbeddingsModelFiles,
-    // isLoaded: embedLoaded,
+    hasCheckedLocalModels: hasCheckedLlamaEmbeddingsModels,
   } = useLlamaEmbeddings();
 
   const [isInitializing, setIsInitializing] = useState(false);
   const [hasAttempted, setHasAttempted] = useState(false);
   const [setupRequired, setSetupRequired] = useState(false);
 
-  // ✅ True only when ALL sources are loaded
+  const { isLocked, isReady: isLockReady } = useAppLock();
+
+  // Wait until disk scans finish — empty {} is not "ready"
   const isReady =
-    modelFiles !== undefined &&
-    llamaChatModelFiles !== undefined &&
-    llamaEmbeddingsModelFiles !== undefined;
+    !!hasCheckedDownloadedModels &&
+    !!hasCheckedLlamaChatModels &&
+    !!hasCheckedLlamaEmbeddingsModels;
 
   const initializeAi = async () => {
     if (isInitializing) return;
 
+    const tasks = [];
+
+    // Embeddings always auto-connect when downloaded
+    if (llamaEmbeddingsModelFiles[llamaEmbeddings]) {
+      tasks.push(initializeEmbeddingModel(llamaEmbeddings));
+    }
+
+    // Whisper and Llama Chat only when Auto Connect is enabled
+    if (autoConnect) {
+      if (modelFiles[whisper]) {
+        tasks.push(initializeModel(whisper));
+      }
+
+      if (llamaChatModelFiles[llamaChat]) {
+        tasks.push(initializeChatModel(llamaChat));
+      }
+    }
+
+    if (tasks.length === 0) {
+      setHasAttempted(true);
+      return;
+    }
+
     try {
       setIsInitializing(true);
-
-      const tasks = [];
-
-      if (autoConnect) {
-        if (modelFiles[whisper]) {
-          tasks.push(initializeModel(whisper));
-        }
-
-        if (llamaChatModelFiles[llamaChat]) {
-          tasks.push(initializeChatModel(llamaChat));
-        }
-
-        if (llamaEmbeddingsModelFiles[llamaEmbeddings]) {
-          tasks.push(initializeEmbeddingModel(llamaEmbeddings));
-        }
-      }
-
-      if (tasks.length > 0) {
-        await Promise.all(tasks);
-        console.log("AI Services initialized successfully");
-      }
+      await Promise.all(tasks);
+      console.log("AI Services initialized successfully");
     } catch (error) {
       console.error("Failed to auto-connect AI services:", error);
     } finally {
@@ -72,24 +75,19 @@ export const useAiAutoConnect = () => {
   };
 
   useEffect(() => {
-    if (!isReady) return; // 🚨 CRITICAL: prevents flicker
+    if (!isReady || !isLockReady) return;
 
-    const hasSelectedWhisper = !!modelFiles[whisper];
-    const hasSelectedChat = !!llamaChatModelFiles[llamaChat];
     const hasSelectedEmbedding = !!llamaEmbeddingsModelFiles[llamaEmbeddings];
 
-    const aiSetupRequired =
-      !hasSelectedWhisper || !hasSelectedChat || !hasSelectedEmbedding;
+    // Setup modal is embeddings-only; missing whisper/llama should not trigger it
+    setSetupRequired(!hasSelectedEmbedding);
 
-    const canAttempt = autoConnect && !hasAttempted && !aiSetupRequired;
+    if (hasAttempted) return;
 
-    if (aiSetupRequired) {
-      setSetupRequired(true);
-    } else if (canAttempt) {
-      initializeAi();
-    } else {
-      setSetupRequired(false);
-    }
+    // When auto-connect is on, wait until the user unlocks the app first.
+    if (autoConnect && isLocked) return;
+
+    initializeAi();
   }, [
     autoConnect,
     modelFiles,
@@ -97,12 +95,14 @@ export const useAiAutoConnect = () => {
     llamaEmbeddingsModelFiles,
     hasAttempted,
     isReady,
+    isLockReady,
+    isLocked,
   ]);
 
   return {
     initializeAi,
     isInitializing,
     setupRequired,
-    isReady, // 👈 exposed to UI layer
+    isReady,
   };
 };
