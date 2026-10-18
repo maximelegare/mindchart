@@ -4,7 +4,7 @@ import starlight from "@astrojs/starlight";
 
 export default defineConfig({
   site: "https://maximelegare.github.io",
-  base: "/mindchart",
+  base: "/mindchart/website",
   integrations: [
     starlight({
       title: "MindChart",
