@@ -23,4 +23,4 @@ The optional Express server exists for features that need a remote model (for ex
 
 ## Platforms
 
-MindChart is a React Native / Expo app. Current QA builds target **Android**. See [Download](/mindchart/download/) for installers.
+MindChart is a React Native / Expo app. Current QA builds target **Android**. See [Download](/mindchart/website/download/) for installers.

@@ -3,11 +3,6 @@ name: Deploy website
 on:
   push:
     branches: [WEBSITE]
-    paths:
-      - "apps/website/**"
-      - ".github/workflows/website-pages.yml"
-      - "package.json"
-      - "yarn.lock"
   workflow_dispatch:
 
 permissions:
@@ -30,7 +25,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: yarn
 
       - name: Install dependencies
@@ -39,8 +34,13 @@ jobs:
       - name: Build site
         run: yarn workspace website build
 
-      - name: Add .nojekyll
-        run: touch apps/website/dist/.nojekyll
+      - name: Stage public repo layout
+        run: |
+          set -euo pipefail
+          mkdir -p public-repo/website
+          cp -a apps/website/dist/. public-repo/website/
+          touch public-repo/.nojekyll
+          touch public-repo/website/.nojekyll
 
       - name: Publish to public repo
         uses: peaceiris/actions-gh-pages@v4
@@ -48,6 +48,6 @@ jobs:
           personal_token: ${{ secrets.PUBLIC_REPO_TOKEN }}
           external_repository: maximelegare/mindchart
           publish_branch: main
-          publish_dir: apps/website/dist
+          publish_dir: public-repo
           force_orphan: true
           commit_message: "docs: deploy website"
