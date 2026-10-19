@@ -5,7 +5,7 @@ description: First steps after installing MindChart.
 
 ## 1. Install
 
-Install the [Android APK](/mindchart/website/download/android/).
+Install the [Android APK](/mindchart/download/android/).
 
 ## 2. Create a workspace
 
@@ -21,6 +21,6 @@ From a thought’s graph button, or from the Graph tab, browse what you just wro
 
 ## Next
 
-- [Writing notes](/mindchart/website/guides/notes/)
-- [Using the graph](/mindchart/website/guides/graph/)
-- [Workspaces](/mindchart/website/guides/workspaces/)
+- [Writing notes](/mindchart/guides/notes/)
+- [Using the graph](/mindchart/guides/graph/)
+- [Workspaces](/mindchart/guides/workspaces/)
