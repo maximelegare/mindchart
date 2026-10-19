@@ -13,4 +13,4 @@ You need a **commercial license** when you want to:
 
 Ask: [mleg1234@protonmail.com](mailto:mleg1234@protonmail.com)
 
-The MindChart name still cannot be used on a competing or rebranded product without permission. See [Trademark](/mindchart/website/legal/trademark/).
+The MindChart name still cannot be used on a competing or rebranded product without permission. See [Trademark](/mindchart/legal/trademark/).

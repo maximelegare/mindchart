@@ -34,13 +34,8 @@ jobs:
       - name: Build site
         run: yarn workspace website build
 
-      - name: Stage public repo layout
-        run: |
-          set -euo pipefail
-          mkdir -p public-repo/website
-          cp -a apps/website/dist/. public-repo/website/
-          touch public-repo/.nojekyll
-          touch public-repo/website/.nojekyll
+      - name: Add .nojekyll
+        run: touch apps/website/dist/.nojekyll
 
       - name: Publish to public repo
         uses: peaceiris/actions-gh-pages@v4
@@ -48,6 +43,6 @@ jobs:
           personal_token: ${{ secrets.PUBLIC_REPO_TOKEN }}
           external_repository: maximelegare/mindchart
           publish_branch: main
-          publish_dir: public-repo
+          publish_dir: apps/website/dist
           force_orphan: true
           commit_message: "docs: deploy website"
