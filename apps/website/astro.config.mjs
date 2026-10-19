@@ -3,8 +3,7 @@ import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 
 export default defineConfig({
-  site: "https://maximelegare.github.io",
-  base: "/mindchart",
+  site: "https://mindchart.app",
   integrations: [
     starlight({
       title: "MindChart",
