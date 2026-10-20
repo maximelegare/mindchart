@@ -7,7 +7,11 @@ import {
   parseExportMetadata,
   type WorkspaceExportMetadata,
 } from "./workspaceExportCrypto";
-import { WorkspaceExportInvalidArchiveError } from "./workspaceExportErrors";
+import {
+  WorkspaceExportInvalidArchiveError,
+  WorkspaceExportMissingDatabaseError,
+  WorkspaceExportMissingMetadataError,
+} from "./workspaceExportErrors";
 
 export const WORKSPACE_DB_ENTRY = "workspace.db";
 export const METADATA_ENTRY = "metadata.json";
@@ -97,10 +101,11 @@ export const extractWorkspaceExportZip = async (
   const dbBytes = findEntry(archive, WORKSPACE_DB_ENTRY);
   const metadataBytes = findEntry(archive, METADATA_ENTRY);
 
-  if (!dbBytes || !metadataBytes) {
-    throw new WorkspaceExportInvalidArchiveError(
-      `Archive must contain ${WORKSPACE_DB_ENTRY} and ${METADATA_ENTRY}`
-    );
+  if (!metadataBytes) {
+    throw new WorkspaceExportMissingMetadataError();
+  }
+  if (!dbBytes) {
+    throw new WorkspaceExportMissingDatabaseError();
   }
 
   const metadataJson = new TextDecoder().decode(metadataBytes);

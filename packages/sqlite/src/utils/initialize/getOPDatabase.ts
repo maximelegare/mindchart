@@ -1,6 +1,7 @@
 import { open, type SQLiteDatabase } from "@op-engineering/op-sqlite";
 import { drizzle, OPSQLiteDatabase } from "drizzle-orm/op-sqlite";
 import * as FileSystem from "expo-file-system/legacy";
+import { ensureMindChartApplicationId } from "./mindchartApplicationId";
 import { WorkspaceEncryptionKeyMissingError } from "./workspaceEncryptionKeyMissingError";
 
 let instance: OPSQLiteDatabase | null = null;
@@ -31,9 +32,18 @@ export const getOPDatabase = (): OPSQLiteDatabase => {
     });
 
     rawSqlite.executeSync("PRAGMA foreign_keys = ON;");
+    ensureMindChartApplicationId(rawSqlite);
     instance = drizzle(rawSqlite);
   }
   return instance;
+};
+
+/** Stamp the already-open workspace connection. Does not open a second file. */
+export const ensureActiveMindChartApplicationId = (): void => {
+  getOPDatabase();
+  if (rawSqlite) {
+    ensureMindChartApplicationId(rawSqlite);
+  }
 };
 
 /**

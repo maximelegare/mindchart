@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Alert, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
@@ -15,7 +15,10 @@ import {
 import {
   getWorkspaceImportErrorMessage,
   isWorkspaceExportDecryptError,
+  isWorkspaceExportIncompatibleDatabaseError,
+  isWorkspaceExportMissingMetadataError,
 } from "../../services/workspaceExportErrors";
+import { verifyImportedWorkspaceDatabase } from "../../services/verifyImportedWorkspaceDatabase";
 import { WorkspacePasswordModal } from "./workspacePasswordModal";
 import { LoadingState } from "@/components/ui/modal/custom/loadingState/loadingState";
 import {
@@ -34,6 +37,8 @@ import {
   workspaceImportDecryptingTitle,
   workspaceImportDefaultName,
   workspaceImportFailedAlertTitle,
+  workspaceImportIncompatibleDatabaseError,
+  workspaceImportMissingMetadataError,
   workspaceImportModalTitle,
   workspaceImportNewWorkspaceButton,
   workspaceImportNewWorkspaceDescription,
@@ -111,7 +116,7 @@ export const ImportWorkspaceFlowModal = ({
   const [extracted, setExtracted] = useState<ExtractedWorkspaceExport | null>(
     null
   );
-  const [extractError, setExtractError] = useState<string | null>(null);
+  const [extractError, setExtractError] = useState<ReactNode | null>(null);
   const [unlockMode, setUnlockMode] = useState<UnlockMode>("password");
   const [pendingSecret, setPendingSecret] = useState<string | null>(null);
   const [payload, setPayload] = useState<ImportPayload | null>(null);
@@ -133,7 +138,11 @@ export const ImportWorkspaceFlowModal = ({
       } catch (error) {
         if (cancelled) return;
         console.error("Workspace import extract failed:", error);
-        setExtractError(getWorkspaceImportErrorMessage(error));
+        setExtractError(
+          isWorkspaceExportMissingMetadataError(error)
+            ? workspaceImportMissingMetadataError()
+            : getWorkspaceImportErrorMessage(error)
+        );
       }
     };
 
@@ -166,6 +175,10 @@ export const ImportWorkspaceFlowModal = ({
 
         if (cancelled) return;
 
+        await verifyImportedWorkspaceDatabase(extracted.dbBytes, sqlcipherKey);
+
+        if (cancelled) return;
+
         const data: ImportPayload = {
           dbBytes: extracted.dbBytes,
           sqlcipherKey,
@@ -179,11 +192,18 @@ export const ImportWorkspaceFlowModal = ({
         setStep("choice");
       } catch (error) {
         if (cancelled) return;
-        if (!isWorkspaceExportDecryptError(error)) {
-          console.error("Workspace import decrypt failed:", error);
+        setPendingSecret(null);
+        if (isWorkspaceExportDecryptError(error)) {
+          setUnlockError(getWorkspaceImportErrorMessage(error));
+          setStep("password");
+          return;
+        }
+        console.error("Workspace import decrypt failed:", error);
+        if (isWorkspaceExportIncompatibleDatabaseError(error)) {
+          setExtractError(workspaceImportIncompatibleDatabaseError());
+          return;
         }
         setUnlockError(getWorkspaceImportErrorMessage(error));
-        setPendingSecret(null);
         setStep("password");
       }
     };
