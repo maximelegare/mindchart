@@ -117,7 +117,9 @@ export const useEditorNlp = ({
       const applied = next.slice(start, start + result.pieces.length);
       if (
         result.pieces.length > 1 &&
-        source.type === "text" &&
+        (source.type === "text" ||
+          source.type === "li" ||
+          source.type === "checkbox") &&
         !source.nlpStructureLocked
       ) {
         ctx.injectIfReady(

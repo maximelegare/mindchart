@@ -58,11 +58,14 @@ export const createNlpJob = (thought: Thought): NlpJob => ({
   structureLocked: Boolean(thought.nlpStructureLocked),
 });
 
+const canSplitThoughtType = (type: NlpJob["type"]) =>
+  type === "text" || type === "li" || type === "checkbox";
+
 const processStructure = (job: NlpJob): string[] => {
   if (job.structureLocked) {
     return [job.content];
   }
-  if (job.type === "text") {
+  if (canSplitThoughtType(job.type)) {
     const pieces = splitParagraphIntoThoughts(job.content);
     return pieces.length > 0 ? pieces : [job.content];
   }
@@ -97,9 +100,18 @@ const processMetadata = (job: NlpJob, texts: string[]): NlpResultPiece[] =>
           ? job.fallbackCategoryId || "uncategorized"
           : "uncategorized"));
     const style =
-      index === 0 ? (job.style === "inline" ? "inline" : "block") : "inline";
+      job.type === "text"
+        ? index === 0
+          ? job.style === "inline"
+            ? "inline"
+            : "block"
+          : "inline"
+        : "block";
     return {
-      text: ensureLeadingSpace(text, index > 0 || style === "inline"),
+      text: ensureLeadingSpace(
+        text,
+        job.type === "text" && (index > 0 || style === "inline")
+      ),
       title: keepUserTitle ? (job.currentTitle ?? "") : generatedTitle,
       semanticLabel: nlp.semanticLabel ?? generatedTitle,
       categoryId,

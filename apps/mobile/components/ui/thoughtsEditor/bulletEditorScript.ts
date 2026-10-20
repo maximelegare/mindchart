@@ -364,26 +364,42 @@ export const BULLET_EDITOR_GUARD_SCRIPT = `
       return true;
     }
 
-    function applyPieceToThought(li, piece) {
+    function applyPieceToThought(li, piece, sourceType) {
       if (!li || !piece) return;
+      var type = parseThoughtType(sourceType || thoughtTypeOf(li) || "text");
+      var completable = type === "checkbox";
       li.setAttribute("data-thought-id", piece.id || ensureThoughtId(li));
-      li.setAttribute("data-thought-type", "text");
+      li.setAttribute("data-thought-type", type);
       li.setAttribute("data-category-id", piece.categoryId || "uncategorized");
+      li.setAttribute("data-completable", completable ? "true" : "false");
+      if (!completable) {
+        li.setAttribute("data-completed", "false");
+        li.classList.remove("is-completed");
+        li.classList.remove("is-checklist");
+      } else {
+        li.classList.add("is-checklist");
+      }
       li.classList.add("is-block");
-      li.classList.add("is-text-like");
-      if (piece.inline) {
+      if (isTextLikeType(type)) {
+        li.classList.add("is-text-like");
+      } else {
+        li.classList.remove("is-text-like");
+      }
+      var inline = isTextLikeType(type) && piece.inline;
+      if (inline) {
         li.classList.add("is-inline");
         li.setAttribute("data-inline", "true");
       } else {
         li.classList.remove("is-inline");
         li.removeAttribute("data-inline");
+        if (!isTextLikeType(type)) li.classList.remove("is-run-start");
       }
       var summary = li.querySelector(".thought-summary");
       if (summary) {
         var raw = piece.text || "";
         var body = raw.replace(/^[\\s\\u00a0]+/, "");
         summary.textContent = "";
-        if (piece.inline && body) {
+        if (inline && body) {
           summary.appendChild(document.createTextNode(" "));
         }
         if (body) summary.appendChild(document.createTextNode(body));
@@ -1128,14 +1144,19 @@ export const BULLET_EDITOR_GUARD_SCRIPT = `
         notifyChange();
         return;
       }
-      applyPieceToThought(source, pieces[0]);
+      var sourceType = thoughtTypeOf(source);
+      applyPieceToThought(source, pieces[0], sourceType);
       var insertBefore = source.nextSibling;
       for (var i = 1; i < pieces.length; i++) {
-        var created = createThoughtShell("text");
-        applyPieceToThought(created, pieces[i]);
+        var created = createThoughtShell(sourceType);
+        applyPieceToThought(created, pieces[i], sourceType);
         source.parentNode.insertBefore(created, insertBefore);
       }
-      if (pieces.length > 1 && !pieces[0].inline) {
+      if (
+        pieces.length > 1 &&
+        !pieces[0].inline &&
+        isTextLikeType(sourceType)
+      ) {
         source.classList.add("is-run-start");
       } else {
         source.classList.remove("is-run-start");
@@ -2819,6 +2840,42 @@ export const CHECKLIST_SCRIPT = `
     return "li";
   }
 
+  function isInlineThought(li) {
+    return !!(
+      li &&
+      (li.classList.contains("is-inline") ||
+        li.getAttribute("data-inline") === "true")
+    );
+  }
+
+  function paragraphRun(li) {
+    if (!li) return [];
+    var start = li;
+    while (isInlineThought(start)) {
+      var prev = start.previousElementSibling;
+      if (
+        !prev ||
+        !prev.classList ||
+        !prev.classList.contains("thought-item")
+      ) {
+        break;
+      }
+      start = prev;
+    }
+    var items = [start];
+    var cursor = start.nextElementSibling;
+    while (
+      cursor &&
+      cursor.classList &&
+      cursor.classList.contains("thought-item") &&
+      isInlineThought(cursor)
+    ) {
+      items.push(cursor);
+      cursor = cursor.nextElementSibling;
+    }
+    return items;
+  }
+
   function applyThoughtType(li, type) {
     if (!li) return;
     if (!isTextLikeType(type) && type !== "li" && type !== "checkbox") type = "li";
@@ -2845,6 +2902,9 @@ export const CHECKLIST_SCRIPT = `
     if (!isTextLikeType(type) || becomingTextLike) {
       li.classList.remove("is-inline");
       li.removeAttribute("data-inline");
+    }
+    if (!isTextLikeType(type)) {
+      li.classList.remove("is-run-start");
     }
     if (becomingTextLike) {
       li.classList.remove("is-run-start");
@@ -3179,8 +3239,13 @@ export const CHECKLIST_SCRIPT = `
     var li = closestThought(sel && sel.anchorNode);
     if (!li) li = content.querySelector(".thought-item.is-selected") || content.querySelector(".thought-item");
     if (!li) return true;
-    applyThoughtType(li, type);
-    syncChecklistLayout(li);
+    var targets =
+      type === "li" || type === "checkbox" ? paragraphRun(li) : [li];
+    if (!targets.length) targets = [li];
+    for (var i = 0; i < targets.length; i++) {
+      applyThoughtType(targets[i], type);
+      syncChecklistLayout(targets[i]);
+    }
     syncHeadingFolds();
     if (isHeadingType(type)) {
       var field =
@@ -3201,11 +3266,19 @@ export const CHECKLIST_SCRIPT = `
     } catch (err) {}
     postCaretType(li);
     if (window.ReactNativeWebView && li.parentNode) {
-      var index = Array.prototype.indexOf.call(li.parentNode.children, li);
+      var children = li.parentNode.children;
+      var indices = [];
+      for (var j = 0; j < targets.length; j++) {
+        indices.push(Array.prototype.indexOf.call(children, targets[j]));
+      }
       window.ReactNativeWebView.postMessage(
         JSON.stringify({
           type: "LIST_TYPE",
-          data: { index: index, type: thoughtTypeOf(li) },
+          data: {
+            index: Array.prototype.indexOf.call(children, li),
+            indices: indices,
+            type: thoughtTypeOf(li),
+          },
         })
       );
     }
