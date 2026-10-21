@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
+import { TouchableOpacity } from "react-native-gesture-handler";
 import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Typography } from "@/components/ui/typography";
+import { Icon } from "@/components/ui/icons/icon";
 import { BottomSheetTextInput } from "@/components/primitives/bottomSheet/bottom-sheet.native";
+import { cn } from "@/lib/cn";
 import { settingsActionCancel } from "@/features/settings/settingsLabels";
 import {
   workspaceConfirmPasswordLabel,
@@ -54,11 +57,75 @@ type PasswordFieldProps = {
   preventPasswordSave?: boolean;
 };
 
+const MASK_CHAR = "●";
+const LAST_CHAR_VISIBLE_MS = 1000;
+const MASK_LETTER_SPACING = 2;
+
+const maskPassword = (password: string, showLast: boolean): string => {
+  if (!password) return "";
+  if (showLast) {
+    return (
+      MASK_CHAR.repeat(password.length - 1) + password[password.length - 1]
+    );
+  }
+  return MASK_CHAR.repeat(password.length);
+};
+
+const passwordFromDisplay = (
+  previousPassword: string,
+  displayed: string
+): string => {
+  if (displayed.length === 0) return "";
+  if (displayed.length === previousPassword.length + 1) {
+    return previousPassword + displayed[displayed.length - 1];
+  }
+  if (displayed.length < previousPassword.length) {
+    return previousPassword.slice(0, displayed.length);
+  }
+  if (displayed.length === previousPassword.length) {
+    const last = displayed[displayed.length - 1];
+    if (last && last !== MASK_CHAR) {
+      return previousPassword.slice(0, -1) + last;
+    }
+    return previousPassword;
+  }
+  const added = displayed.length - previousPassword.length;
+  if (added > 0) {
+    return previousPassword + displayed.slice(-added);
+  }
+  return displayed.replaceAll(MASK_CHAR, "");
+};
+
 const PasswordField = ({
+  value,
+  onChangeText,
   inBottomSheet,
   preventPasswordSave,
   ...props
 }: PasswordFieldProps) => {
+  const [visible, setVisible] = useState(false);
+  const [showLast, setShowLast] = useState(false);
+  const previousLength = useRef(value.length);
+
+  useEffect(() => {
+    if (visible) {
+      setShowLast(false);
+      previousLength.current = value.length;
+      return;
+    }
+    if (value.length > previousLength.current) {
+      setShowLast(true);
+      const timeout = setTimeout(
+        () => setShowLast(false),
+        LAST_CHAR_VISIBLE_MS
+      );
+      previousLength.current = value.length;
+      return () => clearTimeout(timeout);
+    }
+    previousLength.current = value.length;
+    setShowLast(false);
+  }, [value, visible]);
+
   const oneOffProps = preventPasswordSave
     ? {
         textContentType: "oneTimeCode" as const,
@@ -66,22 +133,48 @@ const PasswordField = ({
         importantForAutofill: "no" as const,
       }
     : {};
-  return inBottomSheet ? (
-    <BottomSheetTextInput
-      {...props}
-      {...oneOffProps}
-      secureTextEntry
-      autoCapitalize="none"
-      autoCorrect={false}
-    />
-  ) : (
-    <Input
-      {...props}
-      {...oneOffProps}
-      secureTextEntry
-      autoCapitalize="none"
-      autoCorrect={false}
-    />
+
+  const sharedProps = {
+    ...props,
+    ...oneOffProps,
+    value: visible ? value : maskPassword(value, showLast),
+    onChangeText: (displayed: string) => {
+      onChangeText(visible ? displayed : passwordFromDisplay(value, displayed));
+    },
+    autoCapitalize: "none" as const,
+    autoCorrect: false,
+    spellCheck: false,
+    className: "flex-1 border-0 bg-transparent rounded-none h-full px-3",
+    style: { letterSpacing: MASK_LETTER_SPACING, fontSize: 14 },
+  };
+
+  return (
+    <View
+      className={cn(
+        "flex-row items-center border border-input bg-background",
+        inBottomSheet ? "rounded-2xl h-14" : "rounded-md h-12"
+      )}
+      style={{ paddingRight: 16 }}
+    >
+      {inBottomSheet ? (
+        <BottomSheetTextInput {...sharedProps} />
+      ) : (
+        <Input {...sharedProps} />
+      )}
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={visible ? "Hide password" : "Show password"}
+        onPress={() => setVisible((current) => !current)}
+        style={{ height: "100%", paddingLeft: 12, justifyContent: "center" }}
+        hitSlop={8}
+      >
+        <Icon
+          name={visible ? "eye-off" : "eye"}
+          color="muted-foreground"
+          size={20}
+        />
+      </TouchableOpacity>
+    </View>
   );
 };
 
