@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Alert, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
@@ -15,7 +15,10 @@ import {
 import {
   getWorkspaceImportErrorMessage,
   isWorkspaceExportDecryptError,
+  isWorkspaceExportIncompatibleDatabaseError,
+  isWorkspaceExportMissingMetadataError,
 } from "../../services/workspaceExportErrors";
+import { verifyImportedWorkspaceDatabase } from "../../services/verifyImportedWorkspaceDatabase";
 import { WorkspacePasswordModal } from "./workspacePasswordModal";
 import { LoadingState } from "@/components/ui/modal/custom/loadingState/loadingState";
 import {
@@ -34,6 +37,8 @@ import {
   workspaceImportDecryptingTitle,
   workspaceImportDefaultName,
   workspaceImportFailedAlertTitle,
+  workspaceImportIncompatibleDatabaseError,
+  workspaceImportMissingMetadataError,
   workspaceImportModalTitle,
   workspaceImportNewWorkspaceButton,
   workspaceImportNewWorkspaceDescription,
@@ -59,10 +64,21 @@ type ImportResult = {
   error?: unknown;
 };
 
+export type ImportFlowStep =
+  | "extracting"
+  | "password"
+  | "decrypting"
+  | "choice"
+  | "confirmOverwrite"
+  | "newWorkspace"
+  | "applying";
+
 type Props = {
   zipUri: string;
   hasActiveWorkspace: boolean;
   activeWorkspaceName: string;
+  inBottomSheet?: boolean;
+  onStepChange?: (step: ImportFlowStep) => void;
   onCancel: () => void;
   onComplete: (result: ImportResult) => void;
   onApplyNew: (
@@ -73,26 +89,19 @@ type Props = {
   importErrorMessage: (error: unknown) => string;
 };
 
-export type ImportFlowStep =
-  | "extracting"
-  | "password"
-  | "decrypting"
-  | "choice"
-  | "confirmOverwrite"
-  | "newWorkspace"
-  | "applying";
-
 type UnlockMode = "password" | "recovery";
 
 const ImportLoadingStep = ({
   title,
   description,
+  showModalTitle,
 }: {
   title: string;
   description?: string;
+  showModalTitle: boolean;
 }) => (
   <View className="flex-col gap-2">
-    <ModalTitle title={workspaceImportModalTitle()} />
+    {showModalTitle ? <ModalTitle title={workspaceImportModalTitle()} /> : null}
     <LoadingState title={title} description={description} size="large" />
   </View>
 );
@@ -101,6 +110,8 @@ export const ImportWorkspaceFlowModal = ({
   zipUri,
   hasActiveWorkspace,
   activeWorkspaceName,
+  inBottomSheet = false,
+  onStepChange,
   onCancel,
   onComplete,
   onApplyNew,
@@ -111,7 +122,7 @@ export const ImportWorkspaceFlowModal = ({
   const [extracted, setExtracted] = useState<ExtractedWorkspaceExport | null>(
     null
   );
-  const [extractError, setExtractError] = useState<string | null>(null);
+  const [extractError, setExtractError] = useState<ReactNode | null>(null);
   const [unlockMode, setUnlockMode] = useState<UnlockMode>("password");
   const [pendingSecret, setPendingSecret] = useState<string | null>(null);
   const [payload, setPayload] = useState<ImportPayload | null>(null);
@@ -120,6 +131,10 @@ export const ImportWorkspaceFlowModal = ({
   const hasRecovery = extracted
     ? hasRecoveryEnvelope(extracted.metadata)
     : false;
+
+  useEffect(() => {
+    onStepChange?.(step);
+  }, [step, onStepChange]);
 
   useEffect(() => {
     let cancelled = false;
@@ -133,7 +148,13 @@ export const ImportWorkspaceFlowModal = ({
       } catch (error) {
         if (cancelled) return;
         console.error("Workspace import extract failed:", error);
-        setExtractError(getWorkspaceImportErrorMessage(error));
+        setExtractError(
+          isWorkspaceExportMissingMetadataError(error)
+            ? workspaceImportMissingMetadataError()
+            : isWorkspaceExportIncompatibleDatabaseError(error)
+              ? workspaceImportIncompatibleDatabaseError()
+              : getWorkspaceImportErrorMessage(error)
+        );
       }
     };
 
@@ -166,6 +187,10 @@ export const ImportWorkspaceFlowModal = ({
 
         if (cancelled) return;
 
+        await verifyImportedWorkspaceDatabase(extracted.dbBytes, sqlcipherKey);
+
+        if (cancelled) return;
+
         const data: ImportPayload = {
           dbBytes: extracted.dbBytes,
           sqlcipherKey,
@@ -179,11 +204,18 @@ export const ImportWorkspaceFlowModal = ({
         setStep("choice");
       } catch (error) {
         if (cancelled) return;
-        if (!isWorkspaceExportDecryptError(error)) {
-          console.error("Workspace import decrypt failed:", error);
-        }
-        setUnlockError(getWorkspaceImportErrorMessage(error));
         setPendingSecret(null);
+        if (isWorkspaceExportIncompatibleDatabaseError(error)) {
+          setExtractError(workspaceImportIncompatibleDatabaseError());
+          return;
+        }
+        if (isWorkspaceExportDecryptError(error)) {
+          setUnlockError(getWorkspaceImportErrorMessage(error));
+          setStep("password");
+          return;
+        }
+        console.error("Workspace import decrypt failed:", error);
+        setUnlockError(getWorkspaceImportErrorMessage(error));
         setStep("password");
       }
     };
@@ -232,6 +264,7 @@ export const ImportWorkspaceFlowModal = ({
       <ImportLoadingStep
         title={workspaceImportReadingExportTitle()}
         description={workspaceImportReadingExportDescription()}
+        showModalTitle={!inBottomSheet}
       />
     );
   }
@@ -239,7 +272,9 @@ export const ImportWorkspaceFlowModal = ({
   if (extractError) {
     return (
       <View className="flex-col gap-4">
-        <ModalTitle title={workspaceImportModalTitle()} />
+        {inBottomSheet ? null : (
+          <ModalTitle title={workspaceImportModalTitle()} />
+        )}
         <Typography className="text-foreground-errors" variant="p">
           {extractError}
         </Typography>
@@ -255,11 +290,14 @@ export const ImportWorkspaceFlowModal = ({
   if (step === "password") {
     return (
       <View className="flex-col gap-4">
-        <ModalTitle title={workspaceImportModalTitle()} />
+        {inBottomSheet ? null : (
+          <ModalTitle title={workspaceImportModalTitle()} />
+        )}
         {unlockMode === "password" ? (
           <WorkspacePasswordModal
             mode="import"
             errorMessage={unlockError}
+            inBottomSheet={inBottomSheet}
             onPasswordChange={() => setUnlockError(null)}
             onCancel={onCancel}
             onConfirm={handleUnlock}
@@ -268,6 +306,7 @@ export const ImportWorkspaceFlowModal = ({
           <WorkspacePasswordModal
             mode="import-recovery"
             errorMessage={unlockError}
+            inBottomSheet={inBottomSheet}
             onPassphraseChange={() => setUnlockError(null)}
             onCancel={onCancel}
             onConfirm={handleUnlock}
@@ -298,6 +337,7 @@ export const ImportWorkspaceFlowModal = ({
       <ImportLoadingStep
         title={workspaceImportDecryptingTitle()}
         description={workspaceImportDecryptingDescription()}
+        showModalTitle={!inBottomSheet}
       />
     );
   }
@@ -307,6 +347,7 @@ export const ImportWorkspaceFlowModal = ({
       <ImportLoadingStep
         title={workspaceImportApplyingTitle()}
         description={workspaceImportApplyingDescription()}
+        showModalTitle={!inBottomSheet}
       />
     );
   }
@@ -314,11 +355,14 @@ export const ImportWorkspaceFlowModal = ({
   if (step === "newWorkspace" && payload) {
     return (
       <View className="flex-col gap-4">
-        <ModalTitle title={workspaceImportNewWorkspaceModalTitle()} />
+        {inBottomSheet ? null : (
+          <ModalTitle title={workspaceImportNewWorkspaceModalTitle()} />
+        )}
         <WorkspaceEdit
           initialName={workspaceImportDefaultName()}
           confirmLabel={workspaceImportConfirmLabel()}
           description={workspaceImportNewWorkspaceDescription()}
+          inBottomSheet={inBottomSheet}
           onCancel={() => {
             if (hasActiveWorkspace) {
               setStep("choice");
@@ -335,7 +379,9 @@ export const ImportWorkspaceFlowModal = ({
   if (step === "confirmOverwrite" && payload) {
     return (
       <View className="flex-col gap-4">
-        <ModalTitle title={workspaceImportOverwriteModalTitle()} />
+        {inBottomSheet ? null : (
+          <ModalTitle title={workspaceImportOverwriteModalTitle()} />
+        )}
         <Typography variant="p">
           <WorkspaceImportOverwriteDescription
             workspaceName={activeWorkspaceName}
@@ -359,7 +405,9 @@ export const ImportWorkspaceFlowModal = ({
   if (step === "choice" && payload) {
     return (
       <View className="flex-col gap-4">
-        <ModalTitle title={workspaceImportModalTitle()} />
+        {inBottomSheet ? null : (
+          <ModalTitle title={workspaceImportModalTitle()} />
+        )}
         <Typography variant="p">
           {workspaceImportChoiceDescription()}
         </Typography>
