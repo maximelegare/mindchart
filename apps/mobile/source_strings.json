@@ -119,6 +119,64 @@
     },
     {
       "hashToLeaf": {
+        "IzPMSC4FaGNNUupbsHFrKw==": {
+          "desc": "Import workspace: archive has no metadata.json",
+          "text": "This export is missing a metadata file and cannot be imported."
+        }
+      },
+      "filename": "features/workspaces/workspaceModalLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 26,
+          "column": 9,
+          "index": 667
+        },
+        "end": {
+          "line": 29,
+          "column": 3,
+          "index": 798
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Import workspace: archive has no metadata.json",
+          "text": "This export is missing a metadata file and cannot be imported."
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "hqF/iKqjTwcdQvTkuhH0hg==": {
+          "desc": "Import workspace: database application_id is not MindChart",
+          "text": "This file is not a compatible MindChart workspace."
+        }
+      },
+      "filename": "features/workspaces/workspaceModalLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 33,
+          "column": 9,
+          "index": 873
+        },
+        "end": {
+          "line": 36,
+          "column": 3,
+          "index": 1004
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Import workspace: database application_id is not MindChart",
+          "text": "This file is not a compatible MindChart workspace."
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
         "bZXEiMHQ3KQ5HWnN9kU9JQ==": {
           "desc": "Import workspace flow: reading export loading title",
           "text": "Reading export..."
@@ -127,14 +185,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 26,
+          "line": 40,
           "column": 9,
-          "index": 665
+          "index": 1072
         },
         "end": {
-          "line": 29,
+          "line": 43,
           "column": 3,
-          "index": 756
+          "index": 1163
         }
       },
       "project": "",
@@ -156,14 +214,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 33,
+          "line": 47,
           "column": 9,
-          "index": 830
+          "index": 1237
         },
         "end": {
-          "line": 36,
+          "line": 50,
           "column": 3,
-          "index": 940
+          "index": 1347
         }
       },
       "project": "",
@@ -185,14 +243,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 40,
+          "line": 54,
           "column": 9,
-          "index": 1005
+          "index": 1412
         },
         "end": {
-          "line": 43,
+          "line": 57,
           "column": 3,
-          "index": 1098
+          "index": 1505
         }
       },
       "project": "",
@@ -214,14 +272,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 47,
+          "line": 61,
           "column": 9,
-          "index": 1169
+          "index": 1576
         },
         "end": {
-          "line": 50,
+          "line": 64,
           "column": 3,
-          "index": 1300
+          "index": 1707
         }
       },
       "project": "",
@@ -243,14 +301,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 54,
+          "line": 68,
           "column": 9,
-          "index": 1363
+          "index": 1770
         },
         "end": {
-          "line": 57,
+          "line": 71,
           "column": 3,
-          "index": 1453
+          "index": 1860
         }
       },
       "project": "",
@@ -272,14 +330,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 61,
+          "line": 75,
           "column": 9,
-          "index": 1522
+          "index": 1929
         },
         "end": {
-          "line": 64,
+          "line": 78,
           "column": 3,
-          "index": 1638
+          "index": 2045
         }
       },
       "project": "",
@@ -301,14 +359,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 68,
+          "line": 82,
           "column": 9,
-          "index": 1711
+          "index": 2118
         },
         "end": {
-          "line": 71,
+          "line": 85,
           "column": 3,
-          "index": 1845
+          "index": 2252
         }
       },
       "project": "",
@@ -330,14 +388,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 75,
+          "line": 89,
           "column": 9,
-          "index": 1906
+          "index": 2313
         },
         "end": {
-          "line": 78,
+          "line": 92,
           "column": 3,
-          "index": 1992
+          "index": 2399
         }
       },
       "project": "",
@@ -359,14 +417,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 82,
+          "line": 96,
           "column": 9,
-          "index": 2069
+          "index": 2476
         },
         "end": {
-          "line": 85,
+          "line": 99,
           "column": 3,
-          "index": 2159
+          "index": 2566
         }
       },
       "project": "",
@@ -388,14 +446,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 94,
+          "line": 108,
           "column": 4,
-          "index": 2285
+          "index": 2692
         },
         "end": {
-          "line": 100,
+          "line": 114,
           "column": 10,
-          "index": 2643
+          "index": 3050
         }
       },
       "project": "",
@@ -417,14 +475,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 105,
+          "line": 119,
           "column": 9,
-          "index": 2722
+          "index": 3129
         },
         "end": {
-          "line": 108,
+          "line": 122,
           "column": 3,
-          "index": 2828
+          "index": 3235
         }
       },
       "project": "",
@@ -446,14 +504,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 112,
+          "line": 126,
           "column": 9,
-          "index": 2899
+          "index": 3306
         },
         "end": {
-          "line": 115,
+          "line": 129,
           "column": 3,
-          "index": 2997
+          "index": 3404
         }
       },
       "project": "",
@@ -475,14 +533,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 119,
+          "line": 133,
           "column": 9,
-          "index": 3064
+          "index": 3471
         },
         "end": {
-          "line": 122,
+          "line": 136,
           "column": 3,
-          "index": 3218
+          "index": 3625
         }
       },
       "project": "",
@@ -504,14 +562,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 126,
+          "line": 140,
           "column": 9,
-          "index": 3286
+          "index": 3693
         },
         "end": {
-          "line": 126,
+          "line": 140,
           "column": 76,
-          "index": 3353
+          "index": 3760
         }
       },
       "project": "",
@@ -533,14 +591,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 130,
+          "line": 144,
           "column": 9,
-          "index": 3424
+          "index": 3831
         },
         "end": {
-          "line": 133,
+          "line": 147,
           "column": 3,
-          "index": 3509
+          "index": 3916
         }
       },
       "project": "",
@@ -562,14 +620,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 137,
+          "line": 151,
           "column": 9,
-          "index": 3581
+          "index": 3988
         },
         "end": {
-          "line": 137,
+          "line": 151,
           "column": 76,
-          "index": 3648
+          "index": 4055
         }
       },
       "project": "",
@@ -591,14 +649,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 141,
+          "line": 155,
           "column": 9,
-          "index": 3717
+          "index": 4124
         },
         "end": {
-          "line": 144,
+          "line": 158,
           "column": 3,
-          "index": 3872
+          "index": 4279
         }
       },
       "project": "",
@@ -620,14 +678,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 148,
+          "line": 162,
           "column": 9,
-          "index": 3941
+          "index": 4348
         },
         "end": {
-          "line": 151,
+          "line": 165,
           "column": 3,
-          "index": 4065
+          "index": 4472
         }
       },
       "project": "",
@@ -649,14 +707,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 155,
+          "line": 169,
           "column": 9,
-          "index": 4134
+          "index": 4541
         },
         "end": {
-          "line": 158,
+          "line": 172,
           "column": 3,
-          "index": 4288
+          "index": 4695
         }
       },
       "project": "",
@@ -678,14 +736,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 162,
+          "line": 176,
           "column": 9,
-          "index": 4350
+          "index": 4757
         },
         "end": {
-          "line": 162,
+          "line": 176,
           "column": 72,
-          "index": 4413
+          "index": 4820
         }
       },
       "project": "",
@@ -707,14 +765,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 166,
+          "line": 180,
           "column": 9,
-          "index": 4475
+          "index": 4882
         },
         "end": {
-          "line": 166,
+          "line": 180,
           "column": 72,
-          "index": 4538
+          "index": 4945
         }
       },
       "project": "",
@@ -736,14 +794,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 170,
+          "line": 184,
           "column": 9,
-          "index": 4600
+          "index": 5007
         },
         "end": {
-          "line": 170,
+          "line": 184,
           "column": 64,
-          "index": 4655
+          "index": 5062
         }
       },
       "project": "",
@@ -765,14 +823,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 174,
+          "line": 188,
           "column": 9,
-          "index": 4724
+          "index": 5131
         },
         "end": {
-          "line": 174,
+          "line": 188,
           "column": 78,
-          "index": 4793
+          "index": 5200
         }
       },
       "project": "",
@@ -794,14 +852,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 178,
+          "line": 192,
           "column": 9,
-          "index": 4857
+          "index": 5264
         },
         "end": {
-          "line": 178,
+          "line": 192,
           "column": 75,
-          "index": 4923
+          "index": 5330
         }
       },
       "project": "",
@@ -823,14 +881,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 182,
+          "line": 196,
           "column": 9,
-          "index": 4993
+          "index": 5400
         },
         "end": {
-          "line": 185,
+          "line": 199,
           "column": 3,
-          "index": 5077
+          "index": 5484
         }
       },
       "project": "",
@@ -852,14 +910,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 189,
+          "line": 203,
           "column": 9,
-          "index": 5154
+          "index": 5561
         },
         "end": {
-          "line": 192,
+          "line": 206,
           "column": 3,
-          "index": 5281
+          "index": 5688
         }
       },
       "project": "",
@@ -881,14 +939,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 196,
+          "line": 210,
           "column": 9,
-          "index": 5346
+          "index": 5753
         },
         "end": {
-          "line": 199,
+          "line": 213,
           "column": 3,
-          "index": 5429
+          "index": 5836
         }
       },
       "project": "",
@@ -910,14 +968,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 203,
+          "line": 217,
           "column": 9,
-          "index": 5494
+          "index": 5901
         },
         "end": {
-          "line": 206,
+          "line": 220,
           "column": 3,
-          "index": 5582
+          "index": 5989
         }
       },
       "project": "",
@@ -939,14 +997,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 210,
+          "line": 224,
           "column": 9,
-          "index": 5654
+          "index": 6061
         },
         "end": {
-          "line": 213,
+          "line": 227,
           "column": 3,
-          "index": 5744
+          "index": 6151
         }
       },
       "project": "",
@@ -968,14 +1026,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 217,
+          "line": 231,
           "column": 9,
-          "index": 5817
+          "index": 6224
         },
         "end": {
-          "line": 220,
+          "line": 234,
           "column": 3,
-          "index": 5907
+          "index": 6314
         }
       },
       "project": "",
@@ -997,14 +1055,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 224,
+          "line": 238,
           "column": 9,
-          "index": 5982
+          "index": 6389
         },
         "end": {
-          "line": 227,
+          "line": 241,
           "column": 3,
-          "index": 6092
+          "index": 6499
         }
       },
       "project": "",
@@ -1026,14 +1084,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 231,
+          "line": 245,
           "column": 9,
-          "index": 6156
+          "index": 6563
         },
         "end": {
-          "line": 231,
+          "line": 245,
           "column": 78,
-          "index": 6225
+          "index": 6632
         }
       },
       "project": "",
@@ -1055,14 +1113,14 @@
       "filename": "features/workspaces/workspaceModalLabels.tsx",
       "loc": {
         "start": {
-          "line": 235,
+          "line": 249,
           "column": 9,
-          "index": 6289
+          "index": 6696
         },
         "end": {
-          "line": 235,
+          "line": 249,
           "column": 78,
-          "index": 6358
+          "index": 6765
         }
       },
       "project": "",
@@ -1917,6 +1975,35 @@
     },
     {
       "hashToLeaf": {
+        "2dWA7EVhj3mlrPK2w7f6Sg==": {
+          "desc": "Developer settings: clear seed data button",
+          "text": "Clear seed"
+        }
+      },
+      "filename": "features/settings/settingsLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 123,
+          "column": 9,
+          "index": 3245
+        },
+        "end": {
+          "line": 123,
+          "column": 72,
+          "index": 3308
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Developer settings: clear seed data button",
+          "text": "Clear seed"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
         "TvgW37FW2I9tuolhtmLI0w==": {
           "desc": "Settings action: delete",
           "text": "Delete"
@@ -1925,14 +2012,14 @@
       "filename": "features/settings/settingsLabels.tsx",
       "loc": {
         "start": {
-          "line": 123,
+          "line": 127,
           "column": 9,
-          "index": 3242
+          "index": 3363
         },
         "end": {
-          "line": 123,
+          "line": 127,
           "column": 49,
-          "index": 3282
+          "index": 3403
         }
       },
       "project": "",
@@ -1954,14 +2041,14 @@
       "filename": "features/settings/settingsLabels.tsx",
       "loc": {
         "start": {
-          "line": 127,
+          "line": 131,
           "column": 9,
-          "index": 3337
+          "index": 3458
         },
         "end": {
-          "line": 127,
+          "line": 131,
           "column": 51,
-          "index": 3379
+          "index": 3500
         }
       },
       "project": "",
@@ -1983,14 +2070,14 @@
       "filename": "features/settings/settingsLabels.tsx",
       "loc": {
         "start": {
-          "line": 131,
+          "line": 135,
           "column": 9,
-          "index": 3431
+          "index": 3552
         },
         "end": {
-          "line": 131,
+          "line": 135,
           "column": 55,
-          "index": 3477
+          "index": 3598
         }
       },
       "project": "",
@@ -2012,14 +2099,14 @@
       "filename": "features/settings/settingsLabels.tsx",
       "loc": {
         "start": {
-          "line": 135,
+          "line": 139,
           "column": 9,
-          "index": 3538
+          "index": 3659
         },
         "end": {
-          "line": 135,
+          "line": 139,
           "column": 62,
-          "index": 3591
+          "index": 3712
         }
       },
       "project": "",
@@ -3831,6 +3918,122 @@
     },
     {
       "hashToLeaf": {
+        "eUddSAO2e/o+SJVt0/dDbw==": {
+          "desc": "Developer settings: clear seed data title",
+          "text": "Clear Seed Data"
+        }
+      },
+      "filename": "features/settings/features/developer/labels/settingsDeveloperLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 46,
+          "column": 4,
+          "index": 1156
+        },
+        "end": {
+          "line": 46,
+          "column": 79,
+          "index": 1231
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Developer settings: clear seed data title",
+          "text": "Clear Seed Data"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "50d5u8ijZcPtFSV5dsNQUw==": {
+          "desc": "Developer settings: clear seed data description",
+          "text": "Delete all notes, thoughts, and nested folders. Root folders are kept."
+        }
+      },
+      "filename": "features/settings/features/developer/labels/settingsDeveloperLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 52,
+          "column": 4,
+          "index": 1308
+        },
+        "end": {
+          "line": 54,
+          "column": 10,
+          "index": 1456
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Developer settings: clear seed data description",
+          "text": "Delete all notes, thoughts, and nested folders. Root folders are kept."
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "JBCBU3RTWftgTbHcWBZJSQ==": {
+          "desc": "Developer clear seed data loading title",
+          "text": "Clearing seed data"
+        }
+      },
+      "filename": "features/settings/features/developer/labels/settingsDeveloperLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 59,
+          "column": 9,
+          "index": 1528
+        },
+        "end": {
+          "line": 59,
+          "column": 77,
+          "index": 1596
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Developer clear seed data loading title",
+          "text": "Clearing seed data"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "cxg0C4V2LgZjejXFyJXdpQ==": {
+          "desc": "Developer clear seed data: failure alert title",
+          "text": "Clear seed failed"
+        }
+      },
+      "filename": "features/settings/features/developer/labels/settingsDeveloperLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 63,
+          "column": 9,
+          "index": 1668
+        },
+        "end": {
+          "line": 66,
+          "column": 3,
+          "index": 1754
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Developer clear seed data: failure alert title",
+          "text": "Clear seed failed"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
         "3fNo9TPf0N3moIb7xTcIhA==": {
           "desc": "DB inspector: clear table alert title",
           "text": "Clear table?"
@@ -3839,14 +4042,14 @@
       "filename": "features/settings/features/developer/labels/settingsDeveloperLabels.tsx",
       "loc": {
         "start": {
-          "line": 45,
+          "line": 70,
           "column": 9,
-          "index": 1163
+          "index": 1828
         },
         "end": {
-          "line": 45,
+          "line": 70,
           "column": 69,
-          "index": 1223
+          "index": 1888
         }
       },
       "project": "",
@@ -3868,14 +4071,14 @@
       "filename": "features/settings/features/developer/labels/settingsDeveloperLabels.tsx",
       "loc": {
         "start": {
-          "line": 49,
+          "line": 74,
           "column": 9,
-          "index": 1316
+          "index": 1981
         },
         "end": {
-          "line": 52,
+          "line": 77,
           "column": 3,
-          "index": 1443
+          "index": 2108
         }
       },
       "project": "",
@@ -3897,14 +4100,14 @@
       "filename": "features/settings/features/developer/labels/settingsDeveloperLabels.tsx",
       "loc": {
         "start": {
-          "line": 56,
+          "line": 81,
           "column": 9,
-          "index": 1508
+          "index": 2173
         },
         "end": {
-          "line": 56,
+          "line": 81,
           "column": 57,
-          "index": 1556
+          "index": 2221
         }
       },
       "project": "",
@@ -3926,14 +4129,14 @@
       "filename": "features/settings/features/developer/labels/settingsDeveloperLabels.tsx",
       "loc": {
         "start": {
-          "line": 60,
+          "line": 85,
           "column": 9,
-          "index": 1632
+          "index": 2297
         },
         "end": {
-          "line": 63,
+          "line": 88,
           "column": 3,
-          "index": 1722
+          "index": 2387
         }
       },
       "project": "",
@@ -3955,14 +4158,14 @@
       "filename": "features/settings/features/developer/labels/settingsDeveloperLabels.tsx",
       "loc": {
         "start": {
-          "line": 67,
+          "line": 92,
           "column": 9,
-          "index": 1800
+          "index": 2465
         },
         "end": {
-          "line": 70,
+          "line": 95,
           "column": 3,
-          "index": 1914
+          "index": 2579
         }
       },
       "project": "",
@@ -3984,14 +4187,14 @@
       "filename": "features/settings/features/developer/labels/settingsDeveloperLabels.tsx",
       "loc": {
         "start": {
-          "line": 74,
+          "line": 99,
           "column": 9,
-          "index": 1986
+          "index": 2651
         },
         "end": {
-          "line": 74,
+          "line": 99,
           "column": 75,
-          "index": 2052
+          "index": 2717
         }
       },
       "project": "",
@@ -4013,14 +4216,14 @@
       "filename": "features/settings/features/developer/labels/settingsDeveloperLabels.tsx",
       "loc": {
         "start": {
-          "line": 78,
+          "line": 103,
           "column": 9,
-          "index": 2128
+          "index": 2793
         },
         "end": {
-          "line": 81,
+          "line": 106,
           "column": 3,
-          "index": 2226
+          "index": 2891
         }
       },
       "project": "",
@@ -4042,14 +4245,14 @@
       "filename": "features/settings/features/developer/labels/settingsDeveloperLabels.tsx",
       "loc": {
         "start": {
-          "line": 85,
+          "line": 110,
           "column": 9,
-          "index": 2293
+          "index": 2958
         },
         "end": {
-          "line": 85,
+          "line": 110,
           "column": 61,
-          "index": 2345
+          "index": 3010
         }
       },
       "project": "",
@@ -4071,14 +4274,14 @@
       "filename": "features/settings/features/developer/labels/settingsDeveloperLabels.tsx",
       "loc": {
         "start": {
-          "line": 89,
+          "line": 114,
           "column": 9,
-          "index": 2416
+          "index": 3081
         },
         "end": {
-          "line": 89,
+          "line": 114,
           "column": 65,
-          "index": 2472
+          "index": 3137
         }
       },
       "project": "",
@@ -4100,14 +4303,14 @@
       "filename": "features/settings/features/developer/labels/settingsDeveloperLabels.tsx",
       "loc": {
         "start": {
-          "line": 93,
+          "line": 118,
           "column": 9,
-          "index": 2546
+          "index": 3211
         },
         "end": {
-          "line": 93,
+          "line": 118,
           "column": 78,
-          "index": 2615
+          "index": 3280
         }
       },
       "project": "",
@@ -5276,6 +5479,64 @@
         "t": {
           "desc": "Search result transcript snippet label",
           "text": "Transcript"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "Ce1nch4RLlMIF6jQaAcyeA==": {
+          "desc": "Accessibility label for ascending sort direction",
+          "text": "Sort from beginning to end"
+        }
+      },
+      "filename": "features/search/views/index.tsx",
+      "loc": {
+        "start": {
+          "line": 146,
+          "column": 28,
+          "index": 5585
+        },
+        "end": {
+          "line": 149,
+          "column": 29,
+          "index": 5760
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label for ascending sort direction",
+          "text": "Sort from beginning to end"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "p0hCULQMixTZ6o8e9TAWbg==": {
+          "desc": "Accessibility label for descending sort direction",
+          "text": "Sort from end to beginning"
+        }
+      },
+      "filename": "features/search/views/index.tsx",
+      "loc": {
+        "start": {
+          "line": 150,
+          "column": 28,
+          "index": 5789
+        },
+        "end": {
+          "line": 153,
+          "column": 29,
+          "index": 5965
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label for descending sort direction",
+          "text": "Sort from end to beginning"
         }
       }
     },
@@ -6470,59 +6731,59 @@
     },
     {
       "hashToLeaf": {
-        "bO5VKDSiovjViff1BfVvmw==": {
-          "desc": "Note details view mode: simplified",
-          "text": "Simplified View"
+        "3hmciRhoLvPr9LSt4JEZMQ==": {
+          "desc": "Note details view mode: hide categories",
+          "text": "Hide Categories"
         }
       },
       "filename": "features/notes/noteDetails/noteDetailsLabels.tsx",
       "loc": {
         "start": {
-          "line": 21,
-          "column": 11,
-          "index": 480
+          "line": 22,
+          "column": 6,
+          "index": 488
         },
         "end": {
-          "line": 21,
+          "line": 22,
           "column": 79,
-          "index": 548
+          "index": 561
         }
       },
       "project": "",
       "jsfbt": {
         "m": [],
         "t": {
-          "desc": "Note details view mode: simplified",
-          "text": "Simplified View"
+          "desc": "Note details view mode: hide categories",
+          "text": "Hide Categories"
         }
       }
     },
     {
       "hashToLeaf": {
-        "Cy+p9lzI/nUGpY7QoGkR5g==": {
-          "desc": "Note details view mode: complete",
-          "text": "Complete View"
+        "HGDPXDzrLXwUpNMaecxADg==": {
+          "desc": "Note details view mode: show categories",
+          "text": "Show Categories"
         }
       },
       "filename": "features/notes/noteDetails/noteDetailsLabels.tsx",
       "loc": {
         "start": {
-          "line": 24,
-          "column": 9,
-          "index": 564
+          "line": 27,
+          "column": 4,
+          "index": 589
         },
         "end": {
-          "line": 24,
-          "column": 73,
-          "index": 628
+          "line": 27,
+          "column": 77,
+          "index": 662
         }
       },
       "project": "",
       "jsfbt": {
         "m": [],
         "t": {
-          "desc": "Note details view mode: complete",
-          "text": "Complete View"
+          "desc": "Note details view mode: show categories",
+          "text": "Show Categories"
         }
       }
     },
@@ -6536,14 +6797,14 @@
       "filename": "features/notes/noteDetails/noteDetailsLabels.tsx",
       "loc": {
         "start": {
-          "line": 28,
+          "line": 32,
           "column": 9,
-          "index": 690
+          "index": 728
         },
         "end": {
-          "line": 28,
+          "line": 32,
           "column": 69,
-          "index": 750
+          "index": 788
         }
       },
       "project": "",
@@ -6565,14 +6826,14 @@
       "filename": "features/notes/noteDetails/noteDetailsLabels.tsx",
       "loc": {
         "start": {
-          "line": 32,
+          "line": 36,
           "column": 9,
-          "index": 820
+          "index": 858
         },
         "end": {
-          "line": 32,
+          "line": 36,
           "column": 78,
-          "index": 889
+          "index": 927
         }
       },
       "project": "",
@@ -6594,14 +6855,14 @@
       "filename": "features/notes/noteDetails/noteDetailsLabels.tsx",
       "loc": {
         "start": {
-          "line": 36,
+          "line": 40,
           "column": 9,
-          "index": 963
+          "index": 1001
         },
         "end": {
-          "line": 39,
+          "line": 43,
           "column": 3,
-          "index": 1061
+          "index": 1099
         }
       },
       "project": "",
@@ -6623,14 +6884,14 @@
       "filename": "features/notes/noteDetails/noteDetailsLabels.tsx",
       "loc": {
         "start": {
-          "line": 43,
+          "line": 47,
           "column": 9,
-          "index": 1136
+          "index": 1174
         },
         "end": {
-          "line": 46,
+          "line": 50,
           "column": 3,
-          "index": 1240
+          "index": 1278
         }
       },
       "project": "",
@@ -6652,14 +6913,14 @@
       "filename": "features/notes/noteDetails/noteDetailsLabels.tsx",
       "loc": {
         "start": {
-          "line": 50,
+          "line": 54,
           "column": 9,
-          "index": 1293
+          "index": 1331
         },
         "end": {
-          "line": 50,
+          "line": 54,
           "column": 72,
-          "index": 1356
+          "index": 1394
         }
       },
       "project": "",
@@ -6681,14 +6942,14 @@
       "filename": "features/notes/noteDetails/noteDetailsLabels.tsx",
       "loc": {
         "start": {
-          "line": 55,
+          "line": 59,
           "column": 4,
-          "index": 1414
+          "index": 1452
         },
         "end": {
-          "line": 55,
+          "line": 59,
           "column": 80,
-          "index": 1490
+          "index": 1528
         }
       },
       "project": "",
@@ -6710,14 +6971,14 @@
       "filename": "features/notes/noteDetails/noteDetailsLabels.tsx",
       "loc": {
         "start": {
-          "line": 60,
+          "line": 64,
           "column": 9,
-          "index": 1564
+          "index": 1602
         },
         "end": {
-          "line": 60,
+          "line": 64,
           "column": 76,
-          "index": 1631
+          "index": 1669
         }
       },
       "project": "",
@@ -6739,14 +7000,14 @@
       "filename": "features/notes/noteDetails/noteDetailsLabels.tsx",
       "loc": {
         "start": {
-          "line": 64,
+          "line": 68,
           "column": 9,
-          "index": 1703
+          "index": 1741
         },
         "end": {
-          "line": 67,
+          "line": 71,
           "column": 3,
-          "index": 1822
+          "index": 1860
         }
       },
       "project": "",
@@ -6768,14 +7029,14 @@
       "filename": "features/notes/noteDetails/noteDetailsLabels.tsx",
       "loc": {
         "start": {
-          "line": 71,
+          "line": 75,
           "column": 9,
-          "index": 1890
+          "index": 1928
         },
         "end": {
-          "line": 71,
+          "line": 75,
           "column": 77,
-          "index": 1958
+          "index": 1996
         }
       },
       "project": "",
@@ -6797,14 +7058,14 @@
       "filename": "features/notes/noteDetails/noteDetailsLabels.tsx",
       "loc": {
         "start": {
-          "line": 75,
+          "line": 79,
           "column": 9,
-          "index": 2023
+          "index": 2061
         },
         "end": {
-          "line": 75,
+          "line": 79,
           "column": 69,
-          "index": 2083
+          "index": 2121
         }
       },
       "project": "",
@@ -6826,14 +7087,14 @@
       "filename": "features/notes/noteDetails/noteDetailsLabels.tsx",
       "loc": {
         "start": {
-          "line": 79,
+          "line": 83,
           "column": 9,
-          "index": 2148
+          "index": 2186
         },
         "end": {
-          "line": 79,
+          "line": 83,
           "column": 69,
-          "index": 2208
+          "index": 2246
         }
       },
       "project": "",
@@ -6842,6 +7103,122 @@
         "t": {
           "desc": "Accessibility label for edit note button",
           "text": "Edit note"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "1as3zBlh+n9Os7Bfi5S5uQ==": {
+          "desc": "Toast title after a note finishes saving",
+          "text": "Note saved"
+        }
+      },
+      "filename": "features/notes/noteDetails/noteDetailsLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 87,
+          "column": 9,
+          "index": 2307
+        },
+        "end": {
+          "line": 87,
+          "column": 70,
+          "index": 2368
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Toast title after a note finishes saving",
+          "text": "Note saved"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "4ziBiWp5T56LxwC2MPrNYw==": {
+          "desc": "Toast link to open the saved note",
+          "text": "View note"
+        }
+      },
+      "filename": "features/notes/noteDetails/noteDetailsLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 91,
+          "column": 9,
+          "index": 2432
+        },
+        "end": {
+          "line": 91,
+          "column": 62,
+          "index": 2485
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Toast link to open the saved note",
+          "text": "View note"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "BWtUX/RUCjX6TUcth0JqXA==": {
+          "desc": "Toast title when note save fails",
+          "text": "Couldn't save note"
+        }
+      },
+      "filename": "features/notes/noteDetails/noteDetailsLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 95,
+          "column": 9,
+          "index": 2551
+        },
+        "end": {
+          "line": 95,
+          "column": 70,
+          "index": 2612
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Toast title when note save fails",
+          "text": "Couldn't save note"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "1FW93/7YzZZUQk5DCAtVzw==": {
+          "desc": "Note details loading title while a save is pending",
+          "text": "Loading note"
+        }
+      },
+      "filename": "features/notes/noteDetails/noteDetailsLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 99,
+          "column": 9,
+          "index": 2674
+        },
+        "end": {
+          "line": 102,
+          "column": 3,
+          "index": 2759
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Note details loading title while a save is pending",
+          "text": "Loading note"
         }
       }
     },
@@ -8682,14 +9059,14 @@
       "filename": "features/graph/components/graphModeLabels.tsx",
       "loc": {
         "start": {
-          "line": 2,
+          "line": 4,
           "column": 9,
-          "index": 53
+          "index": 83
         },
         "end": {
-          "line": 2,
+          "line": 4,
           "column": 64,
-          "index": 108
+          "index": 138
         }
       },
       "project": "",
@@ -8711,14 +9088,14 @@
       "filename": "features/graph/components/graphModeLabels.tsx",
       "loc": {
         "start": {
-          "line": 6,
+          "line": 8,
           "column": 9,
-          "index": 163
+          "index": 193
         },
         "end": {
-          "line": 6,
+          "line": 8,
           "column": 58,
-          "index": 212
+          "index": 242
         }
       },
       "project": "",
@@ -8727,6 +9104,209 @@
         "t": {
           "desc": "Graph mode tab: folders",
           "text": "Folders"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "Ntr9GbZYtN3AIWGw8v+EUQ==": {
+          "desc": "Category graph folder merge floating menu accessibility label",
+          "text": "Folder levels, currently {depth}"
+        }
+      },
+      "filename": "features/graph/components/graphModeLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 14,
+          "column": 9,
+          "index": 343
+        },
+        "end": {
+          "line": 17,
+          "column": 3,
+          "index": 489
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Category graph folder merge floating menu accessibility label",
+          "text": "Folder levels, currently {depth}"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "oVGHQoZ7IeCkSxsGe2//Dg==": {
+          "desc": "Category graph folder merge: one level",
+          "text": "1 level"
+        }
+      },
+      "filename": "features/graph/components/graphModeLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 21,
+          "column": 9,
+          "index": 561
+        },
+        "end": {
+          "line": 21,
+          "column": 73,
+          "index": 625
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Category graph folder merge: one level",
+          "text": "1 level"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "+5azOU5aMFVhlxaJPjVbkA==": {
+          "desc": "Category graph folder merge: two levels",
+          "text": "2 levels"
+        }
+      },
+      "filename": "features/graph/components/graphModeLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 25,
+          "column": 9,
+          "index": 698
+        },
+        "end": {
+          "line": 25,
+          "column": 75,
+          "index": 764
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Category graph folder merge: two levels",
+          "text": "2 levels"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "yhHDsmJjENdh1lPaBdXTKg==": {
+          "desc": "Category graph folder merge: three levels",
+          "text": "3 levels"
+        }
+      },
+      "filename": "features/graph/components/graphModeLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 29,
+          "column": 9,
+          "index": 839
+        },
+        "end": {
+          "line": 29,
+          "column": 77,
+          "index": 907
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Category graph folder merge: three levels",
+          "text": "3 levels"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "il5ZxsQhnNw9lK9+SBV9Bw==": {
+          "desc": "Graph infos: tree view toggle accessibility label",
+          "text": "Show folder tree"
+        }
+      },
+      "filename": "features/graph/components/graphInfos/graphInfosLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 4,
+          "column": 9,
+          "index": 96
+        },
+        "end": {
+          "line": 7,
+          "column": 3,
+          "index": 184
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Graph infos: tree view toggle accessibility label",
+          "text": "Show folder tree"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "CU5xopa+uk6iuIcJ78S5Ow==": {
+          "desc": "Graph infos: notes list view toggle accessibility label",
+          "text": "Show notes list"
+        }
+      },
+      "filename": "features/graph/components/graphInfos/graphInfosLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 11,
+          "column": 9,
+          "index": 256
+        },
+        "end": {
+          "line": 14,
+          "column": 3,
+          "index": 349
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Graph infos: notes list view toggle accessibility label",
+          "text": "Show notes list"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "6EO+simPB3LZB1iGPBpZEw==": {
+          "desc": "Graph infos notes list empty state",
+          "text": "No notes in this directory."
+        }
+      },
+      "filename": "features/graph/components/graphInfos/graphInfosLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 19,
+          "column": 4,
+          "index": 415
+        },
+        "end": {
+          "line": 21,
+          "column": 10,
+          "index": 507
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Graph infos notes list empty state",
+          "text": "No notes in this directory."
         }
       }
     },
@@ -10190,14 +10770,14 @@
       "filename": "features/contentList/components/optionsBar/components/optionsBar.tsx",
       "loc": {
         "start": {
-          "line": 177,
+          "line": 67,
           "column": 26,
-          "index": 6119
+          "index": 2723
         },
         "end": {
-          "line": 180,
+          "line": 70,
           "column": 7,
-          "index": 6205
+          "index": 2809
         }
       },
       "project": "",
@@ -10219,14 +10799,14 @@
       "filename": "features/contentList/components/optionsBar/components/optionsBar.tsx",
       "loc": {
         "start": {
-          "line": 401,
+          "line": 292,
           "column": 22,
-          "index": 13043
+          "index": 9642
         },
         "end": {
-          "line": 404,
+          "line": 295,
           "column": 23,
-          "index": 13200
+          "index": 9799
         }
       },
       "project": "",
@@ -10248,14 +10828,14 @@
       "filename": "features/contentList/components/optionsBar/components/optionsBar.tsx",
       "loc": {
         "start": {
-          "line": 405,
+          "line": 296,
           "column": 22,
-          "index": 13223
+          "index": 9822
         },
         "end": {
-          "line": 408,
+          "line": 299,
           "column": 23,
-          "index": 13381
+          "index": 9980
         }
       },
       "project": "",
@@ -11023,6 +11603,35 @@
     },
     {
       "hashToLeaf": {
+        "Rh34p6ojB0843wSbvruHeA==": {
+          "desc": "Accessibility label for text thought type button",
+          "text": "Text block"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 41,
+          "column": 9,
+          "index": 1090
+        },
+        "end": {
+          "line": 41,
+          "column": 78,
+          "index": 1159
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label for text thought type button",
+          "text": "Text block"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
         "xdQHjmRq6g0UvyJ05MW3Wg==": {
           "desc": "Accessibility label for checklist thought type button",
           "text": "Checklist"
@@ -11031,14 +11640,14 @@
       "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
       "loc": {
         "start": {
-          "line": 41,
+          "line": 45,
           "column": 9,
-          "index": 1095
+          "index": 1235
         },
         "end": {
-          "line": 44,
+          "line": 48,
           "column": 3,
-          "index": 1180
+          "index": 1320
         }
       },
       "project": "",
@@ -11052,6 +11661,1166 @@
     },
     {
       "hashToLeaf": {
+        "/rgEXK7FkNr/Uq6swybmPA==": {
+          "desc": "Thought type menu label for a paragraph",
+          "text": "Text"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 52,
+          "column": 9,
+          "index": 1382
+        },
+        "end": {
+          "line": 52,
+          "column": 63,
+          "index": 1436
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought type menu label for a paragraph",
+          "text": "Text"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "kayfNtODxgcpUFq1Rakj2w==": {
+          "desc": "Thought type menu label for a bullet",
+          "text": "Bullet"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 56,
+          "column": 9,
+          "index": 1500
+        },
+        "end": {
+          "line": 56,
+          "column": 62,
+          "index": 1553
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought type menu label for a bullet",
+          "text": "Bullet"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "QUTIZP4LI5WKdSbHYX9HLQ==": {
+          "desc": "Thought type menu label for a checklist",
+          "text": "Checklist"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 60,
+          "column": 9,
+          "index": 1620
+        },
+        "end": {
+          "line": 60,
+          "column": 68,
+          "index": 1679
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought type menu label for a checklist",
+          "text": "Checklist"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "kD8ECY3HixX2l12yqBMdRg==": {
+          "desc": "Accessibility label for the thought type menu in the formatting toolbar",
+          "text": "Thought type"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 64,
+          "column": 9,
+          "index": 1761
+        },
+        "end": {
+          "line": 67,
+          "column": 3,
+          "index": 1867
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label for the thought type menu in the formatting toolbar",
+          "text": "Thought type"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "id6DfSXS4aIJE3Kohh6xcg==": {
+          "desc": "Thought type menu label for heading 1",
+          "text": "Heading 1"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 71,
+          "column": 9,
+          "index": 1933
+        },
+        "end": {
+          "line": 71,
+          "column": 66,
+          "index": 1990
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought type menu label for heading 1",
+          "text": "Heading 1"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "yxRf41lwUdnBjAxpL6uL3w==": {
+          "desc": "Thought type menu label for heading 2",
+          "text": "Heading 2"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 75,
+          "column": 9,
+          "index": 2056
+        },
+        "end": {
+          "line": 75,
+          "column": 66,
+          "index": 2113
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought type menu label for heading 2",
+          "text": "Heading 2"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "mZ15hOuLbzobrCl3byZRqw==": {
+          "desc": "Thought type menu label for heading 3",
+          "text": "Heading 3"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 79,
+          "column": 9,
+          "index": 2179
+        },
+        "end": {
+          "line": 79,
+          "column": 66,
+          "index": 2236
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought type menu label for heading 3",
+          "text": "Heading 3"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "1Uoe4qOP8nAxahq8GLqsYw==": {
+          "desc": "Thought type menu label for heading 4",
+          "text": "Heading 4"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 83,
+          "column": 9,
+          "index": 2302
+        },
+        "end": {
+          "line": 83,
+          "column": 66,
+          "index": 2359
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought type menu label for heading 4",
+          "text": "Heading 4"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "2uKMQN8k3z640ZPl2lzLHg==": {
+          "desc": "Thought type menu label for heading 5",
+          "text": "Heading 5"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 87,
+          "column": 9,
+          "index": 2425
+        },
+        "end": {
+          "line": 87,
+          "column": 66,
+          "index": 2482
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought type menu label for heading 5",
+          "text": "Heading 5"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "i/I4GSoeVFNrnXwUiD7RnQ==": {
+          "desc": "Thought type menu label for heading 6",
+          "text": "Heading 6"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 91,
+          "column": 9,
+          "index": 2548
+        },
+        "end": {
+          "line": 91,
+          "column": 66,
+          "index": 2605
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought type menu label for heading 6",
+          "text": "Heading 6"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "sTJ+eYc56E0YGtrq8qzzSw==": {
+          "desc": "Accessibility label to switch to the title and category toolbar",
+          "text": "Title and category toolbar"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 95,
+          "column": 9,
+          "index": 2686
+        },
+        "end": {
+          "line": 98,
+          "column": 3,
+          "index": 2798
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label to switch to the title and category toolbar",
+          "text": "Title and category toolbar"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "7gx+ZSTq0jgGxjoWi0jz7g==": {
+          "desc": "Accessibility label to switch to the formatting toolbar",
+          "text": "Formatting toolbar"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 102,
+          "column": 9,
+          "index": 2878
+        },
+        "end": {
+          "line": 105,
+          "column": 3,
+          "index": 2974
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label to switch to the formatting toolbar",
+          "text": "Formatting toolbar"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "Rrz+kzT+uUWtgtB8h64e6w==": {
+          "desc": "Thought editor toolbar title field placeholder",
+          "text": "Title"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 109,
+          "column": 9,
+          "index": 3039
+        },
+        "end": {
+          "line": 109,
+          "column": 71,
+          "index": 3101
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought editor toolbar title field placeholder",
+          "text": "Title"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "FqLKFG2sySFotsSrUai8aQ==": {
+          "desc": "Thought editor toolbar title field label",
+          "text": "Title"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 113,
+          "column": 9,
+          "index": 3160
+        },
+        "end": {
+          "line": 113,
+          "column": 65,
+          "index": 3216
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought editor toolbar title field label",
+          "text": "Title"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "Dr6XCRd8cnzdNTiO00INIg==": {
+          "desc": "Accessibility label for the edit thought title pencil button",
+          "text": "Edit thought title"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 117,
+          "column": 9,
+          "index": 3292
+        },
+        "end": {
+          "line": 120,
+          "column": 3,
+          "index": 3393
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label for the edit thought title pencil button",
+          "text": "Edit thought title"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "NM1wDjrj9Adu41f0TqSukw==": {
+          "desc": "Thought editor empty title placeholder",
+          "text": "No title yet"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 124,
+          "column": 9,
+          "index": 3452
+        },
+        "end": {
+          "line": 124,
+          "column": 70,
+          "index": 3513
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought editor empty title placeholder",
+          "text": "No title yet"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "3FKj5rWueoCQHzcMshz7og==": {
+          "desc": "Thought editor toolbar placeholder when a heading is selected",
+          "text": "No thought selected"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 128,
+          "column": 9,
+          "index": 3579
+        },
+        "end": {
+          "line": 131,
+          "column": 3,
+          "index": 3682
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought editor toolbar placeholder when a heading is selected",
+          "text": "No thought selected"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "/aoYEFoHqjb0XMqGP3ueRg==": {
+          "desc": "Thought editor category placeholder when a heading is selected",
+          "text": "NA"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 135,
+          "column": 9,
+          "index": 3750
+        },
+        "end": {
+          "line": 138,
+          "column": 3,
+          "index": 3837
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought editor category placeholder when a heading is selected",
+          "text": "NA"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "Lha7zLOLwH/jY419i059DQ==": {
+          "desc": "Thought title modal heading",
+          "text": "Title"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 142,
+          "column": 9,
+          "index": 3901
+        },
+        "end": {
+          "line": 142,
+          "column": 60,
+          "index": 3952
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought title modal heading",
+          "text": "Title"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "huVqymOdBWqQmhHKW5UU9g==": {
+          "desc": "Thought title modal cancel button",
+          "text": "Cancel"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 146,
+          "column": 9,
+          "index": 4017
+        },
+        "end": {
+          "line": 146,
+          "column": 67,
+          "index": 4075
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought title modal cancel button",
+          "text": "Cancel"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "nRhXB5dNANnSB2YPbYAxTQ==": {
+          "desc": "Thought title modal save button",
+          "text": "Save"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 150,
+          "column": 9,
+          "index": 4138
+        },
+        "end": {
+          "line": 150,
+          "column": 63,
+          "index": 4192
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought title modal save button",
+          "text": "Save"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "t3qHmPavuwl11rL2vv4ndw==": {
+          "desc": "Thought editor toolbar category field label",
+          "text": "Category"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 154,
+          "column": 9,
+          "index": 4254
+        },
+        "end": {
+          "line": 154,
+          "column": 71,
+          "index": 4316
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought editor toolbar category field label",
+          "text": "Category"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "RMDxz6f7OMmmjhIgSZK5uA==": {
+          "desc": "Accessibility label for thought category button in the editor toolbar",
+          "text": "Thought category"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 158,
+          "column": 9,
+          "index": 4391
+        },
+        "end": {
+          "line": 161,
+          "column": 3,
+          "index": 4499
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label for thought category button in the editor toolbar",
+          "text": "Thought category"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "9PhLj/VAM/fjNW8bVgJ6pw==": {
+          "desc": "Accessibility label to hide thought category colors",
+          "text": "Hide categories"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 165,
+          "column": 9,
+          "index": 4580
+        },
+        "end": {
+          "line": 168,
+          "column": 3,
+          "index": 4669
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label to hide thought category colors",
+          "text": "Hide categories"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "NTZ33exWgcFzsM2Lq6uhhA==": {
+          "desc": "Accessibility label to show thought category colors",
+          "text": "Show categories"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 172,
+          "column": 9,
+          "index": 4750
+        },
+        "end": {
+          "line": 175,
+          "column": 3,
+          "index": 4839
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label to show thought category colors",
+          "text": "Show categories"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "mVLFIohVvWE+xwQr9yvPRg==": {
+          "desc": "Accessibility label for category opacity slider",
+          "text": "Adjust category opacity"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 179,
+          "column": 9,
+          "index": 4921
+        },
+        "end": {
+          "line": 182,
+          "column": 3,
+          "index": 5014
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label for category opacity slider",
+          "text": "Adjust category opacity"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "QRxxgaSC0+a0y5dBHSwVeQ==": {
+          "desc": "Thought editor category opacity slider label",
+          "text": "Category opacity"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 186,
+          "column": 9,
+          "index": 5083
+        },
+        "end": {
+          "line": 189,
+          "column": 3,
+          "index": 5166
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Thought editor category opacity slider label",
+          "text": "Category opacity"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "3gQTpCoARYHOKzz0lZ7r7Q==": {
+          "desc": "Accessibility label to show the next category toolbar options",
+          "text": "More category tools"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 193,
+          "column": 9,
+          "index": 5251
+        },
+        "end": {
+          "line": 196,
+          "column": 3,
+          "index": 5354
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label to show the next category toolbar options",
+          "text": "More category tools"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "IMZjnVMhY/3E6QthAmoLSw==": {
+          "desc": "Accessibility label to return to title and category toolbar options",
+          "text": "Title and category"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 200,
+          "column": 9,
+          "index": 5441
+        },
+        "end": {
+          "line": 203,
+          "column": 3,
+          "index": 5549
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label to return to title and category toolbar options",
+          "text": "Title and category"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "xhiCYuRLRyDWKXvZkxIi3w==": {
+          "desc": "Accessibility label for open thought graph button in the editor toolbar",
+          "text": "Open thought graph"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 207,
+          "column": 9,
+          "index": 5621
+        },
+        "end": {
+          "line": 210,
+          "column": 3,
+          "index": 5733
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label for open thought graph button in the editor toolbar",
+          "text": "Open thought graph"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "lb2d3MtYUjipgu6F9/ETiw==": {
+          "desc": "Accessibility label for the thought split tool",
+          "text": "Split thought"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 214,
+          "column": 9,
+          "index": 5805
+        },
+        "end": {
+          "line": 214,
+          "column": 79,
+          "index": 5875
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label for the thought split tool",
+          "text": "Split thought"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "6VlZt+dAG4hYPH3Mr+Hsag==": {
+          "desc": "Accessibility label to point the split toward the left piece",
+          "text": "New category on the left"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 218,
+          "column": 9,
+          "index": 5951
+        },
+        "end": {
+          "line": 221,
+          "column": 3,
+          "index": 6058
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label to point the split toward the left piece",
+          "text": "New category on the left"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "ABkaWOePBcWlJkrcOr67nA==": {
+          "desc": "Accessibility label to point the split toward the right piece",
+          "text": "New category on the right"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 225,
+          "column": 9,
+          "index": 6135
+        },
+        "end": {
+          "line": 228,
+          "column": 3,
+          "index": 6244
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label to point the split toward the right piece",
+          "text": "New category on the right"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "dNt0tebLg8Vrv/TLKfiO/w==": {
+          "desc": "Accessibility hint for the thought split tool",
+          "text": "Move the split cursor in the text, then confirm to split"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 232,
+          "column": 9,
+          "index": 6321
+        },
+        "end": {
+          "line": 235,
+          "column": 3,
+          "index": 6445
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility hint for the thought split tool",
+          "text": "Move the split cursor in the text, then confirm to split"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "PLz08q0ERd9U1StDWptsAA==": {
+          "desc": "Accessibility label to confirm splitting a thought",
+          "text": "Confirm split"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 239,
+          "column": 9,
+          "index": 6524
+        },
+        "end": {
+          "line": 242,
+          "column": 3,
+          "index": 6610
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label to confirm splitting a thought",
+          "text": "Confirm split"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "hnFMhTSjA9Uzvv4OlLe0mg==": {
+          "desc": "Accessibility label to cancel splitting a thought",
+          "text": "Cancel split"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 246,
+          "column": 9,
+          "index": 6688
+        },
+        "end": {
+          "line": 249,
+          "column": 3,
+          "index": 6772
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label to cancel splitting a thought",
+          "text": "Cancel split"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "hNikTXugYA7t8TP/qc4sgw==": {
+          "desc": "Accessibility label for the thought merge tool",
+          "text": "Merge thoughts"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 253,
+          "column": 9,
+          "index": 6844
+        },
+        "end": {
+          "line": 256,
+          "column": 3,
+          "index": 6927
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label for the thought merge tool",
+          "text": "Merge thoughts"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "dRLfrcT7VKDLBXXjd1OQYg==": {
+          "desc": "Accessibility hint for the thought merge tool",
+          "text": "Tap neighboring thoughts, then confirm to merge them"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 260,
+          "column": 9,
+          "index": 6998
+        },
+        "end": {
+          "line": 263,
+          "column": 3,
+          "index": 7118
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility hint for the thought merge tool",
+          "text": "Tap neighboring thoughts, then confirm to merge them"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "nygNs+0Ad2ZnEtCMw1WsUg==": {
+          "desc": "Accessibility label to confirm merging thoughts",
+          "text": "Confirm merge"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 267,
+          "column": 9,
+          "index": 7197
+        },
+        "end": {
+          "line": 270,
+          "column": 3,
+          "index": 7280
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label to confirm merging thoughts",
+          "text": "Confirm merge"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "wZROZPrycqL1+XGmuQGJtQ==": {
+          "desc": "Accessibility label to cancel merging thoughts",
+          "text": "Cancel merge"
+        }
+      },
+      "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 274,
+          "column": 9,
+          "index": 7358
+        },
+        "end": {
+          "line": 274,
+          "column": 78,
+          "index": 7427
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Accessibility label to cancel merging thoughts",
+          "text": "Cancel merge"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
         "WKEz3QN+mpH02UIioBjhgQ==": {
           "desc": "Thought editor title field placeholder",
           "text": "Title"
@@ -11060,14 +12829,14 @@
       "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
       "loc": {
         "start": {
-          "line": 58,
+          "line": 288,
           "column": 11,
-          "index": 1455
+          "index": 7702
         },
         "end": {
-          "line": 58,
+          "line": 288,
           "column": 65,
-          "index": 1509
+          "index": 7756
         }
       },
       "project": "",
@@ -11089,14 +12858,14 @@
       "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
       "loc": {
         "start": {
-          "line": 59,
+          "line": 289,
           "column": 13,
-          "index": 1524
+          "index": 7771
         },
         "end": {
-          "line": 59,
+          "line": 289,
           "column": 71,
-          "index": 1582
+          "index": 7829
         }
       },
       "project": "",
@@ -11110,22 +12879,22 @@
     },
     {
       "hashToLeaf": {
-        "8ho4sEErpEJNDi3wxIIRSg==": {
+        "5avMS+i4OdnMMBqMthUzrA==": {
           "desc": "Thought editor bullet field placeholder",
-          "text": "Enter a bullet point"
+          "text": "Write Something..."
         }
       },
       "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
       "loc": {
         "start": {
-          "line": 60,
+          "line": 290,
           "column": 12,
-          "index": 1596
+          "index": 7843
         },
         "end": {
-          "line": 63,
+          "line": 293,
           "column": 5,
-          "index": 1684
+          "index": 7929
         }
       },
       "project": "",
@@ -11133,7 +12902,7 @@
         "m": [],
         "t": {
           "desc": "Thought editor bullet field placeholder",
-          "text": "Enter a bullet point"
+          "text": "Write Something..."
         }
       }
     },
@@ -11147,14 +12916,14 @@
       "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
       "loc": {
         "start": {
-          "line": 64,
+          "line": 294,
           "column": 19,
-          "index": 1705
+          "index": 7950
         },
         "end": {
-          "line": 67,
+          "line": 297,
           "column": 5,
-          "index": 1791
+          "index": 8036
         }
       },
       "project": "",
@@ -11176,14 +12945,14 @@
       "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
       "loc": {
         "start": {
-          "line": 68,
+          "line": 298,
           "column": 21,
-          "index": 1814
+          "index": 8059
         },
         "end": {
-          "line": 71,
+          "line": 301,
           "column": 5,
-          "index": 1904
+          "index": 8149
         }
       },
       "project": "",
@@ -11205,14 +12974,14 @@
       "filename": "components/ui/thoughtsEditor/thoughtsEditorLabels.tsx",
       "loc": {
         "start": {
-          "line": 72,
+          "line": 302,
           "column": 17,
-          "index": 1923
+          "index": 8168
         },
         "end": {
-          "line": 75,
+          "line": 305,
           "column": 5,
-          "index": 2020
+          "index": 8265
         }
       },
       "project": "",
@@ -12763,6 +14532,122 @@
     },
     {
       "hashToLeaf": {
+        "4qbU3xbWgwfskleXu8Q7Pg==": {
+          "desc": "Clear seed data confirmation modal title",
+          "text": "Clear seed data?"
+        }
+      },
+      "filename": "components/ui/modal/data/modalsLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 251,
+          "column": 11,
+          "index": 7358
+        },
+        "end": {
+          "line": 251,
+          "column": 78,
+          "index": 7425
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Clear seed data confirmation modal title",
+          "text": "Clear seed data?"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "fb9v6HTGxdlN6njqEzAsKw==": {
+          "desc": "Clear seed data confirmation modal description",
+          "text": "This deletes all notes, thoughts, and nested folders. Root folders will be kept."
+        }
+      },
+      "filename": "components/ui/modal/data/modalsLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 252,
+          "column": 17,
+          "index": 7444
+        },
+        "end": {
+          "line": 255,
+          "column": 5,
+          "index": 7599
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Clear seed data confirmation modal description",
+          "text": "This deletes all notes, thoughts, and nested folders. Root folders will be kept."
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "WCl9APMBXrkEa8ItexGpsA==": {
+          "desc": "Clear seed data confirmation confirm button",
+          "text": "Clear seed"
+        }
+      },
+      "filename": "components/ui/modal/data/modalsLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 257,
+          "column": 12,
+          "index": 7634
+        },
+        "end": {
+          "line": 257,
+          "column": 76,
+          "index": 7698
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Clear seed data confirmation confirm button",
+          "text": "Clear seed"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
+        "NesjmhXDGGVvjfZsmSYs1A==": {
+          "desc": "Clear seed data confirmation cancel button",
+          "text": "Cancel"
+        }
+      },
+      "filename": "components/ui/modal/data/modalsLabels.tsx",
+      "loc": {
+        "start": {
+          "line": 261,
+          "column": 12,
+          "index": 7769
+        },
+        "end": {
+          "line": 261,
+          "column": 71,
+          "index": 7828
+        }
+      },
+      "project": "",
+      "jsfbt": {
+        "m": [],
+        "t": {
+          "desc": "Clear seed data confirmation cancel button",
+          "text": "Cancel"
+        }
+      }
+    },
+    {
+      "hashToLeaf": {
         "Uhaant9BZmHZ2Obi8xPHQQ==": {
           "desc": "Delete location confirmation modal title",
           "text": "Remove Location?"
@@ -12771,14 +14656,14 @@
       "filename": "components/ui/modal/data/modalsLabels.tsx",
       "loc": {
         "start": {
-          "line": 251,
+          "line": 269,
           "column": 11,
-          "index": 7371
+          "index": 7961
         },
         "end": {
-          "line": 251,
+          "line": 269,
           "column": 78,
-          "index": 7438
+          "index": 8028
         }
       },
       "project": "",
@@ -12800,14 +14685,14 @@
       "filename": "components/ui/modal/data/modalsLabels.tsx",
       "loc": {
         "start": {
-          "line": 252,
+          "line": 270,
           "column": 17,
-          "index": 7457
+          "index": 8047
         },
         "end": {
-          "line": 255,
+          "line": 273,
           "column": 5,
-          "index": 7590
+          "index": 8180
         }
       },
       "project": "",
@@ -12829,14 +14714,14 @@
       "filename": "components/ui/modal/data/modalsLabels.tsx",
       "loc": {
         "start": {
-          "line": 257,
+          "line": 275,
           "column": 12,
-          "index": 7625
+          "index": 8215
         },
         "end": {
-          "line": 257,
+          "line": 275,
           "column": 72,
-          "index": 7685
+          "index": 8275
         }
       },
       "project": "",
@@ -12858,14 +14743,14 @@
       "filename": "components/ui/modal/data/modalsLabels.tsx",
       "loc": {
         "start": {
-          "line": 261,
+          "line": 279,
           "column": 12,
-          "index": 7756
+          "index": 8346
         },
         "end": {
-          "line": 261,
+          "line": 279,
           "column": 71,
-          "index": 7815
+          "index": 8405
         }
       },
       "project": "",
@@ -12887,14 +14772,14 @@
       "filename": "components/ui/modal/data/modalsLabels.tsx",
       "loc": {
         "start": {
-          "line": 269,
+          "line": 287,
           "column": 11,
-          "index": 7940
+          "index": 8530
         },
         "end": {
-          "line": 269,
+          "line": 287,
           "column": 71,
-          "index": 8000
+          "index": 8590
         }
       },
       "project": "",
@@ -12916,14 +14801,14 @@
       "filename": "components/ui/modal/data/modalsLabels.tsx",
       "loc": {
         "start": {
-          "line": 270,
+          "line": 288,
           "column": 17,
-          "index": 8019
+          "index": 8609
         },
         "end": {
-          "line": 273,
+          "line": 291,
           "column": 5,
-          "index": 8164
+          "index": 8754
         }
       },
       "project": "",
@@ -12945,14 +14830,14 @@
       "filename": "components/ui/modal/data/modalsLabels.tsx",
       "loc": {
         "start": {
-          "line": 275,
+          "line": 293,
           "column": 12,
-          "index": 8199
+          "index": 8789
         },
         "end": {
-          "line": 275,
+          "line": 293,
           "column": 70,
-          "index": 8257
+          "index": 8847
         }
       },
       "project": "",
@@ -12974,14 +14859,14 @@
       "filename": "components/ui/modal/data/modalsLabels.tsx",
       "loc": {
         "start": {
-          "line": 279,
+          "line": 297,
           "column": 12,
-          "index": 8328
+          "index": 8918
         },
         "end": {
-          "line": 279,
+          "line": 297,
           "column": 69,
-          "index": 8385
+          "index": 8975
         }
       },
       "project": "",
