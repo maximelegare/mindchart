@@ -1,0 +1,64 @@
+---
+interface Props {
+  title: string;
+  background: string;
+}
+
+const { title, background } = Astro.props;
+---
+
+<article class="color-card" style={`--card-bg: ${background}`}>
+  <h3 class="color-card__title">{title}</h3>
+  <div class="color-card__body">
+    <slot />
+  </div>
+</article>
+
+<style>
+  .color-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 16.5rem;
+    padding: 1.5rem 1.4rem 1.4rem;
+    border: 0;
+    border-radius: 1.25rem;
+    background-color: color-mix(in srgb, var(--card-bg) 15%, transparent);
+    color: var(--sl-color-gray-1);
+    text-align: left;
+  }
+
+  .color-card__title {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--sl-color-white);
+  }
+
+  .color-card__body {
+    flex: 1 1 auto;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: var(--sl-color-gray-2);
+  }
+
+  .color-card__body :global(p) {
+    margin: 0;
+  }
+
+  .color-card__body :global(p + p) {
+    margin-top: 0.65rem;
+  }
+
+  .color-card__body :global(ul) {
+    margin: 0.5rem 0 0;
+    padding-left: 1.1rem;
+  }
+
+  .color-card__body :global(li) {
+    margin: 0.2rem 0;
+  }
+</style>

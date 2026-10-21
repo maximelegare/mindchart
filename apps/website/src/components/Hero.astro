@@ -1,0 +1,111 @@
+---
+import { LinkButton } from "@astrojs/starlight/components";
+
+const { data } = Astro.locals.starlightRoute.entry;
+const { title = data.title, tagline, actions = [] } = data.hero || {};
+---
+
+<div class="hero">
+  <div class="hero__copy">
+    <p class="hero__eyebrow">Local-first notes</p>
+    <h1 id="_top" data-page-title set:html={title} />
+    {tagline && <div class="hero__tagline" set:html={tagline} />}
+    {
+      actions.length > 0 && (
+        <div class="hero__actions">
+          {actions.map(
+            ({
+              attrs: { class: className, ...attrs } = {},
+              icon,
+              link: href,
+              text,
+              variant,
+            }) => (
+              <LinkButton
+                href={href}
+                variant={variant}
+                icon={icon?.name}
+                class:list={[className]}
+                {...attrs}
+              >
+                {text}
+              </LinkButton>
+            ),
+          )}
+        </div>
+      )
+    }
+    <ul class="hero__proof">
+      <li>On-device</li>
+      <li>No account required</li>
+      <li>Android</li>
+    </ul>
+  </div>
+</div>
+
+<style>
+  .hero {
+    padding-block: clamp(2.5rem, 8vw, 5.5rem) 1.5rem;
+  }
+
+  .hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.1rem;
+    text-align: center;
+  }
+
+  .hero__eyebrow {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: hsl(145, 40%, 68%);
+  }
+
+  h1 {
+    margin: 0;
+    max-width: 18ch;
+    font-size: clamp(2.1rem, 6vw, 3.6rem);
+    font-weight: 700;
+    line-height: 1.12;
+    color: var(--sl-color-white);
+  }
+
+  .hero__tagline {
+    max-width: 42ch;
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    line-height: 1.55;
+    color: var(--sl-color-gray-2);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 1rem;
+    margin-top: 0.4rem;
+  }
+
+  .hero__proof {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.55rem;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hero__proof li {
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid hsl(150, 20%, 22%);
+    background: hsl(0 0% 100% / 0.04);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--sl-color-gray-1);
+  }
+</style>

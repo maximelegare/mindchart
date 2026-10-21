@@ -1,0 +1,56 @@
+header.header {
+  background-color: hsl(0, 0%, 7%);
+  background-image: linear-gradient(
+    135deg,
+    hsl(0, 0%, 7%) 0%,
+    hsl(150, 45%, 11%) 100%
+  );
+  border-bottom-color: hsl(150, 20%, 16%);
+}
+
+starlight-theme-select {
+  display: none;
+}
+
+.social-icons::after {
+  display: none;
+}
+
+[data-has-hero] .hero {
+  --sl-color-bg-gradient: transparent;
+}
+
+[data-has-hero] .main-pane {
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+[data-has-hero] .content-panel:first-child {
+  padding-top: 0;
+}
+
+[data-has-hero] .sl-container {
+  max-width: 72rem;
+}
+
+[data-has-hero] .sl-markdown-content {
+  margin-inline: auto;
+}
+
+[data-has-hero] .hero .sl-link-button.primary,
+[data-has-hero] .final-cta .sl-link-button.primary {
+  padding: 0.7rem 1.25rem;
+  font-weight: 700;
+  background: hsl(145, 48%, 42%);
+  border-color: hsl(145, 48%, 42%);
+  color: hsl(0, 0%, 98%);
+}
+
+[data-has-hero] .hero .sl-link-button.minimal,
+[data-has-hero] .final-cta .sl-link-button.minimal {
+  padding: 0.7rem 1.25rem;
+  font-weight: 600;
+  color: hsl(145, 45%, 82%);
+  border: 1px solid hsl(150, 20%, 24%);
+  background: hsl(0 0% 100% / 0.04);
+}

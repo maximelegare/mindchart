@@ -1,40 +1,129 @@
 ---
-title: MindChart
+title: Local-first notes
 description: Local-first notes, knowledge graphs, and on-device AI.
 template: splash
 hero:
-  tagline: Capture thoughts. Connect them. Keep them yours.
+  title: Finally, one app where your notes, thoughts, and graph actually work together.
+  tagline: Capture thoughts. Connect them. Keep them on your device — no account, no cloud required.
   actions:
     - text: Get the app
-      link: /mindchart/download/
+      link: /download/
       icon: download
     - text: How it works
-      link: /mindchart/product/overview/
+      link: /product/overview/
       icon: right-arrow
       variant: minimal
 ---
 
-import { Card, CardGrid } from "@astrojs/starlight/components";
+import ColorCard from "../../components/ColorCard.astro";
+import CardGrid from "../../components/CardGrid.astro";
+import Section from "../../components/Section.astro";
+import FinalCta from "../../components/FinalCta.astro";
+import { LinkButton } from "@astrojs/starlight/components";
 
-## Built for thinking, not just storing
+<Section
+  eyebrow="The usual mess"
+  title="Your notes live in one app. Your connections live in another."
+  subtitle="You’ve tried the combinations. Something always falls through the cracks."
+>
+  <CardGrid>
+    <ColorCard
+      title="A notebook here. A graph somewhere else."
+      background="hsl(12, 85%, 58%)"
+    >
+      You write in one place and try to remember related ideas in another. The
+      links never quite keep up with how you think.
+    </ColorCard>
+    <ColorCard
+      title="A weekend in a blank canvas — then nothing."
+      background="hsl(42, 92%, 56%)"
+    >
+      Generic tools promise flexibility and demand a system. You don’t need
+      another empty workspace. You need something that works from day one.
+    </ColorCard>
+    <ColorCard
+      title="A cloud that owns the files."
+      background="hsl(250, 80%, 66%)"
+    >
+      Most note apps need an account. Your writing sits on someone else’s
+      servers. Exporting later is a project of its own.
+    </ColorCard>
+  </CardGrid>
+</Section>
 
-MindChart is a local-first notebook. Notes split into thoughts, thoughts sit on a graph, and search understands meaning — all without sending your writing to a server by default.
+<Section
+  eyebrow="One system"
+  title="Notes, thoughts, and a graph — designed together."
+  subtitle="MindChart isn’t a page of text with a graph bolted on. Thoughts are the unit. The graph and search are views of the same local data."
+>
+  <CardGrid>
+    <ColorCard title="Notes made of thoughts" background="hsl(145, 72%, 48%)">
+      A note is a sequence of thoughts — paragraphs, bullets, checklists, and
+      headings. Split one, merge several, and assign a category as you write.
+    </ColorCard>
+    <ColorCard title="A living graph" background="hsl(195, 85%, 52%)">
+      Categories, people, and related thoughts become a graph you can walk —
+      from a note, from a thought, or across the whole workspace.
+    </ColorCard>
+    <ColorCard title="Search by meaning" background="hsl(165, 75%, 44%)">
+      Embeddings are generated on the device when you save. Search finds the
+      thought even when you don’t remember the exact words.
+    </ColorCard>
+    <ColorCard title="On-device AI" background="hsl(45, 95%, 54%)">
+      Optional local models for structure, labels, speech-to-text, and semantic
+      search. Use the network only when you choose to.
+    </ColorCard>
+    <ColorCard title="Workspaces that lock" background="hsl(20, 90%, 56%)">
+      Each workspace is its own encrypted database. Export it, import it, or
+      lock it with a recovery passphrase you control.
+    </ColorCard>
+    <ColorCard title="Your data stays yours" background="hsl(330, 78%, 60%)">
+      SQLite on the phone. No MindChart account. Network access is optional, and
+      only for the features you turn on.
+    </ColorCard>
+  </CardGrid>
+</Section>
 
-<CardGrid stagger>
-  <Card title="Local-first" icon="laptop">
-    Notes, thoughts, and embeddings live in SQLite on your device. You keep
-    the files. There is no required cloud account.
-  </Card>
-  <Card title="Thoughts, not blobs" icon="list-format">
-    A note is a sequence of thoughts. Split, merge, and categorize them as you
-    write. Headings fold the rest of a section away.
-  </Card>
-  <Card title="A living graph" icon="puzzle">
-    Categories, people, and related thoughts become a graph you can walk —
-    from a note, from a thought, or from the whole workspace.
-  </Card>
-  <Card title="On-device AI" icon="star">
-    Optional local models for structure, labels, speech-to-text, and semantic
-    search. Use the network only when you choose to.
-  </Card>
-</CardGrid>
+<Section
+  eyebrow="What makes it different"
+  title="Built for one person, on one device."
+  subtitle="Not a team wiki. Not a plugin stack. A notebook that already knows how thoughts connect."
+>
+  <CardGrid>
+    <ColorCard title="Local-first" background="hsl(145, 68%, 46%)">
+      Notes, thoughts, and embeddings live in SQLite on your device. You keep
+      the files.
+    </ColorCard>
+    <ColorCard title="Thoughts, not blobs" background="hsl(210, 82%, 58%)">
+      Saving a note stores thoughts separately, so the graph and search can
+      treat them as nodes.
+    </ColorCard>
+    <ColorCard title="Ready on day one" background="hsl(280, 72%, 64%)">
+      Open a workspace, write a note, save. No templates, no plugin marketplace,
+      no account.
+    </ColorCard>
+    <ColorCard title="Offline by default" background="hsl(80, 70%, 48%)">
+      Writing, the graph, and local models keep working without a connection.
+    </ColorCard>
+    <ColorCard title="AI you can refuse" background="hsl(30, 88%, 56%)">
+      Local models stay on the phone. Remote models are opt-in, for the payloads
+      you send.
+    </ColorCard>
+    <ColorCard title="Yours to run" background="hsl(170, 72%, 44%)">
+      Dual-licensed source. The MindChart name is reserved. See Product and
+      Legal in the docs.
+    </ColorCard>
+  </CardGrid>
+</Section>
+
+<FinalCta
+  title="Your notes don’t need a cloud to be connected."
+  subtitle="MindChart is a local-first notebook with a graph — currently on Android."
+>
+  <LinkButton href="/download/" icon="download">
+    Get the app
+  </LinkButton>
+  <LinkButton href="/product/overview/" variant="minimal" icon="right-arrow">
+    Read the docs
+  </LinkButton>
+</FinalCta>

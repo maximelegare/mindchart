@@ -10,8 +10,7 @@ export default defineConfig({
       description:
         "Local-first notes, knowledge graphs, and on-device AI. Capture thoughts, connect them, and keep your data on your device.",
       logo: {
-        light: "./src/assets/logo-light.svg",
-        dark: "./src/assets/logo-dark.svg",
+        src: "./src/assets/logo-dark.svg",
         alt: "MindChart",
       },
       favicon: "/favicon.svg",
@@ -22,7 +21,16 @@ export default defineConfig({
           href: "https://github.com/maximelegare/mindchart",
         },
       ],
-      customCss: ["./src/styles/fonts.css", "./src/styles/theme.css"],
+      components: {
+        ThemeProvider: "./src/components/ThemeProvider.astro",
+        ThemeSelect: "./src/components/ThemeSelect.astro",
+        Hero: "./src/components/Hero.astro",
+      },
+      customCss: [
+        "./src/styles/fonts.css",
+        "./src/styles/theme.css",
+        "./src/styles/landing.css",
+      ],
       sidebar: [
         {
           label: "Product",
