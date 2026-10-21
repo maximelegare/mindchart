@@ -359,6 +359,7 @@ export const useWorkSpaces = () => {
       }>((resolve) => {
         openModal({
           dismissOnBackgroundPress: false,
+          aboveBottomSheet: true,
           customContent: () =>
             React.createElement(ImportWorkspaceFlowModal, {
               zipUri,

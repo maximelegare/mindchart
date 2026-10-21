@@ -1,5 +1,4 @@
 import {
-  open,
   type QueryResult,
   type SQLiteDatabase,
 } from "@op-engineering/op-sqlite";
@@ -62,44 +61,5 @@ export const ensureMindChartApplicationId = (raw: SQLiteDatabase): void => {
   );
 };
 
-type OpenSqliteFileParams = {
-  name: string;
-  location: string;
-  encryptionKey: string;
-};
-
-const withOpenedSqliteFile = <T>(
-  params: OpenSqliteFileParams,
-  fn: (raw: SQLiteDatabase) => T
-): T => {
-  let raw: SQLiteDatabase | null = null;
-  try {
-    raw = open({
-      name: params.name,
-      location: params.location,
-      encryptionKey: params.encryptionKey,
-    });
-    return fn(raw);
-  } finally {
-    try {
-      raw?.close();
-    } catch {
-      // Ignore close errors so callers can still clean up the temp file.
-    }
-  }
-};
-
-/**
- * Read-only compatibility probe. Opens a SQLCipher file with the given key
- * and checks `PRAGMA application_id`. Does not write the marker and does not
- * touch the app's workspace singleton.
- */
-export const probeImportedMindChartDatabase = (
-  params: OpenSqliteFileParams
-): boolean => {
-  try {
-    return withOpenedSqliteFile(params, isMindChartDatabase);
-  } catch {
-    return false;
-  }
-};
+/** Temp file used while checking an import. Not a real workspace. */
+export const IMPORT_PROBE_DB_NAME = "_mindchart_import_probe.db";

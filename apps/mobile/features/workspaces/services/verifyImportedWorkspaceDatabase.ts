@@ -1,7 +1,16 @@
 import * as FileSystem from "expo-file-system/legacy";
-import { probeImportedMindChartDatabase } from "@repo/sqlite";
+import {
+  getDbLocation,
+  IMPORT_PROBE_DB_NAME,
+  probeImportedMindChartDatabase,
+} from "@repo/sqlite";
 import { writeDbBytesToUri } from "./workspaceExportZip";
 import { WorkspaceExportIncompatibleDatabaseError } from "./workspaceExportErrors";
+import {
+  deleteWorkspaceDatabaseFiles,
+  toFileUri,
+  toNativePath,
+} from "../utils/workspaceFilePaths";
 
 /**
  * After the export password has unlocked the SQLCipher key, confirm the
@@ -12,17 +21,22 @@ export const verifyImportedWorkspaceDatabase = async (
   dbBytes: Uint8Array,
   sqlcipherKey: string
 ): Promise<void> => {
-  const dir = `${FileSystem.cacheDirectory}workspace-import-verify`;
-  const name = `probe-${Date.now()}.db`;
-  const uri = `${dir}/${name}`;
+  const dir = getDbLocation();
+  const dirInfo = await FileSystem.getInfoAsync(toFileUri(dir));
+  if (!dirInfo.exists) {
+    await FileSystem.makeDirectoryAsync(toFileUri(dir), {
+      intermediates: true,
+    });
+  }
+
+  const uri = toFileUri(`${toNativePath(dir)}/${IMPORT_PROBE_DB_NAME}`);
 
   try {
-    await FileSystem.makeDirectoryAsync(dir, { intermediates: true });
+    await deleteWorkspaceDatabaseFiles(IMPORT_PROBE_DB_NAME);
     await writeDbBytesToUri(uri, dbBytes);
 
     const compatible = probeImportedMindChartDatabase({
-      name,
-      location: dir,
+      name: IMPORT_PROBE_DB_NAME,
       encryptionKey: sqlcipherKey,
     });
 
@@ -30,6 +44,6 @@ export const verifyImportedWorkspaceDatabase = async (
       throw new WorkspaceExportIncompatibleDatabaseError();
     }
   } finally {
-    await FileSystem.deleteAsync(dir, { idempotent: true });
+    await deleteWorkspaceDatabaseFiles(IMPORT_PROBE_DB_NAME);
   }
 };
