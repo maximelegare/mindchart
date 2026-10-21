@@ -76,14 +76,14 @@ export const isWorkspaceExportIncompatibleDatabaseError = (
   errorHasName(error, "WorkspaceExportIncompatibleDatabaseError");
 
 export const getWorkspaceImportErrorMessage = (error: unknown): string => {
+  if (isWorkspaceExportIncompatibleDatabaseError(error)) {
+    return WORKSPACE_IMPORT_INCOMPATIBLE_DATABASE_MESSAGE;
+  }
   if (isWorkspaceExportDecryptError(error)) {
     return WORKSPACE_IMPORT_WRONG_PASSWORD_MESSAGE;
   }
   if (isWorkspaceExportMissingMetadataError(error)) {
     return WORKSPACE_IMPORT_MISSING_METADATA_MESSAGE;
-  }
-  if (isWorkspaceExportIncompatibleDatabaseError(error)) {
-    return WORKSPACE_IMPORT_INCOMPATIBLE_DATABASE_MESSAGE;
   }
   if (isWorkspaceExportInvalidArchiveError(error)) {
     return error.message;

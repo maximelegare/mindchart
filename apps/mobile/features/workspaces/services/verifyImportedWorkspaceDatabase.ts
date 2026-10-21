@@ -3,6 +3,7 @@ import {
   getDbLocation,
   IMPORT_PROBE_DB_NAME,
   probeImportedMindChartDatabase,
+  unencryptedBytesAreMindChartDatabase,
 } from "@repo/sqlite";
 import { writeDbBytesToUri } from "./workspaceExportZip";
 import { WorkspaceExportIncompatibleDatabaseError } from "./workspaceExportErrors";
@@ -27,6 +28,10 @@ export const verifyImportedWorkspaceDatabase = async (
     await FileSystem.makeDirectoryAsync(toFileUri(dir), {
       intermediates: true,
     });
+  }
+
+  if (unencryptedBytesAreMindChartDatabase(dbBytes) === false) {
+    throw new WorkspaceExportIncompatibleDatabaseError();
   }
 
   const uri = toFileUri(`${toNativePath(dir)}/${IMPORT_PROBE_DB_NAME}`);

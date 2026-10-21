@@ -66,15 +66,16 @@ export const probeImportedMindChartDatabase = (params: {
   closeConnection();
 
   let probe: SQLiteDatabase | null = null;
+  let compatible = false;
   try {
     probe = open({
       name: params.name,
       location: dbLocation,
       encryptionKey: params.encryptionKey,
     });
-    return isMindChartDatabase(probe);
+    compatible = isMindChartDatabase(probe);
   } catch {
-    return false;
+    compatible = false;
   } finally {
     try {
       probe?.close();
@@ -87,10 +88,13 @@ export const probeImportedMindChartDatabase = (params: {
       if (shouldRestore && previousKey) {
         openWorkspaceConnection();
       }
+    } catch {
+      // A restore failure must not hide a failed signature check.
     } finally {
       exclusiveSqliteLock = false;
     }
   }
+  return compatible;
 };
 
 /** Stamp the already-open workspace connection. Does not open a second file. */

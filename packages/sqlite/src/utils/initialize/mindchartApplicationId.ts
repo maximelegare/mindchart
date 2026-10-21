@@ -12,6 +12,38 @@ import {
  */
 export const MINDCHART_SQLITE_APPLICATION_ID = 0x4d434854;
 
+const SQLITE_MAGIC = "SQLite format 3";
+
+/**
+ * Read `application_id` from an unencrypted SQLite file header.
+ * Returns null when the bytes are SQLCipher (or not SQLite) so the header
+ * is not readable without the key.
+ */
+export const readUnencryptedSqliteApplicationId = (
+  bytes: Uint8Array
+): number | null => {
+  if (bytes.length < 72) return null;
+  for (let i = 0; i < SQLITE_MAGIC.length; i++) {
+    if (bytes[i] !== SQLITE_MAGIC.charCodeAt(i)) return null;
+  }
+  return (
+    ((bytes[68]! << 24) |
+      (bytes[69]! << 16) |
+      (bytes[70]! << 8) |
+      bytes[71]!) >>
+    0
+  );
+};
+
+/** false = readable SQLite that is not MindChart. null = encrypted / unknown. */
+export const unencryptedBytesAreMindChartDatabase = (
+  bytes: Uint8Array
+): boolean | null => {
+  const id = readUnencryptedSqliteApplicationId(bytes);
+  if (id === null) return null;
+  return id === MINDCHART_SQLITE_APPLICATION_ID;
+};
+
 const firstRowValue = (result: QueryResult): unknown => {
   const rows = result.rows as unknown;
   if (Array.isArray(rows)) {

@@ -7,7 +7,9 @@ import {
   parseExportMetadata,
   type WorkspaceExportMetadata,
 } from "./workspaceExportCrypto";
+import { unencryptedBytesAreMindChartDatabase } from "@repo/sqlite";
 import {
+  WorkspaceExportIncompatibleDatabaseError,
   WorkspaceExportInvalidArchiveError,
   WorkspaceExportMissingDatabaseError,
   WorkspaceExportMissingMetadataError,
@@ -110,6 +112,10 @@ export const extractWorkspaceExportZip = async (
 
   const metadataJson = new TextDecoder().decode(metadataBytes);
   const metadata = parseExportMetadata(metadataJson);
+
+  if (unencryptedBytesAreMindChartDatabase(dbBytes) === false) {
+    throw new WorkspaceExportIncompatibleDatabaseError();
+  }
 
   return { dbBytes, metadata };
 };

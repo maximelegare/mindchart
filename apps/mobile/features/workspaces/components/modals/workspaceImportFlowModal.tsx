@@ -141,7 +141,9 @@ export const ImportWorkspaceFlowModal = ({
         setExtractError(
           isWorkspaceExportMissingMetadataError(error)
             ? workspaceImportMissingMetadataError()
-            : getWorkspaceImportErrorMessage(error)
+            : isWorkspaceExportIncompatibleDatabaseError(error)
+              ? workspaceImportIncompatibleDatabaseError()
+              : getWorkspaceImportErrorMessage(error)
         );
       }
     };
@@ -193,16 +195,16 @@ export const ImportWorkspaceFlowModal = ({
       } catch (error) {
         if (cancelled) return;
         setPendingSecret(null);
+        if (isWorkspaceExportIncompatibleDatabaseError(error)) {
+          setExtractError(workspaceImportIncompatibleDatabaseError());
+          return;
+        }
         if (isWorkspaceExportDecryptError(error)) {
           setUnlockError(getWorkspaceImportErrorMessage(error));
           setStep("password");
           return;
         }
         console.error("Workspace import decrypt failed:", error);
-        if (isWorkspaceExportIncompatibleDatabaseError(error)) {
-          setExtractError(workspaceImportIncompatibleDatabaseError());
-          return;
-        }
         setUnlockError(getWorkspaceImportErrorMessage(error));
         setStep("password");
       }
