@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Typography } from "@/components/ui/typography";
+import { BottomSheetTextInput } from "@/components/primitives/bottomSheet/bottom-sheet.native";
 import { settingsActionCancel } from "@/features/settings/settingsLabels";
 import {
   workspaceConfirmPasswordLabel,
@@ -41,11 +42,40 @@ type ImportRecoveryFormValues = {
   passphrase: string;
 };
 
+type PasswordFieldProps = {
+  value: string;
+  onChangeText: (text: string) => void;
+  onBlur: () => void;
+  placeholder?: string;
+  autoFocus?: boolean;
+  onSubmitEditing?: () => void;
+  nativeID?: string;
+  inBottomSheet?: boolean;
+};
+
+const PasswordField = ({ inBottomSheet, ...props }: PasswordFieldProps) =>
+  inBottomSheet ? (
+    <BottomSheetTextInput
+      {...props}
+      secureTextEntry
+      autoCapitalize="none"
+      autoCorrect={false}
+    />
+  ) : (
+    <Input
+      {...props}
+      secureTextEntry
+      autoCapitalize="none"
+      autoCorrect={false}
+    />
+  );
+
 type Props =
   | {
       mode: "export";
       description?: string;
       confirmLabel?: string;
+      inBottomSheet?: boolean;
       onConfirm: (password: string) => void | Promise<void>;
       onCancel: () => void;
     }
@@ -54,6 +84,7 @@ type Props =
       description?: string;
       confirmLabel?: string;
       errorMessage?: string | null;
+      inBottomSheet?: boolean;
       onPasswordChange?: () => void;
       onConfirm: (password: string) => void | Promise<void>;
       onCancel: () => void;
@@ -63,6 +94,7 @@ type Props =
       description?: string;
       confirmLabel?: string;
       errorMessage?: string | null;
+      inBottomSheet?: boolean;
       onPassphraseChange?: () => void;
       onConfirm: (passphrase: string) => void | Promise<void>;
       onCancel: () => void;
@@ -78,12 +110,14 @@ export const WorkspacePasswordModal = (props: Props) => {
     onConfirm,
     onCancel,
   } = props;
+  const inBottomSheet = props.inBottomSheet ?? false;
 
   if (mode === "export") {
     return (
       <ExportPasswordForm
         description={description}
         confirmLabel={confirmLabel}
+        inBottomSheet={inBottomSheet}
         onConfirm={onConfirm}
         onCancel={onCancel}
       />
@@ -96,6 +130,7 @@ export const WorkspacePasswordModal = (props: Props) => {
         description={description}
         confirmLabel={confirmLabel}
         errorMessage={props.errorMessage}
+        inBottomSheet={inBottomSheet}
         onPasswordChange={props.onPasswordChange}
         onConfirm={onConfirm}
         onCancel={onCancel}
@@ -109,6 +144,7 @@ export const WorkspacePasswordModal = (props: Props) => {
         description={description}
         confirmLabel={confirmLabel}
         errorMessage={props.errorMessage}
+        inBottomSheet={inBottomSheet}
         onPassphraseChange={props.onPassphraseChange}
         onConfirm={onConfirm}
         onCancel={onCancel}
@@ -122,11 +158,13 @@ export const WorkspacePasswordModal = (props: Props) => {
 const ExportPasswordForm = ({
   description = workspaceExportPasswordDescription(),
   confirmLabel,
+  inBottomSheet,
   onConfirm,
   onCancel,
 }: {
   description?: string;
   confirmLabel: string;
+  inBottomSheet?: boolean;
   onConfirm: (password: string) => void | Promise<void>;
   onCancel: () => void;
 }) => {
@@ -169,13 +207,11 @@ const ExportPasswordForm = ({
             <Label nativeID="export-password">
               {workspacePasswordFieldLabel()}
             </Label>
-            <Input
+            <PasswordField
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
-              secureTextEntry
-              autoCapitalize="none"
-              autoCorrect={false}
+              inBottomSheet={inBottomSheet}
               placeholder={workspaceExportPasswordPlaceholder()}
             />
           </View>
@@ -193,13 +229,11 @@ const ExportPasswordForm = ({
             <Label nativeID="export-password-confirm">
               {workspaceConfirmPasswordLabel()}
             </Label>
-            <Input
+            <PasswordField
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
-              secureTextEntry
-              autoCapitalize="none"
-              autoCorrect={false}
+              inBottomSheet={inBottomSheet}
               placeholder={workspaceConfirmPasswordPlaceholder()}
               onSubmitEditing={submit}
             />
@@ -234,6 +268,7 @@ const ImportPasswordForm = ({
   description = workspaceImportPasswordDescription(),
   confirmLabel,
   errorMessage,
+  inBottomSheet,
   onPasswordChange,
   onConfirm,
   onCancel,
@@ -241,6 +276,7 @@ const ImportPasswordForm = ({
   description?: string;
   confirmLabel: string;
   errorMessage?: string | null;
+  inBottomSheet?: boolean;
   onPasswordChange?: () => void;
   onConfirm: (password: string) => void | Promise<void>;
   onCancel: () => void;
@@ -285,16 +321,14 @@ const ImportPasswordForm = ({
             <Label nativeID="import-password">
               {workspacePasswordFieldLabel()}
             </Label>
-            <Input
+            <PasswordField
               value={value}
               onChangeText={(text) => {
                 onPasswordChange?.();
                 onChange(text);
               }}
               onBlur={onBlur}
-              secureTextEntry
-              autoCapitalize="none"
-              autoCorrect={false}
+              inBottomSheet={inBottomSheet}
               autoFocus
               placeholder={workspaceExportPasswordPlaceholder()}
               onSubmitEditing={submit}
@@ -330,6 +364,7 @@ const ImportRecoveryForm = ({
   description = workspaceImportRecoveryDescription(),
   confirmLabel,
   errorMessage,
+  inBottomSheet,
   onPassphraseChange,
   onConfirm,
   onCancel,
@@ -337,6 +372,7 @@ const ImportRecoveryForm = ({
   description?: string;
   confirmLabel: string;
   errorMessage?: string | null;
+  inBottomSheet?: boolean;
   onPassphraseChange?: () => void;
   onConfirm: (passphrase: string) => void | Promise<void>;
   onCancel: () => void;
@@ -382,16 +418,14 @@ const ImportRecoveryForm = ({
             <Label nativeID="import-recovery-passphrase">
               {workspaceRecoveryPassphraseFieldLabel()}
             </Label>
-            <Input
+            <PasswordField
               value={value}
               onChangeText={(text) => {
                 onPassphraseChange?.();
                 onChange(text);
               }}
               onBlur={onBlur}
-              secureTextEntry
-              autoCapitalize="none"
-              autoCorrect={false}
+              inBottomSheet={inBottomSheet}
               autoFocus
               placeholder={workspaceRecoveryPassphrasePlaceholder()}
               onSubmitEditing={submit}

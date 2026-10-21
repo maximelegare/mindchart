@@ -17,12 +17,11 @@ import {
 } from "@/features/workspaces/services/workspaceKeyService";
 import { WorkspaceKeyMissingError } from "@/features/workspaces/services/workspaceKeyErrors";
 import * as FileSystem from "expo-file-system/legacy";
-import React, { useCallback, useState } from "react";
-import { ImportWorkspaceFlowModal } from "../components/modals/workspaceImportFlowModal";
+import { useCallback, useState } from "react";
 import * as Sharing from "expo-sharing";
 import * as DocumentPicker from "expo-document-picker";
 import { useQueryClient } from "@tanstack/react-query";
-import { useModal } from "@/components/ui/modal/modal";
+import { useWorkspaceImportSheet } from "../components/manageWorkspaces/workspaceImportSheet";
 import {
   useWorkspacesStore,
   type Workspace,
@@ -63,7 +62,7 @@ const dbPathFor = (workspace: Workspace) =>
 export const useWorkSpaces = () => {
   const [loading, setLoading] = useState(false);
   const queryClient = useQueryClient();
-  const { openModal, closeModal } = useModal();
+  const { openWorkspaceImportSheet } = useWorkspaceImportSheet();
 
   const { useExportDatabaseMutation } = useSettingsController();
   const { mutateAsync: exportDatabaseAsync } = useExportDatabaseMutation();
@@ -357,67 +356,68 @@ export const useWorkSpaces = () => {
         canceled?: boolean;
         error?: unknown;
       }>((resolve) => {
-        openModal({
-          dismissOnBackgroundPress: false,
-          aboveBottomSheet: true,
-          customContent: () =>
-            React.createElement(ImportWorkspaceFlowModal, {
-              zipUri,
-              hasActiveWorkspace: hasActive,
-              activeWorkspaceName:
-                activeForOverwrite?.name ??
-                workspaceImportActiveWorkspaceFallbackName(),
-              importErrorMessage: getWorkspaceImportErrorMessage,
-              onCancel: () => {
-                closeModal();
-                setLoading(false);
-                resolve({ success: false, canceled: true });
-              },
-              onComplete: (importResult) => {
-                closeModal();
-                setLoading(false);
-                resolve(importResult);
-              },
-              onApplyNew: async (
-                { dbBytes, sqlcipherKey },
-                { name, color, icon }
-              ) => {
-                const id = generateWorkspaceId();
-                const newWorkspace: Workspace = {
-                  id,
-                  name: name.trim() || workspaceImportDefaultName(),
-                  icon,
-                  color,
-                  dbFileName: workspaceDbFileName(id),
-                  createdAt: Date.now(),
-                };
-                addWorkspace(newWorkspace);
-                await applyImport(dbBytes, sqlcipherKey, newWorkspace);
-                return newWorkspace;
-              },
-              onApplyOverwrite: async ({ dbBytes, sqlcipherKey }) => {
-                const active = useWorkspacesStore
-                  .getState()
-                  .workspaces.find(
-                    (w) =>
-                      w.id === useWorkspacesStore.getState().activeWorkspaceId
-                  );
-                if (!active) {
-                  throw new Error("No active workspace");
-                }
-                await applyImport(dbBytes, sqlcipherKey, active);
-                return active;
-              },
-            }),
+        let settled = false;
+        const finish = (importResult: {
+          success: boolean;
+          workspace?: Workspace;
+          canceled?: boolean;
+          error?: unknown;
+        }) => {
+          if (settled) return;
+          settled = true;
+          setLoading(false);
+          resolve(importResult);
+        };
+        openWorkspaceImportSheet({
+          zipUri,
+          hasActiveWorkspace: hasActive,
+          activeWorkspaceName:
+            activeForOverwrite?.name ??
+            workspaceImportActiveWorkspaceFallbackName(),
+          importErrorMessage: getWorkspaceImportErrorMessage,
+          onCancel: () => {
+            finish({ success: false, canceled: true });
+          },
+          onComplete: (importResult) => {
+            finish(importResult);
+          },
+          onApplyNew: async (
+            { dbBytes, sqlcipherKey },
+            { name, color, icon }
+          ) => {
+            const id = generateWorkspaceId();
+            const newWorkspace: Workspace = {
+              id,
+              name: name.trim() || workspaceImportDefaultName(),
+              icon,
+              color,
+              dbFileName: workspaceDbFileName(id),
+              createdAt: Date.now(),
+            };
+            addWorkspace(newWorkspace);
+            await applyImport(dbBytes, sqlcipherKey, newWorkspace);
+            return newWorkspace;
+          },
+          onApplyOverwrite: async ({ dbBytes, sqlcipherKey }) => {
+            const active = useWorkspacesStore
+              .getState()
+              .workspaces.find(
+                (w) => w.id === useWorkspacesStore.getState().activeWorkspaceId
+              );
+            if (!active) {
+              throw new Error("No active workspace");
+            }
+            await applyImport(dbBytes, sqlcipherKey, active);
+            return active;
+          },
         });
       });
     } catch (error) {
       console.error("Workspace import failed:", error);
-      closeModal();
       setLoading(false);
       return { success: false, error };
     }
-  }, [addWorkspace, applyImport, closeModal, openModal]);
+  }, [addWorkspace, applyImport, openWorkspaceImportSheet]);
 
   return {
     workspaces,

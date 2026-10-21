@@ -26,6 +26,7 @@ import { ToastHost } from "@/components/ui/toast";
 import { FolderFormSheetProvider } from "@/features/contentList/features/folderContents/components/folderFormSheet";
 import { WorkspaceActionsSheetProvider } from "@/features/workspaces/components/manageWorkspaces/workspaceActionsSheet";
 import { WorkspaceEditSheetProvider } from "@/features/workspaces/components/manageWorkspaces/workspaceEditSheet";
+import { WorkspaceImportSheetProvider } from "@/features/workspaces/components/manageWorkspaces/workspaceImportSheet";
 
 import { WhisperProvider } from "@/features/whisper/context/whispterContext";
 import { LlamaProvider } from "@/features/llama/context/llamaContext";
@@ -261,34 +262,38 @@ export default function RootLayout() {
                         <ModalProvider>
                           <FolderFormSheetProvider>
                             <WorkspaceEditSheetProvider>
-                              <WorkspaceActionsSheetProvider>
-                                <LlamaProvider>
-                                  <StatusBar
-                                    style={
-                                      colorScheme === "dark" ? "light" : "dark"
-                                    }
-                                  />
+                              <WorkspaceImportSheetProvider>
+                                <WorkspaceActionsSheetProvider>
+                                  <LlamaProvider>
+                                    <StatusBar
+                                      style={
+                                        colorScheme === "dark"
+                                          ? "light"
+                                          : "dark"
+                                      }
+                                    />
 
-                                  <WhisperProvider>
-                                    <AutoConnectService>
-                                      <Stack
-                                        screenOptions={{
-                                          headerShown: false,
-                                          contentStyle: {
-                                            backgroundColor: hsl(
-                                              "background",
-                                              colorScheme
-                                            ),
-                                          },
-                                        }}
-                                      >
-                                        <Stack.Screen name="(tabs)" />
-                                        <Stack.Screen name="(stack)" />
-                                      </Stack>
-                                    </AutoConnectService>
-                                  </WhisperProvider>
-                                </LlamaProvider>
-                              </WorkspaceActionsSheetProvider>
+                                    <WhisperProvider>
+                                      <AutoConnectService>
+                                        <Stack
+                                          screenOptions={{
+                                            headerShown: false,
+                                            contentStyle: {
+                                              backgroundColor: hsl(
+                                                "background",
+                                                colorScheme
+                                              ),
+                                            },
+                                          }}
+                                        >
+                                          <Stack.Screen name="(tabs)" />
+                                          <Stack.Screen name="(stack)" />
+                                        </Stack>
+                                      </AutoConnectService>
+                                    </WhisperProvider>
+                                  </LlamaProvider>
+                                </WorkspaceActionsSheetProvider>
+                              </WorkspaceImportSheetProvider>
                             </WorkspaceEditSheetProvider>
                           </FolderFormSheetProvider>
                         </ModalProvider>
