@@ -51,12 +51,25 @@ type PasswordFieldProps = {
   onSubmitEditing?: () => void;
   nativeID?: string;
   inBottomSheet?: boolean;
+  preventPasswordSave?: boolean;
 };
 
-const PasswordField = ({ inBottomSheet, ...props }: PasswordFieldProps) =>
-  inBottomSheet ? (
+const PasswordField = ({
+  inBottomSheet,
+  preventPasswordSave,
+  ...props
+}: PasswordFieldProps) => {
+  const oneOffProps = preventPasswordSave
+    ? {
+        textContentType: "oneTimeCode" as const,
+        autoComplete: "one-time-code" as const,
+        importantForAutofill: "no" as const,
+      }
+    : {};
+  return inBottomSheet ? (
     <BottomSheetTextInput
       {...props}
+      {...oneOffProps}
       secureTextEntry
       autoCapitalize="none"
       autoCorrect={false}
@@ -64,11 +77,13 @@ const PasswordField = ({ inBottomSheet, ...props }: PasswordFieldProps) =>
   ) : (
     <Input
       {...props}
+      {...oneOffProps}
       secureTextEntry
       autoCapitalize="none"
       autoCorrect={false}
     />
   );
+};
 
 type Props =
   | {
@@ -329,6 +344,7 @@ const ImportPasswordForm = ({
               }}
               onBlur={onBlur}
               inBottomSheet={inBottomSheet}
+              preventPasswordSave
               autoFocus
               placeholder={workspaceExportPasswordPlaceholder()}
               onSubmitEditing={submit}
@@ -426,6 +442,7 @@ const ImportRecoveryForm = ({
               }}
               onBlur={onBlur}
               inBottomSheet={inBottomSheet}
+              preventPasswordSave
               autoFocus
               placeholder={workspaceRecoveryPassphrasePlaceholder()}
               onSubmitEditing={submit}
