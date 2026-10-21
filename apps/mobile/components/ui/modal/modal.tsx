@@ -83,18 +83,11 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const closeModal = useCallback(() => {
-    Animated.parallel([
-      Animated.timing(slideAnim, {
-        toValue: SCREEN_HEIGHT,
-        duration: 200,
-        useNativeDriver: true,
-      }),
-      Animated.timing(backdropOpacity, {
-        toValue: 0,
-        duration: 200,
-        useNativeDriver: true,
-      }),
-    ]).start(() => setIsVisible(false));
+    // Unmount immediately. Waiting for the close animation left an invisible
+    // full-screen backdrop that swallowed every tap after import/export.
+    slideAnim.stopAnimation();
+    backdropOpacity.stopAnimation();
+    setIsVisible(false);
   }, [slideAnim, backdropOpacity]);
 
   const setModalContent = useCallback((newOptions: Partial<ModalOptions>) => {
@@ -268,9 +261,9 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
   return (
     <ModalContext.Provider value={{ openModal, closeModal, setModalContent }}>
       {children}
-      {aboveBottomSheet ? (
+      {isVisible && aboveBottomSheet ? (
         <RNModal
-          visible={isVisible}
+          visible
           transparent
           animationType="none"
           statusBarTranslucent
@@ -295,18 +288,18 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
             </View>
           </View>
         </RNModal>
-      ) : (
+      ) : null}
+      {isVisible && !aboveBottomSheet ? (
         <Portal>
           {backdrop}
           <Modal
-            visible={isVisible}
+            visible
             theme={paperModalTheme}
             onDismiss={
               dismissOnBackgroundPress ? onCancel || closeModal : undefined
             }
-            style={{ backgroundColor: "transparent", flex: 1 }}
+            style={{ backgroundColor: "transparent" }}
             contentContainerStyle={{
-              flex: 1,
               justifyContent: "center",
               paddingHorizontal: 16,
               paddingBottom: keyboardHeight,
@@ -315,7 +308,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
             {card}
           </Modal>
         </Portal>
-      )}
+      ) : null}
     </ModalContext.Provider>
   );
 };

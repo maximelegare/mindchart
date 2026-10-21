@@ -22,6 +22,20 @@ export function workspaceImportFailedAlertTitle() {
   return fbs("Import failed", "Alert title when workspace import fails");
 }
 
+export function workspaceImportMissingMetadataError() {
+  return fbs(
+    "This export is missing a metadata file and cannot be imported.",
+    "Import workspace: archive has no metadata.json"
+  );
+}
+
+export function workspaceImportIncompatibleDatabaseError() {
+  return fbs(
+    "This file is not a compatible MindChart workspace.",
+    "Import workspace: database application_id is not MindChart"
+  );
+}
+
 export function workspaceImportReadingExportTitle() {
   return fbs(
     "Reading export...",
