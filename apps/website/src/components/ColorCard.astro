@@ -7,7 +7,7 @@ interface Props {
 const { title, background } = Astro.props;
 ---
 
-<article class="color-card" style={`--card-bg: ${background}`}>
+<article class="not-content color-card" style={`--card-bg: ${background}`}>
   <h3 class="color-card__title">{title}</h3>
   <div class="color-card__body">
     <slot />

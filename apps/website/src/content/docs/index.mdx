@@ -1,10 +1,10 @@
 ---
-title: Local-first notes
-description: Local-first notes, knowledge graphs, and on-device AI.
+title: Your thoughts, in context.
+description: Go beyond searching for notes. Discover relationships between the ideas, insights, and details inside them — brought together in a visual graph.
 template: splash
 hero:
-  title: Finally, one app where your notes, thoughts, and graph actually work together.
-  tagline: Capture thoughts. Connect them. Keep them on your device — no account, no cloud required.
+  title: Your notes hold connections.<br /><span class="hero__brand">MindChart</span> makes <br />them visible.
+  tagline: A new perspective on your notes
   actions:
     - text: Get the app
       link: /download/
@@ -17,36 +17,52 @@ hero:
 
 import ColorCard from "../../components/ColorCard.astro";
 import CardGrid from "../../components/CardGrid.astro";
+import FeatureCard from "../../components/FeatureCard.astro";
 import Section from "../../components/Section.astro";
 import FinalCta from "../../components/FinalCta.astro";
 import { LinkButton } from "@astrojs/starlight/components";
+import { Image } from "astro:assets";
+import logo from "../../assets/logo.png";
+
+
+
+<FeatureCard
+  title="Finding a note is easy. Connecting the dots is not."
+  background="hsl(150, 44%, 42%)"
+  actionHref="/product/graph/"
+  actionLabel="Explore how the graph works"
+>
+  Unlike search, which helps you find specific notes, MindChart connects individual thoughts across your notes to reveal hidden patterns, uncover unexpected relationships, and help you see the bigger picture.
+  <Image slot="media" src={logo} alt="" />
+</FeatureCard>
+
 
 <Section
-  eyebrow="The usual mess"
-  title="Your notes live in one app. Your connections live in another."
-  subtitle="You’ve tried the combinations. Something always falls through the cracks."
 >
   <CardGrid>
     <ColorCard
-      title="A notebook here. A graph somewhere else."
+      title="A full editor for your thoughts"
       background="hsl(12, 85%, 58%)"
     >
-      You write in one place and try to remember related ideas in another. The
-      links never quite keep up with how you think.
+      Write freely, structure your ideas, and refine your notes with a full-featured text editor. Your thoughts deserve more than a title and a snippet.
     </ColorCard>
     <ColorCard
-      title="A weekend in a blank canvas — then nothing."
+      title="Your data, encrypted and portable"
       background="hsl(42, 92%, 56%)"
     >
-      Generic tools promise flexibility and demand a system. You don’t need
-      another empty workspace. You need something that works from day one.
+      Export your notes in an encrypted archive protected by a password, with passphrase recovery options to help you retain access to your data.
     </ColorCard>
     <ColorCard
-      title="A cloud that owns the files."
+      title="See how your ideas connect"
       background="hsl(250, 80%, 66%)"
     >
-      Most note apps need an account. Your writing sits on someone else’s
-      servers. Exporting later is a project of its own.
+      Discover relationships between individual thoughts across your notes and uncover patterns that keyword searches alone might miss.
+    </ColorCard>
+    <ColorCard
+      title="AI that works on your device"
+      background="hsl(250, 80%, 66%)"
+    >
+      Let AI help turn your thoughts into structured notes, entirely on your device. Get the benefits of AI while keeping your data private and under your control.
     </ColorCard>
   </CardGrid>
 </Section>

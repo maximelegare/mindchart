@@ -10,10 +10,10 @@ export default defineConfig({
       description:
         "Local-first notes, knowledge graphs, and on-device AI. Capture thoughts, connect them, and keep your data on your device.",
       logo: {
-        src: "./src/assets/logo-dark.svg",
+        src: "./src/assets/logo.png",
         alt: "MindChart",
       },
-      favicon: "/favicon.svg",
+      favicon: "/favicon.png",
       social: [
         {
           icon: "github",

@@ -1,11 +1,22 @@
-header.header {
-  background-color: hsl(0, 0%, 7%);
-  background-image: linear-gradient(
+:root {
+  --mc-header-green: hsl(150, 45%, 11%);
+  --mc-header-green-bright: hsl(150, 45%, 42%);
+  --mc-header-gradient: linear-gradient(
     135deg,
     hsl(0, 0%, 7%) 0%,
-    hsl(150, 45%, 11%) 100%
+    var(--mc-header-green) 100%
   );
+}
+
+header.header {
+  background-color: hsl(0, 0%, 7%);
+  background-image: var(--mc-header-gradient);
   border-bottom-color: hsl(150, 20%, 16%);
+}
+
+.site-title img {
+  height: 1.75rem;
+  width: auto;
 }
 
 starlight-theme-select {
@@ -47,10 +58,20 @@ starlight-theme-select {
 }
 
 [data-has-hero] .hero .sl-link-button.minimal,
+[data-has-hero] .feature-card .sl-link-button.minimal,
 [data-has-hero] .final-cta .sl-link-button.minimal {
-  padding: 0.7rem 1.25rem;
   font-weight: 600;
   color: hsl(145, 45%, 82%);
   border: 1px solid hsl(150, 20%, 24%);
   background: hsl(0 0% 100% / 0.04);
+}
+
+[data-has-hero] .hero .sl-link-button.minimal,
+[data-has-hero] .final-cta .sl-link-button.minimal {
+  padding: 0.7rem 1.25rem;
+}
+
+[data-has-hero] .feature-card .sl-link-button.minimal {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.85rem;
 }

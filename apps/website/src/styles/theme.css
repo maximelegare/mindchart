@@ -2,6 +2,17 @@
   color-scheme: dark;
   --sl-font: "Quicksand", ui-sans-serif, system-ui, sans-serif;
   --sl-font-system: "Quicksand", ui-sans-serif, system-ui, sans-serif;
+  --mc-font-heading: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--mc-font-heading);
+}
 
   --sl-color-accent-low: hsl(145, 32%, 16%);
   --sl-color-accent: hsl(145, 48%, 52%);

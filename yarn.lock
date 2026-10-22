@@ -3658,6 +3658,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fontsource/montserrat@npm:^5.3.0":
+  version: 5.3.0
+  resolution: "@fontsource/montserrat@npm:5.3.0"
+  checksum: 10c0/6670ec471a9ae9cfa89593a11ba62062a9797049d0f93825f106b1bddd0d46f930ace87e79e56ebbd4a56186ff07844f073c2f2f4f1aca85115dde4cc02d8135
+  languageName: node
+  linkType: hard
+
 "@fontsource/quicksand@npm:^5.2.10":
   version: 5.3.0
   resolution: "@fontsource/quicksand@npm:5.3.0"
@@ -14440,6 +14447,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"lucide-astro@npm:^0.556.0":
+  version: 0.556.0
+  resolution: "lucide-astro@npm:0.556.0"
+  peerDependencies:
+    astro: ">=2.7.1"
+  checksum: 10c0/60ee6942cd2b5d28e5b287930c1ad9d7af7ba0a365ddbcdaad970c46338440eaee43cb2d9cc0b36ce43292591bcbed6619019ea23e8501528f4626726314c607
+  languageName: node
+  linkType: hard
+
 "lucide-react-native@npm:^0.514.0":
   version: 0.514.0
   resolution: "lucide-react-native@npm:0.514.0"
@@ -21240,8 +21256,10 @@ __metadata:
     "@astrojs/starlight": "npm:^0.42.6"
     "@emnapi/core": "npm:^1.7.1"
     "@emnapi/runtime": "npm:^1.7.1"
+    "@fontsource/montserrat": "npm:^5.3.0"
     "@fontsource/quicksand": "npm:^5.2.10"
     astro: "npm:^7.2.10"
+    lucide-astro: "npm:^0.556.0"
     sharp: "npm:^0.35.3"
     typescript: "npm:5.9.2"
   languageName: unknown
