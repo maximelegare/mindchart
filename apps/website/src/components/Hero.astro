@@ -5,6 +5,7 @@ import {WifiOff} from "lucide-astro";
 import {GlobeLock} from "lucide-astro";
 import UserX from "lucide-astro/UserX";
 import MegaphoneOff from "lucide-astro/MegaphoneOff";
+import { remoteAssets } from "../data/remote-assets";
 
 const proofItems = [
   { label: "Local First", Icon: WifiOff },
@@ -40,7 +41,8 @@ if (image) {
   }
 }
 
-const hasMedia = Boolean(darkImage || lightImage || rawHtml);
+const remoteHero = "hero" in remoteAssets ? remoteAssets.hero : undefined;
+const hasMedia = Boolean(darkImage || lightImage || rawHtml || remoteHero);
 ---
 
 <div class="hero">
@@ -97,12 +99,25 @@ const hasMedia = Boolean(darkImage || lightImage || rawHtml);
     }
     {lightImage && <Image src={lightImage} {...imageAttrs} class="dark:sl-hidden" />}
     {rawHtml && <div class="hero__media-html" set:html={rawHtml} />}
+    {
+      remoteHero && !darkImage && !lightImage && !rawHtml && (
+        <img
+          src={remoteHero}
+          alt="A MindChart note connected to question, problem, and idea clusters in the graph."
+          class="hero__media-img"
+          loading="eager"
+          decoding="async"
+        />
+      )
+    }
     {!hasMedia && <div class="hero__media-slot" aria-hidden="true" />}
   </div>
 </div>
 
 <style>
   .hero {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: 1fr;
     align-items: start;
@@ -110,6 +125,24 @@ const hasMedia = Boolean(darkImage || lightImage || rawHtml);
     min-height: calc(100svh - var(--sl-nav-height) - var(--sl-mobile-toc-height));
     gap: 2.5rem;
     padding-block: clamp(3.25rem, 9vw, 6.5rem) 1.5rem;
+  }
+
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    z-index: -1;
+    width: 100vw;
+    transform: translateX(-50%);
+    pointer-events: none;
+    background-image: linear-gradient(
+      to right,
+      transparent 0%,
+      color-mix(in srgb, hsl(145, 48%, 52%) 14%, transparent) 100%
+    );
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
   }
 
   .hero__copy {
@@ -192,10 +225,11 @@ const hasMedia = Boolean(darkImage || lightImage || rawHtml);
   }
 
   .hero__media :global(img),
-  .hero__media-html {
+  .hero__media-html,
+  .hero__media-img {
     width: 100%;
     height: auto;
-    max-height: 28rem;
+    max-height: 32rem;
     object-fit: contain;
   }
 

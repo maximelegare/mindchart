@@ -27,8 +27,17 @@ starlight-theme-select {
   display: none;
 }
 
+[data-has-hero] {
+  overflow-x: clip;
+}
+
 [data-has-hero] .hero {
   --sl-color-bg-gradient: transparent;
+}
+
+[data-has-hero] .content-panel:first-child,
+[data-has-hero] .content-panel:first-child .sl-container {
+  overflow: visible;
 }
 
 [data-has-hero] .main-pane {
