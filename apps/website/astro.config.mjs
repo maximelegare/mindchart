@@ -13,7 +13,21 @@ export default defineConfig({
         src: "./src/assets/logo.png",
         alt: "MindChart",
       },
-      favicon: "/favicon.png",
+      favicon: "/favicon-32.png",
+      head: [
+        {
+          tag: "link",
+          attrs: { rel: "icon", href: "/favicon.ico", sizes: "any" },
+        },
+        {
+          tag: "link",
+          attrs: { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+        },
+        {
+          tag: "link",
+          attrs: { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+        },
+      ],
       social: [
         {
           icon: "github",
