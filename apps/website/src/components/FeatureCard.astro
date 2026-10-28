@@ -3,17 +3,54 @@ import { LinkButton } from "@astrojs/starlight/components";
 
 interface Props {
   title: string;
-  background: string;
+  background?: string;
+  bandColor?: string;
+  backgroundTheme?: "light" | "dark";
+  gradient?: boolean;
+  mediaSide?: "left" | "right";
   actionHref?: string;
   actionLabel?: string;
 }
 
-const { title, background, actionHref, actionLabel } = Astro.props;
+const {
+  title,
+  background,
+  bandColor,
+  backgroundTheme = "dark",
+  gradient = false,
+  mediaSide = "right",
+  actionHref,
+  actionLabel,
+} = Astro.props;
 const hasMedia = Astro.slots.has("media");
+const hasIcon = Astro.slots.has("icon");
 ---
 
-<article class="not-content feature-card" style={`--card-bg: ${background}`}>
+<section
+  class:list={[
+    "not-content",
+    "feature-band",
+    bandColor && "feature-band--fill",
+    `feature-band--theme-${backgroundTheme}`,
+  ]}
+  style={bandColor ? `--feature-band: ${bandColor}` : undefined}
+>
+  <article
+    class:list={[
+      "feature-card",
+      gradient && "feature-card--gradient",
+      hasMedia && `feature-card--media-${mediaSide}`,
+    ]}
+    style={background ? `--card-bg: ${background}` : undefined}
+  >
   <div class="feature-card__copy">
+    {
+      hasIcon && (
+        <div class="feature-card__icon" aria-hidden="true">
+          <slot name="icon" />
+        </div>
+      )
+    }
     <h3 class="feature-card__title">{title}</h3>
     <div class="feature-card__body">
       <slot />
@@ -35,9 +72,35 @@ const hasMedia = Astro.slots.has("media");
       </div>
     )
   }
-</article>
+  </article>
+</section>
 
 <style>
+  .feature-band {
+    position: relative;
+  }
+
+  .feature-band--fill {
+    margin-block: 1.75rem 0;
+    padding-block: 3.25rem;
+  }
+
+  .feature-band--fill::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    z-index: -1;
+    width: 100vw;
+    transform: translateX(-50%);
+    background-color: var(--feature-band);
+    pointer-events: none;
+  }
+
+  .feature-band--fill .feature-card {
+    margin-block: 0;
+  }
+
   .feature-card {
     display: grid;
     grid-template-columns: 1fr;
@@ -50,12 +113,15 @@ const hasMedia = Astro.slots.has("media");
     padding: 2.25rem 1.75rem;
     border: 0;
     border-radius: 1.5rem;
+    text-align: left;
+  }
+
+  .feature-card--gradient {
     background-image: linear-gradient(
       to bottom,
       color-mix(in srgb, var(--card-bg) 15%, transparent) 0%,
       transparent 95%
     );
-    text-align: left;
   }
 
   .feature-card__copy {
@@ -72,13 +138,51 @@ const hasMedia = Astro.slots.has("media");
     font-size: clamp(1.45rem, 3vw, 2rem);
     font-weight: 700;
     line-height: 1.2;
-    color: var(--mc-card-title);
+    color: var(--feature-title, var(--mc-card-title));
   }
 
   .feature-card__body {
     font-size: 1.02rem;
     line-height: 1.6;
-    color: var(--mc-card-body);
+    color: var(--feature-body, var(--mc-card-body));
+  }
+
+  .feature-card__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 0.5rem;
+    background-color: var(--feature-icon-bg, hsl(148 36% 32% / 0.55));
+    color: var(--feature-icon, var(--mc-card-icon));
+  }
+
+  .feature-card__icon :global(svg) {
+    width: 1.35rem;
+    height: 1.35rem;
+    stroke-width: 2;
+  }
+
+  .feature-band--theme-dark {
+    --feature-title: var(--mc-card-title);
+    --feature-body: var(--mc-card-body);
+    --feature-icon: var(--mc-card-icon);
+    --feature-icon-bg: hsl(148 36% 32% / 0.55);
+  }
+
+  .feature-band--theme-light {
+    --feature-title: hsl(148, 22%, 12%);
+    --feature-body: hsl(148, 12%, 28%);
+    --feature-icon: hsl(148, 22%, 12%);
+    --feature-icon-bg: hsl(148 22% 12% / 0.08);
+  }
+
+  .feature-band--theme-light :global(.sl-link-button.minimal) {
+    color: hsl(148, 22%, 12%);
+    border: 0;
+    background: transparent;
+    font-weight: 700;
   }
 
   .feature-card__body :global(p) {
@@ -105,7 +209,7 @@ const hasMedia = Astro.slots.has("media");
     align-items: center;
     justify-content: center;
     align-self: stretch;
-    min-height: 12rem;
+    min-height: 16rem;
     height: 100%;
   }
 
@@ -121,19 +225,41 @@ const hasMedia = Astro.slots.has("media");
   .feature-card__media :global(img),
   .feature-card__media :global(video),
   .feature-card__media :global(svg) {
-    width: auto;
+    width: 100%;
     max-width: 100%;
     height: auto;
-    max-height: 28rem;
+    max-height: 38rem;
     object-fit: contain;
     object-position: center;
   }
 
   @media (min-width: 50rem) {
     .feature-card {
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
       gap: 2.75rem;
-      padding: 2.75rem 2.5rem;
+      padding: 3.25rem 2.5rem;
+    }
+
+    .feature-band--fill {
+      padding-block: 4.25rem;
+    }
+
+    .feature-card--media-left,
+    .feature-card--media-right {
+      grid-template-areas: "copy media";
+    }
+
+    .feature-card--media-left {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      grid-template-areas: "media copy";
+    }
+
+    .feature-card__copy {
+      grid-area: copy;
+    }
+
+    .feature-card__media {
+      grid-area: media;
     }
   }
 

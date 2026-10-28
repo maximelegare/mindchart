@@ -82,10 +82,16 @@ starlight-theme-select {
 }
 
 [data-has-hero] .feature-card .sl-link-button.minimal {
-  font-weight: 600;
+  font-weight: 700;
   color: hsl(145, 45%, 82%);
-  border: 1px solid hsl(150, 20%, 24%);
-  background: hsl(0 0% 100% / 0.04);
+  border: 0;
+  background: transparent;
+}
+
+[data-has-hero] .feature-band--theme-light .feature-card .sl-link-button.minimal {
+  color: hsl(148, 22%, 12%);
+  border: 0;
+  background: transparent;
 }
 
 [data-has-hero] .hero .sl-link-button.minimal,
@@ -94,6 +100,7 @@ starlight-theme-select {
 }
 
 [data-has-hero] .feature-card .sl-link-button.minimal {
-  padding: 0.4rem 0.85rem;
-  font-size: 0.85rem;
+  padding: 0.45rem 0.85rem 0.45rem 0;
+  font-size: 0.98rem;
 }
+

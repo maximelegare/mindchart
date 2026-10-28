@@ -23,6 +23,7 @@ import FinalCta from "../../components/FinalCta.astro";
 import { LinkButton } from "@astrojs/starlight/components";
 import Lock from "lucide-astro/Lock";
 import Layers from "lucide-astro/Layers";
+import PenLine from "lucide-astro/PenLine";
 import Brain from "lucide-astro/Brain";
 import GraphStar from "../../components/icons/GraphStar.astro";
 import Grip from "../../components/icons/Grip.astro";
@@ -35,6 +36,8 @@ export const colorCardBackgroundDarker = "hsla(148, 32%, 38%, 0.101)";
 <FeatureCard
   title="Finding a note is easy. Connecting the dots is not."
   background="hsl(150, 44%, 42%)"
+  gradient
+  mediaSide="right"
   actionHref="/product/graph/"
   actionLabel="Explore how the graph works"
 >
@@ -75,12 +78,12 @@ export const colorCardBackgroundDarker = "hsla(148, 32%, 38%, 0.101)";
       <Layers slot="icon" />
      Keep your personal and work life separate, with each workspace securely encrypted and ready to export whenever you need it.
     </ColorCard>
-    <ColorCard
-      title="On-device AI"
+   <ColorCard
+      title="Feature rich text editor"
       background={colorCardBackgroundDarker}
     >
-      <Brain slot="icon" />
-      Let AI turn your ideas into structured notes whenever you need it. Everything runs locally on your phone, ALWAYS.
+      <PenLine slot="icon" />
+      Write freely, structure your ideas, and refine your notes with a full-featured text editor. Your thoughts deserve more than a title and a snippet.
     </ColorCard>
      <ColorCard
       title="Visual graphs"
@@ -97,74 +100,27 @@ export const colorCardBackgroundDarker = "hsla(148, 32%, 38%, 0.101)";
       Add an optional PIN lock to keep your notes private. You can choose to use your phone's lock screen or a custom PIN for additional privacy. 
     </ColorCard>
   </CardGrid>
-
-  
 </Section>
 
-<Section
-  eyebrow="One system"
-  title="Notes, thoughts, and a graph — designed together."
-  subtitle="MindChart isn’t a page of text with a graph bolted on. Thoughts are the unit. The graph and search are views of the same local data."
+
+<FeatureCard
+  title="On-device AI"
+  background="hsl(150, 44%, 42%)"
+  bandColor="#dfe7d2"
+  backgroundTheme="light"
+  mediaSide="left"
+  actionHref="/product/graph/"
+  actionLabel="Explore how the graph works"
 >
-  <CardGrid>
-    <ColorCard title="Notes made of thoughts" background={colorCardBackground}>
-      A note is a sequence of thoughts — paragraphs, bullets, checklists, and
-      headings. Split one, merge several, and assign a category as you write.
-    </ColorCard>
-    <ColorCard title="A living graph" background={colorCardBackground}>
-      Categories, people, and related thoughts become a graph you can walk —
-      from a note, from a thought, or across the whole workspace.
-    </ColorCard>
-    <ColorCard title="Search by meaning" background={colorCardBackground}>
-      Embeddings are generated on the device when you save. Search finds the
-      thought even when you don’t remember the exact words.
-    </ColorCard>
-    <ColorCard title="On-device AI" background={colorCardBackground}>
-      Optional local models for structure, labels, speech-to-text, and semantic
-      search. Use the network only when you choose to.
-    </ColorCard>
-    <ColorCard title="Workspaces that lock" background={colorCardBackground}>
-      Each workspace is its own encrypted database. Export it, import it, or
-      lock it with a recovery passphrase you control.
-    </ColorCard>
-    <ColorCard title="Your data stays yours" background={colorCardBackground}>
-      SQLite on the phone. No MindChart account. Network access is optional, and
-      only for the features you turn on.
-    </ColorCard>
-  </CardGrid>
-</Section>
+  <Brain slot="icon" />
+  Turn voice recordings or raw text into structured notes with on-device AI. Everything runs locally on your phone, with no cloud services or internet connection required.
+  <img
+    slot="media"
+    src={remoteAssets.aiFeature}
+    alt="A MindChart note connected to question, problem, and idea clusters in the graph."
+  />
+</FeatureCard>
 
-<Section
-  eyebrow="What makes it different"
-  title="Built for one person, on one device."
-  subtitle="Not a team wiki. Not a plugin stack. A notebook that already knows how thoughts connect."
->
-  <CardGrid>
-    <ColorCard title="Local-first" background={colorCardBackground}>
-      Notes, thoughts, and embeddings live in SQLite on your device. You keep
-      the files.
-    </ColorCard>
-    <ColorCard title="Thoughts, not blobs" background={colorCardBackground}>
-      Saving a note stores thoughts separately, so the graph and search can
-      treat them as nodes.
-    </ColorCard>
-    <ColorCard title="Ready on day one" background={colorCardBackground}>
-      Open a workspace, write a note, save. No templates, no plugin marketplace,
-      no account.
-    </ColorCard>
-    <ColorCard title="Offline by default" background={colorCardBackground}>
-      Writing, the graph, and local models keep working without a connection.
-    </ColorCard>
-    <ColorCard title="AI you can refuse" background={colorCardBackground}>
-      Local models stay on the phone. Remote models are opt-in, for the payloads
-      you send.
-    </ColorCard>
-    <ColorCard title="Yours to run" background={colorCardBackground}>
-      Dual-licensed source. The MindChart name is reserved. See Product and
-      Legal in the docs.
-    </ColorCard>
-  </CardGrid>
-</Section>
 
 <FinalCta
   title="Your notes don’t need a cloud to be connected."
