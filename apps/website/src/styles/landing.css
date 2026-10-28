@@ -104,3 +104,11 @@ starlight-theme-select {
   font-size: 0.98rem;
 }
 
+[data-has-hero] .feature-card img {
+  transition: transform 0.35s ease;
+}
+
+[data-has-hero] .feature-card img:hover {
+  transform: translateY(-7px);
+}
+
