@@ -1,22 +1,19 @@
 ---
 import { Image } from "astro:assets";
 import { LinkButton } from "@astrojs/starlight/components";
-import {WifiOff} from "lucide-astro";
-import {GlobeLock} from "lucide-astro";
-import UserX from "lucide-astro/UserX";
+import { GlobeLock, WifiOff } from "lucide-astro";
 import MegaphoneOff from "lucide-astro/MegaphoneOff";
-import { remoteAssets } from "../data/remote-assets";
+import { heroCopy } from "../data/hero";
 
 const proofItems = [
   { label: "Local First", Icon: WifiOff },
-  { label: "Encrypted", Icon:GlobeLock  },
+  { label: "Encrypted", Icon: GlobeLock },
   { label: "Ad-free", Icon: MegaphoneOff },
 ];
 
 const { data } = Astro.locals.starlightRoute.entry;
 const {
   title,
-  tagline,
   image,
   actions = [],
 } = data.hero || {};
@@ -41,15 +38,24 @@ if (image) {
   }
 }
 
-const remoteHero = "hero" in remoteAssets ? remoteAssets.hero : undefined;
-const hasMedia = Boolean(darkImage || lightImage || rawHtml || remoteHero);
+const hasMedia = Boolean(darkImage || lightImage || rawHtml);
 ---
 
-<div class="hero">
+<div class:list={["hero", { "hero--with-media": hasMedia }]}>
   <div class="hero__copy">
-    {tagline && <p class="hero__kicker" set:html={tagline} />}
+    <ul class="hero__proof">
+      {
+        proofItems.map(({ label, Icon }) => (
+          <li>
+            <Icon size={13} stroke-width={2} aria-hidden="true" />
+            {label}
+          </li>
+        ))
+      }
+    </ul>
+    <p class="hero__kicker">{heroCopy.kicker}</p>
     <h1 id="_top" data-page-title set:html={title} />
-    {data.description && <p class="hero__description">{data.description}</p>}
+    <p class="hero__description">{heroCopy.tagline}</p>
     {
       actions.length > 0 && (
         <div class="hero__actions">
@@ -75,43 +81,23 @@ const hasMedia = Boolean(darkImage || lightImage || rawHtml || remoteHero);
         </div>
       )
     }
-    <ul class="hero__proof">
-      {
-        proofItems.map(({ label, Icon }) => (
-          <li>
-            <Icon size={13} stroke-width={2} aria-hidden="true" />
-            {label}
-          </li>
-        ))
-      }
-    </ul>
   </div>
 
-  <div class="hero__media">
-    {
-      darkImage && (
-        <Image
-          src={darkImage}
-          {...imageAttrs}
-          class:list={{ "light:sl-hidden": Boolean(lightImage) }}
-        />
-      )
-    }
-    {lightImage && <Image src={lightImage} {...imageAttrs} class="dark:sl-hidden" />}
-    {rawHtml && <div class="hero__media-html" set:html={rawHtml} />}
-    {
-      remoteHero && !darkImage && !lightImage && !rawHtml && (
-        <img
-          src={remoteHero}
-          alt="A MindChart note connected to question, problem, and idea clusters in the graph."
-          class="hero__media-img"
-          loading="eager"
-          decoding="async"
-        />
-      )
-    }
-    {!hasMedia && <div class="hero__media-slot" aria-hidden="true" />}
-  </div>
+  {
+    hasMedia && (
+      <div class="hero__media">
+        {darkImage && (
+          <Image
+            src={darkImage}
+            {...imageAttrs}
+            class:list={{ "light:sl-hidden": Boolean(lightImage) }}
+          />
+        )}
+        {lightImage && <Image src={lightImage} {...imageAttrs} class="dark:sl-hidden" />}
+        {rawHtml && <div class="hero__media-html" set:html={rawHtml} />}
+      </div>
+    )
+  }
 </div>
 
 <style>
@@ -120,11 +106,13 @@ const hasMedia = Boolean(darkImage || lightImage || rawHtml || remoteHero);
     isolation: isolate;
     display: grid;
     grid-template-columns: 1fr;
-    align-items: start;
+    align-items: center;
+    align-content: center;
+    justify-items: center;
     box-sizing: border-box;
     min-height: calc(100svh - var(--sl-nav-height) - var(--sl-mobile-toc-height));
     gap: 2.5rem;
-    padding-block: clamp(3.25rem, 9vw, 6.5rem) 1.5rem;
+    padding-block: clamp(0.75rem, 2.5vh, 1.5rem) clamp(3.5rem, 10vh, 7rem);
   }
 
   .hero::before {
@@ -148,9 +136,11 @@ const hasMedia = Boolean(darkImage || lightImage || rawHtml || remoteHero);
   .hero__copy {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-    text-align: left;
+    align-items: center;
+    gap: 1.65rem;
+    max-width: 52rem;
+    margin-inline: auto;
+    text-align: center;
   }
 
   .hero__kicker {
@@ -164,7 +154,7 @@ const hasMedia = Boolean(darkImage || lightImage || rawHtml || remoteHero);
 
   h1 {
     margin: 0;
-    font-size: clamp(1.85rem, 4vw, 2.5rem);
+    font-size: clamp(2.15rem, 5vw, 3.15rem);
     font-weight: 700;
     line-height: 1.08;
     color: var(--sl-color-white);
@@ -176,7 +166,8 @@ const hasMedia = Boolean(darkImage || lightImage || rawHtml || remoteHero);
 
   .hero__description {
     margin: 0;
-    font-size: 1.02rem;
+    max-width: 40rem;
+    font-size: 1.2rem;
     line-height: 1.6;
     color: var(--sl-color-gray-2);
   }
@@ -184,17 +175,17 @@ const hasMedia = Boolean(darkImage || lightImage || rawHtml || remoteHero);
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-start;
+    justify-content: center;
     gap: 0.75rem 1rem;
-    margin-top: 1.15rem;
+    margin-top: 0.55rem;
   }
 
   .hero__proof {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 1rem;
-    margin: 0.15rem 0 ;
+    justify-content: center;
+    gap: 0.85rem 1.25rem;
+    margin: 0 0 0.4rem;
     padding: 0;
     list-style: none;
   }
@@ -227,9 +218,10 @@ const hasMedia = Boolean(darkImage || lightImage || rawHtml || remoteHero);
   .hero__media :global(img),
   .hero__media-html,
   .hero__media-img {
-    width: 100%;
+    width: auto;
+    max-width: 100%;
     height: auto;
-    max-height: 32rem;
+    max-height: min(44rem, calc(100svh - var(--sl-nav-height) - 10rem));
     object-fit: contain;
   }
 
@@ -243,10 +235,13 @@ const hasMedia = Boolean(darkImage || lightImage || rawHtml || remoteHero);
 
   @media (min-width: 50rem) {
     .hero {
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: 3.5rem;
-      padding-block: clamp(4.5rem, 10vw, 7.5rem) 2rem;
+      padding-block: clamp(1rem, 3vh, 1.75rem) clamp(4rem, 12vh, 8rem);
     }
 
+    .hero--with-media {
+      align-items: center;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr);
+      gap: 2.5rem;
+    }
   }
 </style>

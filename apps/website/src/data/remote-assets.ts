@@ -4,5 +4,5 @@
  * printed `ufsUrl` here and reference it from pages or components.
  */
 export const remoteAssets = {
-  hero: "https://3mkyasjesw.ufs.sh/f/89TAH1N2LdCl36u44XTb7jzodhsaLPRHeKODvNYZUw1Vf8Fy",
+  hero: "https://3mkyasjesw.ufs.sh/f/89TAH1N2LdClu0uOXra03Z1gfonNvYbjUBPeayptFxDIOXMm",
 } as const satisfies Record<string, string>;

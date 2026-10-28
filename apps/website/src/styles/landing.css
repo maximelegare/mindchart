@@ -6,6 +6,13 @@
     hsl(0, 0%, 7%) 0%,
     var(--mc-header-green) 100%
   );
+  --mc-card-green-a: hsla(148, 32%, 38%, 0.101);
+  --mc-card-border: hsl(148 30% 48% / 0.38);
+  --mc-card-border-hover: hsl(144, 39%, 21%);
+  --mc-card-shadow: 0 16px 36px hsl(148 40% 6% / 0.48);
+  --mc-card-title: var(--sl-color-white);
+  --mc-card-body: var(--sl-color-gray-2);
+  --mc-card-icon: var(--sl-color-accent-high);
 }
 
 header.header {
@@ -35,8 +42,8 @@ starlight-theme-select {
   --sl-color-bg-gradient: transparent;
 }
 
-[data-has-hero] .content-panel:first-child,
-[data-has-hero] .content-panel:first-child .sl-container {
+[data-has-hero] .content-panel,
+[data-has-hero] .content-panel .sl-container {
   overflow: visible;
 }
 
@@ -67,8 +74,14 @@ starlight-theme-select {
 }
 
 [data-has-hero] .hero .sl-link-button.minimal,
-[data-has-hero] .feature-card .sl-link-button.minimal,
 [data-has-hero] .final-cta .sl-link-button.minimal {
+  font-weight: 600;
+  color: hsl(145, 45%, 82%);
+  border: 1px solid hsl(150, 20%, 24%);
+  background: hsl(0 0% 100% / 0.04);
+}
+
+[data-has-hero] .feature-card .sl-link-button.minimal {
   font-weight: 600;
   color: hsl(145, 45%, 82%);
   border: 1px solid hsl(150, 20%, 24%);

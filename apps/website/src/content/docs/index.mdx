@@ -1,10 +1,9 @@
 ---
 title: Your thoughts, in context.
-description: Go beyond searching for notes. Discover relationships between the ideas, insights, and details inside them — brought together in a visual graph.
+description: Go beyond searching for notes. Discover relationships between the ideas, insights, and details inside them through the visual graph.
 template: splash
 hero:
-  title: Your notes hold connections.<br /><span class="hero__brand">MindChart</span> makes <br />them visible.
-  tagline: A new perspective on your notes
+  title: Your notes hold connections.<br /><span class="hero__brand">MindChart</span> makes them visible.
   actions:
     - text: Get the app
       link: /download/
@@ -19,11 +18,18 @@ import ColorCard from "../../components/ColorCard.astro";
 import CardGrid from "../../components/CardGrid.astro";
 import FeatureCard from "../../components/FeatureCard.astro";
 import Section from "../../components/Section.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
 import FinalCta from "../../components/FinalCta.astro";
 import { LinkButton } from "@astrojs/starlight/components";
-import { Image } from "astro:assets";
-import logo from "../../assets/logo.png";
-
+import Lock from "lucide-astro/Lock";
+import Layers from "lucide-astro/Layers";
+import Brain from "lucide-astro/Brain";
+import GraphStar from "../../components/icons/GraphStar.astro";
+import Grip from "../../components/icons/Grip.astro";
+import { remoteAssets } from "../../data/remote-assets";
+import WifiOff from "lucide-astro/WifiOff";
+export const colorCardBackground = "hsla(148, 32%, 38%, 0.201)";
+export const colorCardBackgroundDarker = "hsla(148, 32%, 38%, 0.101)";
 
 
 <FeatureCard
@@ -33,38 +39,66 @@ import logo from "../../assets/logo.png";
   actionLabel="Explore how the graph works"
 >
   Unlike search, which helps you find specific notes, MindChart connects individual thoughts across your notes to reveal hidden patterns, uncover unexpected relationships, and help you see the bigger picture.
-  <Image slot="media" src={logo} alt="" />
+  <img
+    slot="media"
+    src={remoteAssets.hero}
+    alt="A MindChart note connected to question, problem, and idea clusters in the graph."
+  />
 </FeatureCard>
 
 
-<Section
->
+<Section>
+  <SectionHeading
+    tagline="What you get"
+    title="A feature rich app providing an enticing way to take notes"
+  />
   <CardGrid>
     <ColorCard
-      title="A full editor for your thoughts"
-      background="hsl(12, 85%, 58%)"
+      title="Local-first by design"
+      background={colorCardBackground}
     >
-      Write freely, structure your ideas, and refine your notes with a full-featured text editor. Your thoughts deserve more than a title and a snippet.
+      <WifiOff slot="icon" />
+      Access and manage your notes without an internet connection. Your data stays on your device, always available wherever you are.
     </ColorCard>
     <ColorCard
-      title="Your data, encrypted and portable"
-      background="hsl(42, 92%, 56%)"
+      
+      title="Fully encrypted"
+      background={colorCardBackgroundDarker}
     >
-      Export your notes in an encrypted archive protected by a password, with passphrase recovery options to help you retain access to your data.
+      <Lock slot="icon" />
+      Your notes are fully encrypted and can only be seen inside the app, by you.
     </ColorCard>
     <ColorCard
-      title="See how your ideas connect"
-      background="hsl(250, 80%, 66%)"
+      title="Private, separate workspaces"
+      background={colorCardBackground}
     >
-      Discover relationships between individual thoughts across your notes and uncover patterns that keyword searches alone might miss.
+      <Layers slot="icon" />
+     Keep your personal and work life separate, with each workspace securely encrypted and ready to export whenever you need it.
     </ColorCard>
     <ColorCard
-      title="AI that works on your device"
-      background="hsl(250, 80%, 66%)"
+      title="On-device AI"
+      background={colorCardBackgroundDarker}
     >
-      Let AI help turn your thoughts into structured notes, entirely on your device. Get the benefits of AI while keeping your data private and under your control.
+      <Brain slot="icon" />
+      Let AI turn your ideas into structured notes whenever you need it. Everything runs locally on your phone, ALWAYS.
+    </ColorCard>
+     <ColorCard
+      title="Visual graphs"
+      background={colorCardBackground}
+    >
+      <GraphStar slot="icon" />
+      Visualize individual ideas from your notes in an interactive graph. Discover meaningful connections and hidden patterns that help you see the bigger picture.
+    </ColorCard>
+     <ColorCard
+      title="PIN-protected app lock"
+      background={colorCardBackgroundDarker}
+    >
+      <Grip slot="icon" />
+      Add an optional PIN lock to keep your notes private. You can choose to use your phone's lock screen or a custom PIN for additional privacy. 
     </ColorCard>
   </CardGrid>
+
+  
 </Section>
 
 <Section
@@ -73,27 +107,27 @@ import logo from "../../assets/logo.png";
   subtitle="MindChart isn’t a page of text with a graph bolted on. Thoughts are the unit. The graph and search are views of the same local data."
 >
   <CardGrid>
-    <ColorCard title="Notes made of thoughts" background="hsl(145, 72%, 48%)">
+    <ColorCard title="Notes made of thoughts" background={colorCardBackground}>
       A note is a sequence of thoughts — paragraphs, bullets, checklists, and
       headings. Split one, merge several, and assign a category as you write.
     </ColorCard>
-    <ColorCard title="A living graph" background="hsl(195, 85%, 52%)">
+    <ColorCard title="A living graph" background={colorCardBackground}>
       Categories, people, and related thoughts become a graph you can walk —
       from a note, from a thought, or across the whole workspace.
     </ColorCard>
-    <ColorCard title="Search by meaning" background="hsl(165, 75%, 44%)">
+    <ColorCard title="Search by meaning" background={colorCardBackground}>
       Embeddings are generated on the device when you save. Search finds the
       thought even when you don’t remember the exact words.
     </ColorCard>
-    <ColorCard title="On-device AI" background="hsl(45, 95%, 54%)">
+    <ColorCard title="On-device AI" background={colorCardBackground}>
       Optional local models for structure, labels, speech-to-text, and semantic
       search. Use the network only when you choose to.
     </ColorCard>
-    <ColorCard title="Workspaces that lock" background="hsl(20, 90%, 56%)">
+    <ColorCard title="Workspaces that lock" background={colorCardBackground}>
       Each workspace is its own encrypted database. Export it, import it, or
       lock it with a recovery passphrase you control.
     </ColorCard>
-    <ColorCard title="Your data stays yours" background="hsl(330, 78%, 60%)">
+    <ColorCard title="Your data stays yours" background={colorCardBackground}>
       SQLite on the phone. No MindChart account. Network access is optional, and
       only for the features you turn on.
     </ColorCard>
@@ -106,26 +140,26 @@ import logo from "../../assets/logo.png";
   subtitle="Not a team wiki. Not a plugin stack. A notebook that already knows how thoughts connect."
 >
   <CardGrid>
-    <ColorCard title="Local-first" background="hsl(145, 68%, 46%)">
+    <ColorCard title="Local-first" background={colorCardBackground}>
       Notes, thoughts, and embeddings live in SQLite on your device. You keep
       the files.
     </ColorCard>
-    <ColorCard title="Thoughts, not blobs" background="hsl(210, 82%, 58%)">
+    <ColorCard title="Thoughts, not blobs" background={colorCardBackground}>
       Saving a note stores thoughts separately, so the graph and search can
       treat them as nodes.
     </ColorCard>
-    <ColorCard title="Ready on day one" background="hsl(280, 72%, 64%)">
+    <ColorCard title="Ready on day one" background={colorCardBackground}>
       Open a workspace, write a note, save. No templates, no plugin marketplace,
       no account.
     </ColorCard>
-    <ColorCard title="Offline by default" background="hsl(80, 70%, 48%)">
+    <ColorCard title="Offline by default" background={colorCardBackground}>
       Writing, the graph, and local models keep working without a connection.
     </ColorCard>
-    <ColorCard title="AI you can refuse" background="hsl(30, 88%, 56%)">
+    <ColorCard title="AI you can refuse" background={colorCardBackground}>
       Local models stay on the phone. Remote models are opt-in, for the payloads
       you send.
     </ColorCard>
-    <ColorCard title="Yours to run" background="hsl(170, 72%, 44%)">
+    <ColorCard title="Yours to run" background={colorCardBackground}>
       Dual-licensed source. The MindChart name is reserved. See Product and
       Legal in the docs.
     </ColorCard>
