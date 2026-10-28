@@ -1,12 +1,12 @@
 ---
+import { LinkButton } from "@astrojs/starlight/components";
 import Search from "@astrojs/starlight/components/Search.astro";
 import SiteTitle from "./SiteTitle.astro";
 
 const links = [
   { label: "Product", href: "/product/overview/" },
-  { label: "Download", href: "/download/" },
   { label: "Guides", href: "/guides/getting-started/" },
-  {label:"Updates", href:"https://github.com/maximelegare/mindchart/releases"}
+  { label: "Updates", href: "https://github.com/maximelegare/mindchart/releases" },
 ];
 ---
 
@@ -23,6 +23,9 @@ const links = [
   </nav>
   <div class="site-header__actions">
     <Search class="site-header__search" />
+    <LinkButton href="/download/" class="site-header__download">
+      Download
+    </LinkButton>
   </div>
 </div>
 
@@ -73,6 +76,7 @@ const links = [
   .site-header__actions {
     display: flex;
     align-items: center;
+    gap: 0.65rem;
     margin-inline-start: auto;
   }
 

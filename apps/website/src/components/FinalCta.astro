@@ -60,7 +60,17 @@ const { title, subtitle } = Astro.props;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.75rem;
+    align-items: center;
+    gap: 0.35rem;
     margin-top: 1.5rem;
+  }
+
+  .final-cta__actions :global(p) {
+    display: contents;
+    margin: 0;
+  }
+
+  .final-cta__actions :global(.sl-link-button) {
+    margin: 0;
   }
 </style>

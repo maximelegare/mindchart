@@ -60,6 +60,20 @@ header.header .site-header__search button[data-open-modal] kbd {
   display: none !important;
 }
 
+header.header .site-header__download.sl-link-button.primary {
+  padding: 0.45rem 1.05rem;
+  font-weight: 700;
+  background: hsl(145, 38%, 28%);
+  border-color: hsl(145, 38%, 28%);
+  color: hsl(0, 0%, 98%);
+  border-radius: 999px;
+  transition: transform 0.25s ease;
+}
+
+header.header .site-header__download.sl-link-button.primary:hover {
+  transform: translateY(-5px);
+}
+
 .site-title img,
 .site-title__logo {
   display: block;
@@ -115,17 +129,23 @@ starlight-theme-select {
 [data-has-hero] .final-cta .sl-link-button.primary {
   padding: 0.7rem 1.25rem;
   font-weight: 700;
-  background: hsl(145, 48%, 42%);
-  border-color: hsl(145, 48%, 42%);
+  background: hsl(145, 38%, 28%);
+  border-color: hsl(145, 38%, 28%);
   color: hsl(0, 0%, 98%);
+  transition: transform 0.25s ease;
+}
+
+[data-has-hero] .hero .sl-link-button.primary:hover,
+[data-has-hero] .final-cta .sl-link-button.primary:hover {
+  transform: translateY(-5px);
 }
 
 [data-has-hero] .hero .sl-link-button.minimal,
 [data-has-hero] .final-cta .sl-link-button.minimal {
   font-weight: 600;
   color: hsl(145, 45%, 82%);
-  border: 1px solid hsl(150, 20%, 24%);
-  background: hsl(0 0% 100% / 0.04);
+  border: 0;
+  background: transparent;
 }
 
 [data-has-hero] .feature-card .sl-link-button.minimal {
