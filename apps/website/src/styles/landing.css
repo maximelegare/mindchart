@@ -112,3 +112,7 @@ starlight-theme-select {
   transform: translateY(-7px);
 }
 
+[data-has-hero] .main-pane > footer {
+  display: none;
+}
+

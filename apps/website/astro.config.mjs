@@ -25,6 +25,7 @@ export default defineConfig({
         ThemeProvider: "./src/components/ThemeProvider.astro",
         ThemeSelect: "./src/components/ThemeSelect.astro",
         Hero: "./src/components/Hero.astro",
+        PageFrame: "./src/components/PageFrame.astro",
       },
       customCss: [
         "./src/styles/fonts.css",
