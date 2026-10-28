@@ -1,0 +1,66 @@
+---
+const { siteTitleHref } = Astro.locals.starlightRoute;
+const logoSrc = `${import.meta.env.BASE_URL}logo.png`;
+---
+
+<a href={siteTitleHref} class="site-title">
+  <img src={logoSrc} alt="" class="site-title__logo" width="28" height="38" />
+  <span class="site-title__text">
+    <span class="site-title__name" translate="no">
+      <span class="site-title__mind">Mind</span><span class="site-title__chart">Chart</span>
+    </span>
+    <span class="site-title__tagline">visualize your notes</span>
+  </span>
+</a>
+
+<style>
+  .site-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+
+  .site-title__logo {
+    display: block;
+    height: 2.35rem;
+    width: auto;
+    background: transparent;
+    flex-shrink: 0;
+  }
+
+  .site-title__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    min-width: 0;
+  }
+
+  .site-title__name {
+    font-family: var(--mc-font-heading);
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.015em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .site-title__mind {
+    color: var(--sl-color-white);
+  }
+
+  .site-title__chart {
+    color: var(--sl-color-text-accent);
+  }
+
+  .site-title__tagline {
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: var(--sl-color-gray-3);
+    white-space: nowrap;
+  }
+</style>
