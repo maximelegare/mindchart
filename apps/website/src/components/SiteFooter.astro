@@ -1,0 +1,201 @@
+---
+const columns = [
+  {
+    title: "Product",
+    links: [
+      { label: "Overview", href: "/product/overview/" },
+      { label: "Notes & thoughts", href: "/product/notes/" },
+      { label: "Knowledge graph", href: "/product/graph/" },
+      { label: "Search", href: "/product/search/" },
+      { label: "Local-first privacy", href: "/product/privacy/" },
+    ],
+  },
+  {
+    title: "Download",
+    links: [
+      { label: "Get MindChart", href: "/download/" },
+      { label: "Android", href: "/download/android/" },
+    ],
+  },
+  {
+    title: "Guides",
+    links: [
+      { label: "Getting started", href: "/guides/getting-started/" },
+      { label: "Writing notes", href: "/guides/notes/" },
+      { label: "Using the graph", href: "/guides/graph/" },
+      { label: "Workspaces", href: "/guides/workspaces/" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "License", href: "/legal/license/" },
+      { label: "Trademark", href: "/legal/trademark/" },
+      { label: "Commercial use", href: "/legal/commercial/" },
+      { label: "GitHub", href: "https://github.com/maximelegare/mindchart" },
+    ],
+  },
+];
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <a class="site-footer__name" href="/">MindChart</a>
+      <p class="site-footer__tagline">
+        Local-first notes with a graph — currently on Android.
+      </p>
+    </div>
+    <div class="site-footer__columns">
+      {
+        columns.map((column) => (
+          <nav class="site-footer__col" aria-label={column.title}>
+            <p class="site-footer__heading">{column.title}</p>
+            <ul>
+              {column.links.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    {...(link.href.startsWith("http")
+                      ? { target: "_blank", rel: "noreferrer" }
+                      : {})}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+  </div>
+  <div class="site-footer__bottom">
+    <p class="site-footer__copy">© {new Date().getFullYear()} MindChart. All rights reserved.</p>
+    <nav class="site-footer__legal" aria-label="Legal">
+      <a href="/legal/license/">License</a>
+      <a href="/legal/trademark/">Trademark</a>
+      <a href="/legal/commercial/">Commercial use</a>
+    </nav>
+    <p class="site-footer__note">Local-first · On your device</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: auto;
+    padding: 3.5rem 1.5rem 1.25rem;
+    background-color: hsl(0, 0%, 7%);
+    border-top: 1px solid hsl(150, 20%, 16%);
+    color: var(--sl-color-gray-2);
+  }
+
+  .site-footer__inner {
+    display: grid;
+    gap: 2.5rem;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-bottom: 2.75rem;
+  }
+
+  .site-footer__name {
+    font-family: var(--mc-font-heading);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+
+  .site-footer__tagline {
+    margin: 0.7rem 0 0;
+    max-width: 22ch;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--sl-color-gray-3);
+  }
+
+  .site-footer__columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 1.5rem;
+  }
+
+  .site-footer__heading {
+    margin: 0 0 0.85rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+
+  .site-footer__col ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-footer__col li + li {
+    margin-top: 0.45rem;
+  }
+
+  .site-footer__col a,
+  .site-footer__legal a {
+    color: var(--sl-color-gray-3);
+    text-decoration: none;
+  }
+
+  .site-footer__col a:hover,
+  .site-footer__legal a:hover,
+  .site-footer__name:hover {
+    color: var(--sl-color-white);
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-top: 1.25rem;
+    border-top: 1px solid hsl(150, 20%, 16%);
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .site-footer__copy,
+  .site-footer__note {
+    margin: 0;
+  }
+
+  .site-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.1rem;
+  }
+
+  @media (min-width: 50rem) {
+    .site-footer {
+      padding-inline: 2rem;
+    }
+
+    :global([data-has-sidebar]) .site-footer {
+      padding-inline-start: calc(var(--sl-sidebar-width) + 2rem);
+    }
+
+    .site-footer__inner {
+      grid-template-columns: minmax(12rem, 0.9fr) minmax(0, 2.2fr);
+      align-items: start;
+      gap: 3rem;
+    }
+
+    .site-footer__columns {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .site-footer__bottom {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+interface Props {
+  title: string;
+  subtitle?: string;
+}
+
+const { title, subtitle } = Astro.props;
+---
+
+<section class="not-content final-cta">
+  <h2>{title}</h2>
+  {subtitle && <p>{subtitle}</p>}
+  <div class="final-cta__actions">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .final-cta {
+    position: relative;
+    isolation: isolate;
+    margin-block: 0 0;
+    padding: 7.5rem 1.5rem 8.5rem;
+    text-align: center;
+  }
+
+  .final-cta::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    left: 50%;
+    z-index: -1;
+    width: 100vw;
+    transform: translateX(-50%);
+    pointer-events: none;
+    background-image: linear-gradient(
+      to right,
+      transparent 0%,
+      color-mix(in srgb, hsl(145, 48%, 52%) 14%, transparent) 100%
+    );
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--sl-color-white);
+  }
+
+  p {
+    margin: 0.75rem auto 0;
+    max-width: 42ch;
+    color: var(--sl-color-gray-2);
+  }
+
+  .final-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 1.5rem;
+  }
+
+  .final-cta__actions :global(p) {
+    display: contents;
+    margin: 0;
+  }
+
+  .final-cta__actions :global(.sl-link-button) {
+    margin: 0;
+  }
+</style>

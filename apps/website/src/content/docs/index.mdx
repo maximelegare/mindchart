@@ -1,40 +1,138 @@
 ---
-title: MindChart
-description: Local-first notes, knowledge graphs, and on-device AI.
+title: Your thoughts, in context.
+description: Go beyond searching for notes. Discover relationships between the ideas, insights, and details inside them through the visual graph.
 template: splash
 hero:
-  tagline: Capture thoughts. Connect them. Keep them yours.
+  title: Your notes hold connections.<br /><span class="hero__brand">MindChart</span> makes them visible.
   actions:
-    - text: Get the app
-      link: /mindchart/download/
-      icon: download
+    - text: Get started
+      link: /download/
     - text: How it works
-      link: /mindchart/product/overview/
+      link: /product/overview/
       icon: right-arrow
       variant: minimal
 ---
 
-import { Card, CardGrid } from "@astrojs/starlight/components";
+import ColorCard from "../../components/ColorCard.astro";
+import CardGrid from "../../components/CardGrid.astro";
+import FeatureCard from "../../components/FeatureCard.astro";
+import Section from "../../components/Section.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import FinalCta from "../../components/FinalCta.astro";
+import { LinkButton } from "@astrojs/starlight/components";
+import Lock from "lucide-astro/Lock";
+import Layers from "lucide-astro/Layers";
+import PenLine from "lucide-astro/PenLine";
+import Brain from "lucide-astro/Brain";
+import GraphStar from "../../components/icons/GraphStar.astro";
+import Grip from "../../components/icons/Grip.astro";
+import { remoteAssets } from "../../data/remote-assets";
+import WifiOff from "lucide-astro/WifiOff";
+export const colorCardBackground = "hsla(148, 32%, 38%, 0.201)";
+export const colorCardBackgroundDarker = "hsla(148, 32%, 38%, 0.101)";
 
-## Built for thinking, not just storing
 
-MindChart is a local-first notebook. Notes split into thoughts, thoughts sit on a graph, and search understands meaning — all without sending your writing to a server by default.
+<FeatureCard
+  title="Finding a note is easy. Connecting the dots is not."
+  background="hsl(150, 44%, 42%)"
+  gradient
+  mediaSide="right"
+  actionHref="/product/graph/"
+  actionLabel="Explore how the graph works"
+>
+  Unlike search, which helps you find specific notes, MindChart connects individual thoughts across your notes to reveal hidden patterns, uncover unexpected relationships, and help you see the bigger picture.
+  <img
+    slot="media"
+    src={remoteAssets.hero}
+    alt="A MindChart note connected to question, problem, and idea clusters in the graph."
+  />
+</FeatureCard>
 
-<CardGrid stagger>
-  <Card title="Local-first" icon="laptop">
-    Notes, thoughts, and embeddings live in SQLite on your device. You keep
-    the files. There is no required cloud account.
-  </Card>
-  <Card title="Thoughts, not blobs" icon="list-format">
-    A note is a sequence of thoughts. Split, merge, and categorize them as you
-    write. Headings fold the rest of a section away.
-  </Card>
-  <Card title="A living graph" icon="puzzle">
-    Categories, people, and related thoughts become a graph you can walk —
-    from a note, from a thought, or from the whole workspace.
-  </Card>
-  <Card title="On-device AI" icon="star">
-    Optional local models for structure, labels, speech-to-text, and semantic
-    search. Use the network only when you choose to.
-  </Card>
-</CardGrid>
+
+<Section>
+  <SectionHeading
+    tagline="What you get"
+    title="A feature rich app providing an enticing way to take notes"
+  />
+  <CardGrid>
+    <ColorCard
+      title="Local-first by design"
+      background={colorCardBackground}
+    >
+      <WifiOff slot="icon" />
+      Access and manage your notes without an internet connection. Your data stays on your device, always available wherever you are.
+    </ColorCard>
+    <ColorCard
+      
+      title="Fully encrypted"
+      background={colorCardBackgroundDarker}
+    >
+      <Lock slot="icon" />
+      Your notes are fully encrypted and can only be seen inside the app, by you.
+    </ColorCard>
+    <ColorCard
+      title="Private, separate workspaces"
+      background={colorCardBackground}
+    >
+      <Layers slot="icon" />
+     Keep your personal and work life separate, with each workspace securely encrypted and ready to export whenever you need it.
+    </ColorCard>
+   <ColorCard
+      title="Feature rich text editor"
+      background={colorCardBackgroundDarker}
+    >
+      <PenLine slot="icon" />
+      Write freely, structure your ideas, and refine your notes with a full-featured text editor. Your thoughts deserve more than a title and a snippet.
+    </ColorCard>
+     <ColorCard
+      title="Visual graphs"
+      background={colorCardBackground}
+    >
+      <GraphStar slot="icon" />
+      Visualize individual ideas from your notes in an interactive graph. Discover meaningful connections and hidden patterns that help you see the bigger picture.
+    </ColorCard>
+     <ColorCard
+      title="PIN-protected app lock"
+      background={colorCardBackgroundDarker}
+    >
+      <Grip slot="icon" />
+      Add an optional PIN lock to keep your notes private. You can choose to use your phone's lock screen or a custom PIN for additional privacy. 
+    </ColorCard>
+  </CardGrid>
+</Section>
+
+
+<FeatureCard
+  title="On-device AI"
+  background="hsl(150, 44%, 42%)"
+  bandColor="#dfe7d2"
+  backgroundTheme="light"
+  mediaSide="left"
+  actionHref="/product/graph/"
+  actionLabel="Explore how the graph works"
+>
+  <Brain slot="icon" />
+  Turn voice recordings or raw text into structured notes with on-device AI. Everything runs locally on your phone, with no cloud services or internet connection required.
+  <img
+    slot="media"
+    src={remoteAssets.aiFeature}
+    alt="A MindChart note connected to question, problem, and idea clusters in the graph."
+  />
+</FeatureCard>
+
+
+<FinalCta
+  title="Your ideas deserve to be understood."
+  subtitle="Start building a clearer picture of your thoughts, no credit card required."
+>
+  <LinkButton href="/download/">
+    Get Started
+  </LinkButton>
+  <LinkButton href="/product/overview/" variant="minimal" icon="right-arrow">
+    Read the docs
+  </LinkButton>
+</FinalCta>
+
+
+
+
