@@ -1,11 +1,16 @@
 import { open, type SQLiteDatabase } from "@op-engineering/op-sqlite";
 import { drizzle, OPSQLiteDatabase } from "drizzle-orm/op-sqlite";
 import * as FileSystem from "expo-file-system/legacy";
+import {
+  ensureMindChartApplicationId,
+  isMindChartDatabase,
+} from "./mindchartApplicationId";
 import { WorkspaceEncryptionKeyMissingError } from "./workspaceEncryptionKeyMissingError";
 
 let instance: OPSQLiteDatabase | null = null;
 let rawSqlite: SQLiteDatabase | null = null;
 let activeEncryptionKey: string | null = null;
+let exclusiveSqliteLock = false;
 
 // Defaults to the legacy filename so existing installs keep working until
 // a workspace pointer is set explicitly via setActiveWorkspace().
@@ -20,6 +25,13 @@ export const setWorkspaceEncryptionKey = (key: string | null) => {
 };
 
 export const getOPDatabase = (): OPSQLiteDatabase => {
+  if (exclusiveSqliteLock) {
+    throw new Error("SQLite connection is temporarily unavailable");
+  }
+  return openWorkspaceConnection();
+};
+
+const openWorkspaceConnection = (): OPSQLiteDatabase => {
   if (!instance) {
     if (!activeEncryptionKey) {
       throw new WorkspaceEncryptionKeyMissingError();
@@ -31,9 +43,66 @@ export const getOPDatabase = (): OPSQLiteDatabase => {
     });
 
     rawSqlite.executeSync("PRAGMA foreign_keys = ON;");
+    ensureMindChartApplicationId(rawSqlite);
     instance = drizzle(rawSqlite);
   }
   return instance;
+};
+
+/**
+ * Compatibility probe that never holds two SQLite connections at once.
+ * Closes the live workspace, opens the import file, reads application_id,
+ * then restores the previous connection.
+ */
+export const probeImportedMindChartDatabase = (params: {
+  name: string;
+  encryptionKey: string;
+}): boolean => {
+  const previousName = activeDbName;
+  const previousKey = activeEncryptionKey;
+  const shouldRestore = rawSqlite != null || instance != null;
+
+  exclusiveSqliteLock = true;
+  closeConnection();
+
+  let probe: SQLiteDatabase | null = null;
+  let compatible = false;
+  try {
+    probe = open({
+      name: params.name,
+      location: dbLocation,
+      encryptionKey: params.encryptionKey,
+    });
+    compatible = isMindChartDatabase(probe);
+  } catch {
+    compatible = false;
+  } finally {
+    try {
+      probe?.close();
+    } catch {
+      // Restore the live workspace even if the probe handle is already gone.
+    }
+    activeDbName = previousName;
+    activeEncryptionKey = previousKey;
+    try {
+      if (shouldRestore && previousKey) {
+        openWorkspaceConnection();
+      }
+    } catch {
+      // A restore failure must not hide a failed signature check.
+    } finally {
+      exclusiveSqliteLock = false;
+    }
+  }
+  return compatible;
+};
+
+/** Stamp the already-open workspace connection. Does not open a second file. */
+export const ensureActiveMindChartApplicationId = (): void => {
+  getOPDatabase();
+  if (rawSqlite) {
+    ensureMindChartApplicationId(rawSqlite);
+  }
 };
 
 /**

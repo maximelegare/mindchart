@@ -38,6 +38,7 @@ export const recoverOrphanedWorkspaces = async (): Promise<void> => {
 
   for (const file of names) {
     if (!file.endsWith(".db")) continue;
+    if (file.startsWith("_")) continue;
     if (knownFiles.has(file)) continue;
 
     const id = file === LEGACY_DB_NAME ? "legacy-default" : file.slice(0, -3);

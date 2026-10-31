@@ -1,0 +1,250 @@
+---
+import { Image } from "astro:assets";
+import { LinkButton } from "@astrojs/starlight/components";
+import { GlobeLock, WifiOff } from "lucide-astro";
+import MegaphoneOff from "lucide-astro/MegaphoneOff";
+import { heroCopy } from "../data/hero";
+
+const proofItems = [
+  { label: "Local First", Icon: WifiOff },
+  { label: "Encrypted", Icon: GlobeLock },
+  { label: "Ad-free", Icon: MegaphoneOff },
+];
+
+const { data } = Astro.locals.starlightRoute.entry;
+const {
+  title,
+  image,
+  actions = [],
+} = data.hero || {};
+
+const imageAttrs = {
+  loading: "eager" as const,
+  decoding: "async" as const,
+  alt: image?.alt || "",
+};
+
+let darkImage: ImageMetadata | undefined;
+let lightImage: ImageMetadata | undefined;
+let rawHtml: string | undefined;
+if (image) {
+  if ("file" in image) {
+    darkImage = image.file;
+  } else if ("dark" in image) {
+    darkImage = image.dark;
+    lightImage = image.light;
+  } else {
+    rawHtml = image.html;
+  }
+}
+
+const hasMedia = Boolean(darkImage || lightImage || rawHtml);
+---
+
+<div class:list={["hero", { "hero--with-media": hasMedia }]}>
+  <div class="hero__copy">
+    <ul class="hero__proof">
+      {
+        proofItems.map(({ label, Icon }) => (
+          <li>
+            <Icon size={13} stroke-width={2} aria-hidden="true" />
+            {label}
+          </li>
+        ))
+      }
+    </ul>
+    <p class="hero__kicker">{heroCopy.kicker}</p>
+    <h1 id="_top" data-page-title set:html={title} />
+    <p class="hero__description">{heroCopy.tagline}</p>
+    {
+      actions.length > 0 && (
+        <div class="hero__actions">
+          {actions.map(
+            ({
+              attrs: { class: className, ...attrs } = {},
+              icon,
+              link: href,
+              text,
+              variant,
+          
+            }) => (
+              <LinkButton
+                href={href}
+                variant={variant}
+                icon={icon?.name}
+                class:list={[className]}
+                {...attrs}
+              >
+                {text}
+              </LinkButton>
+            ),
+          )}
+        </div>
+      )
+    }
+  </div>
+
+  {
+    hasMedia && (
+      <div class="hero__media">
+        {darkImage && (
+          <Image
+            src={darkImage}
+            {...imageAttrs}
+            class:list={{ "light:sl-hidden": Boolean(lightImage) }}
+          />
+        )}
+        {lightImage && <Image src={lightImage} {...imageAttrs} class="dark:sl-hidden" />}
+        {rawHtml && <div class="hero__media-html" set:html={rawHtml} />}
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    align-content: center;
+    justify-items: center;
+    box-sizing: border-box;
+    min-height: 100svh;
+    gap: 2.5rem;
+    padding-block: calc(var(--sl-nav-height) + clamp(0.75rem, 2.5vh, 1.5rem))
+      clamp(3.5rem, 10vh, 7rem);
+  }
+
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    z-index: -1;
+    width: 100vw;
+    transform: translateX(-50%);
+    pointer-events: none;
+    background-image: linear-gradient(
+      to right,
+      transparent 0%,
+      color-mix(in srgb, hsl(145, 48%, 52%) 14%, transparent) 100%
+    );
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+  }
+
+  .hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.65rem;
+    max-width: 52rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .hero__kicker {
+    margin: 0;
+    font-family: var(--mc-font-heading);
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: hsl(145, 40%, 68%);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.15rem, 5vw, 3.15rem);
+    font-weight: 700;
+    line-height: 1.08;
+    color: var(--sl-color-white);
+  }
+
+  h1 :global(.hero__brand) {
+    color: hsl(145, 40%, 68%);
+  }
+
+  .hero__description {
+    margin: 0;
+    max-width: 40rem;
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: var(--sl-color-gray-2);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem;
+    margin-top: 0.55rem;
+  }
+
+  .hero__proof {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.85rem 1.25rem;
+    margin: 0 0 0.4rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hero__proof li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid hsl(150, 20%, 22%);
+    background: hsl(0 0% 100% / 0.04);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--sl-color-gray-2);
+  }
+
+  .hero__proof li :global(svg) {
+    flex-shrink: 0;
+    color: hsl(145, 45%, 72%);
+  }
+
+  .hero__media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 16rem;
+  }
+
+  .hero__media :global(img),
+  .hero__media-html,
+  .hero__media-img {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: min(44rem, calc(100svh - var(--sl-nav-height) - 10rem));
+    object-fit: contain;
+  }
+
+  .hero__media-slot {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    max-height: 28rem;
+    border-radius: 1.5rem;
+    background: color-mix(in srgb, hsl(145, 48%, 42%) 12%, transparent);
+  }
+
+  @media (min-width: 50rem) {
+    .hero {
+      padding-block: calc(var(--sl-nav-height) + clamp(1rem, 3vh, 1.75rem))
+        clamp(4rem, 12vh, 8rem);
+    }
+
+    .hero--with-media {
+      align-items: center;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr);
+      gap: 2.5rem;
+    }
+  }
+</style>

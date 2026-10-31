@@ -1975,24 +1975,34 @@ function ThoughtsEditorInner(
       if (message.type === "LIST_TYPE") {
         if (mergingRef.current) return;
         const payload = message.data as
-          | { index?: number; type?: ThoughtType; completable?: boolean }
+          | {
+              index?: number;
+              indices?: number[];
+              type?: ThoughtType;
+              completable?: boolean;
+            }
           | undefined;
         const index = Number(payload?.index);
         const nextType: ThoughtType = payload?.completable
           ? "checkbox"
           : parseThoughtType(payload?.type);
         if (!Number.isFinite(index) || index < 0) return;
+        const indices = Array.isArray(payload?.indices)
+          ? payload.indices.filter(
+              (value): value is number => Number.isFinite(value) && value >= 0
+            )
+          : [index];
+        const convertAt = new Set(indices.length > 0 ? indices : [index]);
         userPickedThoughtRef.current = true;
         didInitSelectionRef.current = true;
         setCaretThoughtType(nextType);
         setSelectedThoughtIndex(index);
         const previous = getValues("thoughts");
-        const current = previous[index];
-        if (!current) return;
+        if (!previous[index]) return;
         setValue(
           "thoughts",
           previous.map((thought, thoughtIndex) =>
-            thoughtIndex === index
+            convertAt.has(thoughtIndex)
               ? convertThoughtType(thought, nextType)
               : thought
           ),

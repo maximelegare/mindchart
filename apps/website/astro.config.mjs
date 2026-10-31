@@ -10,11 +10,24 @@ export default defineConfig({
       description:
         "Local-first notes, knowledge graphs, and on-device AI. Capture thoughts, connect them, and keep your data on your device.",
       logo: {
-        light: "./src/assets/logo-light.svg",
-        dark: "./src/assets/logo-dark.svg",
+        src: "./src/assets/logo.png",
         alt: "MindChart",
       },
-      favicon: "/favicon.svg",
+      favicon: "/favicon-32.png",
+      head: [
+        {
+          tag: "link",
+          attrs: { rel: "icon", href: "/favicon.ico", sizes: "any" },
+        },
+        {
+          tag: "link",
+          attrs: { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+        },
+        {
+          tag: "link",
+          attrs: { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+        },
+      ],
       social: [
         {
           icon: "github",
@@ -22,7 +35,19 @@ export default defineConfig({
           href: "https://github.com/maximelegare/mindchart",
         },
       ],
-      customCss: ["./src/styles/fonts.css", "./src/styles/theme.css"],
+      components: {
+        ThemeProvider: "./src/components/ThemeProvider.astro",
+        ThemeSelect: "./src/components/ThemeSelect.astro",
+        Hero: "./src/components/Hero.astro",
+        Header: "./src/components/Header.astro",
+        SiteTitle: "./src/components/SiteTitle.astro",
+        PageFrame: "./src/components/PageFrame.astro",
+      },
+      customCss: [
+        "./src/styles/fonts.css",
+        "./src/styles/theme.css",
+        "./src/styles/landing.css",
+      ],
       sidebar: [
         {
           label: "Product",

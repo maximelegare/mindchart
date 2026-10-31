@@ -1,0 +1,13 @@
+import type { APIRoute } from "astro";
+import { createRouteHandler } from "uploadthing/server";
+import { ourFileRouter } from "../../server/uploadthing";
+
+const handlers = createRouteHandler({
+  router: ourFileRouter,
+  config: {
+    token: import.meta.env.UPLOADTHING_TOKEN,
+  },
+});
+
+export const GET: APIRoute = (context) => handlers(context);
+export const POST: APIRoute = (context) => handlers(context);

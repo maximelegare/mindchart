@@ -1607,28 +1607,6 @@
       ],
       "types": []
     },
-    "Cy+p9lzI/nUGpY7QoGkR5g==": {
-      "description": "Note details view mode: complete",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Vue complète",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "bO5VKDSiovjViff1BfVvmw==": {
-      "description": "Note details view mode: simplified",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Vue simplifiée",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "JvycHaOCZS7Fj1S/vHzk5Q==": {
       "description": "Note details title input placeholder",
       "tokens": [],
@@ -1778,17 +1756,6 @@
       "translations": [
         {
           "translation": "Résumé",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "8ho4sEErpEJNDi3wxIIRSg==": {
-      "description": "Thought editor bullet field placeholder",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Saisir un point",
           "variations": {}
         }
       ],
@@ -5078,6 +5045,732 @@
       "translations": [
         {
           "translation": "Options de recherche",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "IzPMSC4FaGNNUupbsHFrKw==": {
+      "description": "Import workspace: archive has no metadata.json",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Cette exportation n'a pas de fichier de métadonnées et ne peut pas être importée.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "hqF/iKqjTwcdQvTkuhH0hg==": {
+      "description": "Import workspace: database application_id is not MindChart",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ce fichier n'est pas un espace de travail MindChart compatible.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "2dWA7EVhj3mlrPK2w7f6Sg==": {
+      "description": "Developer settings: clear seed data button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Effacer le peuplement",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "eUddSAO2e/o+SJVt0/dDbw==": {
+      "description": "Developer settings: clear seed data title",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Effacer les données de peuplement",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "50d5u8ijZcPtFSV5dsNQUw==": {
+      "description": "Developer settings: clear seed data description",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Supprimer toutes les notes, pensées et dossiers imbriqués. Les dossiers racine sont conservés.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "JBCBU3RTWftgTbHcWBZJSQ==": {
+      "description": "Developer clear seed data loading title",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Effacement des données de peuplement",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "cxg0C4V2LgZjejXFyJXdpQ==": {
+      "description": "Developer clear seed data: failure alert title",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Échec de l'effacement",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "3hmciRhoLvPr9LSt4JEZMQ==": {
+      "description": "Note details view mode: hide categories",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Masquer les catégories",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "HGDPXDzrLXwUpNMaecxADg==": {
+      "description": "Note details view mode: show categories",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Afficher les catégories",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "1as3zBlh+n9Os7Bfi5S5uQ==": {
+      "description": "Toast title after a note finishes saving",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Note enregistrée",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "4ziBiWp5T56LxwC2MPrNYw==": {
+      "description": "Toast link to open the saved note",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Voir la note",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "BWtUX/RUCjX6TUcth0JqXA==": {
+      "description": "Toast title when note save fails",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Impossible d'enregistrer la note",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "1FW93/7YzZZUQk5DCAtVzw==": {
+      "description": "Note details loading title while a save is pending",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Chargement de la note",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Ntr9GbZYtN3AIWGw8v+EUQ==": {
+      "description": "Category graph folder merge floating menu accessibility label",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Niveaux de dossiers, actuellement {depth}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "oVGHQoZ7IeCkSxsGe2//Dg==": {
+      "description": "Category graph folder merge: one level",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "1 niveau",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "+5azOU5aMFVhlxaJPjVbkA==": {
+      "description": "Category graph folder merge: two levels",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "2 niveaux",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "yhHDsmJjENdh1lPaBdXTKg==": {
+      "description": "Category graph folder merge: three levels",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "3 niveaux",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "il5ZxsQhnNw9lK9+SBV9Bw==": {
+      "description": "Graph infos: tree view toggle accessibility label",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Afficher l'arborescence des dossiers",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "CU5xopa+uk6iuIcJ78S5Ow==": {
+      "description": "Graph infos: notes list view toggle accessibility label",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Afficher la liste des notes",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "6EO+simPB3LZB1iGPBpZEw==": {
+      "description": "Graph infos notes list empty state",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Aucune note dans ce dossier.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Rh34p6ojB0843wSbvruHeA==": {
+      "description": "Accessibility label for text thought type button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Bloc de texte",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "/rgEXK7FkNr/Uq6swybmPA==": {
+      "description": "Thought type menu label for a paragraph",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Texte",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "kayfNtODxgcpUFq1Rakj2w==": {
+      "description": "Thought type menu label for a bullet",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Puce",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "QUTIZP4LI5WKdSbHYX9HLQ==": {
+      "description": "Thought type menu label for a checklist",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Liste à cocher",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "kD8ECY3HixX2l12yqBMdRg==": {
+      "description": "Accessibility label for the thought type menu in the formatting toolbar",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Type de pensée",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "id6DfSXS4aIJE3Kohh6xcg==": {
+      "description": "Thought type menu label for heading 1",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Titre 1",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "yxRf41lwUdnBjAxpL6uL3w==": {
+      "description": "Thought type menu label for heading 2",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Titre 2",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "mZ15hOuLbzobrCl3byZRqw==": {
+      "description": "Thought type menu label for heading 3",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Titre 3",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "1Uoe4qOP8nAxahq8GLqsYw==": {
+      "description": "Thought type menu label for heading 4",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Titre 4",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "2uKMQN8k3z640ZPl2lzLHg==": {
+      "description": "Thought type menu label for heading 5",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Titre 5",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "i/I4GSoeVFNrnXwUiD7RnQ==": {
+      "description": "Thought type menu label for heading 6",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Titre 6",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "sTJ+eYc56E0YGtrq8qzzSw==": {
+      "description": "Accessibility label to switch to the title and category toolbar",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Barre d'outils titre et catégorie",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "7gx+ZSTq0jgGxjoWi0jz7g==": {
+      "description": "Accessibility label to switch to the formatting toolbar",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Barre d'outils de mise en forme",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Rrz+kzT+uUWtgtB8h64e6w==": {
+      "description": "Thought editor toolbar title field placeholder",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Titre",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "FqLKFG2sySFotsSrUai8aQ==": {
+      "description": "Thought editor toolbar title field label",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Titre",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Dr6XCRd8cnzdNTiO00INIg==": {
+      "description": "Accessibility label for the edit thought title pencil button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Modifier le titre de la pensée",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "NM1wDjrj9Adu41f0TqSukw==": {
+      "description": "Thought editor empty title placeholder",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Aucun titre pour l'instant",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "3FKj5rWueoCQHzcMshz7og==": {
+      "description": "Thought editor toolbar placeholder when a heading is selected",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Aucune pensée sélectionnée",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "/aoYEFoHqjb0XMqGP3ueRg==": {
+      "description": "Thought editor category placeholder when a heading is selected",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "N/A",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Lha7zLOLwH/jY419i059DQ==": {
+      "description": "Thought title modal heading",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Titre",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "huVqymOdBWqQmhHKW5UU9g==": {
+      "description": "Thought title modal cancel button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Annuler",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "nRhXB5dNANnSB2YPbYAxTQ==": {
+      "description": "Thought title modal save button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Enregistrer",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "t3qHmPavuwl11rL2vv4ndw==": {
+      "description": "Thought editor toolbar category field label",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Catégorie",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "RMDxz6f7OMmmjhIgSZK5uA==": {
+      "description": "Accessibility label for thought category button in the editor toolbar",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Catégorie de la pensée",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "9PhLj/VAM/fjNW8bVgJ6pw==": {
+      "description": "Accessibility label to hide thought category colors",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Masquer les catégories",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "NTZ33exWgcFzsM2Lq6uhhA==": {
+      "description": "Accessibility label to show thought category colors",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Afficher les catégories",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "mVLFIohVvWE+xwQr9yvPRg==": {
+      "description": "Accessibility label for category opacity slider",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ajuster l'opacité des catégories",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "QRxxgaSC0+a0y5dBHSwVeQ==": {
+      "description": "Thought editor category opacity slider label",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Opacité des catégories",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "3gQTpCoARYHOKzz0lZ7r7Q==": {
+      "description": "Accessibility label to show the next category toolbar options",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Plus d'outils de catégorie",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "IMZjnVMhY/3E6QthAmoLSw==": {
+      "description": "Accessibility label to return to title and category toolbar options",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Titre et catégorie",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "xhiCYuRLRyDWKXvZkxIi3w==": {
+      "description": "Accessibility label for open thought graph button in the editor toolbar",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ouvrir le graphe de la pensée",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "lb2d3MtYUjipgu6F9/ETiw==": {
+      "description": "Accessibility label for the thought split tool",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Diviser la pensée",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "6VlZt+dAG4hYPH3Mr+Hsag==": {
+      "description": "Accessibility label to point the split toward the left piece",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Nouvelle catégorie à gauche",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ABkaWOePBcWlJkrcOr67nA==": {
+      "description": "Accessibility label to point the split toward the right piece",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Nouvelle catégorie à droite",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "dNt0tebLg8Vrv/TLKfiO/w==": {
+      "description": "Accessibility hint for the thought split tool",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Déplacez le curseur de division dans le texte, puis confirmez pour diviser",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "PLz08q0ERd9U1StDWptsAA==": {
+      "description": "Accessibility label to confirm splitting a thought",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Confirmer la division",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "hnFMhTSjA9Uzvv4OlLe0mg==": {
+      "description": "Accessibility label to cancel splitting a thought",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Annuler la division",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "hNikTXugYA7t8TP/qc4sgw==": {
+      "description": "Accessibility label for the thought merge tool",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Fusionner les pensées",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "dRLfrcT7VKDLBXXjd1OQYg==": {
+      "description": "Accessibility hint for the thought merge tool",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Touchez les pensées voisines, puis confirmez pour les fusionner",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "nygNs+0Ad2ZnEtCMw1WsUg==": {
+      "description": "Accessibility label to confirm merging thoughts",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Confirmer la fusion",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "wZROZPrycqL1+XGmuQGJtQ==": {
+      "description": "Accessibility label to cancel merging thoughts",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Annuler la fusion",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "5avMS+i4OdnMMBqMthUzrA==": {
+      "description": "Thought editor bullet field placeholder",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Écrire quelque chose…",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "4qbU3xbWgwfskleXu8Q7Pg==": {
+      "description": "Clear seed data confirmation modal title",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Effacer les données de peuplement?",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "fb9v6HTGxdlN6njqEzAsKw==": {
+      "description": "Clear seed data confirmation modal description",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Cela supprime toutes les notes, pensées et dossiers imbriqués. Les dossiers racine seront conservés.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "WCl9APMBXrkEa8ItexGpsA==": {
+      "description": "Clear seed data confirmation confirm button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Effacer le peuplement",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "NesjmhXDGGVvjfZsmSYs1A==": {
+      "description": "Clear seed data confirmation cancel button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Annuler",
           "variations": {}
         }
       ],

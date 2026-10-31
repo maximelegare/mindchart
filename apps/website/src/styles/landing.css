@@ -1,0 +1,185 @@
+:root {
+  --sl-nav-height: 4.25rem;
+  --mc-header-green: hsl(150, 45%, 11%);
+  --mc-header-green-bright: hsl(150, 45%, 42%);
+  --mc-header-gradient: linear-gradient(
+    135deg,
+    hsl(0, 0%, 7%) 0%,
+    var(--mc-header-green) 100%
+  );
+  --mc-card-green-a: hsla(148, 32%, 38%, 0.101);
+  --mc-card-border: hsl(148 30% 48% / 0.38);
+  --mc-card-border-hover: hsl(144, 39%, 21%);
+  --mc-card-shadow: 0 16px 36px hsl(148 40% 6% / 0.48);
+  --mc-card-title: var(--sl-color-white);
+  --mc-card-body: var(--sl-color-gray-2);
+  --mc-card-icon: var(--sl-color-accent-high);
+}
+
+header.header {
+  background-color: transparent;
+  background-image: none;
+  border-bottom: 1px solid transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition:
+    background-color 0.25s ease,
+    backdrop-filter 0.25s ease,
+    border-color 0.25s ease;
+}
+
+header.header.is-scrolled {
+  background-color: hsla(148, 21%, 12%, 0.85);
+  border-bottom-color: hsl(0 0% 100% / 0.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+header.header .site-header__search button[data-open-modal] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--sl-color-gray-1);
+  font-size: 1.15rem;
+}
+
+header.header .site-header__search button[data-open-modal]:hover {
+  color: var(--sl-color-white);
+  background: hsl(0 0% 100% / 0.06);
+}
+
+header.header .site-header__search button[data-open-modal] span,
+header.header .site-header__search button[data-open-modal] kbd {
+  display: none !important;
+}
+
+header.header .site-header__download.sl-link-button.primary {
+  padding: 0.45rem 1.05rem;
+  font-weight: 700;
+  background: hsl(145, 38%, 28%);
+  border-color: hsl(145, 38%, 28%);
+  color: hsl(0, 0%, 98%);
+  border-radius: 999px;
+  transition: transform 0.25s ease;
+}
+
+header.header .site-header__download.sl-link-button.primary:hover {
+  transform: translateY(-5px);
+}
+
+.site-title img,
+.site-title__logo {
+  display: block;
+  height: 2.35rem;
+  width: auto;
+  max-width: none;
+  background: transparent;
+}
+
+starlight-theme-select {
+  display: none;
+}
+
+.social-icons::after {
+  display: none;
+}
+
+[data-has-hero] {
+  overflow-x: clip;
+}
+
+[data-has-hero] .main-frame {
+  padding-top: 0;
+}
+
+[data-has-hero] .hero {
+  --sl-color-bg-gradient: transparent;
+}
+
+[data-has-hero] .content-panel,
+[data-has-hero] .content-panel .sl-container {
+  overflow: visible;
+}
+
+[data-has-hero] .main-pane {
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+[data-has-hero] .content-panel:first-child {
+  padding-top: 0;
+}
+
+[data-has-hero] .sl-container {
+  max-width: 72rem;
+}
+
+[data-has-hero] .sl-markdown-content {
+  margin-inline: auto;
+}
+
+[data-has-hero] .hero .sl-link-button.primary,
+[data-has-hero] .final-cta .sl-link-button.primary {
+  padding: 0.7rem 1.25rem;
+  font-weight: 700;
+  background: hsl(145, 38%, 28%);
+  border-color: hsl(145, 38%, 28%);
+  color: hsl(0, 0%, 98%);
+  transition: transform 0.25s ease;
+}
+
+[data-has-hero] .hero .sl-link-button.primary:hover,
+[data-has-hero] .final-cta .sl-link-button.primary:hover {
+  transform: translateY(-5px);
+}
+
+[data-has-hero] .hero .sl-link-button.minimal,
+[data-has-hero] .final-cta .sl-link-button.minimal {
+  font-weight: 600;
+  color: hsl(145, 45%, 82%);
+  border: 0;
+  background: transparent;
+}
+
+[data-has-hero] .feature-card .sl-link-button.minimal {
+  font-weight: 700;
+  color: hsl(145, 45%, 82%);
+  border: 0;
+  background: transparent;
+}
+
+[data-has-hero] .feature-band--theme-light .feature-card .sl-link-button.minimal {
+  color: hsl(148, 22%, 12%);
+  border: 0;
+  background: transparent;
+}
+
+[data-has-hero] .hero .sl-link-button.minimal,
+[data-has-hero] .final-cta .sl-link-button.minimal {
+  padding: 0.7rem 1.25rem;
+}
+
+[data-has-hero] .feature-card .sl-link-button.minimal {
+  padding: 0.45rem 0.85rem 0.45rem 0;
+  font-size: 0.98rem;
+}
+
+[data-has-hero] .feature-card img {
+  transition: transform 0.35s ease;
+}
+
+[data-has-hero] .feature-card img:hover {
+  transform: translateY(-7px);
+}
+
+[data-has-hero] .main-pane > footer {
+  display: none;
+}
+
