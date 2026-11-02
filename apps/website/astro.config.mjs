@@ -50,13 +50,28 @@ export default defineConfig({
       ],
       sidebar: [
         {
-          label: "Product",
+          label: "Getting Started",
           items: [
-            { label: "Overview", slug: "product/overview" },
-            { label: "Notes & thoughts", slug: "product/notes" },
-            { label: "Knowledge graph", slug: "product/graph" },
-            { label: "Search", slug: "product/search" },
-            { label: "Local-first privacy", slug: "product/privacy" },
+            { label: "Quick Start", slug: "getting-started/quick-start" },
+            { label: "Navigating the App", slug: "getting-started/navigating" },
+          ],
+        },
+        {
+          label: "Core Concepts",
+          items: [
+            { label: "Thoughts", slug: "core-concepts/thoughts" },
+            { label: "Notes", slug: "core-concepts/notes" },
+            { label: "Folders", slug: "core-concepts/folders" },
+            { label: "Graphs", slug: "core-concepts/graphs" },
+          ],
+        },
+        {
+          label: "AI",
+          items: [
+            { label: "Speech to text", slug: "ai/speach-to-text" },
+            { label: "LLM", slug: "ai/llm" },
+            { label: "Embeddings", slug: "ai/embeddings" },
+            { label: "Auto connect", slug: "ai/auto-connect" },
           ],
         },
         {
@@ -64,15 +79,6 @@ export default defineConfig({
           items: [
             { label: "Get MindChart", slug: "download" },
             { label: "Android", slug: "download/android" },
-          ],
-        },
-        {
-          label: "Guides",
-          items: [
-            { label: "Getting started", slug: "guides/getting-started" },
-            { label: "Writing notes", slug: "guides/notes" },
-            { label: "Using the graph", slug: "guides/graph" },
-            { label: "Workspaces", slug: "guides/workspaces" },
           ],
         },
         {
