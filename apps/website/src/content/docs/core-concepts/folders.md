@@ -27,4 +27,4 @@ On the graph, folder layout shows the tree as structure and notes (or thoughts) 
 
 ## Workspaces
 
-Folders live inside a **workspace**. Each workspace has its own local database, so the tree does not mix personal and work notes unless you put them in the same workspace. See [Workspaces](/guides/workspaces/).
+Folders live inside a **workspace**. Each workspace has its own local database, so the tree does not mix personal and work notes unless you put them in the same workspace. See [Workspaces](/features/workspaces/).

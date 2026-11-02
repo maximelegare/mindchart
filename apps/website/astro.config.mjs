@@ -66,6 +66,18 @@ export default defineConfig({
           ],
         },
         {
+          label: "Features",
+          items: [
+            { label: "Workspaces", slug: "features/workspaces" },
+            { label: "Lock Screen", slug: "features/lockscreen" },
+            { label: "Navigation", slug: "features/navigation" },
+            { label: "Language", slug: "features/i18n" },
+            { label: "Search", slug: "features/search" },
+            { label: "Attributes", slug: "features/attributes" },
+            { label: "Graphs", slug: "features/graphs" },
+          ],
+        },
+        {
           label: "AI",
           items: [
             { label: "Speech to text", slug: "ai/speach-to-text" },
