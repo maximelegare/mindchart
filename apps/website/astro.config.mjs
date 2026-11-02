@@ -43,6 +43,10 @@ export default defineConfig({
         SiteTitle: "./src/components/SiteTitle.astro",
         PageFrame: "./src/components/PageFrame.astro",
       },
+      tableOfContents: {
+        minHeadingLevel: 2,
+        maxHeadingLevel: 4,
+      },
       customCss: [
         "./src/styles/fonts.css",
         "./src/styles/theme.css",
