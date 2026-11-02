@@ -63,18 +63,17 @@ export default defineConfig({
             { label: "Notes", slug: "core-concepts/notes" },
             { label: "Folders", slug: "core-concepts/folders" },
             { label: "Graphs", slug: "core-concepts/graphs" },
+            { label: "Attributes vs Categories", slug: "core-concepts/attributes-categories" },
           ],
         },
         {
           label: "Features",
           items: [
-            { label: "Workspaces", slug: "features/workspaces" },
-            { label: "Lock Screen", slug: "features/lockscreen" },
             { label: "Navigation", slug: "features/navigation" },
-            { label: "Language", slug: "features/i18n" },
+            { label: "Workspaces", slug: "features/workspaces" },
             { label: "Search", slug: "features/search" },
-            { label: "Attributes", slug: "features/attributes" },
-            { label: "Graphs", slug: "features/graphs" },
+            { label: "Lock Screen", slug: "features/lockscreen" },
+            { label: "Language", slug: "features/i18n" },
           ],
         },
         {

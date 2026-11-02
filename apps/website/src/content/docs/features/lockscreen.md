@@ -1,34 +1,33 @@
 ---
 title: Lock Screen
-description: Lock MindChart when you leave the app, with device lock or a custom PIN.
+description: Lock MindChart when you leave the app, using your device lock or a custom password.
 ---
 
-The **lock screen** keeps the open workspace private when you leave MindChart. Choose how it locks in **Settings → Lock screen**.
+The **lock screen** helps keep MindChart private when you leave the app. You can choose how the app locks in **Settings → Lock screen**.
 
-The intro in the app is: _Choose how MindChart locks when you leave the app._
+### Lock modes
 
-## Modes
+| Mode                | What it uses                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------- |
+| **Off**             | No lock screen.                                                                             |
+| **Device lock**     | Your phone's biometrics or system PIN.                                                      |
+| **Custom password** | A password of at least 6 characters, which is different then your phone's unlocking system. |
 
-| Mode            | What it uses                                  |
-| --------------- | --------------------------------------------- |
-| **Off**         | No lock screen.                               |
-| **Device lock** | Your phone’s biometrics or system PIN.        |
-| **Custom PIN**  | A 6-digit PIN that belongs only to MindChart. |
+You must authenticate before changing the lock mode or turning the lock off.
 
-Changing or turning off a lock asks you to authenticate first.
+### Custom password
 
-## Custom PIN
+Create a password with a minimum of 6 characters, then enter it again to confirm. You can change or remove it later from the same settings page.
 
-Create a 6-digit PIN, then confirm it. You can change or remove it later from the same settings.
+When using a custom password, you can also enable **Unlock with biometrics**. This lets you unlock MindChart using your device's biometric authentication, such as Face ID or a fingerprint.
 
-With a custom PIN you can also turn on **Unlock with biometrics**. That lets Face ID, a fingerprint, or the device PIN unlock the app as a shortcut. **Use PIN** stays available if biometrics fail.
+**Use password** remains available as an alternative if biometric authentication is unavailable or doesn't work.
 
-## When it appears
+### Recovery
 
-MindChart shows **Unlock MindChart** (or **MindChart is locked**) after you leave the app and come back, if a lock mode is on.
+The lock screen and the [workspace recovery passphrase](/features/workspaces/) serve different purposes:
 
-If [Auto Connect](/ai/auto-connect/) is on, AI engines wait until you unlock before they load.
+- The **lock screen** protects access to the running app when you leave it.
+- The **recovery passphrase** provides an alternative to the export password when importing an exported workspace.
 
-## Recovery
-
-The lock screen is not the same as the [workspace recovery passphrase](/features/workspaces/). The lock protects the running app. The passphrase helps you open an **exported** workspace later. Store both somewhere you control. MindChart cannot reset them.
+Keep your password and recovery passphrase somewhere safe. MindChart cannot reset or recover a forgotten custom password or recovery passphrase for you.
