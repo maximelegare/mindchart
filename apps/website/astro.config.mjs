@@ -57,7 +57,7 @@ export default defineConfig({
           label: "Getting Started",
           items: [
             { label: "Quick Start", slug: "getting-started/quick-start" },
-            { label: "Navigating the App", slug: "getting-started/navigating" },
+            { label: "Overall layout", slug: "getting-started/app-layout" },
           ],
         },
         {
@@ -66,12 +66,20 @@ export default defineConfig({
             { label: "Thoughts", slug: "core-concepts/thoughts" },
             { label: "Notes", slug: "core-concepts/notes" },
             { label: "Folders", slug: "core-concepts/folders" },
-            { label: "Graphs", slug: "core-concepts/graphs" },
             { label: "Attributes vs Categories", slug: "core-concepts/attributes-categories" },
           ],
         },
         {
-          label: "Features",
+          label: "Pages",
+          items: [
+            
+            { label: "Notes list", slug: "pages/notes-list" },
+            { label: "Note details", slug: "pages/note-details" },
+            { label: "Graph", slug: "pages/graph" },
+          ],
+        },
+        {
+          label: "Other Features",
           items: [
             { label: "Navigation", slug: "features/navigation" },
             { label: "Workspaces", slug: "features/workspaces" },
