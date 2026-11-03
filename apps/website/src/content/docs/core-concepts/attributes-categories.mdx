@@ -1,0 +1,69 @@
+---
+title: Attributes vs Categories
+description: Organize notes with contextual attributes and classify individual thoughts with categories.
+---
+
+import InlineIcon from "../../../components/InlineIcon.astro";
+import ColorCircle from "../../../components/ColorCircle.astro";
+import UserRound from "lucide-astro/UserRound";
+import Heart from "lucide-astro/Heart";
+import MapPin from "lucide-astro/MapPin";
+import Shapes from "lucide-astro/Shapes";
+
+
+MindChart uses two complementary ways to organize information: [Attributes](/core-concepts/attributes-categories/#attributes) and [Categories](/core-concepts/attributes-categories/#categories). Attributes describe the context of an entire note, while categories describe the type of individual thoughts within it.
+
+### Attributes 
+
+**Attributes** provide context about a note as a whole. They help you keep track of who was involved, how you felt, and where something happened.
+
+You can assign attributes when creating or editing a note.
+
+| Attribute     | What it describes                                       | How it works                                                                                                    |
+| ------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **People <InlineIcon label="people"><UserRound /></InlineIcon>**    | Who the note is about or who was present.               | Associate multiple people with a note. You can add contacts manually or import them from your phone's contacts. |
+| **Feelings <InlineIcon label="feelings"><Heart /></InlineIcon>**  | Your emotional state in the context of the note.        | Attach a mood or feeling to the entire note.                                                                    |
+| **Locations <InlineIcon label="locations"><MapPin /></InlineIcon>** | Where something happened or where the note is relevant. | Associate one location with a note. Search existing locations or add a new one.                                 |
+
+
+Attributes can be used as filters in the [Notes list](/pages/notes-list/) and [Search](/features/search/).
+
+### Categories <InlineIcon label="categories"><Shapes /></InlineIcon>
+
+**Categories** classify individual thoughts based on their meaning or purpose. Unlike attributes, which apply to an entire note, each thought must have its own category.
+
+Categories help distinguish different kinds of information and make it easier to understand how your thoughts are organized.
+
+| Category        | What it represents                                               |
+| --------------- | ---------------------------------------------------------------- |
+| <ColorCircle color="hsl(28, 92%, 76%)" /><strong>Idea</strong> | A possible solution, suggestion, or something you could explore. |
+| <ColorCircle color="hsl(4, 88%, 78%)" /><strong>Problem</strong> | An issue, obstacle, or situation that needs attention.           |
+| <ColorCircle color="hsl(217, 82%, 78%)" /><strong>Question</strong> | Something you're wondering about or want to understand.          |
+| <ColorCircle color="hsl(328, 78%, 84%)" /><strong>Action</strong> | A task, intention, or something you plan to do.                  |
+| <ColorCircle color="hsl(142, 48%, 74%)" /><strong>Fact</strong> | Information presented as true or established.                    |
+| <ColorCircle color="hsl(268, 58%, 82%)" /><strong>Observation</strong> | Something you've noticed or experienced.                         |
+| <ColorCircle color="hsl(199, 62%, 84%)" /><strong>Hypothesis</strong> | A possible explanation or assumption that could be tested.       |
+| <ColorCircle color="hsl(48, 88%, 76%)" /><strong>Item</strong> | A specific object, resource, or thing being referenced.          |
+| <ColorCircle color="hsl(220, 8%, 80%)" /><strong>Uncategorized</strong> | A thought that has not been given a category yet.                |
+
+Categories are assigned to individual thoughts automatically when you create a note, but can always be modified. They are meant to classify the content of a note and are a critical part of the visual representation of a note in the [Graph](/features/graphs/). 
+
+### Attributes vs. Categories
+
+Both help organize your information, but they answer different questions:
+
+|              | Attributes                        | Categories                                          |
+| ------------ | --------------------------------- | --------------------------------------------------- |
+| **Apply to** | An entire note                    | An individual thought                               |
+| **Describe** | Context surrounding the note      | The meaning or purpose of a thought                 |
+| **Examples** | People, feelings, locations       | Ideas, problems, questions, memories                |
+| **Help you** | Find notes based on their context | Understand and organize different types of thoughts |
+
+For example, imagine a note about a conversation with a friend:
+
+- **Attributes** could identify who you spoke with, how you felt, and where the conversation took place.
+- **Categories** could classify an idea you discussed, a question that came up, or an observation you made while talking.
+
+Think of attributes as the context surrounding an experience, and categories as the building blocks of the information captured within it.
+
+Both belong to the current [workspace](/features/workspaces/).
