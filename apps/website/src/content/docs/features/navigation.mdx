@@ -1,0 +1,57 @@
+---
+title: Navigation
+description: Breadcrumbs that show where you are, and the link that keeps Notes and Graph in sync.
+---
+
+import FolderTree from "lucide-astro/FolderTree";
+import InlineIcon from "../../../components/InlineIcon.astro";
+import House from "lucide-astro/House";
+import Link2 from "lucide-astro/Link2";
+
+MindChart always shows where you are, either using the breadcrumbs in the page header or using the folder tree <InlineIcon label="folder tree"><FolderTree /></InlineIcon>. 
+
+### Breadcrumbs
+
+A breadcrumb always trail starts at the **root<InlineIcon label="root"><House /></InlineIcon>** and lists each folder down to the one you have open. The root is the first folder in the tree, and the location where you can see the full graph.
+
+- Tap a crumb to jump back up the tree.
+- The last crumb is the folder you are **currently** viewing.
+
+On the **Graph** tab, breadcrumbs follow the circle you have zoomed into — a folder, a category, or a note — rather than only the notes list.
+
+
+### Linked breadcrumbs
+
+When you browse with [folders visible](/pages/notes-list/#folders-visible), a **<InlineIcon label="breadcrumbs"><Link2 /></InlineIcon> Breadcrumbs** will be visible in the [extended](/getting-started/app-layout/#page-header) page header.
+
+| State              | What happens                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| **Linked**&nbsp;(on)    | Opening a folder or zooming into the graph updates the other tab to the same place. |
+| **Unlinked**&nbsp;(off) | Notes and Graph keep their own positions.                                           |
+
+Use the chip to link or unlink the two tabs. Linked mode is useful when you move through the folder tree and want the graph to follow the same location. Unlink them if you want to write in one folder while inspecting another on the graph.
+
+
+
+### Folder tree<InlineIcon label="folder tree"><FolderTree /></InlineIcon> 
+
+The folder tree provides a hierarchical view of your workspace, making it easier to navigate between folders and the notes they contain, and giving you a quick overview of your workspace.
+
+Open it using the folder-tree chip<InlineIcon label="folder tree"><FolderTree /></InlineIcon> in the Notes page header. The same tree is also accessible from the Graph tab.
+
+From the folder tree, you can:
+
+- **Open a folder** to browse its contents.
+- **Open a note** to view its details.
+- **Hold an element** to open a bottom sheet with actions related to that element.
+
+
+The folder tree provides a consistent way to navigate your workspace without having to return to the root each time.
+
+When [linked breadcrumbs](/features/navigation/#linked-breadcrumbs) are enabled, selecting a folder also updates the location shown in the other tab. Otherwise, Notes and Graph maintain their own navigation positions.
+
+
+### Notes list view
+
+In the **Notes** tab, you can choose to browse notes through the folder tree or display **all notes in a single list**, without grouping them by folder. If you choose the flat list, you won't see the breadcrumbs nor the folder tree. See [notes list](/pages/notes-list/) for more information.
+
