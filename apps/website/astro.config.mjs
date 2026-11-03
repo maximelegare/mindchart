@@ -86,6 +86,7 @@ export default defineConfig({
             { label: "Search", slug: "features/search" },
             { label: "Lock Screen", slug: "features/lockscreen" },
             { label: "Language", slug: "features/i18n" },
+            { label: "Encryption", slug: "features/encryption" },
           ],
         },
         {
