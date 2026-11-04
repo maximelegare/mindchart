@@ -6,38 +6,34 @@ interface Props {
 const { label } = Astro.props;
 ---
 
-<span class="inline-icon-wrap">{"\u00A0"}<span
-    class="inline-icon not-content"
-    role={label ? "img" : undefined}
-    aria-label={label}
-    aria-hidden={label ? undefined : "true"}><slot /></span></span>
+<span
+  class="inline-icon not-content"
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}><slot /></span>
 
 <style is:global>
-  .inline-icon-wrap {
-    display: inline;
-    white-space: nowrap;
-  }
-
   .inline-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    min-width: 1.45em;
-    height: 1.45em;
-    padding: 0 0.3em;
+    min-width: 1.35em;
+    height: 1.35em;
+    padding: 0 0.28em;
+    margin-inline-start: 0.3em;
     border-radius: 999px;
     background-color: hsl(0 0% 100% / 0.12);
     color: var(--sl-color-white);
-    line-height: 0;
+    line-height: 1;
     vertical-align: middle;
   }
 
   .inline-icon svg {
     display: block;
     flex: none;
-    width: 0.85em;
-    height: 0.85em;
+    width: 0.8em;
+    height: 0.8em;
     max-width: none;
     stroke-width: 2;
   }
