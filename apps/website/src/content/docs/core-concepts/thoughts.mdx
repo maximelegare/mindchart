@@ -23,7 +23,7 @@ This distinction is central to how MindChart works. Thoughts allow MindChart to 
 />
 
 
-### Types
+## Text types
 
 The editor supports several types of content, each with its own behavior:
 
@@ -34,17 +34,9 @@ The editor supports several types of content, each with its own behavior:
 | **Checkbox<InlineIcon label="checkbox"><SquareCheck /></InlineIcon>** | A completable item. Each checkbox represents one thought. |
 | **Heading<InlineIcon label="heading"><Heading /></InlineIcon>** | A foldable section title (`h1`–`h6`). Headings organize the note but are never saved as thoughts. |
 
-### Paragraphs and thought extraction
 
-A paragraph does not necessarily represent a single thought. It can contain several distinct ideas, explanations, or observations.
 
-MindChart uses [TextRank](https://aclanthology.org/W04-3252/) to identify and separate these ideas into individual thoughts. This process runs when you save a note or switch the editor mode. A single paragraph can therefore produce multiple thoughts, each of which can be independently categorized and visualized.
-
-They can still be edited after extraction using the [categories tools](/pages/note-details/#categories-tools).
-
-Bullets and checkboxes work differently: each list item is already a distinct unit of meaning, so each one is saved as a single thought.
-
-### Categories<InlineIcon><Shapes /></InlineIcon>
+## Categories<InlineIcon><Shapes /></InlineIcon>
 
 **Categories** classify individual thoughts based on their meaning or purpose. Unlike attributes, which apply to an entire note, each thought must have its own category.
 
@@ -64,7 +56,17 @@ Categories help distinguish different kinds of information and make it easier to
 
 Categories<InlineIcon><Shapes /></InlineIcon> are assigned to individual thoughts automatically when you create a note, but can always be modified. They are meant to classify the content of a note and are a critical part of the visual representation of a note in the [graph](/features/graphs/).
 
-### Thoughts in the graph
+## Paragraphs and thought extraction
+
+A paragraph does not necessarily represent a single thought. It can contain several distinct ideas, explanations, or observations.
+
+MindChart uses the [TextRank](https://aclanthology.org/W04-3252/) algorithm to identify and separate these ideas into individual thoughts. This process runs when you save a note or switch the editor mode. A single paragraph can therefore produce multiple thoughts, each of which can be independently categorized and visualized.
+
+They can still be edited after extraction using the [categories tools](/pages/note-details/#categories-tools).
+
+Bullets and checkboxes work differently: each list item is already a distinct unit of meaning, so each one is saved as a single thought.
+
+## Thoughts in the graph
 
 MindChart offers two types of graph visualizations: one based on **notes** and another based on **categories**.
 
