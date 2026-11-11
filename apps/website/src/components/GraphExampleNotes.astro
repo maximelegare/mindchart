@@ -1,0 +1,66 @@
+---
+import ChevronRight from "lucide-astro/ChevronRight";
+import Folder from "lucide-astro/Folder";
+import NotebookText from "lucide-astro/NotebookText";
+import { graphExampleFolders } from "../data/graph-example";
+
+interface Props {
+  layout: "categories" | "folders";
+}
+
+const { layout } = Astro.props;
+const thoughtsInteractive = layout === "categories";
+const notesInteractive = layout === "folders";
+---
+
+<div class="graph-example__folders">
+  {
+    graphExampleFolders.map((folder, index) => (
+      <details
+        class="graph-example__folder"
+        data-folder-id={folder.id}
+        open={index === 0 ? true : undefined}
+      >
+        <summary class="graph-example__folder-title">
+          <span class="graph-example__folder-caret">
+            <ChevronRight />
+          </span>
+          <Folder />
+          {folder.name}
+        </summary>
+        <div class="graph-example__notes">
+        {folder.children.map((note) => (
+          <article
+            class="graph-example__note-card"
+            data-note-id={note.id}
+            role={notesInteractive ? "button" : undefined}
+            tabindex={notesInteractive ? 0 : undefined}
+          >
+            <div class="graph-example__note-meta">
+              <NotebookText />
+              <time class="graph-example__note-date">{note.date}</time>
+            </div>
+            <h4 class="graph-example__note-title">{note.name}</h4>
+            <p class="graph-example__note-body">
+              {note.children.map((item, index) => (
+                <>
+                  {index > 0 ? " " : null}
+                  <span
+                    class="graph-example__thought"
+                    data-thought-id={item.id}
+                    style={`--thought-color: ${item.color}`}
+                    role={thoughtsInteractive ? "button" : undefined}
+                    tabindex={thoughtsInteractive ? 0 : undefined}
+                  >
+                    {item.name}
+                  </span>
+                </>
+              ))}
+            </p>
+          </article>
+        ))}
+        </div>
+      </details>
+    ))
+  }
+</div>

@@ -1,92 +1,143 @@
 ---
 title: Graph
-description: Explore your thoughts visually, discover recurring themes, and navigate your workspace through Categories or Folders.
+description: Explore your workspace visually, discover recurring themes, and navigate your information through Categories or Folders.
 ---
 
-import GraphExample from "../../../components/GraphExample.astro";
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import GraphCategoriesExample from "../../../components/GraphCategoriesExample.astro";
+import GraphFoldersExample from "../../../components/GraphFoldersExample.astro";
+import InlineIcon from "../../../components/InlineIcon.astro";
+import FolderTree from "lucide-astro/FolderTree";
+import NotebookText from "lucide-astro/NotebookText";
+import House from "lucide-astro/House";
+import Folder from "lucide-astro/Folder";
+import Shapes from "lucide-astro/Shapes";
+import Settings2 from "lucide-astro/Settings2";
+import Link2 from "lucide-astro/Link2";
+import ZoomOut from "lucide-astro/ZoomOut";
+import Layers from "lucide-astro/Layers";
 
-The **Graph** tab turns your workspace into an interactive map of nested circles. Instead of browsing notes one at a time, you can explore how your information is distributed and discover thoughts from across your workspace in one place.
+import GraphStar from "../../../components/icons/GraphStar.astro";
 
-The graph offers two layouts: **Categories** and **Folders**. Both display the same underlying notes, but organize them differently to help you explore your information from different perspectives.
+The **Graph** tab turns your workspace into an interactive map of nested circles. Instead of browsing notes individually, you can see how your information is organized, discover recurring themes, and jump straight to a [note](/core-concepts/notes/) or [thought](/core-concepts/thoughts/).
 
-## Two ways to explore your workspace
+The page is split into two parts:
 
-### Categories layout
+- **[Map view](/pages/graph/#the-map-view)** — nested circles you can zoom into.
+- **[Graph infos view](/pages/graph/#the-graph-infos-view)** — a panel under the map that lists what is inside the circle you are looking at, either as a tree or as a notes overview.
 
-**Explore your thoughts by what they are, rather than where they were written.**
+The graph offers two layouts. They use the same workspace, but they answer different questions:
 
-The Categories layout brings together thoughts of the same category across your entire workspace, regardless of which note or folder they belong to.
+- **Categories<InlineIcon label="categories"><Shapes /></InlineIcon>** — Explore individual thoughts grouped by [category](/core-concepts/thoughts/#categories), regardless of which notes or folders contain them.
+- **Folders<InlineIcon label="folder"><Folder /></InlineIcon>** — Explore your [folder hierarchy](/core-concepts/folders/) and the notes stored in it.
 
-- **Category circles** group thoughts by type, such as Ideas, Problems, Questions, Insights, and Memories.
-- **Folder circles** organize those thoughts by where their notes are stored.
-- **Thought circles** represent individual thoughts, displayed as colored leaves.
+## Page header
 
-This layout is particularly useful for discovering recurring ideas, spotting patterns, and connecting information that might otherwise remain scattered across different notes.
+The Graph tab uses the same [page header](/getting-started/app-layout/#page-header) as Notes. It shows where you are on the map and gives you a way to jump elsewhere without leaving the tab.
 
-For example, you could explore all your Problems to see which challenges keep coming up, or browse your Ideas to revisit concepts you have captured over time. You can also see how thoughts of the same kind are distributed across different areas of your life.
+### Breadcrumbs
 
-#### Folder levels
+The breadcrumb trail starts at the **root<InlineIcon label="root"><House /></InlineIcon>** and lists each circle you have zoomed through — a [category](/core-concepts/thoughts/#categories), a [folder](/core-concepts/folders/), or a [note](/core-concepts/notes/), depending on the layout.
 
-The **Folder levels** setting controls how much of the folder hierarchy is displayed within each category:
+On the Graph tab, breadcrumbs follow the map, not only the notes list.
 
-| Setting | Meaning |
-| --- | --- |
-| **1 level** | Shows only root folders. Thoughts from deeper folders are grouped into their respective roots. |
-| **2 levels** | Shows root folders and their children. This is the default. |
-| **3 levels** | Shows the full folder hierarchy beneath each category. |
+See [Navigation](/features/navigation/#breadcrumbs) for how they work across tabs.
 
-Use fewer levels for a broader overview, or more levels when you want to explore where specific thoughts are stored.
+### Folder tree<InlineIcon label="folder tree"><FolderTree /></InlineIcon>
 
-### Folders layout
+In the **Folders** layout, the page header includes a folder-tree chip<InlineIcon label="folder tree"><FolderTree /></InlineIcon>. Open it to browse the workspace as a tree of folders and notes, the same tree available from the [Notes](/pages/notes-list/) tab.
 
-**Explore your workspace by where information belongs.**
+The folder-tree chip is hidden in **Categories**, because that layout is organized by thought type rather than by where notes are filed. 
+To see the folder tree, see [Notes](/features/navigation/#folder-tree).
 
-The Folders layout follows your folder hierarchy, displaying your notes as leaves instead of individual thoughts.
+### Linked breadcrumbs<InlineIcon label="linked breadcrumbs"><Link2 /></InlineIcon>
 
-- **Folder circles** represent your folder structure, including nested folders.
-- **Note circles** represent individual notes stored within those folders.
+Expand the page header with the options icon<InlineIcon label="options"><Settings2 /></InlineIcon> to show **Linked breadcrumbs**.
 
-Unlike Categories, this layout keeps each note together rather than separating its thoughts by category.
 
-This is useful when you want to understand how your information is organized, explore a particular area of your life, or find a note without browsing through the traditional folder tree.
 
-Empty folders are also displayed, using muted circles, so you can still navigate into them.
+See [linked breadcrumbs](/features/navigation/#linked-breadcrumbs) for the full behavior.
 
-### Comparing the two layouts
+## The Map view
 
-Both layouts let you explore the same workspace, but they answer different questions:
+Choose a layout to see how it represents your information.
 
-| | Categories | Folders |
-| --- | --- | --- |
-| Organizes by | Type of thought | Folder hierarchy |
-| Displays | Individual thoughts | Individual notes |
-| Groups information across notes | Yes | No, notes stay together |
-| Best for | Discovering patterns and recurring themes | Exploring and navigating your notes |
+<Tabs syncKey="graph-layout">
+  <TabItem label="Categories">
 
-For example, imagine you have written about the same recurring problem in notes under Work, Health, and Personal.
+    Categories brings together individual [thoughts](/core-concepts/thoughts/) of the same type across your entire workspace. Parent circles are [categories](/core-concepts/thoughts/#categories), then the folders those thoughts sit in, then the thoughts themselves as colored leaves.
+    
+ 
+    
+    You can always click on the **Graph Star** icon<InlineIcon label="notes"><GraphStar /></InlineIcon> anywhere in the app. This will take you to the Graph tab and zoom you to the corresponding thought.
 
-- **Categories** brings those thoughts together so you can recognize the recurring problem across different areas.
-- **Folders** keeps each note in its original place, letting you explore the information within each area separately.
+    Use this to discover recurring ideas, spot patterns, and revisit information scattered across different notes.
 
-You can switch between layouts at any time depending on what you want to discover.
+    <GraphCategoriesExample />
 
-<GraphExample />
+    ### Layers control<InlineIcon label="folder levels"><Layers /></InlineIcon>
+    On the map, the **Layers Control** <InlineIcon label="folder levels"><Layers /></InlineIcon> (top left) sets how much of the [folder tree](/core-concepts/folders/) each category keeps. Tap it and choose **1**, **2**, or **3** levels. The chip shows the current number.
 
-## Moving around the graph
+    | Setting | Meaning |
+    | --- | --- |
+    | **1 level** | Category plus first level of folders. |
+    | **2 levels** | Category plus first and second level of folders. |
+    | **3 levels** | Category plus first three levels of folders. |
 
-The graph is interactive. You can move between levels of information and open the underlying notes directly.
+    Use fewer levels for a broader overview. Use more when you want to see where those thoughts are stored. 
+  </TabItem>
+  <TabItem label="Folders">
+    Folders follows your workspace hierarchy. Parent circles are folders; the leaves are notes, not individual thoughts. Empty folders still appear, muted, so you can zoom into them.
 
-- **Tap a circle** to zoom in. The camera smoothly focuses on that part of the graph.
-- **Breadcrumbs** show your current position in the hierarchy. Tap a breadcrumb to return to a higher level.
-- **Cards below the map** list the circles in the current layer. Tap a card to zoom into a folder or category, or open a note.
-- **Tap a thought or note** to open its [note details](/pages-and-layout/note-details/).
+    Use this when you want the map to match how your notes are filed.
 
-When viewing a thought inside a note, use the graph button to focus the graph on that specific thought.
+    <GraphFoldersExample />
+  </TabItem>
+</Tabs>
 
-If [linked breadcrumbs](/features/navigation/) are enabled, zooming into a folder in the graph also updates the Notes tab, keeping both views synchronized.
+Both layouts display the same underlying workspace. Switching layouts does not change your notes or folder structure.
 
-## After saving a note
+### Moving around the map
 
-When you save a note, MindChart updates its [embeddings](/ai/embeddings/) in the background. The graph may wait for this process to finish before refreshing, ensuring that its information is up to date.
+- Tap a **circle** to zoom in. The camera eases to that node.
+- Tap back the **same circle** to go back.
+- Tap the **background of the map** to zoom back out.
+- Tap the **Root**<InlineIcon label="root"><House /></InlineIcon> on the bottom right to zoom out completely.
+- Tap the **Zoom out**<InlineIcon label="zoom out"><ZoomOut /></InlineIcon> on the bottom right to zoom out one level.
+- Tap the **Breadcrumbs** in the page header to go back up. Breadcrumbs follow the path you zoomed through.
+- Tap an element from the [Graph infos](/pages/graph/#the-graph-infos-view) to zoom to that node.
+- Tap the **Graph Star**<InlineIcon label="layers"><GraphStar/></InlineIcon> anywhere in the app to zoom to the corresponding thought.
 
-The graph requires the embeddings model to be downloaded for semantic layout features.
+## Graph infos
+
+**Graph infos** sits under the map. It always describes the circle you are currently viewing, so the list stays in sync as you zoom.
+
+At the **workspace root**, infos shows a row of cards — one for each top-level circle (a category, or a root folder). Tap a card to zoom into it.
+
+Once you zoom in, infos becomes a single card for that layer:
+
+- **Home<InlineIcon label="root"><House /></InlineIcon>** returns you to the workspace root.
+- The **layer title** is the folder, category, or note you zoomed into. Tap it to focus that circle on the map.
+- Two views sit under the title: a **tree** and a **notes overview**.
+
+### Tree view<InlineIcon label="folder tree"><FolderTree /></InlineIcon>
+
+The tree is a nested list of whatever is inside the current circle — folders, notes, and, in Categories, thoughts. It mirrors the map: nested items sit under their parent, and the circle you are focused on is marked.
+
+Tap a row to zoom to that node, or open the note it belongs to.
+
+### Notes overview<InlineIcon label="notes"><NotebookText /></InlineIcon>
+
+The notes overview lists the **notes** that live in the current directory, the way they look as notes: a title, a date, and their thoughts as highlighted content.
+
+Use this when you want to read the notes inside a folder or category without leaving the Graph tab. Tap a note to open its [details](/pages/note-details/). If the current circle has no notes, infos shows an empty state.
+
+### Switching views
+
+Switch between the tree and the notes overview in either of these ways:
+
+- **Tap the icons** in the infos header — the folder-tree icon<InlineIcon label="folder tree"><FolderTree /></InlineIcon> for the tree, the note icon<InlineIcon label="notes"><NotebookText /></InlineIcon> for the notes overview.
+- **Swipe** left or right on the infos card. The two views sit side by side, so a swipe snaps to the other one.
+
+The selected icon stays highlighted so you can see which view you are on.
+

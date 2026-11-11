@@ -91,14 +91,14 @@ function renderBreadcrumbs(
 
 function mountPackedGraph(options: {
   rootEl: HTMLElement;
-  viz: HTMLElement;
-  breadcrumbs: HTMLElement | null;
   data: GraphExamplePackNode;
   layout: GraphLayout;
   ariaLabel: string;
 }): PackedGraph | null {
-  const { rootEl, viz, breadcrumbs, data, layout, ariaLabel } = options;
-  if (viz.querySelector("svg")) return null;
+  const { rootEl, data, layout, ariaLabel } = options;
+  const viz = rootEl.querySelector<HTMLElement>("[data-graph-viz]");
+  const breadcrumbs = rootEl.querySelector<HTMLElement>("[data-graph-crumbs]");
+  if (!viz || viz.querySelector("svg")) return null;
 
   const width = 640;
   const root = pack<Datum>().size([width, width]).padding(10)(
@@ -164,6 +164,12 @@ function mountPackedGraph(options: {
       event.stopPropagation();
       if (d.children) {
         zoom(d);
+        if (layout === "folders" && d.data.id) {
+          const folder = rootEl.querySelector(
+            `details.graph-example__folder[data-folder-id="${CSS.escape(d.data.id)}"]`
+          );
+          if (folder instanceof HTMLDetailsElement) folder.open = true;
+        }
         return;
       }
       if (layout === "categories") {
@@ -258,6 +264,8 @@ function mountPackedGraph(options: {
     const card = rootEl.querySelector<HTMLElement>(
       `.graph-example__note-card[data-note-id="${CSS.escape(id)}"]`
     );
+    const folder = card?.closest("details.graph-example__folder");
+    if (folder instanceof HTMLDetailsElement) folder.open = true;
     card?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
@@ -288,131 +296,48 @@ function mountPackedGraph(options: {
   };
 }
 
-function activeLayout(rootEl: HTMLElement): GraphLayout {
-  const panel = rootEl.querySelector<HTMLElement>(
-    "[data-graph-panel]:not([hidden])"
-  );
-  return panel?.dataset.graphPanel === "folders" ? "folders" : "categories";
-}
-
-function syncLayoutUi(rootEl: HTMLElement, layout: GraphLayout) {
-  rootEl.dataset.layout = layout;
-  const folders = layout === "folders";
-
-  rootEl
-    .querySelectorAll<HTMLElement>(".graph-example__thought")
-    .forEach((thought) => {
-      if (folders) {
-        thought.removeAttribute("role");
-        thought.removeAttribute("tabindex");
-        thought.classList.remove("is-selected");
-      } else {
-        thought.setAttribute("role", "button");
-        thought.tabIndex = 0;
+function bindActivate(
+  elements: NodeListOf<HTMLElement>,
+  onActivate: (el: HTMLElement) => void
+) {
+  elements.forEach((el) => {
+    const activate = () => onActivate(el);
+    el.addEventListener("click", activate);
+    el.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        activate();
       }
-    });
-
-  rootEl
-    .querySelectorAll<HTMLElement>(".graph-example__note-card")
-    .forEach((card) => {
-      if (folders) {
-        card.setAttribute("role", "button");
-        card.tabIndex = 0;
-      } else {
-        card.removeAttribute("role");
-        card.removeAttribute("tabindex");
-      }
-    });
-}
-
-function setupTabs(rootEl: HTMLElement) {
-  const tabs = [
-    ...rootEl.querySelectorAll<HTMLButtonElement>("[data-graph-tab]"),
-  ];
-  tabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const layout = tab.dataset.graphTab;
-      if (layout !== "categories" && layout !== "folders") return;
-      tabs.forEach((item) => {
-        const selected = item === tab;
-        item.setAttribute("aria-selected", selected ? "true" : "false");
-        item.tabIndex = selected ? 0 : -1;
-      });
-      rootEl
-        .querySelectorAll<HTMLElement>("[data-graph-panel]")
-        .forEach((panel) => {
-          panel.hidden = panel.dataset.graphPanel !== layout;
-        });
-      syncLayoutUi(rootEl, layout);
     });
   });
 }
 
-export function mountGraphExample(rootEl: HTMLElement) {
-  const categoriesViz = rootEl.querySelector<HTMLElement>(
-    '[data-graph-viz="categories"]'
-  );
-  const foldersViz = rootEl.querySelector<HTMLElement>(
-    '[data-graph-viz="folders"]'
-  );
-  if (!categoriesViz || !foldersViz) return;
-
-  const alreadyMounted = Boolean(categoriesViz.querySelector("svg"));
-  const categoriesGraph = mountPackedGraph({
+export function mountCategoriesGraph(rootEl: HTMLElement) {
+  const graph = mountPackedGraph({
     rootEl,
-    viz: categoriesViz,
-    breadcrumbs: rootEl.querySelector('[data-graph-crumbs="categories"]'),
     data: packByCategory(),
     layout: "categories",
     ariaLabel: "Circular packing by thought category, then folder",
   });
-  const foldersGraph = mountPackedGraph({
+  if (!graph) return;
+
+  bindActivate(rootEl.querySelectorAll(".graph-example__thought"), (row) => {
+    const id = row.dataset.thoughtId;
+    if (id) graph.selectThought(id);
+  });
+}
+
+export function mountFoldersGraph(rootEl: HTMLElement) {
+  const graph = mountPackedGraph({
     rootEl,
-    viz: foldersViz,
-    breadcrumbs: rootEl.querySelector('[data-graph-crumbs="folders"]'),
     data: packByFolder(),
     layout: "folders",
     ariaLabel: "Circular packing by folder, then notes",
   });
+  if (!graph) return;
 
-  if (alreadyMounted) return;
-
-  setupTabs(rootEl);
-  syncLayoutUi(rootEl, "categories");
-
-  rootEl
-    .querySelectorAll<HTMLElement>(".graph-example__thought")
-    .forEach((row) => {
-      const activate = () => {
-        if (activeLayout(rootEl) !== "categories") return;
-        const id = row.dataset.thoughtId;
-        if (!id) return;
-        categoriesGraph?.selectThought(id);
-      };
-      row.addEventListener("click", activate);
-      row.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          activate();
-        }
-      });
-    });
-
-  rootEl
-    .querySelectorAll<HTMLElement>(".graph-example__note-card")
-    .forEach((card) => {
-      const activate = () => {
-        if (activeLayout(rootEl) !== "folders") return;
-        const id = card.dataset.noteId;
-        if (!id) return;
-        foldersGraph?.selectNote(id);
-      };
-      card.addEventListener("click", activate);
-      card.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          activate();
-        }
-      });
-    });
+  bindActivate(rootEl.querySelectorAll(".graph-example__note-card"), (card) => {
+    const id = card.dataset.noteId;
+    if (id) graph.selectNote(id);
+  });
 }

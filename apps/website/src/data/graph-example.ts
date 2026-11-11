@@ -39,6 +39,7 @@ export type GraphExampleThought = {
 export type GraphExampleNote = {
   id: string;
   name: string;
+  date: string;
   children: GraphExampleThought[];
 };
 
@@ -76,8 +77,9 @@ export const graphExampleFolders: GraphExampleFolder[] = [
     name: "Health",
     children: [
       {
-        id: "note-health",
-        name: "Health",
+        id: "note-sleep",
+        name: "Why I keep waking at 3am",
+        date: "Nov 3, 2026",
         children: [
           thought(
             "t-sleep",
@@ -95,9 +97,36 @@ export const graphExampleFolders: GraphExampleFolder[] = [
             "Should I cut caffeine after noon for the next ten days?"
           ),
           thought(
-            "t-walk",
+            "t-log",
             "action",
-            "Walk outside after lunch and write down when I actually fall asleep."
+            "Write down when I actually fall asleep for the next ten days."
+          ),
+        ],
+      },
+      {
+        id: "note-movement",
+        name: "Walk first, coffee second",
+        date: "Nov 5, 2026",
+        children: [
+          thought(
+            "t-skip-walk",
+            "observation",
+            "I skip the morning walk whenever the night was short."
+          ),
+          thought(
+            "t-twenty-min",
+            "fact",
+            "Even twenty minutes outside drops the afternoon slump."
+          ),
+          thought(
+            "t-water-first",
+            "idea",
+            "Pair the walk with the first glass of water so it happens before coffee."
+          ),
+          thought(
+            "t-shoes",
+            "action",
+            "Pack shoes by the door tonight so it is harder to skip."
           ),
         ],
       },
@@ -109,7 +138,8 @@ export const graphExampleFolders: GraphExampleFolder[] = [
     children: [
       {
         id: "note-research",
-        name: "User research",
+        name: "Users look for folders, not the graph",
+        date: "Oct 28, 2026",
         children: [
           thought(
             "t-folders-first",
@@ -135,7 +165,8 @@ export const graphExampleFolders: GraphExampleFolder[] = [
       },
       {
         id: "note-architecture",
-        name: "Architecture",
+        name: "Keep leftover thoughts in a backlog",
+        date: "Oct 30, 2026",
         children: [
           thought(
             "t-textrank",
@@ -151,6 +182,66 @@ export const graphExampleFolders: GraphExampleFolder[] = [
             "t-backlog",
             "action",
             "Move leftover fragments into a backlog note so the original stays coherent."
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    id: "folder-finances",
+    name: "Finances",
+    children: [
+      {
+        id: "note-subscriptions",
+        name: "Subscriptions I forgot I still pay for",
+        date: "Nov 1, 2026",
+        children: [
+          thought(
+            "t-sub-leak",
+            "problem",
+            "Three tools I barely open are still charging the card every month."
+          ),
+          thought(
+            "t-sub-total",
+            "fact",
+            "Together they add up to more than the grocery budget for a week."
+          ),
+          thought(
+            "t-sub-which",
+            "question",
+            "Which of these would I actually miss if they disappeared tomorrow?"
+          ),
+          thought(
+            "t-sub-cancel",
+            "action",
+            "Cancel the two I have not opened since September and write the date on the statement."
+          ),
+        ],
+      },
+      {
+        id: "note-emergency",
+        name: "Build a three-month buffer first",
+        date: "Nov 6, 2026",
+        children: [
+          thought(
+            "t-buffer-gap",
+            "observation",
+            "The emergency fund still covers barely six weeks of rent and food."
+          ),
+          thought(
+            "t-buffer-auto",
+            "hypothesis",
+            "A small automatic transfer on payday is more likely to stick than a big monthly catch-up."
+          ),
+          thought(
+            "t-buffer-amount",
+            "idea",
+            "Park the leftover from cancelled subscriptions into that transfer so the money never hits checking."
+          ),
+          thought(
+            "t-buffer-setup",
+            "action",
+            "Set the transfer to land the morning after payday and check the balance on the first of next month."
           ),
         ],
       },
