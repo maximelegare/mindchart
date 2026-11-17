@@ -1,0 +1,115 @@
+---
+title: Richtext editor
+description: Write and classify thoughts with a two-mode toolbar — text formatting, categories, opacity, split, and merge.
+---
+
+import InlineIcon from "../../../components/InlineIcon.astro";
+import Eye from "lucide-astro/Eye";
+import Droplet from "lucide-astro/Droplet";
+import Pencil from "lucide-astro/Pencil";
+import Bold from "lucide-astro/Bold";
+import Italic from "lucide-astro/Italic";
+import Underline from "lucide-astro/Underline";
+import TextAlignStart from "lucide-astro/TextAlignStart";
+import List from "lucide-astro/List";
+import SquareCheck from "lucide-astro/SquareCheck";
+import Heading from "lucide-astro/Heading";
+import Shapes from "lucide-astro/Shapes";
+import Type from "lucide-astro/Type";
+import SquareSplitHorizontal from "lucide-astro/SquareSplitHorizontal";
+import Combine from "lucide-astro/Combine";
+import GraphStar from "../../../components/icons/GraphStar.astro";
+
+The **richtext editor** is the body of [note details](/pages/note-details/). It is a sequence of [thoughts](/core-concepts/thoughts/) — paragraphs, bullets, and checkboxes — with a toolbar that appears while you edit.
+
+Tap a thought to select it. The selected thought is the one the toolbar acts on.
+
+The toolbar has two modes. Tap the toggle on the right to switch:
+
+| Toggle | Opens |
+| --- | --- |
+| **Type<InlineIcon label="text mode"><Type /></InlineIcon>** | **Text mode** — write and format. Category chips stay out of the way. |
+| **Shapes<InlineIcon label="category mode"><Shapes /></InlineIcon>** | **Category mode** — title, category, opacity, split, merge, and the graph. |
+
+## Text mode
+
+**Text mode** is for writing. The toolbar never shows the selected thought’s category. Bold, italic, underline, and the block type are the only tools.
+
+While text mode is open, category colors are also hidden in the note body so you can edit without the wash. Switch back to category mode, or leave edit, to see highlights again.
+
+### Inline formatting
+
+Select text, then tap:
+
+| Tool | Effect |
+| --- | --- |
+| **Bold<InlineIcon label="bold"><Bold /></InlineIcon>** | Strong emphasis. |
+| **Italic<InlineIcon label="italic"><Italic /></InlineIcon>** | Emphasis. |
+| **Underline<InlineIcon label="underline"><Underline /></InlineIcon>** | Underline. |
+
+These apply to the current selection inside a thought. They do not change the thought’s category.
+
+### Block types
+
+The type menu on the right of the toolbar changes the current block:
+
+| Type | Behavior |
+| --- | --- |
+| **Paragraph<InlineIcon label="paragraph"><TextAlignStart /></InlineIcon>** | A text block. One paragraph can become several thoughts when you save. |
+| **Bullet<InlineIcon label="bullet"><List /></InlineIcon>** | A list item. Each bullet is one thought. |
+| **Checkbox<InlineIcon label="checkbox"><SquareCheck /></InlineIcon>** | A completable item. Each checkbox is one thought. |
+| **Title<InlineIcon label="title"><Heading /></InlineIcon>** | A heading (`h1`–`h6`). Titles are **collapsible**: tap the heading to fold the content under it. Headings are not saved as thoughts and have no category. |
+
+See [text types](/core-concepts/thoughts/#text-types) for how each block is stored as a thought.
+
+## Category mode
+
+**Category mode** is for classifying and reshaping thoughts. Text stays read-only in this toolbar so you can tap thoughts without moving the caret. Swipe the toolbar, or tap the chevron, to move between the identity page and the tools page.
+
+### Title, category, and graph
+
+The first page is about the **selected thought**:
+
+| Control | What it does |
+| --- | --- |
+| **Title<InlineIcon label="edit title"><Pencil /></InlineIcon>** | Short label for the thought. This is the name shown on the [graph](/pages/graph/), not the full sentence in the note. If the thought has no title yet, the chip reads as a placeholder. |
+| **Category<InlineIcon label="category"><Shapes /></InlineIcon>** | Opens the category picker. The color dot matches the [highlight](/pages/note-details/#category-highlight) behind the thought. |
+| **Graph Star<InlineIcon label="graph"><GraphStar /></InlineIcon>** | Opens the [Categories graph](/pages/graph/) on this thought. Disabled until a thought is selected. |
+
+If a **heading** is selected, title, category, and graph are unavailable. Headings are not thoughts.
+
+### Opacity, split, and merge
+
+The second page holds display and structure tools:
+
+| Control | What it does |
+| --- | --- |
+| **Eye<InlineIcon label="categories"><Eye /></InlineIcon>** | Show or hide category colors in the note, the same as the [header chip](/pages/note-details/#hide-and-show-categories) on note details. |
+| **Droplet<InlineIcon label="opacity"><Droplet /></InlineIcon>** | Category **opacity**. Drag the slider to make highlights stronger or softer. If colors are hidden, tapping the droplet turns them back on first. |
+| **Split<InlineIcon label="split"><SquareSplitHorizontal /></InlineIcon>** | Cut the selected thought in two at a cursor. |
+| **Merge<InlineIcon label="merge"><Combine /></InlineIcon>** | Join neighboring thoughts into one. |
+
+### Split a thought
+
+Use split when one thought is really two ideas sitting in the same block.
+
+1. Select the thought (not a heading).
+2. Tap **Split<InlineIcon label="split"><SquareSplitHorizontal /></InlineIcon>**.
+3. A split cursor appears in the thought. Move it to the cut point.
+4. Choose **left** or **right**. That side becomes the **new** thought. The other side keeps the current category and stays the original thought.
+5. Color swatches on the control preview which piece keeps the current category and which piece is new.
+6. Optionally tap the category chip to pick a category for the new piece before you confirm.
+7. Confirm to create the second thought, or cancel to leave the original unchanged.
+
+The new thought is selected after a successful split so you can set its category if you did not pick one during the session.
+
+### Merge thoughts
+
+Use merge when several consecutive thoughts belong together.
+
+1. Select a thought (not a heading).
+2. Tap **Merge<InlineIcon label="merge"><Combine /></InlineIcon>**.
+3. Tap neighboring thoughts to add them. The selection must stay a **consecutive** range — no gaps.
+4. You need at least two thoughts to confirm.
+5. Optionally pick a category for the merged result. If you skip that, the first thought’s category is kept.
+6. Confirm to join the text into one thought, or cancel to leave them separate.

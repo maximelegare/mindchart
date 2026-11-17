@@ -81,6 +81,7 @@ export default defineConfig({
         {
           label: "Other Features",
           items: [
+            { label: "Richtext editor", slug: "features/richtext-editor" },
             { label: "Navigation", slug: "features/navigation" },
             { label: "Workspaces", slug: "features/workspaces" },
             { label: "Search", slug: "features/search" },
