@@ -58,6 +58,7 @@ export default defineConfig({
           items: [
             { label: "Quick Start", slug: "getting-started/quick-start" },
             { label: "Overall layout", slug: "getting-started/app-layout" },
+            { label: "Get MindChart", slug: "getting-started/get-mindchart" },
           ],
         },
         {
@@ -98,13 +99,6 @@ export default defineConfig({
             { label: "Embeddings", slug: "ai/embeddings" },
             { label: "Auto connect", slug: "ai/auto-connect" },
             { label: "AI privacy", slug: "ai/privacy" },
-          ],
-        },
-        {
-          label: "Download",
-          items: [
-            { label: "Get MindChart", slug: "download" },
-            { label: "Android", slug: "download/android" },
           ],
         },
         {
