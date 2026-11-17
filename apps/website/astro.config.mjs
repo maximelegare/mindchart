@@ -101,14 +101,6 @@ export default defineConfig({
             { label: "AI privacy", slug: "ai/privacy" },
           ],
         },
-        {
-          label: "Legal",
-          items: [
-            { label: "License", slug: "legal/license" },
-            { label: "Trademark", slug: "legal/trademark" },
-            { label: "Commercial use", slug: "legal/commercial" },
-          ],
-        },
       ],
     }),
   ],
