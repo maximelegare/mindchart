@@ -3,52 +3,79 @@ title: Workspaces
 description: Separate, encrypted local databases for organizing, protecting, and transferring your data.
 ---
 
-A **workspace** is an independent, encrypted database that keeps its data separate from other workspaces on your device.
+import InlineIcon from "../../../components/InlineIcon.astro";
+import Layers from "lucide-astro/Layers";
+import Plus from "lucide-astro/Plus";
+import ArrowRightLeft from "lucide-astro/ArrowRightLeft";
+import Download from "lucide-astro/Download";
+import Upload from "lucide-astro/Upload";
+import Pencil from "lucide-astro/Pencil";
+import Trash2 from "lucide-astro/Trash2";
+import EllipsisVertical from "lucide-astro/EllipsisVertical";
+import KeyRound from "lucide-astro/KeyRound";
+import Lock from "lucide-astro/Lock";
+import Folder from "lucide-astro/Folder";
 
-Each workspace has its own notes, thoughts, folders and embeddings. Switching between workspaces loads a different database without mixing their contents.
+A **workspace**<InlineIcon label="workspace"><Layers /></InlineIcon> is an independent, [encrypted](/features/encryption/) database on your device. Notes, thoughts, folders, attributes, and embeddings in one workspace never mix with those in another.
 
-Workspaces are stored locally on your device. MindChart does not upload or synchronize them to a cloud service.
+Switching workspaces loads a different database — including a different [graph](/pages/graph/). Nothing is uploaded to a MindChart cloud service.
 
-Open **Settings → Workspaces** to manage your workspaces.
+Manage workspaces from **Settings → Workspaces**.
 
-### Create and switch
+On first launch, creating a workspace is how you start. See [Quick Start](/getting-started/quick-start/).
 
-Each workspace maintains its own database and encryption key. You can create multiple workspaces and switch between them whenever you need to.
+## Create and switch
 
-Open **Manage Workspaces** to view the active workspace and other workspaces available on your device.
+Open **Manage Workspaces** to see the **Active Workspace** and the other workspaces on this device. Each one has its own database and [encryption key](/features/encryption/#where-the-key-is-stored).
 
-- **Create** — Creates a new, empty workspace with its own database.
-- **Switch** — Opens another workspace that is available and has its encryption key stored on the device.
+| Action | What it does |
+| --- | --- |
+| **Create<InlineIcon label="create"><Plus /></InlineIcon>** | Starts a new, empty workspace with its own database and encryption key. You choose a name, color, and icon. |
+| **Switch<InlineIcon label="switch"><ArrowRightLeft /></InlineIcon>** | Opens another workspace whose encryption key is stored on this device. |
 
-Switching workspaces does not merge, move, or copy data between them.
+Switching does not merge, move, or copy data. Each workspace stays independent.
 
-### Export and import
+A workspace whose key is missing on this device shows as **Unavailable**. You cannot switch to it until you [import](/features/workspaces/#export-and-import) an export that still has a password or recovery passphrase you know.
 
-Export and import let you back up your data or transfer a workspace between devices.
+## Edit and delete
 
-- **Export** — Creates a portable, encrypted copy of the active workspace. You will be asked to set a password to protect the exported file.
-- **Import** — Restores an exported workspace as a separate workspace on your device. You will need its export password or the recovery passphrase, if one was configured.
+Tap the more-actions menu<InlineIcon label="more"><EllipsisVertical /></InlineIcon> on a workspace:
 
-Keep your exported files and passwords somewhere safe. They are your way to back up and transfer workspace data.
+| Action | What it does |
+| --- | --- |
+| **Edit<InlineIcon label="edit"><Pencil /></InlineIcon>** | Change the workspace name, color, or icon. This does not change the database or its encryption key. |
+| **Export<InlineIcon label="export"><Upload /></InlineIcon>** | Save a portable, encrypted copy of that workspace. See [export and import](/features/workspaces/#export-and-import). |
+| **Delete<InlineIcon label="delete"><Trash2 /></InlineIcon>** | Remove the workspace from this device. You cannot delete the active workspace if it is the only one. |
 
-**MindChart does not provide automatic cloud synchronization.** Moving a workspace between devices requires exporting it and importing the resulting file on the other device.
+Deleting a workspace from the device does not delete an export you already saved. Without an export, deleted workspace data cannot be recovered.
 
-### Recovery passphrase
+## Export and import
 
-You can configure an optional **recovery passphrase** in your workspace settings.
+Export and import are how you back up a workspace or move it to another phone. There is no automatic cloud sync.
 
-### Recovery passphrase
+- **Export<InlineIcon label="export"><Upload /></InlineIcon>** — Creates a portable copy of the workspace. You set a password that wraps the [encryption key](/features/encryption/#exports).
+- **Import<InlineIcon label="import"><Download /></InlineIcon>** — Restores a MindChart export. You need the export password or, if you set one, the [recovery passphrase](/features/workspaces/#recovery-passphrase).
 
-You can configure an optional **recovery passphrase** in your workspace settings.
+Only MindChart workspace exports can be imported. Other file formats are not supported.
 
-When enabled, exported workspaces can be decrypted using either the export password or the recovery passphrase. During import, you can choose to use the recovery passphrase instead of the password used when exporting.
+On import you can create a **new** workspace, or **overwrite** the workspace that is currently active. Overwrite replaces that workspace’s data.
 
-This provides an alternative way to access your exported workspace without having to remember its individual export password.
+Keep the export file and its password somewhere you control. Anyone with both can import the workspace.
 
-Choose a passphrase you can remember and store it somewhere safe. MindChart cannot reset or recover a forgotten passphrase for you.
+## Recovery passphrase<InlineIcon label="recovery"><KeyRound /></InlineIcon>
 
-### Folders and organization
+The recovery passphrase is optional. Enable it under **Settings → Workspaces → Recovery passphrase**.
 
-Folders belong to the active workspace. Each workspace maintains its own folder hierarchy, keeping notes and their organization separate from other workspaces.
+When it is on, later exports can be unlocked with **either** the export password **or** the recovery passphrase. That is useful if you forget an individual export password.
 
-Learn more about [folders](/core-concepts/folders/).
+You can reveal a saved passphrase from the same settings row (device authentication is required). Disabling recovery deletes the passphrase stored on this device. Exports you already made with recovery enabled still need the passphrase you chose at that time.
+
+Choose a passphrase you can remember and store it somewhere safe. **MindChart cannot reset or recover a forgotten recovery passphrase.**
+
+The recovery passphrase is not the [lock screen](/features/lockscreen/) password. The lock screen only gates the running app.
+
+## Folders and organization
+
+[Folders](/core-concepts/folders/)<InlineIcon label="folder"><Folder /></InlineIcon> belong to the **active** workspace. Each workspace keeps its own folder tree, notes, and graph.
+
+Learn more about [folders](/core-concepts/folders/) and [encryption](/features/encryption/)<InlineIcon label="encryption"><Lock /></InlineIcon>.
