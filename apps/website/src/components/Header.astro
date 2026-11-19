@@ -4,8 +4,8 @@ import Search from "@astrojs/starlight/components/Search.astro";
 import SiteTitle from "./SiteTitle.astro";
 
 const links = [
-  { label: "Product", href: "/product/overview/" },
   { label: "Guides", href: "/getting-started/quick-start/" },
+  { label: "Feedback", href: "https://portal.mindchart.app" },
   { label: "Updates", href: "https://github.com/maximelegare/mindchart/releases" },
 ];
 ---
@@ -17,7 +17,14 @@ const links = [
   <nav class="site-header__nav" aria-label="Primary">
     {
       links.map((link) => (
-        <a href={link.href}>{link.label}</a>
+        <a
+          href={link.href}
+          {...(link.href.startsWith("http")
+            ? { target: "_blank", rel: "noreferrer" }
+            : {})}
+        >
+          {link.label}
+        </a>
       ))
     }
   </nav>
