@@ -1,0 +1,51 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+const { src, alt, caption } = Astro.props;
+---
+
+<figure class="doc-image not-content">
+  <div class="doc-image__card">
+    <img src={src} alt={alt} loading="lazy" decoding="async" />
+  </div>
+  {caption && <figcaption class="doc-image__caption">{caption}</figcaption>}
+</figure>
+
+<style is:global>
+  .doc-image {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin-block: 1.5rem;
+    margin-inline: 0;
+    padding: 0;
+  }
+
+  .doc-image__card {
+    box-sizing: border-box;
+    padding: 15px;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 1rem;
+    background-color: var(--sl-color-gray-6);
+  }
+
+  .doc-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    border-radius: 0.7rem;
+  }
+
+  .doc-image__caption {
+    margin-top: 0.65rem;
+    color: var(--sl-color-gray-3);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    text-align: center;
+  }
+</style>

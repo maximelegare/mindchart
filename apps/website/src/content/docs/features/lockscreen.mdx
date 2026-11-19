@@ -1,0 +1,57 @@
+---
+title: Lock Screen
+description: Lock MindChart when you leave the app, using your device lock or a custom 6-digit PIN.
+---
+
+import InlineIcon from "../../../components/InlineIcon.astro";
+import LockKeyhole from "lucide-astro/LockKeyhole";
+import Fingerprint from "lucide-astro/Fingerprint";
+import KeyRound from "lucide-astro/KeyRound";
+import Lock from "lucide-astro/Lock";
+import Layers from "lucide-astro/Layers";
+
+The **lock screen**<InlineIcon label="lock screen"><LockKeyhole /></InlineIcon> keeps MindChart private when you leave the app. Choose how it locks in **Settings → Lock screen**.
+
+It appears when you open the app, and again when MindChart goes to the background. It does **not** encrypt your data. Workspace files stay [encrypted](/features/encryption/)<InlineIcon label="encryption"><Lock /></InlineIcon> whether the lock screen is on or off.
+
+## Lock modes
+
+| Mode | What it uses |
+| --- | --- |
+| **Off** | No lock screen. |
+| **Device lock**<InlineIcon label="device lock"><Fingerprint /></InlineIcon> | Your phone’s biometrics or system PIN. |
+| **Custom PIN**<InlineIcon label="custom PIN"><KeyRound /></InlineIcon> | A 6-digit PIN that is only for MindChart. |
+
+You must authenticate with the **current** lock before you change the mode or turn it off.
+
+## Device lock
+
+**Device lock** reuses whatever already unlocks your phone — Face ID, a fingerprint, or the system PIN.
+
+MindChart asks you to authenticate once when you turn this mode on, so the device lock is confirmed before the app starts requiring it.
+
+## Custom PIN
+
+**Custom PIN** is a 6-digit PIN you create for MindChart. Enter it, then enter it again to confirm. You can **Change PIN** or **Remove PIN** later from the same settings page. Removing the PIN turns the lock screen **Off**.
+
+The PIN is stored hashed in the device’s secure storage. It is not your workspace [encryption key](/features/encryption/#where-the-key-is-stored), and it is not the [recovery passphrase](/features/workspaces/#recovery-passphrase).
+
+If you forget this PIN, MindChart cannot reset it for you.
+
+### Unlock with biometrics
+
+When **Custom PIN** is on and the device supports biometrics, you can enable **Unlock with biometrics**. Face ID, a fingerprint, or the device PIN then works as a shortcut.
+
+**Use PIN** stays available if biometric authentication is unavailable or does not work.
+
+## Lock screen is not encryption
+
+| Protection | What it does |
+| --- | --- |
+| **Lock screen<InlineIcon label="lock screen"><LockKeyhole /></InlineIcon>** | Asks you to unlock when you return to the app. Optional. |
+| **[Encryption](/features/encryption/)<InlineIcon label="encryption"><Lock /></InlineIcon>** | Keeps the workspace database unreadable without its key. Always on. |
+| **[Recovery passphrase](/features/workspaces/#recovery-passphrase)<InlineIcon label="recovery"><KeyRound /></InlineIcon>** | A second way to unlock a workspace [export](/features/workspaces/#export-and-import). Optional. |
+
+Use the lock screen if you want the app gated when it is in the background. Use [exports](/features/workspaces/#export-and-import) and a recovery passphrase if you want a backup you can restore on another device.
+
+Keep your custom PIN and recovery passphrase somewhere safe. MindChart cannot recover either of them.

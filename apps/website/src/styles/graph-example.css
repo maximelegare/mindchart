@@ -1,0 +1,217 @@
+graph-categories-example,
+graph-folders-example {
+  display: grid;
+}
+
+.graph-example {
+  display: grid;
+  gap: 1rem;
+  margin-block: 0.5rem 1rem;
+}
+
+.graph-example__card,
+.graph-example__note-card {
+  box-sizing: border-box;
+  padding: 15px;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 1rem;
+  background-color: var(--sl-color-gray-6);
+}
+
+.graph-example__hint {
+  margin: 0 0 0.75rem;
+  color: var(--sl-color-gray-3);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.graph-example__viz {
+  width: 100%;
+  min-height: 18rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 0.7rem;
+  background: hsl(0 0% 8%);
+}
+
+.graph-example__viz svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.graph-example__label {
+  fill: var(--sl-color-white);
+  stroke: hsl(0 0% 8% / 0.78);
+  font-weight: 700;
+  font-family: var(--mc-font-heading);
+}
+
+.graph-example__leaf {
+  transition:
+    stroke 0.2s ease,
+    stroke-width 0.2s ease;
+}
+
+.graph-example__leaf.is-selected {
+  stroke: var(--sl-color-white);
+  stroke-width: 3px;
+}
+
+.graph-example__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--sl-color-gray-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.graph-example__legend li {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.graph-example__folders {
+  display: grid;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--sl-color-hairline);
+}
+
+.graph-example__folder {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.graph-example__folder + .graph-example__folder {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--sl-color-hairline);
+}
+
+.graph-example__folder-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: var(--sl-color-white);
+  font-size: var(--sl-text-lg);
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.graph-example__folder-title::-webkit-details-marker,
+.graph-example__folder-title::marker {
+  display: none;
+}
+
+.graph-example__folder-title svg {
+  display: block;
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  max-width: none;
+}
+
+.graph-example__folder-caret {
+  display: inline-flex;
+  transition: transform 0.2s ease;
+}
+
+.graph-example__folder[open] .graph-example__folder-caret {
+  transform: rotate(90deg);
+}
+
+.graph-example__notes {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.graph-example__note-card {
+  flex: 1 1 calc(50% - 0.425rem);
+  min-width: 12rem;
+  background: hsl(0 0% 100% / 0.03);
+}
+
+.graph-example__note-card.is-selected {
+  border-color: hsl(0 0% 100% / 0.35);
+  box-shadow: inset 0 0 0 1px hsl(0 0% 100% / 0.12);
+}
+
+.graph-example__note-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.4rem;
+  color: var(--sl-color-gray-3);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.graph-example__note-meta svg {
+  display: block;
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  max-width: none;
+}
+
+.graph-example__note-date {
+  line-height: 1;
+}
+
+.graph-example__note-title {
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--sl-color-hairline);
+  font-size: var(--sl-text-lg);
+  font-weight: 700;
+  color: var(--sl-color-white);
+}
+
+.graph-example__note-body {
+  margin: 0;
+  color: var(--sl-color-gray-1);
+  font-size: 0.98rem;
+  line-height: 1.75;
+}
+
+.graph-example__thought {
+  display: inline;
+  margin: 0;
+  padding: 0.08em 0.18em;
+  border: none;
+  border-radius: 0.22em;
+  background-color: color-mix(in srgb, var(--thought-color) 28%, transparent);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: inherit;
+  font: inherit;
+}
+
+.graph-example[data-layout="categories"] .graph-example__thought {
+  cursor: pointer;
+}
+
+.graph-example[data-layout="categories"] .graph-example__thought:hover,
+.graph-example[data-layout="categories"] .graph-example__thought.is-selected {
+  background-color: color-mix(in srgb, var(--thought-color) 46%, transparent);
+}
+
+.graph-example[data-layout="categories"] .graph-example__thought.is-selected {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--thought-color) 75%, white);
+}
+
+.graph-example[data-layout="folders"] .graph-example__note-card {
+  cursor: pointer;
+}

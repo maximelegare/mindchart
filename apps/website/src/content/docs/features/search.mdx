@@ -1,0 +1,56 @@
+---
+title: Search
+description: Find thoughts by words and labels in the current workspace, then jump straight to the match.
+---
+
+import InlineIcon from "../../../components/InlineIcon.astro";
+import Search from "lucide-astro/Search";
+import Settings2 from "lucide-astro/Settings2";
+import Folder from "lucide-astro/Folder";
+import UserRound from "lucide-astro/UserRound";
+import Heart from "lucide-astro/Heart";
+import MapPin from "lucide-astro/MapPin";
+import NotebookText from "lucide-astro/NotebookText";
+import GraphStar from "../../../components/icons/GraphStar.astro";
+
+Open **Search**<InlineIcon label="search"><Search /></InlineIcon> from the [main header](/getting-started/app-layout/#main-header). It looks through [thoughts](/core-concepts/thoughts/) in the **current** [workspace](/features/workspaces/).
+
+Type at least **two characters**. MindChart matches the query as a phrase (including prefixes), not as unrelated meaning.
+
+## What it matches
+
+Search looks at:
+
+- The thought **title** (the label shown on the graph)
+- The thought **body**
+- The **note title**
+- Optionally, the note’s **original transcript** — the recording transcript or source text from **AI Generated...**
+
+Matching is case-insensitive text search. It is meant for words and labels you remember, not for “thoughts like this.”
+
+## Results
+
+Results are grouped by [note](/core-concepts/notes/)<InlineIcon label="note"><NotebookText /></InlineIcon>. Matches in the title or body are highlighted.
+
+Tap a result to close Search and open that [note](/pages/note-details/), jumped to the matching thought.
+
+If the query is shorter than two characters, Search shows no results.
+
+## Filters and options
+
+Expand **Search options**<InlineIcon label="options"><Settings2 /></InlineIcon> next to the search field. A dot on the chip means filters or options differ from the defaults.
+
+You can narrow results with the same note [attributes](/core-concepts/attributes-categories/) used on the [Notes list](/pages/notes-list/):
+
+| Filter | What it keeps |
+| --- | --- |
+| **Folder<InlineIcon label="folder"><Folder /></InlineIcon>** | Notes in that folder. |
+| **People<InlineIcon label="people"><UserRound /></InlineIcon>** | Notes tagged with those people. |
+| **Feelings<InlineIcon label="feelings"><Heart /></InlineIcon>** | Notes with those feelings. |
+| **Locations<InlineIcon label="locations"><MapPin /></InlineIcon>** | Notes with those locations. |
+
+The same options row also lets you:
+
+- Include **Original transcript** in the match (off by default)
+- **Sort** alphabetically, by last viewed, last updated, or date created, and reverse the direction
+- Change how many results appear per page (10, 25, 50, or 100) and move through pages when there are many matches
