@@ -1,0 +1,93 @@
+---
+title: Notes List
+description: Browse, organize, sort, and filter notes across your workspace.
+---
+
+import Settings2 from "lucide-astro/Settings2";
+import InlineIcon from "../../../components/InlineIcon.astro";
+import Folder from "lucide-astro/Folder";
+
+The **Notes** tab displays notes from the currently selected [folder](/core-concepts/folders/) or across your entire workspace. Select a note to open its [details](/pages/note-details/).
+
+The page shares the [app layout](/getting-started/app-layout/), including the app header, the page header, the tab toolbar and the content area. Additional navigation and list settings are available from the page header.
+
+## Page header
+
+The page header provides folder navigation and access to list settings. Its available controls depend on whether you are browsing with or without folders.
+
+
+### Extended options
+
+Expand the page header using the settings icon <InlineIcon label="options"><Settings2 /></InlineIcon> to access additional list settings.
+
+| Option | Description |
+| --- | --- |
+| **With / Without folders** | Switch between browsing notes within the folder tree and viewing notes across the entire workspace. |
+| **Sort by** | Choose how notes are sorted: alphabetically, by last viewed, last updated, or date created. |
+| **Sort order** | Reverse the sorting direction. |
+| **Filters** | Filter notes by [people, feelings, and locations](/core-concepts/attributes-categories/#attributes). Active filters are indicated on the filter control. |
+| **Linked breadcrumbs** | Keep folder navigation synchronized with the [Graph](/core-concepts/graphs/), linking folder navigation to the graph view. |
+
+## With folders
+
+This is the default browsing mode. The list displays notes belonging to the currently selected folder.
+
+The folder navigation controls let you move through the workspace hierarchy, create nested folders, and switch between folders using breadcrumbs or the folder tree.
+
+The list also supports sorting and filtering to help you find specific notes.
+
+## Without folders
+
+This mode displays notes from across the entire workspace, regardless of their folder location. Instead of navigating the folder hierarchy, you can organize and browse your content using additional display options.
+
+The header provides the following settings:
+
+| Option | Description |
+| --- | --- |
+| **Limit** | Controls the maximum number of results displayed at a time. |
+| **Display** | Choose between displaying notes or categories. |
+| **Group by** | Organize results by folder, category, date, or without grouping. |
+
+### Display
+
+You can choose between two display modes:
+
+- **Notes** displays individual notes as list entries.
+- **Categories** displays individual thoughts grouped by their categories, rather than grouping them by their source notes.
+
+### Group by
+
+When displaying notes, you can organize the results using different grouping methods:
+
+- **Folder** groups notes according to their location in the folder tree.
+- **Category** groups notes according to the categories of their thoughts.
+- **Date** groups notes by date.
+- **No grouping** displays all results in a single flat list.
+
+When displaying categories, thoughts are grouped by their category rather than their source notes. This allows you to browse related content across your entire workspace, independently of how it was originally organized.
+
+Unlike the folder-based view, the workspace-wide view does not display breadcrumbs or folder navigation controls.
+
+## Feature comparison
+
+The following table summarizes the controls and options available in each browsing mode.
+
+| Feature | With folders | Without folders |
+| --- | :---: | :---: |
+| **With / Without folders <InlineIcon label="with-without-folders"><Folder /></InlineIcon>** | ✅ | ✅ |
+| **Sort** | ✅ | ✅ |
+| **Sort order** | ✅ | ✅ |
+| **Filters** | ✅ | ✅ |
+| **Linked breadcrumbs** | ✅ | ❌ |
+| **Breadcrumbs** | ✅ | ❌ |
+| **New folder** | ✅ | ❌ |
+| **Folder tree** | ✅ | ❌ |
+| **Limit** | ❌ | ✅ |
+| **Display notes / categories** | ❌ | ✅ |
+| **Group by** | ❌ | ✅ |
+
+## Opening a note
+
+Tap a note to open it and view its details. Press and hold a note to access additional actions, such as editing or moving it.
+
+You can also use the search button in the app header to search across your workspace. See [Search](/features/search/) for more information.

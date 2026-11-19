@@ -1,0 +1,49 @@
+---
+import Breadcrumbs from "./Breadcrumbs.astro";
+import ColorCircle from "./ColorCircle.astro";
+import GraphExampleNotes from "./GraphExampleNotes.astro";
+import { graphExampleCategories } from "../data/graph-example";
+import "../styles/graph-example.css";
+---
+
+<graph-categories-example
+  class="graph-example not-content"
+  data-layout="categories"
+>
+  <div class="graph-example__card">
+    <p class="graph-example__hint">
+      Click a category, then a folder, to zoom in. Click a thought in the graph
+      or in a note to highlight it.
+    </p>
+    <div class="graph-example__viz" data-graph-viz></div>
+    <Breadcrumbs label="Category graph location" layout="categories" />
+    <ul class="graph-example__legend">
+      {
+        graphExampleCategories.map((category) => (
+          <li>
+            <ColorCircle color={category.color} label={category.name} />
+            {category.name}
+          </li>
+        ))
+      }
+      </ul>
+    <GraphExampleNotes layout="categories" />
+  </div>
+</graph-categories-example>
+
+<script>
+  import { mountCategoriesGraph } from "./graph-example-viz";
+
+  class GraphCategoriesExampleElement extends HTMLElement {
+    connectedCallback() {
+      mountCategoriesGraph(this);
+    }
+  }
+
+  if (!customElements.get("graph-categories-example")) {
+    customElements.define(
+      "graph-categories-example",
+      GraphCategoriesExampleElement
+    );
+  }
+</script>

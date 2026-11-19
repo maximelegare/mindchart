@@ -1,0 +1,40 @@
+---
+title: Language
+description: Switch the app interface between English and French.
+---
+
+import InlineIcon from "../../../components/InlineIcon.astro";
+import Languages from "lucide-astro/Languages";
+import Shapes from "lucide-astro/Shapes";
+
+MindChart’s interface can run in **English** or **Français**<InlineIcon label="language"><Languages /></InlineIcon>. Open **Settings → Language** and pick one from **Select language**.
+
+| Language | Code |
+| --- | --- |
+| **English** | `en-US` |
+| **Français** | `fr-CA` |
+
+The default is English. Your choice is stored on this device. If you have not picked a language yet, MindChart can follow the device locale when it matches one of these two.
+
+## What changes
+
+Menus, settings, tabs, buttons, dates, empty states, and [category](/core-concepts/thoughts/#categories)<InlineIcon label="categories"><Shapes /></InlineIcon> names follow the language you pick.
+
+Automatic thought classification uses language-specific keywords, so an idea or a question is recognized with English or French wording depending on the locale.
+
+## What stays the same
+
+Content you write is not translated: note titles, thoughts, folder names, people, and locations stay as you typed them.
+
+Changing language does not rewrite existing notes or recategorize them.
+
+## Speech
+
+[Whisper](/ai/speach-to-text/) is separate from the UI language. Changing **Settings → Language** does not switch the Whisper model.
+
+| Model | When to use it |
+| --- | --- |
+| **Tiny (English)** | English recordings. |
+| **Base** | Other spoken languages. |
+
+Download and pick the model under **Settings → AI → Whisper Engine**. See [Speech to text](/ai/speach-to-text/) for sizes and setup.

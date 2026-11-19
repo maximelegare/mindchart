@@ -1,0 +1,132 @@
+---
+title: Note Details
+description: Read and edit a note — thoughts, category highlights, attributes, and the richtext editor.
+---
+
+import InlineIcon from "../../../components/InlineIcon.astro";
+import Settings2 from "lucide-astro/Settings2";
+import Eye from "lucide-astro/Eye";
+import EyeOff from "lucide-astro/EyeOff";
+import Shapes from "lucide-astro/Shapes";
+import Type from "lucide-astro/Type";
+import GraphStar from "../../../components/icons/GraphStar.astro";
+
+The **Note Details** displays a single [note](/core-concepts/notes/), including its [thoughts](/core-concepts/thoughts/), [categories](/core-concepts/thoughts/#categories), and [attributes](/core-concepts/notes/#attributes).
+
+You can open a note from several places:
+
+- The [notes list](/pages/notes-list/).
+- **Create → New note**.
+- **AI Generated...**.
+- A thought on the [graph](/pages/graph/).
+
+The page has two main parts: the [header](/getting-started/app-layout/#page-header), which contains the note's folder and attributes, and the body, which contains its thoughts and [richtext editor](/features/richtext-editor/).
+
+## Viewing and editing a note
+
+Existing notes open in **view** mode. Select **Edit** to modify the note's title and thoughts.
+
+In edit mode, the header provides two actions:
+
+- **Save** (check) — saves your changes to the local database.
+- **Discard** (close) — abandons unsaved changes.
+
+Saving does not block the rest of the app. A toast notification appears when the save completes. Embeddings are updated in the background, so the [graph](/pages/graph/) may briefly display a loading state.
+
+### New notes and drafts
+
+New notes and AI-generated previews that have not yet been kept open directly in edit mode.
+
+Closing an unsaved draft **deletes** it. Make sure to save before closing if you want to keep it.
+
+### Folder requirement
+
+Every note must belong to a [folder](/core-concepts/folders/). The workspace root cannot be used as a note's folder.
+
+If you attempt to save a note without a valid folder, MindChart prompts you to select one.
+
+### Deleting a note
+
+Select **Delete Note** from the more-options menu to remove a note.
+
+Where you're taken afterward depends on where you opened the note:
+
+- From the graph: returns to [Graph](/pages/graph/).
+- From anywhere else: returns to the [notes list](/pages/notes-list/).
+
+## Folder and attributes
+
+The [page header](/getting-started/app-layout/#page-header) contains the note's folder and optional [attributes](/core-concepts/attributes-categories/).
+
+Expand the header using the options icon<InlineIcon label="options"><Settings2 /></InlineIcon> to access additional controls, including **Show Categories** and **Hide Categories**.
+
+## Thoughts and categories
+
+A note's body is made up of [thoughts](/core-concepts/thoughts/). Thoughts can be paragraphs, bullet points, or checkboxes, and each thought has a [category](/core-concepts/thoughts/#categories).
+
+Tap a thought to select it. The selected thought becomes the target of the [richtext editor](/features/richtext-editor/) toolbar.
+
+### Showing and hiding categories
+
+Category highlights and labels are useful when organizing thoughts, but they can be distracting when reading or writing.
+
+You can toggle category visibility in either of two ways:
+
+- Expand the page header using the options icon<InlineIcon label="options"><Settings2 /></InlineIcon>, then select **Show Categories**<InlineIcon label="show"><Eye /></InlineIcon> or **Hide Categories**<InlineIcon label="hide"><EyeOff /></InlineIcon>.
+- In [category mode](/features/richtext-editor/#category-mode), swipe to the tools page and tap the eye icon.
+
+Hiding categories changes only how they are displayed. It does not remove or modify the underlying categories.
+
+| Visibility | What happens |
+| --- | --- |
+| **Shown** | Thought highlights, category labels, and thought titles are visible. |
+| **Hidden** | Thought highlights, category labels, and thought titles are hidden. |
+
+Category visibility also affects the editor:
+
+- **[Category mode](/features/richtext-editor/#category-mode):** Displays category highlights and labels when categories are enabled. The opacity setting controls the intensity of visible highlights.
+- **[Text mode](/features/richtext-editor/#text-mode):** Never displays category colors while editing, regardless of the visibility setting.
+
+Switch back to category mode or leave edit mode to see category highlights again.
+
+### Category highlights
+
+When categories are visible, each thought receives a subtle background tint based on its category:
+
+- **Ideas** use idea-orange.
+- **Problems** use problem-red.
+- **Questions**, **actions**, **facts**, and other categories each have their own color.
+
+The highlight appears behind the text without changing its content. It provides a visual overview of how a note is classified.
+
+A paragraph can contain multiple thoughts. When you save, MindChart may use [TextRank](/core-concepts/thoughts/#paragraphs-and-thought-extraction) to split a long paragraph into individual thoughts. Each extracted thought receives its own category highlight.
+
+You can also split and merge thoughts manually in [category mode](/features/richtext-editor/#category-mode).
+
+### Opening a thought on the graph
+
+To explore a thought in the graph:
+
+1. Select the thought in the note.
+2. Switch to [category mode](/features/richtext-editor/#category-mode).
+3. Tap the **Graph Star**<InlineIcon label="graph"><GraphStar /></InlineIcon>.
+
+MindChart opens the [Categories graph](/pages/graph/), focused on the selected thought. From there, you can explore related thoughts belonging to the same category.
+
+Headings cannot be opened on the graph because they are structural elements, not thoughts.
+
+
+## Richtext editor
+
+The [richtext editor](/features/richtext-editor/) is the main editing interface inside a note. It provides two modes, each designed for a different kind of interaction.
+
+Use the toggle on the right side of the editor to switch between them.
+
+| Mode | Purpose |
+| --- | --- |
+| **Type<InlineIcon label="text mode"><Type /></InlineIcon>** | [Text mode](/features/richtext-editor/#text-mode) — write and format content without category controls getting in the way. |
+| **Shapes<InlineIcon label="category mode"><Shapes /></InlineIcon>** | [Category mode](/features/richtext-editor/#category-mode) — organize thoughts using titles, categories, opacity, split, merge, and graph navigation. |
+
+The two modes work on the same note content but provide different tools for interacting with it.
+
+For a complete explanation of formatting, block types, thought titles, splitting, and merging, see the [Richtext editor](/features/richtext-editor/) guide.

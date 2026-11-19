@@ -43,6 +43,10 @@ export default defineConfig({
         SiteTitle: "./src/components/SiteTitle.astro",
         PageFrame: "./src/components/PageFrame.astro",
       },
+      tableOfContents: {
+        minHeadingLevel: 2,
+        maxHeadingLevel: 4,
+      },
       customCss: [
         "./src/styles/fonts.css",
         "./src/styles/theme.css",
@@ -50,37 +54,51 @@ export default defineConfig({
       ],
       sidebar: [
         {
-          label: "Product",
+          label: "Getting Started",
           items: [
-            { label: "Overview", slug: "product/overview" },
-            { label: "Notes & thoughts", slug: "product/notes" },
-            { label: "Knowledge graph", slug: "product/graph" },
-            { label: "Search", slug: "product/search" },
-            { label: "Local-first privacy", slug: "product/privacy" },
+            { label: "Quick Start", slug: "getting-started/quick-start" },
+            { label: "Overall layout", slug: "getting-started/app-layout" },
+            { label: "Get MindChart", slug: "getting-started/get-mindchart" },
           ],
         },
         {
-          label: "Download",
+          label: "Core Concepts",
           items: [
-            { label: "Get MindChart", slug: "download" },
-            { label: "Android", slug: "download/android" },
+            { label: "Thoughts", slug: "core-concepts/thoughts" },
+            { label: "Notes", slug: "core-concepts/notes" },
+            { label: "Folders", slug: "core-concepts/folders" },
+            { label: "Attributes vs Categories", slug: "core-concepts/attributes-categories" },
           ],
         },
         {
-          label: "Guides",
+          label: "Pages",
           items: [
-            { label: "Getting started", slug: "guides/getting-started" },
-            { label: "Writing notes", slug: "guides/notes" },
-            { label: "Using the graph", slug: "guides/graph" },
-            { label: "Workspaces", slug: "guides/workspaces" },
+            
+            { label: "Notes list", slug: "pages/notes-list" },
+            { label: "Note details", slug: "pages/note-details" },
+            { label: "Graph", slug: "pages/graph" },
           ],
         },
         {
-          label: "Legal",
+          label: "Other Features",
           items: [
-            { label: "License", slug: "legal/license" },
-            { label: "Trademark", slug: "legal/trademark" },
-            { label: "Commercial use", slug: "legal/commercial" },
+            { label: "Richtext editor", slug: "features/richtext-editor" },
+            { label: "Navigation", slug: "features/navigation" },
+            { label: "Workspaces", slug: "features/workspaces" },
+            { label: "Search", slug: "features/search" },
+            { label: "Lock Screen", slug: "features/lockscreen" },
+            { label: "Language", slug: "features/i18n" },
+            { label: "Encryption", slug: "features/encryption" },
+          ],
+        },
+        {
+          label: "AI",
+          items: [
+            { label: "Speech to text", slug: "ai/speach-to-text" },
+            { label: "LLM", slug: "ai/llm" },
+            { label: "Embeddings", slug: "ai/embeddings" },
+            { label: "Auto connect", slug: "ai/auto-connect" },
+            { label: "AI privacy", slug: "ai/privacy" },
           ],
         },
       ],

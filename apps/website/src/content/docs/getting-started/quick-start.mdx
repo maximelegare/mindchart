@@ -1,0 +1,64 @@
+---
+title: Quick Start
+description: Install MindChart, create a workspace, and write your first note.
+---
+
+import InlineIcon from "../../../components/InlineIcon.astro";
+import Layers from "lucide-astro/Layers";
+import Folder from "lucide-astro/Folder";
+import FolderTree from "lucide-astro/FolderTree";
+import Plus from "lucide-astro/Plus";
+import NotebookText from "lucide-astro/NotebookText";
+import Sparkles from "lucide-astro/Sparkles";
+import GraphStar from "../../../components/icons/GraphStar.astro";
+import Lock from "lucide-astro/Lock";
+
+Follow these steps to install MindChart and create your first note. Everything runs on your device.
+
+## 1. Install the app
+
+Only **Android** is available for now. Install the APK from [Get MindChart](/getting-started/get-mindchart/). There is no iOS build yet, and it is not on the Google Play Store.
+
+## 2. Create a workspace<InlineIcon label="workspace"><Layers /></InlineIcon>
+
+On first launch, create a [workspace](/features/workspaces/). That is an independent, [encrypted](/features/encryption/)<InlineIcon label="encryption"><Lock /></InlineIcon> local database for your content.
+
+Give it a name. You can add more workspaces later from **Settings → Workspaces**.
+
+## 3. Create a folder<InlineIcon label="folder"><Folder /></InlineIcon>
+
+Every note must belong to a [folder](/core-concepts/folders/). The workspace root is not enough.
+
+Open the folder tree<InlineIcon label="folder tree"><FolderTree /></InlineIcon> in the [Notes](/pages/notes-list/) header, or tap the floating **Create**<InlineIcon label="create"><Plus /></InlineIcon> button and choose **New folder**.
+
+## 4. Write your first note<InlineIcon label="note"><NotebookText /></InlineIcon>
+
+Tap **Create**<InlineIcon label="create"><Plus /></InlineIcon> → **New note**. Give the note a title, write in the [richtext editor](/features/richtext-editor/), then tap **Save**.
+
+You can keep using the app while the save finishes. Embeddings for the [graph](/pages/graph/) update in the background.
+
+### Generate a note with AI<InlineIcon label="ai"><Sparkles /></InlineIcon>
+
+**Create → AI Generated...** turns a voice recording or a block of text into a structured note. Download the models first under **Settings → AI**. They run on the device and do not need the internet after that.
+
+| Model | Needed for |
+| --- | --- |
+| [Whisper](/ai/speach-to-text/) | Transcribing a recording. Skip this if you only type. |
+| [Qwen](/ai/llm/) | Turning a transcript or typed text into a titled note with thoughts. |
+| [Embeddings](/ai/embeddings/) | Related thoughts on the graph. This engine initializes on its own once the model is downloaded. |
+
+## 5. Explore the graph<InlineIcon label="graph"><GraphStar /></InlineIcon>
+
+Open the **Graph** tab to see thoughts as nested circles, or tap the Graph Star on a selected thought in [note details](/pages/note-details/).
+
+The graph is organized by [category](/core-concepts/thoughts/#categories) or by [folder](/core-concepts/folders/). Related-thought connections need the embeddings model.
+
+See [Graph](/pages/graph/) for how to zoom, use graph infos, and switch layouts.
+
+## Next steps
+
+- [Overall layout](/getting-started/app-layout/) 
+- [Navigation](/features/navigation/)
+- [Thoughts](/core-concepts/thoughts/) and [notes](/core-concepts/notes/)
+- [Attributes vs categories](/core-concepts/attributes-categories/)
+- [Search](/features/search/)

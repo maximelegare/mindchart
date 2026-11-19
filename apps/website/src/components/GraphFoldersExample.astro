@@ -1,0 +1,30 @@
+---
+import Breadcrumbs from "./Breadcrumbs.astro";
+import GraphExampleNotes from "./GraphExampleNotes.astro";
+import "../styles/graph-example.css";
+---
+
+<graph-folders-example class="graph-example not-content" data-layout="folders">
+  <div class="graph-example__card">
+    <p class="graph-example__hint">
+      Click a folder to zoom in. Click a note to highlight it.
+    </p>
+    <div class="graph-example__viz" data-graph-viz></div>
+    <Breadcrumbs label="Folder graph location" layout="folders" />
+    <GraphExampleNotes layout="folders" />
+  </div>
+</graph-folders-example>
+
+<script>
+  import { mountFoldersGraph } from "./graph-example-viz";
+
+  class GraphFoldersExampleElement extends HTMLElement {
+    connectedCallback() {
+      mountFoldersGraph(this);
+    }
+  }
+
+  if (!customElements.get("graph-folders-example")) {
+    customElements.define("graph-folders-example", GraphFoldersExampleElement);
+  }
+</script>

@@ -1,0 +1,44 @@
+---
+title: Large Language Model
+description: On-device Qwen turns a recording transcript or typed text into a structured note.
+---
+
+import InlineIcon from "../../../components/InlineIcon.astro";
+import Sparkles from "lucide-astro/Sparkles";
+import NotebookText from "lucide-astro/NotebookText";
+
+**Qwen** is the on-device language model behind **AI Generated...**<InlineIcon label="AI"><Sparkles /></InlineIcon>. It takes a [Whisper](/ai/speach-to-text/) transcript or text you type and produces a [note](/core-concepts/notes/)<InlineIcon label="note"><NotebookText /></InlineIcon> with a title, a summary, and individual [thoughts](/core-concepts/thoughts/).
+
+MindChart uses **Qwen3 1.7B (Q5_K_M)**. After you download it, generation stays on the device. No internet is required at that point. Speed depends on the phone’s storage and RAM.
+
+AI generation is **optional**. You can write and edit notes in the [richtext editor](/features/richtext-editor/) without Qwen.
+
+## When it runs
+
+Use **Create → AI Generated...**, then:
+
+- Record, so [Whisper](/ai/speach-to-text/) supplies a transcript, or
+- Type or paste text and skip Whisper.
+
+If the Llama Chat engine is not downloaded or not loaded, MindChart asks you to set it up in Settings before generating.
+
+
+## Models
+
+Download from **Settings → AI → Llama Chat Engine**.
+
+| Model | Size | Purpose |
+| --- | --- | --- |
+| **Qwen3 1.7B (Q5_K_M)** | 1.47 GB | Structured notes from speech or typed text. |
+
+This is the largest on-device model MindChart ships. Give it time to download, and expect generation to be slower on older phones.
+
+## Setup
+
+1. Open **Settings → AI → Llama Chat Engine**.
+2. Download **Qwen3 1.7B (Q5_K_M)** and wait until it finishes loading.
+3. Initialize it there, or keep [Auto Connect](/ai/auto-connect/) on so it loads at the next launch.
+
+## Privacy
+
+Prompts and transcripts stay on the device. They are not sent to a hosted LLM. See [AI privacy](/ai/privacy/).

@@ -1,0 +1,31 @@
+---
+interface Props {
+  color: string;
+  label?: string;
+}
+
+const { color, label } = Astro.props;
+---
+
+<span
+  class="color-circle not-content"
+  style={`background-color: ${color}`}
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+></span>
+
+<style is:global>
+  .color-circle {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-inline-end: 0.4em;
+    border-radius: 999px;
+    vertical-align: middle;
+  }
+
+  :is(strong, em, a, h1, h2, h3, h4, h5, h6, td, th):has(.color-circle) {
+    white-space: nowrap;
+  }
+</style>

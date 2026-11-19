@@ -1,0 +1,51 @@
+---
+title: Auto Connect
+description: Load downloaded Whisper and Qwen models when MindChart launches. Embeddings always load on their own.
+---
+
+import InlineIcon from "../../../components/InlineIcon.astro";
+import Sparkles from "lucide-astro/Sparkles";
+import LockKeyhole from "lucide-astro/LockKeyhole";
+import GraphStar from "../../../components/icons/GraphStar.astro";
+
+**Auto Connect** loads Whisper and Qwen when MindChart starts, so they are ready for **AI Generated...** notes. Find the switch under **Settings → AI**. It is **on** by default.
+
+It does **not** download models. It only initializes files already on this device.
+
+[Embeddings](/ai/embeddings/) always initialize on their own once that model is downloaded. Auto Connect does not control them.
+
+## What it loads
+
+| Engine | Auto Connect on | Auto Connect off |
+| --- | --- | --- |
+| [Embeddings](/ai/embeddings/) | Initializes if downloaded | Still initializes if downloaded |
+| [Whisper](/ai/speach-to-text/) | Initializes if downloaded | Stays unloaded until you start it in Settings |
+| [Qwen](/ai/llm/) (Llama Chat) | Initializes if downloaded | Stays unloaded until you start it in Settings |
+
+Whisper and Qwen are optional. You can write notes without them. 
+
+## When it runs
+
+After you reach the **Notes** and **Graph** tabs, MindChart checks which models are on the device and starts the engines that should load.
+
+- If Auto Connect is **on** and the [lock screen](/features/lockscreen/)<InlineIcon label="lock screen"><LockKeyhole /></InlineIcon> is enabled, this wait happens until you unlock the app.
+- While engines load, **Connecting to AI Models** can appear. You cannot dismiss it by tapping outside.
+- If the embeddings model is missing, **AI Setup Required** can offer **Go to Settings** so you can download it.
+- Missing Whisper or Qwen does not block the app. Download them when you want voice or generated notes.
+
+Changing the switch takes effect the **next** time MindChart launches.
+
+## When to leave it on
+
+**Leave it on** if you often use **Create → AI Generated...**. Whisper and Qwen will already be loaded when you record or paste text.
+
+**Turn it off** if you mostly write notes yourself, or you want to keep extra models out of memory until you need them. You can still initialize Whisper and Qwen from **Settings → AI** when you do.
+
+Embeddings still load either way, as long as that model is downloaded.
+
+## Setup
+
+1. Open **Settings → AI**.
+2. Download the models you want: [Whisper Engine](/ai/speach-to-text/), [Llama Chat Engine](/ai/llm/), [Embeddings Engine](/ai/embeddings/).
+3. Keep **Auto Connect** on if Whisper and Qwen should load at launch.
+4. Close MindChart and open it again, or wait for the next launch after you unlock.
