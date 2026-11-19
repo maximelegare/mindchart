@@ -1,5 +1,5 @@
 export const heroCopy = {
-  kicker: "A new perspective on your notes",
+  kicker: "Beyond your notes",
   tagline:
-    "Search helps you find notes. Go further by visualizing the thoughts within them, uncovering hidden connections and patterns while keeping your data fully encrypted and private.",
+    "MindChart transforms your notes into an interconnected map of knowledge, helping you uncover relationships and explore ideas from new perspectives.",
 };

@@ -1,0 +1,46 @@
+---
+title: Speech to Text
+description: On-device Whisper transcription for AI Generated notes. Optional if you type.
+---
+
+import InlineIcon from "../../../components/InlineIcon.astro";
+import Sparkles from "lucide-astro/Sparkles";
+import Mic from "lucide-astro/Mic";
+
+**Whisper**<InlineIcon label="speech"><Mic /></InlineIcon> turns a voice recording into text on your device. Audio never leaves the phone.
+
+It is only needed for voice. If you type into **AI Generated...**, skip Whisper and use [Qwen](/ai/llm/) alone.
+
+Download a model from **Settings → AI → Whisper Engine**. Then load it there, or leave [Auto Connect](/ai/auto-connect/) on so it loads at launch.
+
+## When it runs
+
+1. Tap **Create**<InlineIcon label="AI"><Sparkles /></InlineIcon> → **AI Generated...**
+2. Record (instead of typing).
+3. Whisper transcribes the audio locally.
+4. [Qwen](/ai/llm/) can turn that transcript into a structured [note](/core-concepts/notes/) with [thoughts](/core-concepts/thoughts/).
+
+The transcript is stored with the note. [Search](/features/search/) can include it if you turn on **Original transcript**.
+
+## Models
+
+Pick one under **Settings → AI → Whisper Engine**. This is separate from **Settings → Language**. See [Language](/features/i18n/#speech).
+
+| Model | Size | Use it for |
+| --- | --- | --- |
+| **Tiny (en)** | 74.1 MB | English recordings. Smaller and faster. |
+| **Base Model** | 134 MB | Other spoken languages. |
+
+You only need one. Changing the app language does not switch this model for you.
+
+## Setup
+
+1. Open **Settings → AI → Whisper Engine**.
+2. Download **Tiny (en)** or **Base Model** and wait until it finishes.
+3. Initialize it in that same screen, or keep [Auto Connect](/ai/auto-connect/) on so it loads the next time MindChart launches.
+
+Whisper is optional. You can write notes by hand without it.
+
+## Privacy
+
+Transcription runs on the device. Recordings are not sent to a cloud speech service. See [AI privacy](/ai/privacy/).

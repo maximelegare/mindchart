@@ -1,0 +1,56 @@
+---
+title: Folders 
+description: How the folder tree organizes notes in a workspace.
+---
+
+import InlineIcon from "../../../components/InlineIcon.astro";
+import FolderTree from "lucide-astro/FolderTree";
+import Plus from "lucide-astro/Plus";
+import Folder from "lucide-astro/Folder";
+
+Folders<InlineIcon label="folder"><Folder /></InlineIcon> provide a hierarchical way to organize notes within a workspace. Every note must belong to a folder, and folders can contain both notes and other folders.
+
+MindChart supports up to [three levels of folder nesting](/core-concepts/folders/#folder-nesting-limit). This limit helps keep your workspace organized while preventing the Graph from becoming overly complex.
+
+## Folder tree<InlineIcon label="folder tree"><FolderTree /></InlineIcon>
+
+The folder tree gives you an overview of your workspace's organization. Open it from the header with the folder-tree icon<InlineIcon label="folder tree"><FolderTree /></InlineIcon> to browse your folders and the notes they contain.
+
+It displays:
+
+- **Nested folders:** Organize related notes into a hierarchy.
+- **Notes:** Appear as individual items within their assigned folders.
+- **Breadcrumbs:** Show the path from the workspace root to your current location.
+
+Tap a folder to browse its contents, or tap a note to open it.
+
+The folder tree is available from both the **Notes** and **Graph** tabs. When [linked breadcrumbs](/features/navigation/#breadcrumbs) are enabled, navigating to a folder in one tab also updates the other.
+
+## Create a folder
+
+You can create folders in multiple ways:
+
+- Using the **New folder icon**<InlineIcon label="folder"><Folder /><Plus/></InlineIcon> besides the breadcrumbs.
+- Using **New folder<InlineIcon label="folder"><Folder /></InlineIcon>** from the **floating create button**<InlineIcon label="create"><Plus /></InlineIcon>.
+- Using the context menu of:
+  - The folder tree
+  - The breadcrumbs
+  - A folder
+  - An element in the Graph infos panel
+
+### Folder nesting limit
+
+Folders can be nested up to **three levels deep**, excluding the workspace root.
+
+For example:
+
+| Level | Example |
+| --- | --- |
+| 1 | Personal |
+| 2 | Personal / Projects |
+| 3 | Personal / Projects / MindChart |
+
+You cannot create another child folder inside a folder that is already at the third level.
+
+This limit is intentional. MindChart uses the folder hierarchy as part of its Graph structure, where folders provide the organization for the thoughts they contain. Limiting nesting keeps the graph easier to explore and prevents deeply nested structures from becoming cluttered.
+

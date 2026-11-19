@@ -1,38 +1,50 @@
 ---
 const columns = [
   {
-    title: "Product",
+    title: "Getting Started",
     links: [
-      { label: "Overview", href: "/product/overview/" },
-      { label: "Notes & thoughts", href: "/product/notes/" },
-      { label: "Knowledge graph", href: "/product/graph/" },
-      { label: "Search", href: "/product/search/" },
-      { label: "Local-first privacy", href: "/product/privacy/" },
+      { label: "Quick Start", href: "/getting-started/quick-start/" },
+      { label: "Overall layout", href: "/getting-started/app-layout/" },
+      { label: "Get MindChart", href: "/getting-started/get-mindchart/" },
     ],
   },
   {
-    title: "Download",
+    title: "Core Concepts",
     links: [
-      { label: "Get MindChart", href: "/download/" },
-      { label: "Android", href: "/download/android/" },
+      { label: "Thoughts", href: "/core-concepts/thoughts/" },
+      { label: "Notes", href: "/core-concepts/notes/" },
+      { label: "Folders", href: "/core-concepts/folders/" },
+      { label: "Attributes vs Categories", href: "/core-concepts/attributes-categories/" },
     ],
   },
   {
-    title: "Guides",
+    title: "Pages",
     links: [
-      { label: "Getting started", href: "/guides/getting-started/" },
-      { label: "Writing notes", href: "/guides/notes/" },
-      { label: "Using the graph", href: "/guides/graph/" },
-      { label: "Workspaces", href: "/guides/workspaces/" },
+      { label: "Notes list", href: "/pages/notes-list/" },
+      { label: "Note details", href: "/pages/note-details/" },
+      { label: "Graph", href: "/pages/graph/" },
     ],
   },
   {
-    title: "Legal",
+    title: "Other Features",
     links: [
-      { label: "License", href: "/legal/license/" },
-      { label: "Trademark", href: "/legal/trademark/" },
-      { label: "Commercial use", href: "/legal/commercial/" },
-      { label: "GitHub", href: "https://github.com/maximelegare/mindchart" },
+      { label: "Richtext editor", href: "/features/richtext-editor/" },
+      { label: "Navigation", href: "/features/navigation/" },
+      { label: "Workspaces", href: "/features/workspaces/" },
+      { label: "Search", href: "/features/search/" },
+      { label: "Lock Screen", href: "/features/lockscreen/" },
+      { label: "Language", href: "/features/i18n/" },
+      { label: "Encryption", href: "/features/encryption/" },
+    ],
+  },
+  {
+    title: "AI",
+    links: [
+      { label: "Speech to text", href: "/ai/speach-to-text/" },
+      { label: "LLM", href: "/ai/llm/" },
+      { label: "Embeddings", href: "/ai/embeddings/" },
+      { label: "Auto connect", href: "/ai/auto-connect/" },
+      { label: "AI privacy", href: "/ai/privacy/" },
     ],
   },
 ];
@@ -43,7 +55,7 @@ const columns = [
     <div class="site-footer__brand">
       <a class="site-footer__name" href="/">MindChart</a>
       <p class="site-footer__tagline">
-        Local-first notes with a graph — currently on Android.
+        Local-first AI-powered note taking app with a visual graph.
       </p>
     </div>
     <div class="site-footer__columns">
@@ -51,20 +63,31 @@ const columns = [
         columns.map((column) => (
           <nav class="site-footer__col" aria-label={column.title}>
             <p class="site-footer__heading">{column.title}</p>
-            <ul>
-              {column.links.map((link) => (
-                <li>
-                  <a
-                    href={link.href}
-                    {...(link.href.startsWith("http")
-                      ? { target: "_blank", rel: "noreferrer" }
-                      : {})}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <div class="site-footer__links">
+              {
+                [0, 1].map((offset) => (
+                  <div class="site-footer__link-col">
+                    <span class="site-footer__sizer" aria-hidden="true">
+                      {column.links.map((link) => (
+                        <span>{link.label}</span>
+                      ))}
+                    </span>
+                    {column.links
+                      .filter((_, index) => index % 2 === offset)
+                      .map((link) => (
+                        <a
+                          href={link.href}
+                          {...(link.href.startsWith("http")
+                            ? { target: "_blank", rel: "noreferrer" }
+                            : {})}
+                        >
+                          {link.label}
+                        </a>
+                      ))}
+                  </div>
+                ))
+              }
+            </div>
           </nav>
         ))
       }
@@ -88,14 +111,23 @@ const columns = [
     background-color: hsl(0, 0%, 7%);
     border-top: 1px solid hsl(150, 20%, 16%);
     color: var(--sl-color-gray-2);
+    position: relative;
+    z-index: 1;
   }
 
   .site-footer__inner {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
     gap: 2.5rem;
-    max-width: 72rem;
+    max-width: 80rem;
     margin-inline: auto;
     padding-bottom: 2.75rem;
+  }
+
+  .site-footer__brand {
+    flex: 1 1 12rem;
+    min-width: 11rem;
   }
 
   .site-footer__name {
@@ -117,31 +149,61 @@ const columns = [
 
   .site-footer__columns {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.75rem 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    flex: 3 1 28rem;
+    min-width: 0;
+    gap: 2.75rem 3.25rem;
+  }
+
+  .site-footer__col {
+    min-width: 0;
   }
 
   .site-footer__heading {
     margin: 0 0 0.85rem;
-    font-size: 0.82rem;
+    font-size: 0.74rem;
     font-weight: 700;
     color: var(--sl-color-white);
   }
 
-  .site-footer__col ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .site-footer__links {
+    display: inline-flex;
+    align-items: start;
+    gap: 0.9rem;
+    max-width: 100%;
   }
 
-  .site-footer__col li + li {
-    margin-top: 0.45rem;
+  .site-footer__link-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 3rem;
+  }
+
+  .site-footer__sizer {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: 0;
+    visibility: hidden;
+    pointer-events: none;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    white-space: nowrap;
   }
 
   .site-footer__col a,
   .site-footer__legal a {
     color: var(--sl-color-gray-3);
     text-decoration: none;
+  }
+
+  .site-footer__col a {
+    display: block;
+    min-width: 3rem;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    overflow-wrap: break-word;
   }
 
   .site-footer__col a:hover,
@@ -154,7 +216,7 @@ const columns = [
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    max-width: 72rem;
+    max-width: 80rem;
     margin-inline: auto;
     padding-top: 1.25rem;
     border-top: 1px solid hsl(150, 20%, 16%);
@@ -179,21 +241,17 @@ const columns = [
     }
 
     :global([data-has-sidebar]) .site-footer {
+      z-index: calc(var(--sl-z-index-menu) + 1);
       padding-inline-start: calc(var(--sl-sidebar-width) + 2rem);
     }
 
     .site-footer__inner {
-      grid-template-columns: minmax(12rem, 0.9fr) minmax(0, 2.2fr);
-      align-items: start;
       gap: 3rem;
-    }
-
-    .site-footer__columns {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .site-footer__bottom {
       flex-direction: row;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
     }

@@ -1,0 +1,53 @@
+---
+title: AI privacy
+description: Whisper, Qwen, and embeddings run on your phone. Notes and recordings are not sent to a hosted AI service.
+---
+
+import InlineIcon from "../../../components/InlineIcon.astro";
+import WifiOff from "lucide-astro/WifiOff";
+import Brain from "lucide-astro/Brain";
+import Lock from "lucide-astro/Lock";
+import Sparkles from "lucide-astro/Sparkles";
+
+MindChart’s AI<InlineIcon label="AI"><Sparkles /></InlineIcon> is built to run **on your device**, not on someone else’s GPU farm.
+
+[Whisper](/ai/speach-to-text/) transcribes audio on the phone. [Qwen](/ai/llm/) turns that transcript or typed text into a note on the phone. [Embeddings](/ai/embeddings/) turn thoughts into vectors on the phone. None of those steps upload your notes, recordings, or prompts to OpenAI, Google, Anthropic, or any other hosted assistant.
+
+That is the opposite of a typical ChatGPT-style product, where the interesting part of your life is a request on a company server.
+
+## What stays on the device
+
+| | MindChart | Typical cloud assistant |
+| --- | --- | --- |
+| **Where inference runs** | Your phone, after the model file is downloaded | The provider’s data centers |
+| **What leaves the device** | Not your notes, audio, or prompts | The prompt, and often the conversation history |
+| **Account for AI** | None | Usually a login, usage quota, and a privacy policy that covers training or logging |
+| **After models are downloaded** | Works [offline](/getting-started/quick-start/) | Needs a network for every generation |
+| **Where results are stored** | In your [encrypted workspace](/features/encryption/)<InlineIcon label="encryption"><Lock /></InlineIcon> | On their infrastructure, then maybe synced back |
+
+MindChart does not need an AI account. There is no MindChart cloud that indexes your thoughts for a model.
+
+## How that compares
+
+Hosted assistants are convenient: they are fast, always on, and they improve without you downloading a 1.5 GB file. The cost is structural. Your recording or dump of a meeting becomes **their** input. You cannot inspect the weights. You cannot be sure a prompt is forgotten. You are renting intelligence from a company whose product *is* the data that flows through it.
+
+MindChart takes the slower path on purpose:
+
+- The model files live under **Settings → AI**.
+- Generation uses RAM and battery on **this** phone, not a rack in another country.
+- Workspace encryption still applies to the note you save. AI does not punch a hole in that.
+
+You trade peak model quality and speed for a simple rule: **if it is your thought, it does not have to become someone else’s training example.**
+
+## What still uses the network
+
+On-device does not mean the app never talks to the internet.
+
+- **Downloading a model** pulls the AI model file from a public model host (Hugging Face). That is a download of **weights**, not a upload of your notes.
+- Installing or updating the [Android APK](/getting-started/get-mindchart/) is separate from AI inference.
+
+Once the file is on the device, Whisper, Qwen, and embeddings do not need the network to run. You can use **AI Generated...** on a plane.
+
+## Cloud providers in Settings
+
+**Settings → AI → AI Providers** lists Local and Cloud for Whisper, Llama Chat, and Embeddings. Those rows are locked to **Local**. Cloud generation and cloud transcription are **not implemented**.

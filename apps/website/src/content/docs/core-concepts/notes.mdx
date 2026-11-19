@@ -1,0 +1,55 @@
+---
+title: Notes
+description: How notes store thoughts, attributes, and other contextual information in a workspace.
+---
+
+import InlineIcon from "../../../components/InlineIcon.astro";
+import UserRound from "lucide-astro/UserRound";
+import Heart from "lucide-astro/Heart";
+import MapPin from "lucide-astro/MapPin";
+
+Notes are titled pages stored in a folder. Its body is made up of [thoughts](/core-concepts/thoughts/) — paragraphs, bullets, checkboxes, and headings. Notes are where you capture and organize information, while the [graph](/pages/graph/) provides a different way to visualize that information.
+
+## What a note holds
+
+| Element | Description | Requirement |
+| --- | --- | --- |
+| **Title** | Identifies the note. | Required |
+| **Folder** | Determines where the note belongs in your workspace. | Required |
+| **Content** | Content of the note, made up of [thoughts](/core-concepts/thoughts/). | Required |
+| **Attributes** | Provide additional context about the note as a whole, such as people, feelings, or locations. | Optional |
+
+## Attributes
+
+**Attributes** provide context about a note as a whole. They help you keep track of who was involved, how you felt, and where something happened.
+
+You can assign attributes when creating or editing a note.
+
+| Attribute | What it describes | How it works |
+| --- | --- | --- |
+| **People <InlineIcon label="people"><UserRound /></InlineIcon>** | Who the note is about or who was present. | Associate multiple people with a note. Add contacts manually or import them from your phone's contacts. |
+| **Feelings <InlineIcon label="feelings"><Heart /></InlineIcon>** | Your emotional state in the context of the note. | Attach a mood or feeling to the entire note. |
+| **Locations <InlineIcon label="locations"><MapPin /></InlineIcon>** | Where something happened or where the note is relevant. | Associate one location with a note. Search existing locations or add a new one. |
+
+Attributes apply to the entire note, unlike [categories](/core-concepts/thoughts/), which classify individual thoughts.
+
+You can use attributes as filters in the [Notes list](/pages/notes-list/) and [Search](/features/search/).
+
+## Editing and saving
+
+Tap **Edit** to modify a note. When you tap **Save**, its changes are written to the local database.
+
+A confirmation toast appears when saving finishes, without blocking the rest of the app.
+
+After saving, embeddings are updated in the background. The graph may briefly display a loading state while this process completes.
+
+## Creating notes
+
+Use the floating **Create** button to start a new note:
+
+- **New note** opens a blank editor in the current folder.
+- **AI Generated...** lets you record speech or enter text, then generates a structured note containing individual thoughts. See [Whisper](/ai/text-to-speech/) and [Qwen](/ai/qwen/).
+
+## Opening a note from the graph
+
+Tap a thought node in the [Graph](/core-concepts/graphs/) to open its source note and jump directly to that thought.

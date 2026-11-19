@@ -1,0 +1,73 @@
+---
+title: Thoughts
+description: How notes are divided into individual thoughts and how they are used throughout MindChart.
+---
+
+import ColorCircle from "../../../components/ColorCircle.astro";
+import DocImage from "../../../components/DocImage.astro";
+import InlineIcon from "../../../components/InlineIcon.astro";
+import Shapes from "lucide-astro/Shapes";
+import TextAlignStart from "lucide-astro/TextAlignStart";
+import List from "lucide-astro/List";
+import SquareCheck from "lucide-astro/SquareCheck";
+import Heading from "lucide-astro/Heading";
+import { remoteAssets } from "../../../data/remote-assets";
+
+Thoughts are individual pieces of meaning extracted from a [note](/core-concepts/notes/). They can represent part of a paragraph, a bullet point, or a checkbox. Rather than treating an entire note as one block of information, MindChart separates its content into smaller, meaningful units with a [category](/core-concepts/thoughts/#categories) assigned to each one of them.
+
+This distinction is central to how MindChart works. Thoughts allow MindChart to organize and visualize the actual content of your notes, rather than treating each note as a single unit.
+
+<DocImage
+  src={remoteAssets.coreConcepts_thoughts}
+  alt="A MindChart note split into individual thoughts."
+/>
+
+
+## Text types
+
+The editor supports several types of content, each with its own behavior:
+
+| Type | Role |
+| --- | --- |
+| **Text<InlineIcon label="text"><TextAlignStart /></InlineIcon>** | A paragraph that can contain one or multiple thoughts. |
+| **Bullet<InlineIcon label="bullet"><List /></InlineIcon>** | A list item. Each bullet represents one thought. |
+| **Checkbox<InlineIcon label="checkbox"><SquareCheck /></InlineIcon>** | A completable item. Each checkbox represents one thought. |
+| **Heading<InlineIcon label="heading"><Heading /></InlineIcon>** | A foldable section title (`h1`–`h6`). Headings organize the note but are never saved as thoughts. |
+
+
+
+## Categories<InlineIcon><Shapes /></InlineIcon>
+
+**Categories** classify individual thoughts based on their meaning or purpose. Unlike attributes, which apply to an entire note, each thought must have its own category.
+
+Categories help distinguish different kinds of information and make it easier to understand how your thoughts are organized.
+
+| Category | What it represents |
+| --- | --- |
+| <ColorCircle color="hsl(28, 92%, 76%)" /><strong>Idea</strong> | A possible solution, suggestion, or something you could explore. |
+| <ColorCircle color="hsl(4, 88%, 78%)" /><strong>Problem</strong> | An issue, obstacle, or situation that needs attention. |
+| <ColorCircle color="hsl(217, 82%, 78%)" /><strong>Question</strong> | Something you're wondering about or want to understand. |
+| <ColorCircle color="hsl(328, 78%, 84%)" /><strong>Action</strong> | A task, intention, or something you plan to do. |
+| <ColorCircle color="hsl(142, 48%, 74%)" /><strong>Fact</strong> | Information presented as true or established. |
+| <ColorCircle color="hsl(268, 58%, 82%)" /><strong>Observation</strong> | Something you've noticed or experienced. |
+| <ColorCircle color="hsl(199, 62%, 84%)" /><strong>Hypothesis</strong> | A possible explanation or assumption that could be tested. |
+| <ColorCircle color="hsl(48, 88%, 76%)" /><strong>Item</strong> | A specific object, resource, or thing being referenced. |
+| <ColorCircle color="hsl(220, 8%, 80%)" /><strong>Uncategorized</strong> | A thought that has not been given a category yet. |
+
+Categories<InlineIcon><Shapes /></InlineIcon> are assigned to individual thoughts automatically when you create a note, but can always be modified. They are meant to classify the content of a note and are a critical part of the visual representation of a note in the [graph](/features/graphs/).
+
+## Paragraphs and thought extraction
+
+A paragraph does not necessarily represent a single thought. It can contain several distinct ideas, explanations, or observations.
+
+MindChart uses the [TextRank](https://aclanthology.org/W04-3252/) algorithm to identify and separate these ideas into individual thoughts. This process runs when you save a note or switch the editor mode. A single paragraph can therefore produce multiple thoughts, each of which can be independently categorized and visualized.
+
+They can still be edited after extraction using [category mode](/features/richtext-editor/#category-mode) on the note.
+
+Bullets and checkboxes work differently: each list item is already a distinct unit of meaning, so each one is saved as a single thought.
+
+## Thoughts in the graph
+
+MindChart offers two types of graph visualizations: one based on **notes** and another based on **categories**.
+
+The Categories graph works at the thought level, not the note level. Each thought becomes an individual node, visually represented according to its category and organized according to the folder location of its source note. See [categories graph](/features/graphs/#categories-graph) for more information.
