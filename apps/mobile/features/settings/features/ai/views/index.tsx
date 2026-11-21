@@ -95,10 +95,7 @@ export const AISettingsFeature = () => {
         title="Embeddings Engine"
         label={
           !llamaEmbeddingsReady
-            ? {
-                text: "*** Setup Required ***",
-                color: "foreground-errors",
-              }
+            ? { text: "Optional", color: "foreground" }
             : { text: "Loaded", color: "primary" }
         }
         expanded={expandedCardId === "llamaEmbeddings"}

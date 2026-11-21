@@ -15,6 +15,7 @@ export {
   shouldInitOnLaunch,
 } from "./services/aiManager";
 export { AiManagerService } from "./services/aiManagerService";
+export { useEnsureEmbeddings } from "./hooks/useEnsureEmbeddings";
 export { AiInitModePicker } from "./components/aiInitModePicker";
 export {
   settingsAiConnectingTitle,

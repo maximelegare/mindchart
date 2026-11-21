@@ -16,7 +16,6 @@ export const useAiLaunchInit = () => {
     modelFiles,
     hasCheckedDownloadedModels,
     isReady: whisperReady,
-    isInitializing: whisperInitializing,
   } = useWhisper();
 
   const {
@@ -24,21 +23,18 @@ export const useAiLaunchInit = () => {
     downloadedModels: chatFiles,
     hasCheckedLocalModels,
     isReady: chatReady,
-    isInitializingChat,
   } = useLlamaChat();
 
   const {
     initializeEmbeddingModel,
     downloadedModels: embeddingFiles,
     isReady: embeddingsReady,
-    isInitializingEmbedding,
   } = useLlamaEmbeddings();
 
   const {
     initializeDecisionModel,
     downloadedModels: decisionFiles,
     isReady: decisionReady,
-    isInitializingDecision,
   } = useLlamaDecision();
 
   const { isLocked, isReady: isLockReady } = useAppLock();
@@ -135,11 +131,6 @@ export const useAiLaunchInit = () => {
   ]);
 
   return {
-    isInitializing:
-      isLaunchInitializing ||
-      whisperInitializing ||
-      isInitializingChat ||
-      isInitializingEmbedding ||
-      isInitializingDecision,
+    isInitializing: isLaunchInitializing,
   };
 };

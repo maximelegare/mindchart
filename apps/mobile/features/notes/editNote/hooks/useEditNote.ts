@@ -35,25 +35,31 @@ export const useEditNote = () => {
     runThoughtNlpInBackground(thoughts, queryClient);
     await deleteThoughtsByIdsMutateAsync({ ids: thoughtsToDelete });
 
-    const generatedEmbeddings = await generateLocalEmbeddingsMutateAsync({
-      thoughts,
-    });
-    const newThoughtIdSet = new Set(
-      thoughts.filter((t) => t.status === "new").map((t) => t.id)
-    );
-    const embeddingsToInsert = generatedEmbeddings.filter((e) =>
-      newThoughtIdSet.has(e.thoughtId)
-    );
-    const embeddingsToUpdate = generatedEmbeddings.filter(
-      (e) => !newThoughtIdSet.has(e.thoughtId)
-    );
+    void (async () => {
+      try {
+        const generatedEmbeddings = await generateLocalEmbeddingsMutateAsync({
+          thoughts,
+        });
+        const newThoughtIdSet = new Set(
+          thoughts.filter((t) => t.status === "new").map((t) => t.id)
+        );
+        const embeddingsToInsert = generatedEmbeddings.filter((e) =>
+          newThoughtIdSet.has(e.thoughtId)
+        );
+        const embeddingsToUpdate = generatedEmbeddings.filter(
+          (e) => !newThoughtIdSet.has(e.thoughtId)
+        );
 
-    if (embeddingsToInsert.length > 0) {
-      await insertEmbeddingsMutateAsync({ data: embeddingsToInsert });
-    }
-    if (embeddingsToUpdate.length > 0) {
-      await updateEmbeddingsMutateAsync({ data: embeddingsToUpdate });
-    }
+        if (embeddingsToInsert.length > 0) {
+          await insertEmbeddingsMutateAsync({ data: embeddingsToInsert });
+        }
+        if (embeddingsToUpdate.length > 0) {
+          await updateEmbeddingsMutateAsync({ data: embeddingsToUpdate });
+        }
+      } catch (error) {
+        console.warn("Embeddings skipped:", error);
+      }
+    })();
   };
 
   return {

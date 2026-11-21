@@ -55,7 +55,14 @@ export const useEmbeddingsController = () => {
       { thoughts: Thought[] }
     >({
       mutationKey: [REACT_QUERY_KEYS.generateLocalEmbeddings],
-      mutationFn: ({ thoughts }) => generateEmbeddings(thoughts),
+      mutationFn: async ({ thoughts }) => {
+        try {
+          return await generateEmbeddings(thoughts);
+        } catch (error) {
+          console.warn("Embeddings skipped:", error);
+          return [];
+        }
+      },
     });
   };
 

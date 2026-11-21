@@ -40,6 +40,10 @@ export function settingsAiNoModel() {
   return fbs("No model", "AI settings: no model selected");
 }
 
+export function settingsAiOptional() {
+  return fbs("Optional", "AI engine status: optional");
+}
+
 export function SettingsAiProvidersDescription() {
   return (
     <fbt desc="AI providers settings description">
@@ -81,8 +85,8 @@ export function SettingsLlamaChatEngineDescription() {
 export function SettingsEmbeddingsEngineDescription() {
   return (
     <fbt desc="Embeddings engine settings description">
-      Local Embeddings Engine responsible for the creation of thoughts
-      embeddings. It helps finding connections between notes.
+      Optional on-device embeddings for thought connections in the graph. If it
+      is not downloaded or is disabled, notes still save without embeddings.
     </fbt>
   );
 }

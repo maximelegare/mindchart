@@ -17,7 +17,7 @@ export const DEFAULT_AI_INIT_MODES: AiInitModes = {
   whisper: "auto",
   llamaChat: "auto",
   llamaDecision: "auto",
-  embeddings: "launch",
+  embeddings: "auto",
 };
 
 export const isAiInitMode = (value: unknown): value is AiInitMode =>

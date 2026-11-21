@@ -12,6 +12,7 @@ import { EMBEDDINGS_MODELS } from "@/features/llama/data/models/embeddings/embed
 import { CHAT_MODELS } from "@/features/llama/data/models/chat/chatModels";
 import { DECISION_MODELS } from "@/features/llama/data/models/decision/decisionModels";
 import { setDecisionRuntime } from "@/features/llama/runtime/decisionRuntime";
+import { setEmbeddingRuntime } from "@/features/llama/runtime/embeddingsRuntime";
 import { useModal } from "@/components/ui/modal/modal";
 
 interface LlamaState {
@@ -139,6 +140,7 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
     if (state.embeddingContext) {
       await state.embeddingContext.release();
     }
+    setEmbeddingRuntime(null);
 
     setState((prev) => ({
       ...prev,
@@ -217,6 +219,7 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
           use_mlock: true,
         });
 
+        setEmbeddingRuntime(context);
         setState((prev) => ({
           ...prev,
           embeddingContext: context,

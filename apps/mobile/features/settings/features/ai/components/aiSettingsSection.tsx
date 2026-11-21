@@ -27,6 +27,7 @@ import {
   settingsAiEmbeddingsEngineLabel,
   settingsAiLlamaChatEngineLabel,
   settingsAiNoModel,
+  settingsAiOptional,
   settingsAiProviderCloud,
   settingsAiProviderLocal,
   settingsAiProviderMixed,
@@ -38,8 +39,18 @@ function hasDownloadedModel(files: Record<string, unknown>) {
   return Object.values(files).some(Boolean);
 }
 
-function engineRowStatus(downloaded: boolean, mode: AiInitMode) {
+function engineRowStatus(
+  downloaded: boolean,
+  mode: AiInitMode,
+  optional = false
+) {
   if (!downloaded) {
+    if (optional) {
+      return {
+        status: settingsAiOptional(),
+        statusTone: "default" as const,
+      };
+    }
     return {
       status: settingsAiDownloadRequired(),
       statusTone: "warning" as const,
@@ -221,7 +232,8 @@ export function AiSettingsSection() {
   );
   const embeddingsStatus = engineRowStatus(
     embeddingsDownloaded,
-    aiInitModes.embeddings
+    aiInitModes.embeddings,
+    true
   );
 
   return (
