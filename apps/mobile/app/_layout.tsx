@@ -30,6 +30,7 @@ import { WorkspaceImportSheetProvider } from "@/features/workspaces/components/m
 
 import { WhisperProvider } from "@/features/whisper/context/whispterContext";
 import { LlamaProvider } from "@/features/llama/context/llamaContext";
+import { AiManagerService } from "@/features/aiManager";
 
 import { DARK_THEME, LIGHT_THEME } from "@repo/theme/global";
 import { useColorScheme } from "@/lib/useColorScheme";
@@ -273,20 +274,22 @@ export default function RootLayout() {
                                     />
 
                                     <WhisperProvider>
-                                      <Stack
-                                        screenOptions={{
-                                          headerShown: false,
-                                          contentStyle: {
-                                            backgroundColor: hsl(
-                                              "background",
-                                              colorScheme
-                                            ),
-                                          },
-                                        }}
-                                      >
-                                        <Stack.Screen name="(tabs)" />
-                                        <Stack.Screen name="(stack)" />
-                                      </Stack>
+                                      <AiManagerService>
+                                        <Stack
+                                          screenOptions={{
+                                            headerShown: false,
+                                            contentStyle: {
+                                              backgroundColor: hsl(
+                                                "background",
+                                                colorScheme
+                                              ),
+                                            },
+                                          }}
+                                        >
+                                          <Stack.Screen name="(tabs)" />
+                                          <Stack.Screen name="(stack)" />
+                                        </Stack>
+                                      </AiManagerService>
                                     </WhisperProvider>
                                   </LlamaProvider>
                                 </WorkspaceActionsSheetProvider>

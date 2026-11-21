@@ -3,6 +3,13 @@ import { AIProviders } from "../features/ai/types/ai";
 import { CHAT_MODELS } from "@/features/llama/data/models/chat/chatModels";
 import { EMBEDDINGS_MODELS } from "@/features/llama/data/models/embeddings/embeddingsModels";
 import { DECISION_MODELS } from "@/features/llama/data/models/decision/decisionModels";
+import {
+  DEFAULT_AI_INIT_MODES,
+  ensureAiInitModes,
+  type AiEngineId,
+  type AiInitMode,
+  type AiInitModes,
+} from "@/features/aiManager/data/aiInitMode";
 
 import { persist } from "zustand/middleware";
 import { mmkv } from "@/context/bridge/zustand_mmkv";
@@ -35,6 +42,7 @@ export type UserAISettingsPreferences = {
   llamaEmbeddings: keyof typeof EMBEDDINGS_MODELS;
   llamaDecision: keyof typeof DECISION_MODELS;
   aiProviders: AIProviders;
+  aiInitModes: AiInitModes;
   setWhisperModel: (modelId: string) => void;
   setLlamaChatModel: (modelId: keyof typeof CHAT_MODELS) => void;
   setLlamaEmbeddingsModel: (modelId: keyof typeof EMBEDDINGS_MODELS) => void;
@@ -44,6 +52,7 @@ export type UserAISettingsPreferences = {
       | Partial<AIProviders>
       | ((previousProviders: AIProviders) => AIProviders)
   ) => void;
+  setAiInitMode: (engine: AiEngineId, mode: AiInitMode) => void;
 };
 
 export const useAISettingsPreferences = create<UserAISettingsPreferences>()(
@@ -58,6 +67,7 @@ export const useAISettingsPreferences = create<UserAISettingsPreferences>()(
         llamaChat: "local",
         embeddings: "local",
       },
+      aiInitModes: DEFAULT_AI_INIT_MODES,
       setWhisperModel: (modelId: string) => set({ whisper: modelId }),
       setLlamaChatModel: (modelId: keyof typeof CHAT_MODELS) =>
         set({ llamaChat: ensureValidLlamaChatModel(modelId) }),
@@ -71,6 +81,10 @@ export const useAISettingsPreferences = create<UserAISettingsPreferences>()(
             typeof providers === "function"
               ? providers(state.aiProviders)
               : { ...state.aiProviders, ...providers },
+        })),
+      setAiInitMode: (engine, mode) =>
+        set((state) => ({
+          aiInitModes: { ...state.aiInitModes, [engine]: mode },
         })),
     }),
     {
@@ -90,6 +104,7 @@ export const useAISettingsPreferences = create<UserAISettingsPreferences>()(
             persisted.llamaEmbeddings
           ),
           llamaDecision: ensureValidLlamaDecisionModel(persisted.llamaDecision),
+          aiInitModes: ensureAiInitModes(persisted.aiInitModes),
         } as UserAISettingsPreferences;
       },
     }
