@@ -7,7 +7,6 @@ import { SpaceFiller } from "@/components/ui/spaceFiller";
 import { LlamaEmbeddingsSettings } from "../llamaEmbeddingsSettings/llamaEmbeddingsSettings";
 import { LlamaDecisionSettings } from "../llamaDecisionSettings/llamaDecisionSettings";
 import { ExpandableSetting } from "@/features/settings/components/expandableSetting";
-import { AutoConnectSettings } from "../autoConnect/components/autoConnect";
 import { useWhisper } from "@/features/whisper/hooks/useWhisperModels";
 import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
 import { useLlamaEmbeddings } from "@/features/llama/hooks/useLlamaEmbeddings";
@@ -40,7 +39,6 @@ export const AISettingsFeature = () => {
 
   return (
     <View className="flex-col gap-4">
-      <AutoConnectSettings />
       <ExpandableSetting
         id="aiProviders"
         title="AI Providers"

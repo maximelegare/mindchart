@@ -66,7 +66,6 @@ import { LocaleContext } from "@/features/translations/context/translations";
 import { LockScreenSettingsUiProvider } from "@/features/lockScreen/context/lockScreenSettingsUiContext";
 
 import { Buffer } from "buffer";
-import { AutoConnectService } from "@/features/settings/features/ai/autoConnect/services/autoConnectService";
 global.Buffer = Buffer;
 
 export { ErrorBoundary } from "expo-router";
@@ -274,22 +273,20 @@ export default function RootLayout() {
                                     />
 
                                     <WhisperProvider>
-                                      <AutoConnectService>
-                                        <Stack
-                                          screenOptions={{
-                                            headerShown: false,
-                                            contentStyle: {
-                                              backgroundColor: hsl(
-                                                "background",
-                                                colorScheme
-                                              ),
-                                            },
-                                          }}
-                                        >
-                                          <Stack.Screen name="(tabs)" />
-                                          <Stack.Screen name="(stack)" />
-                                        </Stack>
-                                      </AutoConnectService>
+                                      <Stack
+                                        screenOptions={{
+                                          headerShown: false,
+                                          contentStyle: {
+                                            backgroundColor: hsl(
+                                              "background",
+                                              colorScheme
+                                            ),
+                                          },
+                                        }}
+                                      >
+                                        <Stack.Screen name="(tabs)" />
+                                        <Stack.Screen name="(stack)" />
+                                      </Stack>
                                     </WhisperProvider>
                                   </LlamaProvider>
                                 </WorkspaceActionsSheetProvider>

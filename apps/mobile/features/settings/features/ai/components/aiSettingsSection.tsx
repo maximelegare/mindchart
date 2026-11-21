@@ -1,7 +1,4 @@
 import React, { useCallback, useMemo } from "react";
-import { View } from "react-native";
-import ListItem from "@/components/ui/list-item";
-import { Switch } from "@/components/ui/switch";
 import { SettingsSection } from "@/features/settings/components/settingsSection";
 import { SettingsSheetRow } from "@/features/settings/components/settingsSheetRow";
 import { useAISettingsPreferences } from "@/features/settings/context/ai";
@@ -21,9 +18,6 @@ import { DECISION_MODELS } from "@/features/llama/data/models/decision/decisionM
 import { WHISPER_MODELS } from "@/features/whisper/data/whisperModels";
 import {
   SettingsAiSectionTitle,
-  settingsAiAutoConnectAccessibilityLabel,
-  settingsAiAutoConnectDescription,
-  settingsAiAutoConnectLabel,
   settingsAiDecisionEngineLabel,
   settingsAiEmbeddingsEngineLabel,
   settingsAiLlamaChatEngineLabel,
@@ -46,13 +40,8 @@ function formatModelLabel(modelId: string | null | undefined) {
 }
 
 export function AiSettingsSection() {
-  const {
-    autoConnect,
-    setAutoConnect,
-    aiProviders,
-    setAIProviders,
-    setLlamaDecisionModel,
-  } = useAISettingsPreferences();
+  const { aiProviders, setAIProviders, setLlamaDecisionModel } =
+    useAISettingsPreferences();
   const { openModal, closeModal } = useModal();
 
   const whisper = useWhisper();
@@ -201,22 +190,6 @@ export function AiSettingsSection() {
 
   return (
     <SettingsSection title={<SettingsAiSectionTitle />} icon="brain">
-      <ListItem
-        label={settingsAiAutoConnectLabel()}
-        description={settingsAiAutoConnectDescription()}
-        noChevron
-        detail={false}
-        itemRight={() => (
-          <View className="ml-2">
-            <Switch
-              checked={autoConnect}
-              onCheckedChange={setAutoConnect}
-              accessibilityLabel={settingsAiAutoConnectAccessibilityLabel()}
-            />
-          </View>
-        )}
-      />
-
       <SettingsSheetRow
         label={settingsAiProvidersLabel()}
         value={providersValue}

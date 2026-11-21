@@ -4,24 +4,6 @@ export function SettingsAiSectionTitle() {
   return <fbt desc="Settings section: AI">AI</fbt>;
 }
 
-export function settingsAiAutoConnectLabel() {
-  return fbs("Auto Connect", "Settings AI row: auto connect");
-}
-
-export function settingsAiAutoConnectDescription() {
-  return fbs(
-    "Connect Whisper, Llama Chat, and the Decision engine on launch if they are downloaded. Embeddings always connect.",
-    "Settings AI auto connect description"
-  );
-}
-
-export function settingsAiAutoConnectAccessibilityLabel() {
-  return fbs(
-    "Auto Connect",
-    "Settings AI auto connect switch accessibility label"
-  );
-}
-
 export function settingsAiProvidersLabel() {
   return fbs("AI Providers", "Settings AI row: providers");
 }
@@ -172,12 +154,4 @@ export function settingsAiModelCloudDownloadLabel(size: string) {
     ["Cloud · ", fbs.param("size", size), " download"],
     "AI model storage label: cloud download"
   );
-}
-
-export function settingsAiConnectingTitle() {
-  return fbs("Connecting to AI Models", "Auto connect loading title");
-}
-
-export function settingsAiGoToSettingsButton() {
-  return fbs("Go to Settings", "AI setup modal: go to settings button");
 }

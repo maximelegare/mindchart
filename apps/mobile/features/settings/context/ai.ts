@@ -35,7 +35,6 @@ export type UserAISettingsPreferences = {
   llamaEmbeddings: keyof typeof EMBEDDINGS_MODELS;
   llamaDecision: keyof typeof DECISION_MODELS;
   aiProviders: AIProviders;
-  autoConnect: boolean;
   setWhisperModel: (modelId: string) => void;
   setLlamaChatModel: (modelId: keyof typeof CHAT_MODELS) => void;
   setLlamaEmbeddingsModel: (modelId: keyof typeof EMBEDDINGS_MODELS) => void;
@@ -45,7 +44,6 @@ export type UserAISettingsPreferences = {
       | Partial<AIProviders>
       | ((previousProviders: AIProviders) => AIProviders)
   ) => void;
-  setAutoConnect: (autoConnect: boolean) => void;
 };
 
 export const useAISettingsPreferences = create<UserAISettingsPreferences>()(
@@ -60,7 +58,6 @@ export const useAISettingsPreferences = create<UserAISettingsPreferences>()(
         llamaChat: "local",
         embeddings: "local",
       },
-      autoConnect: true,
       setWhisperModel: (modelId: string) => set({ whisper: modelId }),
       setLlamaChatModel: (modelId: keyof typeof CHAT_MODELS) =>
         set({ llamaChat: ensureValidLlamaChatModel(modelId) }),
@@ -75,16 +72,19 @@ export const useAISettingsPreferences = create<UserAISettingsPreferences>()(
               ? providers(state.aiProviders)
               : { ...state.aiProviders, ...providers },
         })),
-      setAutoConnect: (autoConnect: boolean) => set({ autoConnect }),
     }),
     {
       ...mmkv("settings"),
       merge: (persistedState, currentState) => {
         const persisted = (persistedState ??
-          {}) as Partial<UserAISettingsPreferences>;
+          {}) as Partial<UserAISettingsPreferences> & {
+          autoConnect?: boolean;
+        };
+        const { autoConnect: _removedAutoConnect, ...persistedRest } =
+          persisted;
         return {
           ...currentState,
-          ...persisted,
+          ...persistedRest,
           llamaChat: ensureValidLlamaChatModel(persisted.llamaChat),
           llamaEmbeddings: ensureValidLlamaEmbeddingsModel(
             persisted.llamaEmbeddings

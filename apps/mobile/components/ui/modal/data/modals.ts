@@ -19,7 +19,6 @@ export const MODALS_CONTENT: Record<
   | "INITIALIZE_MODEL_ERROR"
   | "DELETE_MODEL_ERROR"
   | "DELETE_MODEL_ACTION"
-  | "AI_SETUP_REQUIRED"
   | "DELETE_NOTE_CONFIRMATION"
   | "DISCARD_UNSAVED_NOTE"
   | "DISCARD_NOTE_CHANGES"
@@ -88,13 +87,6 @@ export const MODALS_CONTENT: Record<
     description: "You will need to download it again to use it.",
     confirmButton: { text: "Delete", variant: "destructive" },
     cancelButton: { text: "Cancel", variant: "default" },
-  },
-  AI_SETUP_REQUIRED: {
-    title: "AI Setup Required",
-    description:
-      "You will need to download an embeddings model to use local AI features. Go to Settings to set it up.",
-    confirmButton: { text: "Go to Settings" },
-    cancelButton: { text: "Cancel" },
   },
   DELETE_NOTE_CONFIRMATION: {
     title: "Are you sure you want to delete this note?",

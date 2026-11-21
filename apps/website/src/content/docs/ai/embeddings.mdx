@@ -11,13 +11,13 @@ An **embedding** is a numeric snapshot of a [thought](/core-concepts/thoughts/)�
 
 The **Embeddings Engine** is what the [graph](/pages/graph/)<InlineIcon label="graph"><GraphStar /></InlineIcon> needs for related-thought connections. [Header Search](/features/search/)<InlineIcon label="search"><Search /></InlineIcon> is different: it matches words and labels, and does not need this model.
 
-Unlike [Whisper](/ai/speach-to-text/) and [Qwen](/ai/llm/), embeddings are treated as required for those graph connections. If the model is missing, **AI Setup Required** can send you to Settings. See [Auto Connect](/ai/auto-connect/).
+Unlike [Whisper](/ai/speach-to-text/) and [Qwen](/ai/llm/), embeddings are treated as required for those graph connections. Download and load the model from **Settings → AI → Embeddings Engine**.
 
 ## When they run
 
 Whenever you save a note, embeddings are generated in the background for its thoughts. New thoughts can take a moment before they show as related on the graph.
 
-The engine **initializes by itself** once the model is downloaded. You do not turn on [Auto Connect](/ai/auto-connect/) for this. Auto Connect only loads Whisper and Qwen.
+Load the engine from **Settings → AI → Embeddings Engine** after the model is downloaded.
 
 ## What they enable
 
@@ -38,7 +38,7 @@ Download from **Settings → AI → Embeddings Engine**.
 
 1. Open **Settings → AI → Embeddings Engine**.
 2. Download **Nomic Embed Text v1.5 (Q8_0)** and wait until it finishes.
-3. The engine loads on its own after that. No Auto Connect step.
+3. Initialize it in that same screen.
 
 Keep this model downloaded if you want related thoughts on the graph.
 
