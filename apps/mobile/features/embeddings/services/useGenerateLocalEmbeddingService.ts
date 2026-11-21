@@ -5,6 +5,9 @@ import { useLlamaEmbeddings } from "@/features/llama/hooks/useLlamaEmbeddings";
 import { useRunWithAi } from "@/features/aiManager/hooks/useRunWithAi";
 import { logAiEvent } from "@/features/aiManager/services/aiLog";
 
+export const embeddingSourceText = (thought: Thought) =>
+  (getThoughtPlainText(thought) || "").trim() || thought.semanticLabel;
+
 export const useGenerateLocalEmbeddingsService = () => {
   const { embed } = useLlamaEmbeddings();
   const runWithAi = useRunWithAi();
@@ -25,9 +28,7 @@ export const useGenerateLocalEmbeddingsService = () => {
             const embeddings: Embedding[] = [];
 
             for (const thought of thoughts) {
-              const textToEmbed =
-                (getThoughtPlainText(thought) || "").trim() ||
-                thought.semanticLabel;
+              const textToEmbed = embeddingSourceText(thought);
               const vector = await embed(textToEmbed, "document");
 
               const floatArray =

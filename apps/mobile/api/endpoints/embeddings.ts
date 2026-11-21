@@ -1,4 +1,5 @@
 import {
+  deleteEmbeddingsByThoughtIdsQuery,
   getOPDatabase,
   getPendingEmbeddingsQuery,
   insertEmbeddingsQuery,
@@ -51,4 +52,9 @@ export const insertEmbeddings = async (data: Embedding[]) => {
 export const updateEmbeddings = async (data: Embedding[]) => {
   const db = getOPDatabase();
   return await updateEmbeddingsQuery(db, data);
+};
+
+export const deleteEmbeddingsByThoughtIds = async (thoughtIds: string[]) => {
+  const db = getOPDatabase();
+  return await deleteEmbeddingsByThoughtIdsQuery(db, thoughtIds);
 };
