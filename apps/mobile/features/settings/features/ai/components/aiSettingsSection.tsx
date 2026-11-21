@@ -1,5 +1,4 @@
 import React, { useCallback, useMemo } from "react";
-import { View } from "react-native";
 import { SettingsSection } from "@/features/settings/components/settingsSection";
 import { SettingsSheetRow } from "@/features/settings/components/settingsSheetRow";
 import { useAISettingsPreferences } from "@/features/settings/context/ai";
@@ -18,9 +17,9 @@ import { CHAT_MODELS } from "@/features/llama/data/models/chat/chatModels";
 import { DECISION_MODELS } from "@/features/llama/data/models/decision/decisionModels";
 import { WHISPER_MODELS } from "@/features/whisper/data/whisperModels";
 import {
-  AI_ENGINE_IDS,
-  AiInitModeRow,
-  settingsAiManagerSectionTitle,
+  settingsAiDownloadRequired,
+  settingsAiInitModeLabel,
+  type AiInitMode,
 } from "@/features/aiManager";
 import {
   SettingsAiSectionTitle,
@@ -34,11 +33,25 @@ import {
   settingsAiProvidersLabel,
   settingsAiWhisperEngineLabel,
 } from "@/features/settings/features/ai/labels/settingsAiLabels";
-import {
-  settingsStatusLoaded,
-  settingsStatusSetup,
-  settingsStatusSetupRequired,
-} from "@/features/settings/settingsLabels";
+
+function hasDownloadedModel(files: Record<string, unknown>) {
+  return Object.values(files).some(Boolean);
+}
+
+function engineRowStatus(downloaded: boolean, mode: AiInitMode) {
+  if (!downloaded) {
+    return {
+      status: settingsAiDownloadRequired(),
+      statusTone: "warning" as const,
+    };
+  }
+  return {
+    status: settingsAiInitModeLabel(mode),
+    statusTone: (mode === "disabled" ? "warning" : "success") as
+      | "warning"
+      | "success",
+  };
+}
 
 function formatModelLabel(modelId: string | null | undefined) {
   if (!modelId) return settingsAiNoModel();
@@ -46,7 +59,7 @@ function formatModelLabel(modelId: string | null | undefined) {
 }
 
 export function AiSettingsSection() {
-  const { aiProviders, setAIProviders, setLlamaDecisionModel } =
+  const { aiProviders, setAIProviders, setLlamaDecisionModel, aiInitModes } =
     useAISettingsPreferences();
   const { openModal, closeModal } = useModal();
 
@@ -194,142 +207,135 @@ export function AiSettingsSection() {
     [llamaDecision, openModal, closeModal]
   );
 
+  const whisperDownloaded = hasDownloadedModel(whisper.modelFiles);
+  const chatDownloaded = hasDownloadedModel(llamaChat.downloadedModels);
+  const decisionDownloaded = hasDownloadedModel(llamaDecision.downloadedModels);
+  const embeddingsDownloaded = hasDownloadedModel(
+    llamaEmbeddings.downloadedModels
+  );
+  const whisperStatus = engineRowStatus(whisperDownloaded, aiInitModes.whisper);
+  const chatStatus = engineRowStatus(chatDownloaded, aiInitModes.llamaChat);
+  const decisionStatus = engineRowStatus(
+    decisionDownloaded,
+    aiInitModes.llamaDecision
+  );
+  const embeddingsStatus = engineRowStatus(
+    embeddingsDownloaded,
+    aiInitModes.embeddings
+  );
+
   return (
-    <View className="flex-col gap-8">
-      <SettingsSection title={settingsAiManagerSectionTitle()} icon="brain">
-        {AI_ENGINE_IDS.map((engine, index) => (
-          <AiInitModeRow
-            key={engine}
-            engine={engine}
-            borderBottom={index < AI_ENGINE_IDS.length - 1}
-          />
-        ))}
-      </SettingsSection>
+    <SettingsSection title={<SettingsAiSectionTitle />} icon="brain">
+      <SettingsSheetRow
+        label={settingsAiProvidersLabel()}
+        value={providersValue}
+        sheetTitle={settingsAiProvidersLabel()}
+      >
+        <AiProvidersSettingsContent
+          aiProviders={aiProviders}
+          onChangeProviders={setAIProviders}
+        />
+      </SettingsSheetRow>
 
-      <SettingsSection title={<SettingsAiSectionTitle />} icon="brain">
-        <SettingsSheetRow
-          label={settingsAiProvidersLabel()}
-          value={providersValue}
-          sheetTitle={settingsAiProvidersLabel()}
-        >
-          <AiProvidersSettingsContent
-            aiProviders={aiProviders}
-            onChangeProviders={setAIProviders}
-          />
-        </SettingsSheetRow>
+      <SettingsSheetRow
+        label={settingsAiWhisperEngineLabel()}
+        subtitle={
+          WHISPER_MODELS.find((m) => m.id === whisper.currentModelId)?.label ??
+          formatModelLabel(whisper.currentModelId)
+        }
+        status={whisperStatus.status}
+        statusTone={whisperStatus.statusTone}
+        sheetTitle={settingsAiWhisperEngineLabel()}
+      >
+        <WhisperSettingsContent
+          currentModelId={whisper.currentModelId}
+          isDownloading={whisper.isDownloading}
+          isInitializing={whisper.isInitializing}
+          downloadProgress={whisper.downloadProgress}
+          modelFiles={whisper.modelFiles}
+          onInitialize={handleWhisperInitialize}
+          onRelease={whisper.releaseAll}
+          onDelete={handleWhisperDelete}
+        />
+      </SettingsSheetRow>
 
-        <SettingsSheetRow
-          label={settingsAiWhisperEngineLabel()}
-          subtitle={
-            WHISPER_MODELS.find((m) => m.id === whisper.currentModelId)
-              ?.label ?? formatModelLabel(whisper.currentModelId)
-          }
-          status={
-            whisper.isReady ? settingsStatusLoaded() : settingsStatusSetup()
-          }
-          statusTone={whisper.isReady ? "success" : "warning"}
-          sheetTitle={settingsAiWhisperEngineLabel()}
-        >
-          <WhisperSettingsContent
-            currentModelId={whisper.currentModelId}
-            isDownloading={whisper.isDownloading}
-            isInitializing={whisper.isInitializing}
-            downloadProgress={whisper.downloadProgress}
-            modelFiles={whisper.modelFiles}
-            onInitialize={handleWhisperInitialize}
-            onRelease={whisper.releaseAll}
-            onDelete={handleWhisperDelete}
-          />
-        </SettingsSheetRow>
+      <SettingsSheetRow
+        label={settingsAiLlamaChatEngineLabel()}
+        subtitle={
+          (llamaChat.currentModelId &&
+            CHAT_MODELS[llamaChat.currentModelId as keyof typeof CHAT_MODELS]
+              ?.name) ||
+          formatModelLabel(llamaChat.currentModelId)
+        }
+        status={chatStatus.status}
+        statusTone={chatStatus.statusTone}
+        sheetTitle={settingsAiLlamaChatEngineLabel()}
+      >
+        <LlamaChatSettingsContent
+          currentModelId={llamaChat.currentModelId}
+          isDownloading={llamaChat.isDownloading}
+          activeDownloadModelId={llamaChat.activeDownloadModelId}
+          isInitializingChat={llamaChat.isInitializingChat}
+          downloadProgress={llamaChat.downloadProgress}
+          downloadedModels={llamaChat.downloadedModels}
+          onInitialize={handleChatInitialize}
+          onRelease={llamaChat.releaseChat}
+          onDelete={handleChatDelete}
+        />
+      </SettingsSheetRow>
 
-        <SettingsSheetRow
-          label={settingsAiLlamaChatEngineLabel()}
-          subtitle={
-            (llamaChat.currentModelId &&
-              CHAT_MODELS[llamaChat.currentModelId as keyof typeof CHAT_MODELS]
-                ?.name) ||
-            formatModelLabel(llamaChat.currentModelId)
-          }
-          status={
-            llamaChat.isReady ? settingsStatusLoaded() : settingsStatusSetup()
-          }
-          statusTone={llamaChat.isReady ? "success" : "warning"}
-          sheetTitle={settingsAiLlamaChatEngineLabel()}
-        >
-          <LlamaChatSettingsContent
-            currentModelId={llamaChat.currentModelId}
-            isDownloading={llamaChat.isDownloading}
-            activeDownloadModelId={llamaChat.activeDownloadModelId}
-            isInitializingChat={llamaChat.isInitializingChat}
-            downloadProgress={llamaChat.downloadProgress}
-            downloadedModels={llamaChat.downloadedModels}
-            onInitialize={handleChatInitialize}
-            onRelease={llamaChat.releaseChat}
-            onDelete={handleChatDelete}
-          />
-        </SettingsSheetRow>
+      <SettingsSheetRow
+        label={settingsAiDecisionEngineLabel()}
+        subtitle={
+          (llamaDecision.currentModelId &&
+            DECISION_MODELS[
+              llamaDecision.currentModelId as keyof typeof DECISION_MODELS
+            ]?.name) ||
+          formatModelLabel(llamaDecision.currentModelId)
+        }
+        status={decisionStatus.status}
+        statusTone={decisionStatus.statusTone}
+        sheetTitle={settingsAiDecisionEngineLabel()}
+      >
+        <LlamaDecisionSettingsContent
+          currentModelId={llamaDecision.currentModelId}
+          isDownloading={llamaDecision.isDownloading}
+          activeDownloadModelId={llamaDecision.activeDownloadModelId}
+          isInitializingDecision={llamaDecision.isInitializingDecision}
+          downloadProgress={llamaDecision.downloadProgress}
+          downloadedModels={llamaDecision.downloadedModels}
+          onInitialize={handleDecisionInitialize}
+          onRelease={llamaDecision.releaseDecision}
+          onDelete={handleDecisionDelete}
+        />
+      </SettingsSheetRow>
 
-        <SettingsSheetRow
-          label={settingsAiDecisionEngineLabel()}
-          subtitle={
-            (llamaDecision.currentModelId &&
-              DECISION_MODELS[
-                llamaDecision.currentModelId as keyof typeof DECISION_MODELS
-              ]?.name) ||
-            formatModelLabel(llamaDecision.currentModelId)
-          }
-          status={
-            llamaDecision.isReady
-              ? settingsStatusLoaded()
-              : settingsStatusSetup()
-          }
-          statusTone={llamaDecision.isReady ? "success" : "warning"}
-          sheetTitle={settingsAiDecisionEngineLabel()}
-        >
-          <LlamaDecisionSettingsContent
-            currentModelId={llamaDecision.currentModelId}
-            isDownloading={llamaDecision.isDownloading}
-            activeDownloadModelId={llamaDecision.activeDownloadModelId}
-            isInitializingDecision={llamaDecision.isInitializingDecision}
-            downloadProgress={llamaDecision.downloadProgress}
-            downloadedModels={llamaDecision.downloadedModels}
-            onInitialize={handleDecisionInitialize}
-            onRelease={llamaDecision.releaseDecision}
-            onDelete={handleDecisionDelete}
-          />
-        </SettingsSheetRow>
-
-        <SettingsSheetRow
-          label={settingsAiEmbeddingsEngineLabel()}
-          subtitle={
-            (llamaEmbeddings.currentModelId &&
-              EMBEDDINGS_MODELS[
-                llamaEmbeddings.currentModelId as keyof typeof EMBEDDINGS_MODELS
-              ]?.name) ||
-            formatModelLabel(llamaEmbeddings.currentModelId)
-          }
-          status={
-            llamaEmbeddings.isReady
-              ? settingsStatusLoaded()
-              : settingsStatusSetupRequired()
-          }
-          statusTone={llamaEmbeddings.isReady ? "success" : "warning"}
-          sheetTitle={settingsAiEmbeddingsEngineLabel()}
-          borderBottom={false}
-        >
-          <LlamaEmbeddingsSettingsContent
-            currentModelId={llamaEmbeddings.currentModelId}
-            isDownloading={llamaEmbeddings.isDownloading}
-            activeDownloadModelId={llamaEmbeddings.activeDownloadModelId}
-            isInitializingEmbedding={llamaEmbeddings.isInitializingEmbedding}
-            downloadProgress={llamaEmbeddings.downloadProgress}
-            downloadedModels={llamaEmbeddings.downloadedModels}
-            onInitialize={handleEmbeddingsInitialize}
-            onRelease={llamaEmbeddings.releaseEmbedding}
-            onDelete={handleEmbeddingsDelete}
-          />
-        </SettingsSheetRow>
-      </SettingsSection>
-    </View>
+      <SettingsSheetRow
+        label={settingsAiEmbeddingsEngineLabel()}
+        subtitle={
+          (llamaEmbeddings.currentModelId &&
+            EMBEDDINGS_MODELS[
+              llamaEmbeddings.currentModelId as keyof typeof EMBEDDINGS_MODELS
+            ]?.name) ||
+          formatModelLabel(llamaEmbeddings.currentModelId)
+        }
+        status={embeddingsStatus.status}
+        statusTone={embeddingsStatus.statusTone}
+        sheetTitle={settingsAiEmbeddingsEngineLabel()}
+        borderBottom={false}
+      >
+        <LlamaEmbeddingsSettingsContent
+          currentModelId={llamaEmbeddings.currentModelId}
+          isDownloading={llamaEmbeddings.isDownloading}
+          activeDownloadModelId={llamaEmbeddings.activeDownloadModelId}
+          isInitializingEmbedding={llamaEmbeddings.isInitializingEmbedding}
+          downloadProgress={llamaEmbeddings.downloadProgress}
+          downloadedModels={llamaEmbeddings.downloadedModels}
+          onInitialize={handleEmbeddingsInitialize}
+          onRelease={llamaEmbeddings.releaseEmbedding}
+          onDelete={handleEmbeddingsDelete}
+        />
+      </SettingsSheetRow>
+    </SettingsSection>
   );
 }

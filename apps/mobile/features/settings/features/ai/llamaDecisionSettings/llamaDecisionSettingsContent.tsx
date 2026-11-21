@@ -3,6 +3,7 @@ import { View, ActivityIndicator } from "react-native";
 import { Typography } from "@/components/ui/typography";
 import { hsl } from "@/utils/hsl";
 import { Button } from "@/components/ui";
+import { AiInitModePicker } from "@/features/aiManager";
 import { DECISION_MODELS } from "@/features/llama/data/models/decision/decisionModels";
 import { useColorScheme } from "@/lib/useColorScheme";
 import {
@@ -50,6 +51,7 @@ export function LlamaDecisionSettingsContent({
     borderBottomColor: hsl("border", colorScheme),
   };
   const modelEntries = Object.entries(DECISION_MODELS);
+  const hasDownloadedModel = Object.values(downloadedModels).some(Boolean);
 
   return (
     <View className="py-2">
@@ -58,6 +60,8 @@ export function LlamaDecisionSettingsContent({
           <SettingsDecisionEngineDescription />
         </Typography>
       </View>
+
+      <AiInitModePicker engine="llamaDecision" enabled={hasDownloadedModel} />
 
       <View className="py-4" style={divider}>
         <Typography

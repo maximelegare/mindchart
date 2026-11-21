@@ -15,5 +15,9 @@ export {
   shouldInitOnLaunch,
 } from "./services/aiManager";
 export { AiManagerService } from "./services/aiManagerService";
-export { AiInitModeRow } from "./components/aiInitModeRow";
-export { settingsAiManagerSectionTitle } from "./labels/aiInitModeLabels";
+export { AiInitModePicker } from "./components/aiInitModePicker";
+export {
+  settingsAiDownloadRequired,
+  settingsAiInitializationLabel,
+  settingsAiInitModeLabel,
+} from "./labels/aiInitModeLabels";

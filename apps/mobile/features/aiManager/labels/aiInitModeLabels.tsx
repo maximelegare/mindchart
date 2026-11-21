@@ -1,8 +1,12 @@
 import { fbs } from "fbtee";
-import type { AiEngineId, AiInitMode } from "../data/aiInitMode";
+import type { AiInitMode } from "../data/aiInitMode";
 
-export function settingsAiManagerSectionTitle() {
-  return fbs("AI Manager", "Settings section: AI manager");
+export function settingsAiDownloadRequired() {
+  return fbs("Download required", "AI engine status: download required");
+}
+
+export function settingsAiInitializationLabel() {
+  return fbs("Initialization", "AI engine option: initialization");
 }
 
 export function settingsAiInitModeLaunch() {
@@ -54,31 +58,5 @@ export function settingsAiInitModeDescription(mode: AiInitMode) {
       return settingsAiInitModeAutoDescription();
     case "disabled":
       return settingsAiInitModeDisabledDescription();
-  }
-}
-
-export function settingsAiEngineShortLabel(engine: AiEngineId) {
-  switch (engine) {
-    case "whisper":
-      return fbs("Whisper", "AI manager row: whisper");
-    case "llamaChat":
-      return fbs("Llama Chat", "AI manager row: llama chat");
-    case "llamaDecision":
-      return fbs("Decision", "AI manager row: decision");
-    case "embeddings":
-      return fbs("Embeddings", "AI manager row: embeddings");
-  }
-}
-
-export function settingsAiInitModeSheetTitle(engine: AiEngineId) {
-  switch (engine) {
-    case "whisper":
-      return fbs("Whisper", "AI init mode sheet title: whisper");
-    case "llamaChat":
-      return fbs("Llama Chat", "AI init mode sheet title: llama chat");
-    case "llamaDecision":
-      return fbs("Decision", "AI init mode sheet title: decision");
-    case "embeddings":
-      return fbs("Embeddings", "AI init mode sheet title: embeddings");
   }
 }
