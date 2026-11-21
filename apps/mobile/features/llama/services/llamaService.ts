@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
+import { useLlamaDecision } from "@/features/llama/hooks/useLlamaDecision";
 import { stringToJson } from "@/features/llama/utils/stringToJson";
 import { formatNote } from "@/features/notes/noteCreation/features/generateNote/utils/formatNote";
 import { QUERIES } from "../data/models/chat/queries/queries";
@@ -13,6 +14,7 @@ export type GenerateLocalNoteResult = ServiceResponse<{
 
 export const useLlamaService = () => {
   const { generate, currentModelId } = useLlamaChat();
+  const { classifyThoughtCategory } = useLlamaDecision();
 
   const generateLocalNote = useCallback(
     async (transcript: string): Promise<GenerateLocalNoteResult> => {
@@ -38,7 +40,11 @@ export const useLlamaService = () => {
           return ServiceResponse.failure("Response is not valid JSON", null);
         }
 
-        const data = formatNote(chatResponseJson, transcript);
+        const data = await formatNote(
+          chatResponseJson,
+          transcript,
+          classifyThoughtCategory
+        );
 
         return ServiceResponse.success(
           "Success generating the note & thoughts",
@@ -52,7 +58,7 @@ export const useLlamaService = () => {
         return ServiceResponse.failure("Error generating note", null);
       }
     },
-    [currentModelId, generate]
+    [classifyThoughtCategory, currentModelId, generate]
   );
 
   return { generateLocalNote };

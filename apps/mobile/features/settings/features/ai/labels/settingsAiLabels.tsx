@@ -10,7 +10,7 @@ export function settingsAiAutoConnectLabel() {
 
 export function settingsAiAutoConnectDescription() {
   return fbs(
-    "Connect Whisper and Llama Chat on launch. Embeddings always connect.",
+    "Connect Whisper, Llama Chat, and the Decision engine on launch if they are downloaded. Embeddings always connect.",
     "Settings AI auto connect description"
   );
 }
@@ -36,6 +36,10 @@ export function settingsAiLlamaChatEngineLabel() {
 
 export function settingsAiEmbeddingsEngineLabel() {
   return fbs("Embeddings Engine", "Settings AI row: embeddings engine");
+}
+
+export function settingsAiDecisionEngineLabel() {
+  return fbs("Decision Engine", "Settings AI row: decision engine");
 }
 
 export function settingsAiProviderLocal() {
@@ -97,6 +101,15 @@ export function SettingsEmbeddingsEngineDescription() {
     <fbt desc="Embeddings engine settings description">
       Local Embeddings Engine responsible for the creation of thoughts
       embeddings. It helps finding connections between notes.
+    </fbt>
+  );
+}
+
+export function SettingsDecisionEngineDescription() {
+  return (
+    <fbt desc="Decision engine settings description">
+      Optional on-device classifier for thought categories when generating a
+      note. If it is not downloaded, MindChart uses keyword NLP instead.
     </fbt>
   );
 }

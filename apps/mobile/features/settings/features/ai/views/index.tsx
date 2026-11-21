@@ -5,11 +5,13 @@ import { AiProvidersSettings } from "../aiProvidersSettings/aiProvidersSettings"
 import { LlamaChatSettings } from "../llamaChat/llamaChatSettings";
 import { SpaceFiller } from "@/components/ui/spaceFiller";
 import { LlamaEmbeddingsSettings } from "../llamaEmbeddingsSettings/llamaEmbeddingsSettings";
+import { LlamaDecisionSettings } from "../llamaDecisionSettings/llamaDecisionSettings";
 import { ExpandableSetting } from "@/features/settings/components/expandableSetting";
 import { AutoConnectSettings } from "../autoConnect/components/autoConnect";
 import { useWhisper } from "@/features/whisper/hooks/useWhisperModels";
 import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
 import { useLlamaEmbeddings } from "@/features/llama/hooks/useLlamaEmbeddings";
+import { useLlamaDecision } from "@/features/llama/hooks/useLlamaDecision";
 import { useAISettingsPreferences } from "@/features/settings/context/ai";
 import { Theme } from "@repo/theme/global";
 
@@ -23,6 +25,7 @@ export const AISettingsFeature = () => {
   const { isReady: whisperReady } = useWhisper();
   const { isReady: llamaChatReady } = useLlamaChat();
   const { isReady: llamaEmbeddingsReady } = useLlamaEmbeddings();
+  const { isReady: llamaDecisionReady } = useLlamaDecision();
   const { aiProviders } = useAISettingsPreferences();
 
   const aiProvidersLabel = useMemo(() => {
@@ -73,6 +76,20 @@ export const AISettingsFeature = () => {
         onPress={handleExpandableCardPress}
       >
         <LlamaChatSettings />
+      </ExpandableSetting>
+
+      <ExpandableSetting
+        id="llamaDecision"
+        title="Decision Engine"
+        label={
+          !llamaDecisionReady
+            ? { text: "Optional", color: "foreground" }
+            : { text: "Loaded", color: "primary" }
+        }
+        expanded={expandedCardId === "llamaDecision"}
+        onPress={handleExpandableCardPress}
+      >
+        <LlamaDecisionSettings />
       </ExpandableSetting>
 
       <ExpandableSetting

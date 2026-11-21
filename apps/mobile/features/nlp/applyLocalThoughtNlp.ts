@@ -4,6 +4,7 @@ import { thoughtNlpSourceHash } from "@/lib/nlp/contentHash";
 import { needsNlp } from "@/lib/nlp/needsNlp";
 import { createNlpJob, processNlpJob } from "@/lib/nlp/processNlpJob";
 import { resolveStructureLock } from "@/lib/nlp/resolveStructureLock";
+import { tryDecideThoughtCategory } from "@/features/llama/runtime/decisionRuntime";
 
 export const applyLocalThoughtNlp = async (thoughts: Thought[]) => {
   const patches: Array<{
@@ -28,7 +29,7 @@ export const applyLocalThoughtNlp = async (thoughts: Thought[]) => {
         : thought;
       const job = createNlpJob(resolved);
       if (thoughtNlpSourceHash(resolved) !== job.sourceHash) continue;
-      const result = processNlpJob(job);
+      const result = await processNlpJob(job, tryDecideThoughtCategory);
       if (thoughtNlpSourceHash(resolved) !== result.sourceHash) continue;
 
       const piece = result.pieces[0];

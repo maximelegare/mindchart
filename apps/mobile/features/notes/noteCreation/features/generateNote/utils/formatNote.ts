@@ -8,8 +8,17 @@ import {
 } from "@repo/zod-schemas";
 import { generateID } from "@/utils/genrateID";
 import { classifyCategory } from "@/features/categories/utils/classifyCategory";
+import type { CategoryKey } from "@repo/sqlite";
 
-const thoughtFromLocalAi = (t: LocalAIResThought, noteId: string): Thought => {
+export type ClassifyThoughtCategory = (
+  text: string
+) => CategoryKey | Promise<CategoryKey>;
+
+const thoughtFromLocalAi = async (
+  t: LocalAIResThought,
+  noteId: string,
+  classify: ClassifyThoughtCategory
+): Promise<Thought> => {
   const recordId = generateID();
   const thoughtId = t.thoughtId ?? recordId;
   const thoughtTitle = (t.title ?? "").trim();
@@ -17,6 +26,9 @@ const thoughtFromLocalAi = (t: LocalAIResThought, noteId: string): Thought => {
   const semanticLabel =
     (t.semanticLabel ?? "").trim() || thoughtTitle || thoughtText;
   const type = t.type ?? "li";
+  const categoryId = await classify(
+    `${thoughtTitle} ${thoughtText} ${semanticLabel}`
+  );
   const base = {
     id: recordId,
     thoughtId,
@@ -24,9 +36,7 @@ const thoughtFromLocalAi = (t: LocalAIResThought, noteId: string): Thought => {
     contentId: generateID(),
     title: thoughtTitle,
     semanticLabel,
-    categoryId: classifyCategory(
-      `${thoughtTitle} ${thoughtText} ${semanticLabel}`
-    ),
+    categoryId,
     titleSource: "generated" as const,
     categorySource: "generated" as const,
     nlpStructureLocked: false,
@@ -56,10 +66,11 @@ const thoughtFromLocalAi = (t: LocalAIResThought, noteId: string): Thought => {
   };
 };
 
-export const formatNote = (
+export const formatNote = async (
   data: LocalAIResNoteSchemaModel,
-  rawText: string
-): { note: Note; thoughts: Thought[] } => {
+  rawText: string,
+  classify: ClassifyThoughtCategory = classifyCategory
+): Promise<{ note: Note; thoughts: Thought[] }> => {
   const { summary, thoughts, title } = LocalAIResNoteSchema.parse(data);
 
   const noteId = generateID();
@@ -73,7 +84,10 @@ export const formatNote = (
     showTitles: thoughts.some((thought) => Boolean(thought.title?.trim())),
   };
 
-  const formatedToughts = thoughts.map((t) => thoughtFromLocalAi(t, noteId));
+  const formatedToughts: Thought[] = [];
+  for (const thought of thoughts) {
+    formatedToughts.push(await thoughtFromLocalAi(thought, noteId, classify));
+  }
 
   return { note: formatedNote, thoughts: formatedToughts };
 };

@@ -19,6 +19,7 @@ import type {
 } from "@/components/ui/thoughtsEditor/types";
 import { createEmptyThought } from "@/components/ui/thoughtsEditor/types";
 import { getThoughtPlainText } from "@repo/zod-schemas";
+import { tryDecideThoughtCategory } from "@/features/llama/runtime/decisionRuntime";
 
 type Inject = (script: string) => void;
 
@@ -199,7 +200,9 @@ export const useEditorNlp = ({
           { shouldDirty: true }
         );
       }
-      applyResult(processNlpJob(createNlpJob(resolved)));
+      applyResult(
+        await processNlpJob(createNlpJob(resolved), tryDecideThoughtCategory)
+      );
     }
   }, [applyResult]);
 

@@ -1,12 +1,13 @@
 import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
 import { useLlamaEmbeddings } from "@/features/llama/hooks/useLlamaEmbeddings";
+import { useLlamaDecision } from "@/features/llama/hooks/useLlamaDecision";
 import { useAISettingsPreferences } from "@/features/settings/context/ai";
 import { useWhisper } from "@/features/whisper/hooks/useWhisperModels";
 import { useAppLock } from "@/features/lockScreen/context/appLockProvider";
 import { useEffect, useState } from "react";
 
 export const useAiAutoConnect = () => {
-  const { whisper, llamaChat, llamaEmbeddings, autoConnect } =
+  const { whisper, llamaChat, llamaEmbeddings, llamaDecision, autoConnect } =
     useAISettingsPreferences();
 
   const { initializeModel, modelFiles, hasCheckedDownloadedModels } =
@@ -23,6 +24,9 @@ export const useAiAutoConnect = () => {
     downloadedModels: llamaEmbeddingsModelFiles,
     hasCheckedLocalModels: hasCheckedLlamaEmbeddingsModels,
   } = useLlamaEmbeddings();
+
+  const { initializeDecisionModel, downloadedModels: llamaDecisionModelFiles } =
+    useLlamaDecision();
 
   const [isInitializing, setIsInitializing] = useState(false);
   const [hasAttempted, setHasAttempted] = useState(false);
@@ -54,6 +58,10 @@ export const useAiAutoConnect = () => {
 
       if (llamaChatModelFiles[llamaChat]) {
         tasks.push(initializeChatModel(llamaChat));
+      }
+
+      if (llamaDecisionModelFiles[llamaDecision]) {
+        tasks.push(initializeDecisionModel(llamaDecision));
       }
     }
 
@@ -93,6 +101,7 @@ export const useAiAutoConnect = () => {
     modelFiles,
     llamaChatModelFiles,
     llamaEmbeddingsModelFiles,
+    llamaDecisionModelFiles,
     hasAttempted,
     isReady,
     isLockReady,

@@ -7,9 +7,9 @@ export interface DownloadProgress {
   percentage: number;
 }
 
-export class ModelDownloader {
-  private activeDownloads = new Map<string, boolean>();
+const MIN_MODEL_BYTES = 10_000_000;
 
+export class ModelDownloader {
   private static detectSplitFile(filename: string) {
     const splitPattern = /^(.+)-(\d+)-of-(\d+)\.gguf$/;
     const match = filename.match(splitPattern);
@@ -34,10 +34,37 @@ export class ModelDownloader {
     return names;
   }
 
+  static async isUsableModelFile(
+    filePath: string,
+    expectedBytes?: number
+  ): Promise<boolean> {
+    if (!(await RNBlobUtil.fs.exists(filePath))) return false;
+    try {
+      const stat = await RNBlobUtil.fs.stat(filePath);
+      const size = Number(stat.size);
+      if (!Number.isFinite(size) || size < MIN_MODEL_BYTES) return false;
+      if (expectedBytes) return size >= expectedBytes * 0.95;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  static async removeFile(filePath: string) {
+    try {
+      if (await RNBlobUtil.fs.exists(filePath)) {
+        await RNBlobUtil.fs.unlink(filePath);
+      }
+    } catch (error) {
+      console.warn("Failed to remove model file:", filePath, error);
+    }
+  }
+
   async downloadModel(
     repo: string,
     filename: string,
-    onProgress?: (progress: DownloadProgress) => void
+    onProgress?: (progress: DownloadProgress) => void,
+    expectedBytes?: number
   ): Promise<string> {
     const filenames = ModelDownloader.generateSplitFilenames(filename);
     const downloadDir = `${RNBlobUtil.fs.dirs.DocumentDir}/models`;
@@ -48,7 +75,12 @@ export class ModelDownloader {
 
     for (const file of filenames) {
       const filePath = `${downloadDir}/${file}`;
-      if (await RNBlobUtil.fs.exists(filePath)) continue;
+      if (await ModelDownloader.isUsableModelFile(filePath, expectedBytes)) {
+        continue;
+      }
+
+      await ModelDownloader.removeFile(filePath);
+      await ModelDownloader.removeFile(`${filePath}.tmp`);
 
       const url = getModelDownloadUrl(repo, file);
       await RNBlobUtil.config({ path: `${filePath}.tmp` })
@@ -57,15 +89,19 @@ export class ModelDownloader {
           if (onProgress) {
             onProgress({
               written: Number(written),
-              total: Number(total), // Note: This is per-file total
+              total: Number(total),
               percentage: Math.round((Number(written) / Number(total)) * 100),
             });
           }
         });
       await RNBlobUtil.fs.mv(`${filePath}.tmp`, filePath);
+
+      if (!(await ModelDownloader.isUsableModelFile(filePath, expectedBytes))) {
+        await ModelDownloader.removeFile(filePath);
+        throw new Error(`Downloaded file is incomplete (${file})`);
+      }
     }
 
-    // Return the path to the FIRST file (llama.rn handles the rest)
     return `${downloadDir}/${filenames[0]}`;
   }
 }

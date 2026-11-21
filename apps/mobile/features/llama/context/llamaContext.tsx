@@ -10,19 +10,24 @@ import { initLlama, type LlamaContext as NativeLlamaContext } from "llama.rn";
 import { ModelDownloader } from "@/features/llama/utils/modelDownloader";
 import { EMBEDDINGS_MODELS } from "@/features/llama/data/models/embeddings/embeddingsModels";
 import { CHAT_MODELS } from "@/features/llama/data/models/chat/chatModels";
+import { DECISION_MODELS } from "@/features/llama/data/models/decision/decisionModels";
+import { setDecisionRuntime } from "@/features/llama/runtime/decisionRuntime";
 import { useModal } from "@/components/ui/modal/modal";
 
 interface LlamaState {
   chatContext: NativeLlamaContext | null;
   embeddingContext: NativeLlamaContext | null;
+  decisionContext: NativeLlamaContext | null;
 
   currentChatModelId: string | null;
   currentEmbeddingModelId: string | null;
+  currentDecisionModelId: string | null;
 
   isDownloading: boolean;
   activeDownloadModelId: string | null;
   isInitializingChat: boolean;
   isInitializingEmbedding: boolean;
+  isInitializingDecision: boolean;
 
   downloadProgress: Record<string, number>;
   downloadedModels: Record<string, boolean>;
@@ -32,16 +37,18 @@ interface LlamaState {
 interface LlamaActions {
   initializeChatModel: (modelKey: string) => Promise<void>;
   initializeEmbeddingModel: (modelKey: string) => Promise<void>;
+  initializeDecisionModel: (modelKey: string) => Promise<void>;
 
   releaseChat: () => Promise<void>;
   releaseEmbedding: () => Promise<void>;
+  releaseDecision: () => Promise<void>;
   releaseAll: () => Promise<void>;
 
   checkLocalModels: () => Promise<void>;
   deleteModel: (modelKey: string) => Promise<void>;
 }
 
-const MODELS = { ...CHAT_MODELS, ...EMBEDDINGS_MODELS };
+const MODELS = { ...CHAT_MODELS, ...EMBEDDINGS_MODELS, ...DECISION_MODELS };
 
 export const LlamaContextInstance = createContext<
   (LlamaState & LlamaActions) | null
@@ -53,14 +60,17 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
   const [state, setState] = useState<LlamaState>({
     chatContext: null,
     embeddingContext: null,
+    decisionContext: null,
 
     currentChatModelId: null,
     currentEmbeddingModelId: null,
+    currentDecisionModelId: null,
 
     isDownloading: false,
     activeDownloadModelId: null,
     isInitializingChat: false,
     isInitializingEmbedding: false,
+    isInitializingDecision: false,
 
     downloadProgress: {},
     downloadedModels: {},
@@ -79,14 +89,13 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
     const modelDir = `${RNBlobUtil.fs.dirs.DocumentDir}/models`;
 
     for (const [key, model] of Object.entries(MODELS)) {
-      const mainExists = await RNBlobUtil.fs.exists(
-        `${modelDir}/${model.filename}`
-      );
-
+      const expectedBytes =
+        "expectedBytes" in model ? model.expectedBytes : undefined;
       // Chat/embedding initialization in this provider uses only the main GGUF path.
-      // Treat model availability based on main file presence to avoid false "Download"
-      // states when optional multimodal projector files are absent.
-      results[key] = mainExists;
+      results[key] = await ModelDownloader.isUsableModelFile(
+        `${modelDir}/${model.filename}`,
+        expectedBytes
+      );
     }
 
     setState((prev) => ({
@@ -99,6 +108,16 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     checkLocalModels();
   }, [checkLocalModels]);
+
+  useEffect(() => {
+    setDecisionRuntime({
+      context: state.decisionContext,
+      modelId: state.currentDecisionModelId,
+    });
+    return () => {
+      setDecisionRuntime({ context: null, modelId: null });
+    };
+  }, [state.decisionContext, state.currentDecisionModelId]);
 
   // -----------------------------
   // Release functions
@@ -128,10 +147,23 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
     }));
   }, [state.embeddingContext]);
 
+  const releaseDecision = useCallback(async () => {
+    if (state.decisionContext) {
+      await state.decisionContext.release();
+    }
+
+    setState((prev) => ({
+      ...prev,
+      decisionContext: null,
+      currentDecisionModelId: null,
+    }));
+  }, [state.decisionContext]);
+
   const releaseAll = useCallback(async () => {
     await releaseChat();
     await releaseEmbedding();
-  }, [releaseChat, releaseEmbedding]);
+    await releaseDecision();
+  }, [releaseChat, releaseEmbedding, releaseDecision]);
 
   // -----------------------------
   // Initialize Embedding Model
@@ -160,7 +192,8 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
                 [modelKey]: p.percentage,
               },
             }));
-          }
+          },
+          "expectedBytes" in config ? config.expectedBytes : undefined
         );
 
         await checkLocalModels();
@@ -230,7 +263,8 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
                 [modelKey]: p.percentage,
               },
             }));
-          }
+          },
+          "expectedBytes" in config ? config.expectedBytes : undefined
         );
 
         await checkLocalModels();
@@ -273,6 +307,103 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   // -----------------------------
+  // Initialize Decision Model
+  // -----------------------------
+
+  const initializeDecisionModel = useCallback(
+    async (modelKey: string) => {
+      const config = MODELS[modelKey as keyof typeof MODELS];
+      if (!config) return;
+
+      try {
+        setState((prev) => ({
+          ...prev,
+          isDownloading: true,
+          activeDownloadModelId: modelKey,
+        }));
+
+        const expectedBytes =
+          "expectedBytes" in config ? config.expectedBytes : undefined;
+        const modelPath = await downloader.downloadModel(
+          config.repo,
+          config.filename,
+          (p) => {
+            setState((prev) => ({
+              ...prev,
+              downloadProgress: {
+                ...prev.downloadProgress,
+                [modelKey]: p.percentage,
+              },
+            }));
+          },
+          expectedBytes
+        );
+
+        await checkLocalModels();
+
+        setState((prev) => ({
+          ...prev,
+          isDownloading: false,
+          activeDownloadModelId: null,
+          isInitializingDecision: true,
+        }));
+
+        if (state.decisionContext) {
+          await state.decisionContext.release();
+        }
+
+        // Julia-1 and Laya are native laya decision encoders. Do not set
+        // embedding:true (that is only for rank_head / system_one models).
+        // Load on CPU; Android GPU backends often cannot load this
+        // architecture. n_ubatch must fit the whole decision prompt in one pass.
+        const context = await initLlama({
+          model: modelPath,
+          n_ctx: 2048,
+          n_batch: 2048,
+          n_ubatch: 2048,
+          n_gpu_layers: 0,
+          use_mlock: false,
+          use_mmap: true,
+        });
+
+        const decision = context.model?.decision;
+        if (decision?.type === "unknown") {
+          await context.release();
+          throw new Error(
+            decision.error ?? "Model is not a usable decision model"
+          );
+        }
+
+        setState((prev) => ({
+          ...prev,
+          decisionContext: context,
+          currentDecisionModelId: modelKey,
+          isInitializingDecision: false,
+        }));
+      } catch (error) {
+        const modelDir = `${RNBlobUtil.fs.dirs.DocumentDir}/models`;
+        const filePath = `${modelDir}/${config.filename}`;
+        const expectedBytes =
+          "expectedBytes" in config ? config.expectedBytes : undefined;
+        if (
+          !(await ModelDownloader.isUsableModelFile(filePath, expectedBytes))
+        ) {
+          await ModelDownloader.removeFile(filePath);
+          await checkLocalModels();
+        }
+        setState((prev) => ({
+          ...prev,
+          isInitializingDecision: false,
+          isDownloading: false,
+          activeDownloadModelId: null,
+        }));
+        throw error;
+      }
+    },
+    [state.decisionContext, downloader, checkLocalModels]
+  );
+
+  // -----------------------------
   // Delete model
   // -----------------------------
 
@@ -283,6 +414,7 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
 
       if (state.currentChatModelId === modelKey) await releaseChat();
       if (state.currentEmbeddingModelId === modelKey) await releaseEmbedding();
+      if (state.currentDecisionModelId === modelKey) await releaseDecision();
 
       const modelDir = `${RNBlobUtil.fs.dirs.DocumentDir}/models`;
       const files = [
@@ -312,8 +444,10 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
     [
       state.currentChatModelId,
       state.currentEmbeddingModelId,
+      state.currentDecisionModelId,
       releaseChat,
       releaseEmbedding,
+      releaseDecision,
       checkLocalModels,
     ]
   );
@@ -323,8 +457,10 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
       ...state,
       initializeChatModel,
       initializeEmbeddingModel,
+      initializeDecisionModel,
       releaseChat,
       releaseEmbedding,
+      releaseDecision,
       releaseAll,
       checkLocalModels,
       deleteModel,
@@ -333,8 +469,10 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
       state,
       initializeChatModel,
       initializeEmbeddingModel,
+      initializeDecisionModel,
       releaseChat,
       releaseEmbedding,
+      releaseDecision,
       releaseAll,
       checkLocalModels,
       deleteModel,

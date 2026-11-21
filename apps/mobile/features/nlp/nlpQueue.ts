@@ -6,6 +6,7 @@ import {
   type NlpJobResult,
 } from "@/lib/nlp/processNlpJob";
 import type { Thought } from "@repo/zod-schemas";
+import { tryDecideThoughtCategory } from "@/features/llama/runtime/decisionRuntime";
 
 type ApplyNlpResult = (result: NlpJobResult) => void;
 
@@ -19,9 +20,9 @@ let pumping = false;
 
 const runJob = (item: PendingJob) =>
   new Promise<void>((resolve) => {
-    InteractionManager.runAfterInteractions(() => {
+    InteractionManager.runAfterInteractions(async () => {
       try {
-        item.apply(processNlpJob(item.job));
+        item.apply(await processNlpJob(item.job, tryDecideThoughtCategory));
       } catch (error) {
         console.warn("NLP job failed:", error);
       } finally {
