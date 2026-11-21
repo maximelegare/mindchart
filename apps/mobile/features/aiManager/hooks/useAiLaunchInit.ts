@@ -55,7 +55,7 @@ export const useAiLaunchInit = () => {
       !embeddingsReady
     ) {
       jobs.push({
-        label: "embeddings",
+        label: `embeddings (${llamaEmbeddings})`,
         run: () => initializeEmbeddingModel(llamaEmbeddings),
       });
     }
@@ -65,7 +65,7 @@ export const useAiLaunchInit = () => {
       !whisperReady
     ) {
       jobs.push({
-        label: "whisper",
+        label: `whisper (${whisper})`,
         run: () => initializeModel(whisper),
       });
     }
@@ -75,7 +75,7 @@ export const useAiLaunchInit = () => {
       !chatReady
     ) {
       jobs.push({
-        label: "llama chat",
+        label: `llamaChat (${llamaChat})`,
         run: () => initializeChatModel(llamaChat),
       });
     }
@@ -85,7 +85,7 @@ export const useAiLaunchInit = () => {
       !decisionReady
     ) {
       jobs.push({
-        label: "decision",
+        label: `llamaDecision (${llamaDecision})`,
         run: () => initializeDecisionModel(llamaDecision),
       });
     }
@@ -99,10 +99,7 @@ export const useAiLaunchInit = () => {
         try {
           await job.run();
         } catch (error) {
-          console.warn(
-            `AI manager failed to init ${job.label} on launch:`,
-            error
-          );
+          console.warn(`[AI] ${job.label} failed to init [launch]:`, error);
         }
       }
       setIsLaunchInitializing(false);

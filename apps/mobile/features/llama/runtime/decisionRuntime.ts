@@ -1,4 +1,5 @@
 import type { LlamaContext } from "llama.rn";
+import { logAiEvent } from "@/features/aiManager/services/aiLog";
 import type { CategoryKey } from "@repo/sqlite";
 import { DECISION_MODELS } from "../data/models/decision/decisionModels";
 import {
@@ -18,6 +19,10 @@ export const setDecisionRuntime = (next: DecisionRuntime) => {
   runtime = next;
 };
 
+export const getDecisionRuntime = () => runtime.context;
+
+export const getDecisionRuntimeModelId = () => runtime.modelId;
+
 const decisionModelLabel = (modelId: string | null) => {
   if (modelId && modelId in DECISION_MODELS) {
     return DECISION_MODELS[modelId as keyof typeof DECISION_MODELS].name;
@@ -35,6 +40,7 @@ export const tryDecideThoughtCategory = async (
   }
 
   const modelName = decisionModelLabel(modelId);
+  logAiEvent("llamaDecision", "run", modelId);
   try {
     const result = await context.decide({
       state: text,

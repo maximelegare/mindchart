@@ -1,6 +1,8 @@
 import { useCallback, useContext } from "react";
 
 import { WhisperContextInstance } from "../context/whispterContext";
+import { getWhisperRuntime } from "../runtime/whisperRuntime";
+import { logAiEvent } from "@/features/aiManager/services/aiLog";
 
 export const useWhisper = () => {
   const context = useContext(WhisperContextInstance);
@@ -9,10 +11,12 @@ export const useWhisper = () => {
 
   const transcribe = useCallback(
     async (audioUri: string, options: any = {}) => {
-      if (!context.whisperContext) throw new Error("Whisper not initialized");
+      const whisperContext = getWhisperRuntime() ?? context.whisperContext;
+      if (!whisperContext) throw new Error("Whisper not initialized");
 
+      logAiEvent("whisper", "run", context.currentModelId);
       // whisper.rn's transcribe returns { stop, promise }
-      const { promise } = context.whisperContext.transcribe(audioUri, {
+      const { promise } = whisperContext.transcribe(audioUri, {
         language: "en",
         ...options,
       });
@@ -26,6 +30,8 @@ export const useWhisper = () => {
   return {
     ...context,
     transcribe,
-    isReady: !!context.whisperContext && !context.isInitializing,
+    isReady:
+      !!(getWhisperRuntime() ?? context.whisperContext) &&
+      !context.isInitializing,
   };
 };

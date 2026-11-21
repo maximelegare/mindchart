@@ -3,7 +3,10 @@ import { LlamaContextInstance } from "@/features/llama/context/llamaContext";
 import { classifyCategory } from "@/features/categories/utils/classifyCategory";
 import type { CategoryKey } from "@repo/sqlite";
 import { ModelId } from "../data/types";
-import { tryDecideThoughtCategory } from "../runtime/decisionRuntime";
+import {
+  getDecisionRuntime,
+  tryDecideThoughtCategory,
+} from "../runtime/decisionRuntime";
 
 export const useLlamaDecision = () => {
   const context = useContext(LlamaContextInstance);
@@ -24,7 +27,7 @@ export const useLlamaDecision = () => {
     classifyThoughtCategory,
     currentModelId: context.currentDecisionModelId as ModelId,
     isReady:
-      !!context.decisionContext &&
+      !!(getDecisionRuntime() ?? context.decisionContext) &&
       !context.isInitializingDecision &&
       !context.isDownloading,
   };

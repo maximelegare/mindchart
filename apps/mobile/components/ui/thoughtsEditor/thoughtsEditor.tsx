@@ -104,6 +104,7 @@ import { thoughtCapabilities } from "./thoughtCapabilities";
 import { useEditorNlp } from "@/features/nlp/useEditorNlp";
 import { lockThoughtStructure } from "@/lib/nlp";
 import { useLlamaEmbeddings } from "@/features/llama/hooks/useLlamaEmbeddings";
+import { useRunWithAi } from "@/features/aiManager/hooks/useRunWithAi";
 import { usePageScroll } from "@/components/layout/page/pageContainer";
 import { useModal } from "@/components/ui/modal/modal";
 import { ThoughtTitleModalContent } from "./thoughtTitleModalContent";
@@ -681,17 +682,26 @@ function ThoughtsEditorInner(
     injectIfReady(setSelectedThoughtScript(next));
   }, [injectIfReady, thoughts]);
 
-  const { embed, isReady: embeddingsReady } = useLlamaEmbeddings();
+  const { embed } = useLlamaEmbeddings();
+  const runWithAi = useRunWithAi();
   const embedStructureText = React.useCallback(
     async (text: string) => {
-      if (!embeddingsReady) return null;
       try {
-        return await embed(text, "document");
+        return (
+          (await runWithAi(
+            "embeddings",
+            async (state) => {
+              if (!state.ready) return null;
+              return embed(text, "document");
+            },
+            { optional: true }
+          )) ?? null
+        );
       } catch {
         return null;
       }
     },
-    [embed, embeddingsReady]
+    [embed, runWithAi]
   );
 
   const { flushPendingNlp } = useEditorNlp({

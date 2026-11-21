@@ -2,45 +2,55 @@ import { Embedding, Thought, getThoughtPlainText } from "@repo/zod-schemas";
 
 import { generateID } from "@/utils/genrateID";
 import { useLlamaEmbeddings } from "@/features/llama/hooks/useLlamaEmbeddings";
-import { useEnsureEmbeddings } from "@/features/aiManager/hooks/useEnsureEmbeddings";
-import { getEmbeddingRuntime } from "@/features/llama/runtime/embeddingsRuntime";
+import { useRunWithAi } from "@/features/aiManager/hooks/useRunWithAi";
+import { logAiEvent } from "@/features/aiManager/services/aiLog";
 
 export const useGenerateLocalEmbeddingsService = () => {
   const { embed } = useLlamaEmbeddings();
-  const { ensure, releaseIfAuto } = useEnsureEmbeddings();
+  const runWithAi = useRunWithAi();
 
   const generateEmbeddings = async (
     thoughts: Thought[]
   ): Promise<Embedding[]> => {
+    if (thoughts.length === 0) return [];
+
     try {
-      const ready = await ensure();
-      if (!ready || !getEmbeddingRuntime()) return [];
+      return (
+        (await runWithAi(
+          "embeddings",
+          async (state) => {
+            if (!state.ready) return [];
 
-      const embeddings: Embedding[] = [];
+            logAiEvent("embeddings", "run", state.modelId);
+            const embeddings: Embedding[] = [];
 
-      for (const thought of thoughts) {
-        const textToEmbed =
-          (getThoughtPlainText(thought) || "").trim() || thought.semanticLabel;
-        const vector = await embed(textToEmbed, "document");
+            for (const thought of thoughts) {
+              const textToEmbed =
+                (getThoughtPlainText(thought) || "").trim() ||
+                thought.semanticLabel;
+              const vector = await embed(textToEmbed, "document");
 
-        const floatArray =
-          vector instanceof Float32Array
-            ? vector.slice()
-            : new Float32Array(vector);
-        embeddings.push({
-          id: generateID(),
-          thoughtId: thought.id,
-          embedding: floatArray.buffer as unknown as Embedding["embedding"],
-          createdAt: new Date().toISOString(),
-        });
-      }
+              const floatArray =
+                vector instanceof Float32Array
+                  ? vector.slice()
+                  : new Float32Array(vector);
+              embeddings.push({
+                id: generateID(),
+                thoughtId: thought.id,
+                embedding:
+                  floatArray.buffer as unknown as Embedding["embedding"],
+                createdAt: new Date().toISOString(),
+              });
+            }
 
-      return embeddings;
+            return embeddings;
+          },
+          { optional: true }
+        )) ?? []
+      );
     } catch (error) {
       console.warn("Embeddings skipped:", error);
       return [];
-    } finally {
-      await releaseIfAuto();
     }
   };
   return { generateEmbeddings };

@@ -15,7 +15,10 @@ export {
   shouldInitOnLaunch,
 } from "./services/aiManager";
 export { AiManagerService } from "./services/aiManagerService";
-export { useEnsureEmbeddings } from "./hooks/useEnsureEmbeddings";
+export { runWithAi } from "./services/aiEngineRegistry";
+export { useRunWithAi } from "./hooks/useRunWithAi";
+export type { AiEngineHandle, AiInitState } from "./data/aiEngineSession";
+export type { RunWithAiOptions } from "./services/runWithAiEngine";
 export { AiInitModePicker } from "./components/aiInitModePicker";
 export {
   settingsAiConnectingTitle,

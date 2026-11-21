@@ -5,8 +5,21 @@ import { needsNlp } from "@/lib/nlp/needsNlp";
 import { createNlpJob, processNlpJob } from "@/lib/nlp/processNlpJob";
 import { resolveStructureLock } from "@/lib/nlp/resolveStructureLock";
 import { tryDecideThoughtCategory } from "@/features/llama/runtime/decisionRuntime";
+import { runWithAi } from "@/features/aiManager/services/aiEngineRegistry";
 
 export const applyLocalThoughtNlp = async (thoughts: Thought[]) => {
+  if (!thoughts.some((thought) => needsNlp(thought))) return;
+
+  await runWithAi(
+    "llamaDecision",
+    async () => {
+      await applyLocalThoughtNlpJobs(thoughts);
+    },
+    { optional: true }
+  );
+};
+
+const applyLocalThoughtNlpJobs = async (thoughts: Thought[]) => {
   const patches: Array<{
     id: string;
     semanticLabel?: string;

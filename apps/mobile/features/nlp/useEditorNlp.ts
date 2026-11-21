@@ -20,6 +20,7 @@ import type {
 import { createEmptyThought } from "@/components/ui/thoughtsEditor/types";
 import { getThoughtPlainText } from "@repo/zod-schemas";
 import { tryDecideThoughtCategory } from "@/features/llama/runtime/decisionRuntime";
+import { useRunWithAi } from "@/features/aiManager/hooks/useRunWithAi";
 
 type Inject = (script: string) => void;
 
@@ -55,6 +56,7 @@ export const useEditorNlp = ({
   categoryLabels,
   embed,
 }: UseEditorNlpOptions) => {
+  const runWithAi = useRunWithAi();
   const applyingRef = React.useRef(false);
   const latestRef = React.useRef({
     getValues,
@@ -161,50 +163,66 @@ export const useEditorNlp = ({
         queueMicrotask(resolve);
       });
     }
-    const processed = new Set<string>();
-    for (;;) {
-      const ctx = latestRef.current;
-      const current = ctx.getValues("thoughts") ?? [];
-      const thought = current.find(
-        (item) => !processed.has(item.id) && needsNlp(item)
-      );
-      if (!thought) break;
-      processed.add(thought.id);
-      let working = thought;
-      if (
-        working.nlpStructureLocked &&
-        !working.nlpStructureAnchor &&
-        ctx.embed
-      ) {
-        try {
-          const vector = await ctx.embed(getThoughtPlainText(working) || "");
-          if (vector) {
-            working = { ...working, nlpStructureAnchor: vector };
+    const pending = latestRef.current.getValues("thoughts") ?? [];
+    if (!pending.some((item) => needsNlp(item))) return;
+
+    await runWithAi(
+      "llamaDecision",
+      async () => {
+        const processed = new Set<string>();
+        for (;;) {
+          const ctx = latestRef.current;
+          const current = ctx.getValues("thoughts") ?? [];
+          const thought = current.find(
+            (item) => !processed.has(item.id) && needsNlp(item)
+          );
+          if (!thought) break;
+          processed.add(thought.id);
+          let working = thought;
+          if (
+            working.nlpStructureLocked &&
+            !working.nlpStructureAnchor &&
+            ctx.embed
+          ) {
+            try {
+              const vector = await ctx.embed(
+                getThoughtPlainText(working) || ""
+              );
+              if (vector) {
+                working = { ...working, nlpStructureAnchor: vector };
+                ctx.setValue(
+                  "thoughts",
+                  current.map((item) =>
+                    item.id === thought.id ? working : item
+                  ),
+                  { shouldDirty: true }
+                );
+              }
+            } catch {
+              /* embeddings are optional for the lock */
+            }
+          }
+          const resolved = working.nlpStructureLocked
+            ? await resolveStructureLock(working, ctx.embed)
+            : working;
+          if (resolved !== thought) {
             ctx.setValue(
               "thoughts",
-              current.map((item) => (item.id === thought.id ? working : item)),
+              current.map((item) => (item.id === thought.id ? resolved : item)),
               { shouldDirty: true }
             );
           }
-        } catch {
-          /* embeddings are optional for the lock */
+          applyResult(
+            await processNlpJob(
+              createNlpJob(resolved),
+              tryDecideThoughtCategory
+            )
+          );
         }
-      }
-      const resolved = working.nlpStructureLocked
-        ? await resolveStructureLock(working, ctx.embed)
-        : working;
-      if (resolved !== thought) {
-        ctx.setValue(
-          "thoughts",
-          current.map((item) => (item.id === thought.id ? resolved : item)),
-          { shouldDirty: true }
-        );
-      }
-      applyResult(
-        await processNlpJob(createNlpJob(resolved), tryDecideThoughtCategory)
-      );
-    }
-  }, [applyResult]);
+      },
+      { optional: true }
+    );
+  }, [applyResult, runWithAi]);
 
   return {
     flushPendingNlp,

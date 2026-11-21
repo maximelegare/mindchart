@@ -1,5 +1,7 @@
 import { useCallback, useContext } from "react";
 import { LlamaContextInstance } from "../context/llamaContext";
+import { getChatRuntime } from "../runtime/chatRuntime";
+import { logAiEvent } from "@/features/aiManager/services/aiLog";
 import { ModelId } from "../data/types";
 
 export const useLlamaChat = () => {
@@ -12,13 +14,15 @@ export const useLlamaChat = () => {
    */
   const generate = useCallback(
     async (prompt: string, onToken?: (token: string) => void) => {
-      if (!context.chatContext) {
+      const chatContext = getChatRuntime() ?? context.chatContext;
+      if (!chatContext) {
         throw new Error(
           "Llama model not initialized. Call initializeModel first."
         );
       }
 
-      const { text } = await context.chatContext.completion(
+      logAiEvent("llamaChat", "run", context.currentChatModelId);
+      const { text } = await chatContext.completion(
         {
           prompt: `User: ${prompt}\nAssistant:`,
           // Enough room for title, summary, and several thought objects.
@@ -45,7 +49,7 @@ export const useLlamaChat = () => {
     generate,
     currentModelId: context.currentChatModelId as ModelId,
     isReady:
-      !!context.chatContext &&
+      !!(getChatRuntime() ?? context.chatContext) &&
       !context.isInitializingChat &&
       !context.isDownloading,
   };

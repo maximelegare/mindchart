@@ -11,8 +11,22 @@ import { ModelDownloader } from "@/features/llama/utils/modelDownloader";
 import { EMBEDDINGS_MODELS } from "@/features/llama/data/models/embeddings/embeddingsModels";
 import { CHAT_MODELS } from "@/features/llama/data/models/chat/chatModels";
 import { DECISION_MODELS } from "@/features/llama/data/models/decision/decisionModels";
-import { setDecisionRuntime } from "@/features/llama/runtime/decisionRuntime";
-import { setEmbeddingRuntime } from "@/features/llama/runtime/embeddingsRuntime";
+import {
+  getDecisionRuntime,
+  getDecisionRuntimeModelId,
+  setDecisionRuntime,
+} from "@/features/llama/runtime/decisionRuntime";
+import {
+  getEmbeddingRuntime,
+  getEmbeddingRuntimeModelId,
+  setEmbeddingRuntime,
+} from "@/features/llama/runtime/embeddingsRuntime";
+import {
+  getChatRuntime,
+  getChatRuntimeModelId,
+  setChatRuntime,
+} from "@/features/llama/runtime/chatRuntime";
+import { logAiEvent } from "@/features/aiManager/services/aiLog";
 import { useModal } from "@/components/ui/modal/modal";
 
 interface LlamaState {
@@ -110,35 +124,32 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
     checkLocalModels();
   }, [checkLocalModels]);
 
-  useEffect(() => {
-    setDecisionRuntime({
-      context: state.decisionContext,
-      modelId: state.currentDecisionModelId,
-    });
-    return () => {
-      setDecisionRuntime({ context: null, modelId: null });
-    };
-  }, [state.decisionContext, state.currentDecisionModelId]);
-
   // -----------------------------
   // Release functions
   // -----------------------------
 
   const releaseChat = useCallback(async () => {
-    if (state.chatContext) {
-      await state.chatContext.release();
+    const context = getChatRuntime();
+    const modelId = getChatRuntimeModelId();
+    if (context) {
+      await context.release();
+      logAiEvent("llamaChat", "unloaded", modelId);
     }
+    setChatRuntime(null);
 
     setState((prev) => ({
       ...prev,
       chatContext: null,
       currentChatModelId: null,
     }));
-  }, [state.chatContext]);
+  }, []);
 
   const releaseEmbedding = useCallback(async () => {
-    if (state.embeddingContext) {
-      await state.embeddingContext.release();
+    const context = getEmbeddingRuntime();
+    const modelId = getEmbeddingRuntimeModelId();
+    if (context) {
+      await context.release();
+      logAiEvent("embeddings", "unloaded", modelId);
     }
     setEmbeddingRuntime(null);
 
@@ -147,19 +158,23 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
       embeddingContext: null,
       currentEmbeddingModelId: null,
     }));
-  }, [state.embeddingContext]);
+  }, []);
 
   const releaseDecision = useCallback(async () => {
-    if (state.decisionContext) {
-      await state.decisionContext.release();
+    const context = getDecisionRuntime();
+    const modelId = getDecisionRuntimeModelId();
+    if (context) {
+      await context.release();
+      logAiEvent("llamaDecision", "unloaded", modelId);
     }
+    setDecisionRuntime({ context: null, modelId: null });
 
     setState((prev) => ({
       ...prev,
       decisionContext: null,
       currentDecisionModelId: null,
     }));
-  }, [state.decisionContext]);
+  }, []);
 
   const releaseAll = useCallback(async () => {
     await releaseChat();
@@ -207,10 +222,13 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
           isInitializingEmbedding: true,
         }));
 
-        if (state.embeddingContext) {
-          await state.embeddingContext.release();
+        const existingEmbedding = getEmbeddingRuntime();
+        if (existingEmbedding) {
+          await existingEmbedding.release();
+          setEmbeddingRuntime(null);
         }
 
+        logAiEvent("embeddings", "loading", modelKey);
         const context = await initLlama({
           model: modelPath,
           embedding: true,
@@ -219,7 +237,8 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
           use_mlock: true,
         });
 
-        setEmbeddingRuntime(context);
+        setEmbeddingRuntime(context, modelKey);
+        logAiEvent("embeddings", "loaded", modelKey);
         setState((prev) => ({
           ...prev,
           embeddingContext: context,
@@ -279,10 +298,13 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
           isInitializingChat: true,
         }));
 
-        if (state.chatContext) {
-          await state.chatContext.release();
+        const existingChat = getChatRuntime();
+        if (existingChat) {
+          await existingChat.release();
+          setChatRuntime(null);
         }
 
+        logAiEvent("llamaChat", "loading", modelKey);
         const context = await initLlama({
           model: modelPath,
           n_ctx: 2048,
@@ -290,6 +312,8 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
           use_mlock: true,
         });
 
+        setChatRuntime(context, modelKey);
+        logAiEvent("llamaChat", "loaded", modelKey);
         setState((prev) => ({
           ...prev,
           chatContext: context,
@@ -351,14 +375,17 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
           isInitializingDecision: true,
         }));
 
-        if (state.decisionContext) {
-          await state.decisionContext.release();
+        const existingDecision = getDecisionRuntime();
+        if (existingDecision) {
+          await existingDecision.release();
+          setDecisionRuntime({ context: null, modelId: null });
         }
 
         // Julia-1 and Laya are native laya decision encoders. Do not set
         // embedding:true (that is only for rank_head / system_one models).
         // Load on CPU; Android GPU backends often cannot load this
         // architecture. n_ubatch must fit the whole decision prompt in one pass.
+        logAiEvent("llamaDecision", "loading", modelKey);
         const context = await initLlama({
           model: modelPath,
           n_ctx: 2048,
@@ -377,6 +404,8 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
           );
         }
 
+        setDecisionRuntime({ context, modelId: modelKey });
+        logAiEvent("llamaDecision", "loaded", modelKey);
         setState((prev) => ({
           ...prev,
           decisionContext: context,
