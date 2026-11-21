@@ -17,6 +17,7 @@ export {
 export { AiManagerService } from "./services/aiManagerService";
 export { AiInitModePicker } from "./components/aiInitModePicker";
 export {
+  settingsAiConnectingTitle,
   settingsAiDownloadRequired,
   settingsAiInitializationLabel,
   settingsAiInitModeLabel,
