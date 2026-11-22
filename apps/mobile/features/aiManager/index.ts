@@ -17,6 +17,7 @@ export {
 export { AiManagerService } from "./services/aiManagerService";
 export { runWithAi } from "./services/aiEngineRegistry";
 export { useRunWithAi } from "./hooks/useRunWithAi";
+export { useCanUseAiEngine } from "./hooks/useCanUseAiEngine";
 export type { AiEngineHandle, AiInitState } from "./data/aiEngineSession";
 export type { RunWithAiOptions } from "./services/runWithAiEngine";
 export { AiInitModePicker } from "./components/aiInitModePicker";

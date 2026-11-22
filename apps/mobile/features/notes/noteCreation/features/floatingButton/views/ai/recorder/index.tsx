@@ -3,8 +3,7 @@ import { View } from "react-native";
 import { AudioFeature } from "@/features/notes/noteCreation/features/audio/views/index";
 import { useNoteCreationStore } from "@/features/notes/noteCreation/context/noteCreationContext";
 import { useFileSystem } from "@/hooks/useFileSystem";
-import { useWhisper } from "@/features/whisper/hooks/useWhisperModels";
-import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
+import { useCanUseAiEngine } from "@/features/aiManager";
 import { AiModelRequired } from "@/features/notes/noteCreation/features/floatingButton/components/aiModelRequired";
 
 const recorderRequiredMessage = (
@@ -12,12 +11,12 @@ const recorderRequiredMessage = (
   llamaReady: boolean
 ) => {
   if (!whisperReady && !llamaReady) {
-    return "Initialize Whisper and Llama Chat in Settings to use the recorder.";
+    return "Download or enable Whisper and Llama Chat in Settings to use the recorder.";
   }
   if (!whisperReady) {
-    return "Initialize Whisper in Settings to use the recorder.";
+    return "Download or enable Whisper in Settings to use the recorder.";
   }
-  return "Initialize Llama Chat in Settings to use the recorder.";
+  return "Download or enable Llama Chat in Settings to generate a note.";
 };
 
 export const RecorderView = () => {
@@ -25,8 +24,8 @@ export const RecorderView = () => {
   const setFileURI = useNoteCreationStore((state) => state.setFileURI);
   const resetInputs = useNoteCreationStore((state) => state.resetInputs);
   const { deleteFile } = useFileSystem();
-  const { isReady: isWhisperReady } = useWhisper();
-  const { isReady: isLlamaReady } = useLlamaChat();
+  const canUseWhisper = useCanUseAiEngine("whisper");
+  const canUseLlamaChat = useCanUseAiEngine("llamaChat");
 
   const handleGenerateSuccess = () => {
     if (fileURI) {
@@ -35,10 +34,10 @@ export const RecorderView = () => {
     resetInputs();
   };
 
-  if (!isWhisperReady || !isLlamaReady) {
+  if (!canUseWhisper) {
     return (
       <AiModelRequired
-        message={recorderRequiredMessage(isWhisperReady, isLlamaReady)}
+        message={recorderRequiredMessage(canUseWhisper, canUseLlamaChat)}
       />
     );
   }
