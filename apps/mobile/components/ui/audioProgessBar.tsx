@@ -12,6 +12,9 @@ type AudioProgressBarProps = {
   seekTo: (value: number) => void;
   /** When false, parent is expected to provide the outer padding. */
   padded?: boolean;
+  minimumTrackTintColor?: string;
+  maximumTrackTintColor?: string;
+  thumbTintColor?: string;
 };
 
 export const AudioProgressBar: React.FC<AudioProgressBarProps> = ({
@@ -21,6 +24,9 @@ export const AudioProgressBar: React.FC<AudioProgressBarProps> = ({
   isRecording,
   seekTo,
   padded = true,
+  minimumTrackTintColor,
+  maximumTrackTintColor,
+  thumbTintColor,
 }) => {
   const { colorScheme } = useColorScheme();
 
@@ -39,9 +45,13 @@ export const AudioProgressBar: React.FC<AudioProgressBarProps> = ({
         maximumValue={isRecording ? 0 : durationMillis}
         value={positionSeconds}
         onSlidingComplete={seekTo}
-        minimumTrackTintColor={hsl("background", colorScheme)}
-        maximumTrackTintColor={hsl("popover-foreground", colorScheme)}
-        thumbTintColor={hsl("background", colorScheme)}
+        minimumTrackTintColor={
+          minimumTrackTintColor ?? hsl("background", colorScheme)
+        }
+        maximumTrackTintColor={
+          maximumTrackTintColor ?? hsl("popover-foreground", colorScheme)
+        }
+        thumbTintColor={thumbTintColor ?? hsl("background", colorScheme)}
       />
     </View>
   );

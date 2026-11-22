@@ -78,13 +78,18 @@ export const AskAiPanel = ({ onClose }: { onClose: () => void }) => {
       </View>
 
       {canUseLlamaChat ? (
-        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-          <AskAiMessageList
-            messages={messages}
-            draftAssistant={draftAssistant}
-            status={status}
-          />
-          <AskAiComposer disabled={isBusy} onSend={send} />
+        <KeyboardAvoidingView
+          behavior="padding"
+          style={{ flex: 1, overflow: "visible" }}
+        >
+          <View className="min-h-0 flex-1" style={{ overflow: "visible" }}>
+            <AskAiMessageList
+              messages={messages}
+              draftAssistant={draftAssistant}
+              status={status}
+            />
+            <AskAiComposer disabled={isBusy} onSend={send} />
+          </View>
         </KeyboardAvoidingView>
       ) : (
         <AskAiRequired onClose={onClose} />

@@ -30,6 +30,11 @@ export const useExpoAudioPlayer = ({ uri }: UseExpoAudioPlayerProps) => {
     player.play();
   }, [player, currentTime, duration]);
 
+  const replay = useCallback(() => {
+    player.seekTo(0);
+    player.play();
+  }, [player]);
+
   const stopPlaying = useCallback(() => {
     player.pause();
   }, [player]);
@@ -48,6 +53,7 @@ export const useExpoAudioPlayer = ({ uri }: UseExpoAudioPlayerProps) => {
     didJustFinish,
     startPlaying,
     stopPlaying,
+    replay,
     seekTo,
   };
 };

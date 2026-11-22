@@ -30,6 +30,48 @@ export function askAiStopRecordingAccessibilityLabel() {
   );
 }
 
+export function askAiPauseRecordingAccessibilityLabel() {
+  return fbs(
+    "Pause recording",
+    "Accessibility label to pause Ask AI audio recording"
+  );
+}
+
+export function askAiResumeRecordingAccessibilityLabel() {
+  return fbs(
+    "Resume recording",
+    "Accessibility label to resume Ask AI audio recording"
+  );
+}
+
+export function askAiQuitRecordingAccessibilityLabel() {
+  return fbs(
+    "Quit recording",
+    "Accessibility label to close the Ask AI recording overlay"
+  );
+}
+
+export function askAiRestartRecordingLabel() {
+  return fbs(
+    "Restart",
+    "Label next to the redo icon to restart Ask AI recording"
+  );
+}
+
+export function askAiRestartRecordingAccessibilityLabel() {
+  return fbs(
+    "Restart recording",
+    "Accessibility label to restart Ask AI audio recording"
+  );
+}
+
+export function askAiPlayRecordingAccessibilityLabel() {
+  return fbs(
+    "Replay recording",
+    "Accessibility label to replay the Ask AI recording"
+  );
+}
+
 export function askAiLlamaRequiredMessage() {
   return fbs(
     "Download or enable Llama Chat in Settings to use Ask AI.",

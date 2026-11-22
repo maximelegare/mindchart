@@ -77,6 +77,7 @@ export function AudioFeature({
               onPlay={startPlaying}
               onStop={stopPlaying}
               isPlaying={isPlaying}
+              isRecording={isRecording}
             />
             <DeleteURI
               fileURI={fileURI}
@@ -126,6 +127,7 @@ export function AudioFeature({
           onPlay={startPlaying}
           onStop={stopPlaying}
           isPlaying={isPlaying}
+          isRecording={isRecording}
         />
         <Recorder
           disabled={!canRecord}

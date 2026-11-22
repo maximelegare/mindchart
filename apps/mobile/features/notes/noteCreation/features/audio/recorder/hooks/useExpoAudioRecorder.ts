@@ -2,6 +2,7 @@ import { Alert } from "react-native";
 import { useAudioRecorder, RecordingConfig } from "@siteed/expo-audio-studio";
 import { usePermissions } from "./usePermissions";
 import { useCallback, useRef, useState } from "react";
+import { normalizePath } from "@/utils/path";
 
 /**
  * Android: default `keepAwake: true` starts AudioRecordingService, but with
@@ -22,15 +23,24 @@ export const useExpoAudioRecorder = () => {
   const {
     startRecording: start,
     stopRecording: stop,
+    pauseRecording: pause,
+    resumeRecording: resume,
     isRecording,
+    isPaused,
+    durationMs,
     compression,
   } = useAudioRecorder();
 
   const isRecordingRef = useRef(isRecording);
   isRecordingRef.current = isRecording;
+  const isPausedRef = useRef(isPaused);
+  isPausedRef.current = isPaused;
+  const isActiveRef = useRef(isRecording || isPaused);
+  isActiveRef.current = isRecording || isPaused;
 
   const queueRef = useRef<Promise<unknown>>(Promise.resolve());
   const [isRecorderBusy, setIsRecorderBusy] = useState(false);
+  const [recordingUri, setRecordingUri] = useState<string | null>(null);
 
   const runSerialized = useCallback(<T>(fn: () => Promise<T>): Promise<T> => {
     const next = queueRef.current.then(() => fn());
@@ -45,8 +55,8 @@ export const useExpoAudioRecorder = () => {
     return runSerialized(async () => {
       setIsRecorderBusy(true);
       try {
-        if (isRecordingRef.current) {
-          return;
+        if (isActiveRef.current) {
+          return false;
         }
 
         const recordingPermission = await requestRecordingPermission();
@@ -56,11 +66,11 @@ export const useExpoAudioRecorder = () => {
             "Permission denied",
             "Microphone access is required to record audio."
           );
-          return;
+          return false;
         }
 
-        if (isRecordingRef.current) {
-          return;
+        if (isActiveRef.current) {
+          return false;
         }
 
         const recordingConfig: RecordingConfig = {
@@ -72,10 +82,13 @@ export const useExpoAudioRecorder = () => {
           interval: 100,
         };
 
-        await start(recordingConfig);
+        const result = await start(recordingConfig);
+        setRecordingUri(normalizePath(result.fileUri));
         console.log("Recording started with WAV/PCM settings");
+        return true;
       } catch (error) {
         console.error("Failed to start recording:", error);
+        return false;
       } finally {
         setIsRecorderBusy(false);
       }
@@ -86,15 +99,17 @@ export const useExpoAudioRecorder = () => {
     return runSerialized(async () => {
       setIsRecorderBusy(true);
       try {
-        if (!isRecordingRef.current) {
+        if (!isActiveRef.current) {
           return null;
         }
 
         try {
           const result = await stop();
+          setRecordingUri(null);
           return result.fileUri;
         } catch (error) {
           console.error("Failed to stop recording:", error);
+          setRecordingUri(null);
           return null;
         }
       } finally {
@@ -103,10 +118,37 @@ export const useExpoAudioRecorder = () => {
     });
   }, [runSerialized, stop]);
 
+  const pauseRecording = useCallback(async () => {
+    return runSerialized(async () => {
+      if (!isRecordingRef.current || isPausedRef.current) return;
+      try {
+        await pause();
+      } catch (error) {
+        console.error("Failed to pause recording:", error);
+      }
+    });
+  }, [pause, runSerialized]);
+
+  const resumeRecording = useCallback(async () => {
+    return runSerialized(async () => {
+      if (!isPausedRef.current) return;
+      try {
+        await resume();
+      } catch (error) {
+        console.error("Failed to resume recording:", error);
+      }
+    });
+  }, [resume, runSerialized]);
+
   return {
     startRecording,
     stopRecording,
+    pauseRecording,
+    resumeRecording,
     isRecording,
+    isPaused,
+    durationMs,
+    recordingUri,
     isRecorderBusy,
     metering: compression?.size ?? 0,
   };
