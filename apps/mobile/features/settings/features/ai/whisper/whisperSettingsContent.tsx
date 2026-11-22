@@ -5,6 +5,7 @@ import { Typography } from "@/components/ui/typography";
 import { hsl } from "@/utils/hsl";
 import { Button } from "@/components/ui";
 import { useColorScheme } from "@/lib/useColorScheme";
+import { AiInitModePicker } from "@/features/aiManager";
 import {
   SettingsAiActiveContextLabel,
   SettingsAiAvailableModelsHeading,
@@ -46,6 +47,7 @@ export function WhisperSettingsContent({
     borderBottomWidth: 1,
     borderBottomColor: hsl("border", colorScheme),
   };
+  const hasDownloadedModel = Object.values(modelFiles).some(Boolean);
 
   return (
     <View className="py-2">
@@ -54,6 +56,8 @@ export function WhisperSettingsContent({
           <SettingsWhisperEngineDescription />
         </Typography>
       </View>
+
+      <AiInitModePicker engine="whisper" enabled={hasDownloadedModel} />
 
       <View className="py-4" style={divider}>
         <Typography

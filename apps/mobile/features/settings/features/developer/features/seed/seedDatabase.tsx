@@ -10,7 +10,6 @@ import { seedNotes } from "@/seed/parsedSeedData";
 import { Card } from "@/components/ui/card";
 import { Gutter } from "@/components/ui/gutter";
 import { cn } from "@/lib/cn";
-import { useLlamaEmbeddings } from "@/features/llama/hooks/useLlamaEmbeddings";
 import {
   SettingsClearSeedDataDescription,
   SettingsClearSeedDataTitle,
@@ -44,7 +43,6 @@ export const SeedDatabaseFeature = ({
   const { mutateAsync: seedDatabaseAsync } = useSeedDatabaseMutation();
   const { mutateAsync: clearSeedDataAsync } = useClearSeedDataMutation();
 
-  const { isReady: isLlamaReady } = useLlamaEmbeddings();
   const seedDatabase = async () => {
     if (numberOfNotes === "") {
       Alert.alert(settingsSeedDatabaseEnterNumberAlert());
@@ -109,11 +107,7 @@ export const SeedDatabaseFeature = ({
           <SettingsSeedDatabaseDescription maxNotes={seedNotes.length} />
         </Typography>
         <View className="flex-row gap-2">
-          <Button
-            variant="default"
-            onPress={() => seedDatabase()}
-            disabled={!isLlamaReady}
-          >
+          <Button variant="default" onPress={() => seedDatabase()}>
             <Typography>{settingsActionSeed()}</Typography>
           </Button>
           <Input

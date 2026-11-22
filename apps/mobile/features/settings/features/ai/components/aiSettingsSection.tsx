@@ -1,40 +1,68 @@
 import React, { useCallback, useMemo } from "react";
-import { View } from "react-native";
-import ListItem from "@/components/ui/list-item";
-import { Switch } from "@/components/ui/switch";
 import { SettingsSection } from "@/features/settings/components/settingsSection";
 import { SettingsSheetRow } from "@/features/settings/components/settingsSheetRow";
 import { useAISettingsPreferences } from "@/features/settings/context/ai";
 import { useWhisper } from "@/features/whisper/hooks/useWhisperModels";
 import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
 import { useLlamaEmbeddings } from "@/features/llama/hooks/useLlamaEmbeddings";
+import { useLlamaDecision } from "@/features/llama/hooks/useLlamaDecision";
 import { useModal } from "@/components/ui/modal/modal";
 import { WhisperSettingsContent } from "../whisper/whisperSettingsContent";
 import { LlamaChatSettingsContent } from "../llamaChat/llamaChatSettingsContent";
 import { LlamaEmbeddingsSettingsContent } from "../llamaEmbeddingsSettings/llamaEmbeddingsSettingsContent";
+import { LlamaDecisionSettingsContent } from "../llamaDecisionSettings/llamaDecisionSettingsContent";
 import { AiProvidersSettingsContent } from "../aiProvidersSettings/aiProvidersSettingsContent";
 import { EMBEDDINGS_MODELS } from "@/features/llama/data/models/embeddings/embeddingsModels";
 import { CHAT_MODELS } from "@/features/llama/data/models/chat/chatModels";
+import { DECISION_MODELS } from "@/features/llama/data/models/decision/decisionModels";
 import { WHISPER_MODELS } from "@/features/whisper/data/whisperModels";
 import {
+  settingsAiDownloadRequired,
+  settingsAiInitModeLabel,
+  type AiInitMode,
+} from "@/features/aiManager";
+import {
   SettingsAiSectionTitle,
-  settingsAiAutoConnectAccessibilityLabel,
-  settingsAiAutoConnectDescription,
-  settingsAiAutoConnectLabel,
+  settingsAiDecisionEngineLabel,
   settingsAiEmbeddingsEngineLabel,
   settingsAiLlamaChatEngineLabel,
   settingsAiNoModel,
+  settingsAiOptional,
   settingsAiProviderCloud,
   settingsAiProviderLocal,
   settingsAiProviderMixed,
   settingsAiProvidersLabel,
   settingsAiWhisperEngineLabel,
 } from "@/features/settings/features/ai/labels/settingsAiLabels";
-import {
-  settingsStatusLoaded,
-  settingsStatusSetup,
-  settingsStatusSetupRequired,
-} from "@/features/settings/settingsLabels";
+
+function hasDownloadedModel(files: Record<string, unknown>) {
+  return Object.values(files).some(Boolean);
+}
+
+function engineRowStatus(
+  downloaded: boolean,
+  mode: AiInitMode,
+  optional = false
+) {
+  if (!downloaded) {
+    if (optional) {
+      return {
+        status: settingsAiOptional(),
+        statusTone: "default" as const,
+      };
+    }
+    return {
+      status: settingsAiDownloadRequired(),
+      statusTone: "warning" as const,
+    };
+  }
+  return {
+    status: settingsAiInitModeLabel(mode),
+    statusTone: (mode === "disabled" ? "warning" : "success") as
+      | "warning"
+      | "success",
+  };
+}
 
 function formatModelLabel(modelId: string | null | undefined) {
   if (!modelId) return settingsAiNoModel();
@@ -42,13 +70,14 @@ function formatModelLabel(modelId: string | null | undefined) {
 }
 
 export function AiSettingsSection() {
-  const { autoConnect, setAutoConnect, aiProviders, setAIProviders } =
+  const { aiProviders, setAIProviders, setLlamaDecisionModel, aiInitModes } =
     useAISettingsPreferences();
   const { openModal, closeModal } = useModal();
 
   const whisper = useWhisper();
   const llamaChat = useLlamaChat();
   const llamaEmbeddings = useLlamaEmbeddings();
+  const llamaDecision = useLlamaDecision();
 
   const providersValue = useMemo(() => {
     const values = Object.values(aiProviders);
@@ -156,24 +185,59 @@ export function AiSettingsSection() {
     [llamaEmbeddings, openModal, closeModal]
   );
 
+  const handleDecisionInitialize = useCallback(
+    async (modelKey: keyof typeof DECISION_MODELS) => {
+      if (llamaDecision.isDownloading || llamaDecision.isInitializingDecision)
+        return;
+      try {
+        await llamaDecision.initializeDecisionModel(modelKey);
+        setLlamaDecisionModel(modelKey);
+      } catch {
+        openModal({
+          modalName: "INITIALIZE_MODEL_ERROR",
+          aboveBottomSheet: true,
+          onConfirm: () => closeModal(),
+        });
+      }
+    },
+    [llamaDecision, setLlamaDecisionModel, openModal, closeModal]
+  );
+
+  const handleDecisionDelete = useCallback(
+    (modelKey: string) => {
+      openModal({
+        modalName: "DELETE_MODEL_ACTION",
+        aboveBottomSheet: true,
+        onConfirm: () => {
+          llamaDecision.deleteModel(modelKey);
+          closeModal();
+        },
+        onCancel: () => closeModal(),
+      });
+    },
+    [llamaDecision, openModal, closeModal]
+  );
+
+  const whisperDownloaded = hasDownloadedModel(whisper.modelFiles);
+  const chatDownloaded = hasDownloadedModel(llamaChat.downloadedModels);
+  const decisionDownloaded = hasDownloadedModel(llamaDecision.downloadedModels);
+  const embeddingsDownloaded = hasDownloadedModel(
+    llamaEmbeddings.downloadedModels
+  );
+  const whisperStatus = engineRowStatus(whisperDownloaded, aiInitModes.whisper);
+  const chatStatus = engineRowStatus(chatDownloaded, aiInitModes.llamaChat);
+  const decisionStatus = engineRowStatus(
+    decisionDownloaded,
+    aiInitModes.llamaDecision
+  );
+  const embeddingsStatus = engineRowStatus(
+    embeddingsDownloaded,
+    aiInitModes.embeddings,
+    true
+  );
+
   return (
     <SettingsSection title={<SettingsAiSectionTitle />} icon="brain">
-      <ListItem
-        label={settingsAiAutoConnectLabel()}
-        description={settingsAiAutoConnectDescription()}
-        noChevron
-        detail={false}
-        itemRight={() => (
-          <View className="ml-2">
-            <Switch
-              checked={autoConnect}
-              onCheckedChange={setAutoConnect}
-              accessibilityLabel={settingsAiAutoConnectAccessibilityLabel()}
-            />
-          </View>
-        )}
-      />
-
       <SettingsSheetRow
         label={settingsAiProvidersLabel()}
         value={providersValue}
@@ -191,10 +255,8 @@ export function AiSettingsSection() {
           WHISPER_MODELS.find((m) => m.id === whisper.currentModelId)?.label ??
           formatModelLabel(whisper.currentModelId)
         }
-        status={
-          whisper.isReady ? settingsStatusLoaded() : settingsStatusSetup()
-        }
-        statusTone={whisper.isReady ? "success" : "warning"}
+        status={whisperStatus.status}
+        statusTone={whisperStatus.statusTone}
         sheetTitle={settingsAiWhisperEngineLabel()}
       >
         <WhisperSettingsContent
@@ -217,10 +279,8 @@ export function AiSettingsSection() {
               ?.name) ||
           formatModelLabel(llamaChat.currentModelId)
         }
-        status={
-          llamaChat.isReady ? settingsStatusLoaded() : settingsStatusSetup()
-        }
-        statusTone={llamaChat.isReady ? "success" : "warning"}
+        status={chatStatus.status}
+        statusTone={chatStatus.statusTone}
         sheetTitle={settingsAiLlamaChatEngineLabel()}
       >
         <LlamaChatSettingsContent
@@ -237,6 +297,32 @@ export function AiSettingsSection() {
       </SettingsSheetRow>
 
       <SettingsSheetRow
+        label={settingsAiDecisionEngineLabel()}
+        subtitle={
+          (llamaDecision.currentModelId &&
+            DECISION_MODELS[
+              llamaDecision.currentModelId as keyof typeof DECISION_MODELS
+            ]?.name) ||
+          formatModelLabel(llamaDecision.currentModelId)
+        }
+        status={decisionStatus.status}
+        statusTone={decisionStatus.statusTone}
+        sheetTitle={settingsAiDecisionEngineLabel()}
+      >
+        <LlamaDecisionSettingsContent
+          currentModelId={llamaDecision.currentModelId}
+          isDownloading={llamaDecision.isDownloading}
+          activeDownloadModelId={llamaDecision.activeDownloadModelId}
+          isInitializingDecision={llamaDecision.isInitializingDecision}
+          downloadProgress={llamaDecision.downloadProgress}
+          downloadedModels={llamaDecision.downloadedModels}
+          onInitialize={handleDecisionInitialize}
+          onRelease={llamaDecision.releaseDecision}
+          onDelete={handleDecisionDelete}
+        />
+      </SettingsSheetRow>
+
+      <SettingsSheetRow
         label={settingsAiEmbeddingsEngineLabel()}
         subtitle={
           (llamaEmbeddings.currentModelId &&
@@ -245,12 +331,8 @@ export function AiSettingsSection() {
             ]?.name) ||
           formatModelLabel(llamaEmbeddings.currentModelId)
         }
-        status={
-          llamaEmbeddings.isReady
-            ? settingsStatusLoaded()
-            : settingsStatusSetupRequired()
-        }
-        statusTone={llamaEmbeddings.isReady ? "success" : "warning"}
+        status={embeddingsStatus.status}
+        statusTone={embeddingsStatus.statusTone}
         sheetTitle={settingsAiEmbeddingsEngineLabel()}
         borderBottom={false}
       >

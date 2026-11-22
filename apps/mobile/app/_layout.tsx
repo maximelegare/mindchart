@@ -30,6 +30,7 @@ import { WorkspaceImportSheetProvider } from "@/features/workspaces/components/m
 
 import { WhisperProvider } from "@/features/whisper/context/whispterContext";
 import { LlamaProvider } from "@/features/llama/context/llamaContext";
+import { AiManagerService } from "@/features/aiManager";
 
 import { DARK_THEME, LIGHT_THEME } from "@repo/theme/global";
 import { useColorScheme } from "@/lib/useColorScheme";
@@ -66,7 +67,6 @@ import { LocaleContext } from "@/features/translations/context/translations";
 import { LockScreenSettingsUiProvider } from "@/features/lockScreen/context/lockScreenSettingsUiContext";
 
 import { Buffer } from "buffer";
-import { AutoConnectService } from "@/features/settings/features/ai/autoConnect/services/autoConnectService";
 global.Buffer = Buffer;
 
 export { ErrorBoundary } from "expo-router";
@@ -274,7 +274,7 @@ export default function RootLayout() {
                                     />
 
                                     <WhisperProvider>
-                                      <AutoConnectService>
+                                      <AiManagerService>
                                         <Stack
                                           screenOptions={{
                                             headerShown: false,
@@ -289,7 +289,7 @@ export default function RootLayout() {
                                           <Stack.Screen name="(tabs)" />
                                           <Stack.Screen name="(stack)" />
                                         </Stack>
-                                      </AutoConnectService>
+                                      </AiManagerService>
                                     </WhisperProvider>
                                   </LlamaProvider>
                                 </WorkspaceActionsSheetProvider>

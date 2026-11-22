@@ -3,6 +3,7 @@ import { View, ActivityIndicator } from "react-native";
 import { Typography } from "@/components/ui/typography";
 import { hsl } from "@/utils/hsl";
 import { Button } from "@/components/ui";
+import { AiInitModePicker } from "@/features/aiManager";
 import { EMBEDDINGS_MODELS } from "@/features/llama/data/models/embeddings/embeddingsModels";
 import { useColorScheme } from "@/lib/useColorScheme";
 import {
@@ -50,6 +51,7 @@ export function LlamaEmbeddingsSettingsContent({
     borderBottomColor: hsl("border", colorScheme),
   };
   const modelEntries = Object.entries(EMBEDDINGS_MODELS);
+  const hasDownloadedModel = Object.values(downloadedModels).some(Boolean);
 
   return (
     <View className="py-2">
@@ -58,6 +60,8 @@ export function LlamaEmbeddingsSettingsContent({
           <SettingsEmbeddingsEngineDescription />
         </Typography>
       </View>
+
+      <AiInitModePicker engine="embeddings" enabled={hasDownloadedModel} />
 
       <View className="py-4" style={divider}>
         <Typography

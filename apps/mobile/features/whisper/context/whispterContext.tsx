@@ -11,6 +11,12 @@ import { initWhisper, type WhisperContext } from "whisper.rn/index.js";
 
 /* --- Constants --- */
 import { WHISPER_MODELS } from "../data/whisperModels";
+import {
+  getWhisperRuntime,
+  getWhisperRuntimeModelId,
+  setWhisperRuntime,
+} from "../runtime/whisperRuntime";
+import { logAiEvent } from "@/features/aiManager/services/aiLog";
 
 const MODEL_DIR = `${FileSystem.documentDirectory}whisper-models/`;
 
@@ -91,15 +97,19 @@ export const WhisperProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [checkDownloadedModels]);
 
   const releaseAll = useCallback(async () => {
-    if (state.whisperContext) {
-      await state.whisperContext.release();
+    const context = getWhisperRuntime();
+    const modelId = getWhisperRuntimeModelId();
+    if (context) {
+      await context.release();
+      logAiEvent("whisper", "unloaded", modelId);
     }
+    setWhisperRuntime(null);
     setState((prev) => ({
       ...prev,
       whisperContext: null,
       currentModelId: null,
     }));
-  }, [state.whisperContext]);
+  }, []);
 
   const deleteModel = useCallback(
     async (modelId: string) => {
@@ -157,11 +167,15 @@ export const WhisperProvider: React.FC<{ children: React.ReactNode }> = ({
 
       setState((prev) => ({ ...prev, isInitializing: true }));
       try {
-        if (state.whisperContext) await state.whisperContext.release();
+        const existing = getWhisperRuntime();
+        if (existing) await existing.release();
 
+        logAiEvent("whisper", "loading", modelId);
         const context = await initWhisper({ filePath: fileUri });
         const finalInfo = await FileSystem.getInfoAsync(fileUri);
 
+        setWhisperRuntime(context, modelId);
+        logAiEvent("whisper", "loaded", modelId);
         setState((prev) => ({
           ...prev,
           whisperContext: context,

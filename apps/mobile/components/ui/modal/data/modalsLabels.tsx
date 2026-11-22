@@ -191,22 +191,6 @@ export function getDeleteModelActionModal(): ModalPreset {
   };
 }
 
-export function getAiSetupRequiredModal(): ModalPreset {
-  return {
-    title: fbs("AI Setup Required", "AI setup required modal title"),
-    description: fbs(
-      "You will need to download an embeddings model to use local AI features. Go to Settings to set it up.",
-      "AI setup required modal description"
-    ),
-    confirmButton: {
-      text: fbs("Go to Settings", "AI setup required modal confirm button"),
-    },
-    cancelButton: {
-      text: fbs("Cancel", "AI setup required modal cancel button"),
-    },
-  };
-}
-
 export function getDisableRecoveryPasswordModal(): ModalPreset {
   return {
     title: fbs(
@@ -310,7 +294,6 @@ const TRANSLATED_MODALS: Partial<Record<ModalContent, () => ModalPreset>> = {
   INITIALIZE_MODEL_ERROR: getInitializeModelErrorModal,
   DELETE_MODEL_ERROR: getDeleteModelErrorModal,
   DELETE_MODEL_ACTION: getDeleteModelActionModal,
-  AI_SETUP_REQUIRED: getAiSetupRequiredModal,
   DISABLE_RECOVERY_PASSWORD: getDisableRecoveryPasswordModal,
   BIOMETRICS_UNAVAILABLE: getBiometricsUnavailableModal,
   DELETE_DATABASE_FILE: getDeleteDatabaseFileModal,

@@ -1,79 +1,113 @@
-import {
-  LocalAIResNoteSchema,
-  LocalAIResNoteSchemaModel,
-  LocalAIResThought,
-  Note,
-  Thought,
-  isTextLikeType,
-} from "@repo/zod-schemas";
+import { Note, Thought } from "@repo/zod-schemas";
 import { generateID } from "@/utils/genrateID";
 import { classifyCategory } from "@/features/categories/utils/classifyCategory";
+import type { CategoryKey } from "@repo/sqlite";
+import { htmlToThoughts } from "@/components/ui/thoughtsEditor/thoughtsHtml";
+import { applyEditorNlpResult } from "@/features/nlp/applyEditorNlpResult";
+import { createNlpJob, processNlpJob } from "@/lib/nlp";
+import { textToThoughtsEditorHtml } from "./textToThoughtsEditorHtml";
 
-const thoughtFromLocalAi = (t: LocalAIResThought, noteId: string): Thought => {
-  const recordId = generateID();
-  const thoughtId = t.thoughtId ?? recordId;
-  const thoughtTitle = (t.title ?? "").trim();
-  const thoughtText = (t.content?.text ?? t.summary ?? "").trim();
-  const semanticLabel =
-    (t.semanticLabel ?? "").trim() || thoughtTitle || thoughtText;
-  const type = t.type ?? "li";
-  const base = {
-    id: recordId,
-    thoughtId,
-    noteId,
-    contentId: generateID(),
-    title: thoughtTitle,
-    semanticLabel,
-    categoryId: classifyCategory(
-      `${thoughtTitle} ${thoughtText} ${semanticLabel}`
-    ),
-    titleSource: "generated" as const,
-    categorySource: "generated" as const,
-    nlpStructureLocked: false,
-    createdAt: new Date().toISOString(),
-  };
+export type ClassifyThoughtCategory = (
+  text: string
+) => CategoryKey | Promise<CategoryKey>;
 
-  if (type === "checkbox") {
-    return {
-      ...base,
-      type: "checkbox",
-      content: { text: thoughtText, checked: t.content?.checked ?? false },
-    };
+const summaryFromUnknown = (value: unknown): string => {
+  if (typeof value === "string") return value.trim();
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => {
+        if (typeof item === "string") return item.trim();
+        if (item && typeof item === "object") {
+          const record = item as Record<string, unknown>;
+          return (
+            summaryFromUnknown(record.summary) ||
+            summaryFromUnknown(record.text) ||
+            summaryFromUnknown(record.title)
+          );
+        }
+        return "";
+      })
+      .filter(Boolean)
+      .join("\n");
+  }
+  return "";
+};
+
+const coerceGeneratedNote = (
+  data: unknown,
+  fallbackText: string
+): { title: string; summary: string } => {
+  if (Array.isArray(data)) {
+    const first = data[0];
+    if (first && typeof first === "object" && !Array.isArray(first)) {
+      return coerceGeneratedNote(first, fallbackText);
+    }
+    return { title: "", summary: summaryFromUnknown(data) || fallbackText };
   }
 
-  if (isTextLikeType(type)) {
-    return {
-      ...base,
-      type,
-      content: { text: thoughtText, style: "block" },
-    };
+  if (data && typeof data === "object") {
+    const record = data as Record<string, unknown>;
+    const title = typeof record.title === "string" ? record.title.trim() : "";
+    const summary =
+      summaryFromUnknown(record.summary) ||
+      summaryFromUnknown(record.notes) ||
+      summaryFromUnknown(record.content) ||
+      summaryFromUnknown(record.thoughts) ||
+      fallbackText;
+    return { title, summary };
+  }
+
+  if (typeof data === "string") {
+    return { title: "", summary: data.trim() || fallbackText };
+  }
+
+  return { title: "", summary: fallbackText };
+};
+
+const titleFromSummary = (summary: string) =>
+  summary.split(/\s+/).filter(Boolean).slice(0, 8).join(" ");
+
+export const formatNote = async (
+  data: unknown,
+  rawText: string,
+  classify: ClassifyThoughtCategory = classifyCategory
+): Promise<{ note: Note; thoughts: Thought[] }> => {
+  const coerced = coerceGeneratedNote(data, rawText);
+  const summary = coerced.summary.trim() || rawText.trim();
+  const title = coerced.title.trim() || titleFromSummary(summary);
+  const noteId = generateID();
+  const parsed = htmlToThoughts(
+    textToThoughtsEditorHtml(summary),
+    noteId,
+    [],
+    false
+  );
+
+  const thoughts: Thought[] = [];
+  for (const thought of parsed) {
+    const source = { ...thought, noteId };
+    const result = await processNlpJob(createNlpJob(source), classify);
+    const expanded = applyEditorNlpResult([source], result, noteId);
+    thoughts.push(...(expanded ?? [source]));
   }
 
   return {
-    ...base,
-    type: "li",
-    content: { text: thoughtText },
+    note: {
+      id: noteId,
+      title,
+      summary,
+      rawText,
+      createdAt: new Date().toISOString(),
+      showTitles: thoughts.some((thought) => Boolean(thought.title?.trim())),
+    },
+    thoughts:
+      thoughts.length > 0
+        ? thoughts
+        : htmlToThoughts(
+            textToThoughtsEditorHtml(summary || rawText),
+            noteId,
+            [],
+            false
+          ),
   };
-};
-
-export const formatNote = (
-  data: LocalAIResNoteSchemaModel,
-  rawText: string
-): { note: Note; thoughts: Thought[] } => {
-  const { summary, thoughts, title } = LocalAIResNoteSchema.parse(data);
-
-  const noteId = generateID();
-
-  const formatedNote: Note = {
-    id: noteId,
-    title,
-    summary,
-    rawText,
-    createdAt: new Date().toISOString(),
-    showTitles: thoughts.some((thought) => Boolean(thought.title?.trim())),
-  };
-
-  const formatedToughts = thoughts.map((t) => thoughtFromLocalAi(t, noteId));
-
-  return { note: formatedNote, thoughts: formatedToughts };
 };

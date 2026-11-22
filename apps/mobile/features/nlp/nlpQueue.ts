@@ -6,6 +6,8 @@ import {
   type NlpJobResult,
 } from "@/lib/nlp/processNlpJob";
 import type { Thought } from "@repo/zod-schemas";
+import { tryDecideThoughtCategory } from "@/features/llama/runtime/decisionRuntime";
+import { runWithAi } from "@/features/aiManager/services/aiEngineRegistry";
 
 type ApplyNlpResult = (result: NlpJobResult) => void;
 
@@ -19,9 +21,9 @@ let pumping = false;
 
 const runJob = (item: PendingJob) =>
   new Promise<void>((resolve) => {
-    InteractionManager.runAfterInteractions(() => {
+    InteractionManager.runAfterInteractions(async () => {
       try {
-        item.apply(processNlpJob(item.job));
+        item.apply(await processNlpJob(item.job, tryDecideThoughtCategory));
       } catch (error) {
         console.warn("NLP job failed:", error);
       } finally {
@@ -34,13 +36,19 @@ const pump = async () => {
   if (pumping) return;
   pumping = true;
   try {
-    while (pending.size > 0) {
-      const entry = pending.entries().next().value;
-      if (!entry) break;
-      const [id, item] = entry;
-      pending.delete(id);
-      await runJob(item);
-    }
+    await runWithAi(
+      "llamaDecision",
+      async () => {
+        while (pending.size > 0) {
+          const entry = pending.entries().next().value;
+          if (!entry) break;
+          const [id, item] = entry;
+          pending.delete(id);
+          await runJob(item);
+        }
+      },
+      { optional: true }
+    );
   } finally {
     pumping = false;
     if (pending.size > 0) void pump();

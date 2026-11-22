@@ -55,7 +55,9 @@ export const useSaveManualNote = (onSuccess?: () => void) => {
             const embeddings = await generateLocalEmbeddingsMutateAsync({
               thoughts: thoughtsWithLabels,
             });
-            await insertEmbeddingsMutateAsync({ data: embeddings });
+            if (embeddings.length > 0) {
+              await insertEmbeddingsMutateAsync({ data: embeddings });
+            }
           } catch (error) {
             console.warn("Background embeddings failed:", error);
           }

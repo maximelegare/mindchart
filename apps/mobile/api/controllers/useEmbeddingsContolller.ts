@@ -3,6 +3,7 @@ import { getOPDatabase, insertPendingEmbeddingsQuery } from "@repo/sqlite";
 import { Embedding, Thought } from "@repo/zod-schemas";
 
 import {
+  deleteEmbeddingsByThoughtIds,
   fetchPendingEmbeddings,
   insertEmbeddings,
   updateEmbeddings,
@@ -55,7 +56,14 @@ export const useEmbeddingsController = () => {
       { thoughts: Thought[] }
     >({
       mutationKey: [REACT_QUERY_KEYS.generateLocalEmbeddings],
-      mutationFn: ({ thoughts }) => generateEmbeddings(thoughts),
+      mutationFn: async ({ thoughts }) => {
+        try {
+          return await generateEmbeddings(thoughts);
+        } catch (error) {
+          console.warn("Embeddings skipped:", error);
+          return [];
+        }
+      },
     });
   };
 
@@ -75,9 +83,26 @@ export const useEmbeddingsController = () => {
     });
   };
 
+  const useDeleteEmbeddingsByThoughtIdsMutation = () => {
+    const queryClient = useQueryClient();
+    return useMutation<
+      Awaited<ReturnType<typeof deleteEmbeddingsByThoughtIds>>,
+      Error,
+      { thoughtIds: string[] }
+    >({
+      mutationKey: [REACT_QUERY_KEYS.deleteEmbeddingsByThoughtIds],
+      mutationFn: ({ thoughtIds }) => deleteEmbeddingsByThoughtIds(thoughtIds),
+      onSuccess: async () => {
+        await invalidateNotesAndThoughtsQueries(queryClient);
+        await markGraphDirty(queryClient);
+      },
+    });
+  };
+
   return {
     useFetchPendingEmbeddings,
     useUpdateEmbeddingsMutation,
+    useDeleteEmbeddingsByThoughtIdsMutation,
     insertPendingEmbeddings,
     useGenerateLocalEmbeddingsMutation,
     useInsertEmbeddingsMutation,
