@@ -72,6 +72,11 @@ jobs:
       - name: 🏗 Checkout repository
         uses: actions/checkout@v4
 
+      - name: ☕ Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
       # ------------------------------------------------------------
       # Free as much runner disk as possible
       # ------------------------------------------------------------
