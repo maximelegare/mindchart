@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CustomTabBar } from "@/components/layout/tabs/customTabBar";
 import { LAYOUT_SIZES } from "@/components/layout/constants";
-import { FloatingModal } from "@/features/notes/noteCreation/features/floatingButton/views";
+import { FloatingModal } from "@/components/layout/floatingButton/views";
 import { NoteCreationProvider } from "@/features/notes/noteCreation/context/noteCreationContext";
 import { FolderTreeSidebar } from "@/features/contentList/components/folderTree/folderTreeSidebar";
 import { PellEditorWarmup } from "@/components/ui/thoughtsEditor";
