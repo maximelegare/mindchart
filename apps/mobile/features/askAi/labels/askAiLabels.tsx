@@ -30,20 +30,6 @@ export function askAiStopRecordingAccessibilityLabel() {
   );
 }
 
-export function askAiPauseRecordingAccessibilityLabel() {
-  return fbs(
-    "Pause recording",
-    "Accessibility label to pause Ask AI audio recording"
-  );
-}
-
-export function askAiResumeRecordingAccessibilityLabel() {
-  return fbs(
-    "Resume recording",
-    "Accessibility label to resume Ask AI audio recording"
-  );
-}
-
 export function askAiQuitRecordingAccessibilityLabel() {
   return fbs(
     "Quit recording",
@@ -67,8 +53,15 @@ export function askAiRestartRecordingAccessibilityLabel() {
 
 export function askAiPlayRecordingAccessibilityLabel() {
   return fbs(
-    "Replay recording",
-    "Accessibility label to replay the Ask AI recording"
+    "Play recording",
+    "Accessibility label to play the Ask AI recording"
+  );
+}
+
+export function askAiStopPlaybackAccessibilityLabel() {
+  return fbs(
+    "Stop playback",
+    "Accessibility label to stop Ask AI recording playback"
   );
 }
 

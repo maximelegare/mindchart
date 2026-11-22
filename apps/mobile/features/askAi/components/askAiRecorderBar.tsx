@@ -12,12 +12,12 @@ import Animated, {
 } from "react-native-reanimated";
 import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
-import { AudioProgressBar } from "@/components/ui/audioProgessBar";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import { X } from "@/lib/icons/Times";
-import { Player } from "@/features/notes/noteCreation/features/audio/player/components/audioPlayer";
-import { Timer } from "@/features/notes/noteCreation/features/audio/timer/components/timer";
+import { AskAiAudioPlayer } from "../audio/askAiAudioPlayer";
+import { AskAiAudioProgressBar } from "../audio/askAiAudioProgressBar";
+import { AskAiAudioTimer } from "../audio/askAiAudioTimer";
 import {
   askAiQuitRecordingAccessibilityLabel,
   askAiRestartRecordingAccessibilityLabel,
@@ -205,32 +205,27 @@ export const AskAiRecorderBar = ({
         {isRecording || !fileURI ? (
           <RecordingDot />
         ) : (
-          <Player
+          <AskAiAudioPlayer
             fileURI={fileURI}
             isPlaying={isPlaying}
-            iconOnly
             onPlay={onPlay}
             onStop={onStopPlaying}
           />
         )}
         <View className="mx-2 min-w-0 flex-1" collapsable={false}>
-          <AudioProgressBar
+          <AskAiAudioProgressBar
             fileURI={fileURI}
-            isPlaying={isPlaying}
             isRecording={isRecording}
             durationMillis={durationMillis}
             positionSeconds={positionSeconds}
             seekTo={onSeek}
-            padded={false}
             minimumTrackTintColor={accentGreen}
             maximumTrackTintColor="#FFFFFF"
             thumbTintColor={accentGreen}
           />
         </View>
-        <Timer
-          isRecording={isRecording}
-          positionSeconds={timerSeconds}
-          variant="h4"
+        <AskAiAudioTimer
+          seconds={timerSeconds}
           className="min-w-[56px] text-right"
         />
       </View>

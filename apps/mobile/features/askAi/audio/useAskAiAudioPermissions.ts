@@ -1,6 +1,6 @@
 import { AudioModule } from "expo-audio";
 
-export const usePermissions = () => {
+export const useAskAiAudioPermissions = () => {
   const requestRecordingPermission = async () => {
     try {
       const current = await AudioModule.getRecordingPermissionsAsync();

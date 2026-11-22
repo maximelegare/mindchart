@@ -8,8 +8,8 @@ import { hsl } from "@/utils/hsl";
 import { useFileSystem } from "@/hooks/useFileSystem";
 import { normalizePath } from "@/utils/path";
 import { useCanUseAiEngine } from "@/features/aiManager";
-import { useExpoAudioPlayer } from "@/features/notes/noteCreation/features/audio/player/hooks/useExpoAudioPlayer";
-import { useExpoAudioRecorder } from "@/features/notes/noteCreation/features/audio/recorder/hooks/useExpoAudioRecorder";
+import { useAskAiAudioPlayer } from "../audio/useAskAiAudioPlayer";
+import { useAskAiAudioRecorder } from "../audio/useAskAiAudioRecorder";
 import { useWhisperService } from "@/features/whisper/services/whisperService";
 import {
   askAiInputPlaceholder,
@@ -43,7 +43,7 @@ export const AskAiComposer = ({
     isRecording,
     durationMs,
     isRecorderBusy,
-  } = useExpoAudioRecorder();
+  } = useAskAiAudioRecorder();
   const { transcribeLocal } = useWhisperService();
   const recorderOpen = isRecording || Boolean(fileURI);
   const [recorderVisible, setRecorderVisible] = useState(false);
@@ -56,7 +56,7 @@ export const AskAiComposer = ({
     durationMillis,
     positionSeconds,
     seekTo,
-  } = useExpoAudioPlayer({ uri: fileURI });
+  } = useAskAiAudioPlayer({ uri: fileURI });
 
   useEffect(() => {
     if (recorderOpen) setRecorderVisible(true);
