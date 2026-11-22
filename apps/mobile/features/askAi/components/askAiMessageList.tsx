@@ -4,6 +4,7 @@ import type { AiChatMessage } from "@repo/zod-schemas";
 import { Typography } from "@/components/ui/typography";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
+import { stripThinkTags } from "@/features/llama/utils/sanitizeLlamaMessages";
 import { AskAiNoteChip } from "./askAiNoteChip";
 import {
   askAiCreatingNoteLabel,
@@ -21,7 +22,8 @@ const titleFromToolContent = (content: string) => {
 
 export const isVisibleAskAiMessage = (message: AiChatMessage) => {
   if (message.role === "user") return true;
-  if (message.role === "assistant" && message.content.trim()) return true;
+  if (message.role === "assistant" && stripThinkTags(message.content))
+    return true;
   if (message.role === "tool" && message.noteId) return true;
   return false;
 };
@@ -96,7 +98,9 @@ export const AskAiMessageList = ({
                   isUser ? "text-primary-foreground" : "text-foreground"
                 }
               >
-                {message.content}
+                {message.role === "assistant"
+                  ? stripThinkTags(message.content)
+                  : message.content}
               </Typography>
             </Bubble>
           );
@@ -111,7 +115,7 @@ export const AskAiMessageList = ({
         {status === "thinking" && draftAssistant ? (
           <Bubble align="left">
             <Typography className="text-foreground">
-              {draftAssistant}
+              {stripThinkTags(draftAssistant)}
             </Typography>
           </Bubble>
         ) : null}

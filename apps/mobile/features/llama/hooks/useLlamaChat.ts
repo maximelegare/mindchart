@@ -9,6 +9,7 @@ import { getChatRuntime } from "../runtime/chatRuntime";
 import {
   sanitizeLlamaMessages,
   sanitizeToolCalls,
+  stripThinkTags,
 } from "../utils/sanitizeLlamaMessages";
 import { logAiEvent } from "@/features/aiManager/services/aiLog";
 import { ModelId } from "../data/types";
@@ -91,6 +92,7 @@ export const useLlamaChat = () => {
       }
 
       logAiEvent("llamaChat", "run", context.currentChatModelId);
+      let lastVisible = "";
       const result = await chatContext.completion(
         {
           messages: sanitizeLlamaMessages(options.messages),
@@ -98,19 +100,27 @@ export const useLlamaChat = () => {
           tool_choice: options.toolChoice ?? "auto",
           jinja: true,
           enable_thinking: false,
+          reasoning_format: "auto",
           n_predict: 1024,
           temperature: 0.3,
           n_threads: 4,
           top_p: 0.9,
         },
         (data) => {
-          const token = data.content || data.token;
-          if (token) options.onToken?.(token);
+          const visible = stripThinkTags(
+            typeof data.content === "string" ? data.content : lastVisible
+          );
+          if (!visible || visible === lastVisible) return;
+          const delta = visible.startsWith(lastVisible)
+            ? visible.slice(lastVisible.length)
+            : visible;
+          lastVisible = visible;
+          if (delta) options.onToken?.(delta);
         }
       );
 
       return {
-        text: (result.content || result.text || "").trim(),
+        text: stripThinkTags(result.content || result.text || ""),
         tool_calls: sanitizeToolCalls(result.tool_calls),
       };
     },

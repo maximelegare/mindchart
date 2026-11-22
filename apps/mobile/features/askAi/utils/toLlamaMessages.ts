@@ -1,7 +1,10 @@
 import type { AiChatMessage, AiChatToolCall } from "@repo/zod-schemas";
 import type { ToolCall } from "llama.rn";
 import type { LlamaChatMessage } from "@/features/llama/hooks/useLlamaChat";
-import { sanitizeToolCalls as sanitizeLlamaToolCalls } from "@/features/llama/utils/sanitizeLlamaMessages";
+import {
+  sanitizeToolCalls as sanitizeLlamaToolCalls,
+  stripThinkTags,
+} from "@/features/llama/utils/sanitizeLlamaMessages";
 import { ASK_AI_SYSTEM_PROMPT } from "../data/systemPrompt";
 
 export const sanitizeToolCalls = (
@@ -17,7 +20,9 @@ export const toLlamaMessages = (
 
   for (const row of history) {
     if (row.role === "system") continue;
-    const content = typeof row.content === "string" ? row.content : "";
+    const rawContent = typeof row.content === "string" ? row.content : "";
+    const content =
+      row.role === "assistant" ? stripThinkTags(rawContent) : rawContent;
 
     if (row.role === "tool") {
       const toolCallId =

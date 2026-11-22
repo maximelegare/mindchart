@@ -9,6 +9,13 @@ type LlamaChatMessage = RNLlamaOAICompatibleMessage & {
 const asString = (value: unknown, fallback = "") =>
   typeof value === "string" ? value : fallback;
 
+export const stripThinkTags = (text: string) =>
+  text
+    .replace(/<think\b[^>]*>[\s\S]*?<\/think>/gi, "")
+    .replace(/<\/?think\b[^>]*\/?>/gi, "")
+    .replace(/<think\b[^>]*>[\s\S]*$/gi, "")
+    .trim();
+
 export const sanitizeToolCalls = (
   calls: ToolCall[] | null | undefined
 ): ToolCall[] | undefined => {
@@ -50,7 +57,7 @@ export const sanitizeLlamaMessages = (
   const sanitized = messages.map((message) => {
     const content =
       typeof message.content === "string"
-        ? message.content
+        ? stripThinkTags(message.content)
         : Array.isArray(message.content)
           ? message.content
           : "";
