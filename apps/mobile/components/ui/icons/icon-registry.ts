@@ -65,6 +65,7 @@ export type IconName =
   | "map-pin-simple"
   | "map-pin"
   | "message-circle-question-mark"
+  | "message-circle-text"
   | "mic"
   | "notebook-text"
   | "palette"
@@ -363,6 +364,10 @@ export const ICON_METADATA: Record<
   "message-circle-question-mark": {
     viewBox: "0 0 24 24",
     content: `<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092a10 10 0 1 0-4.777-4.719"></path><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3m.08 4h.01"></path></g>`,
+  },
+  "message-circle-text": {
+    viewBox: "0 0 24 24",
+    content: `<path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.086 17.509a2 2 0 0 0-.094-1.167a10 10 0 1 1 4.777 4.719a2 2 0 0 0-1.099-.092l-3.413.998a1 1 0 0 1-1.236-1.168zM8 12h9m-9 4h5M8 8h7"></path>`,
   },
   mic: {
     viewBox: "0 0 24 24",

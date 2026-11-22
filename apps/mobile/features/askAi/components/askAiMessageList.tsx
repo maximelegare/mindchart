@@ -24,11 +24,14 @@ const titleFromToolContent = (content: string) => {
   }
 };
 
+export const isAskAiNoteMessage = (message: AiChatMessage) =>
+  message.role === "tool" && Boolean(message.noteId);
+
 export const isVisibleAskAiMessage = (message: AiChatMessage) => {
   if (message.role === "user") return true;
   if (message.role === "assistant" && stripThinkTags(message.content))
     return true;
-  if (message.role === "tool" && message.noteId) return true;
+  if (isAskAiNoteMessage(message)) return true;
   return false;
 };
 
@@ -138,6 +141,8 @@ export const AskAiMessageList = ({
   const visible = messages.filter(isVisibleAskAiMessage);
   const { colorScheme } = useColorScheme();
   const { locale } = useLocaleContext();
+  const showThinking = status === "thinking";
+  const showCreating = status === "creating_note";
 
   return (
     <ScrollView
@@ -146,7 +151,7 @@ export const AskAiMessageList = ({
       style={invertStyle}
     >
       <View className="gap-3 px-3 py-3">
-        {status === "thinking" && !draftAssistant ? (
+        {showThinking && !draftAssistant ? (
           <View style={invertStyle} collapsable={false}>
             <Typography
               variant="muted"
@@ -158,7 +163,7 @@ export const AskAiMessageList = ({
           </View>
         ) : null}
 
-        {status === "thinking" && draftAssistant ? (
+        {showThinking && draftAssistant ? (
           <View style={invertStyle} collapsable={false}>
             <Bubble align="left">
               <Typography className="text-foreground">
@@ -168,7 +173,7 @@ export const AskAiMessageList = ({
           </View>
         ) : null}
 
-        {status === "creating_note" ? (
+        {showCreating ? (
           <View style={invertStyle} collapsable={false}>
             <Typography variant="muted" className="self-start px-1">
               {askAiCreatingNoteLabel()}

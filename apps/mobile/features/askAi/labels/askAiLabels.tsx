@@ -4,6 +4,18 @@ export function AskAiTitleLabel() {
   return <fbt desc="Ask AI overlay title">Ask AI</fbt>;
 }
 
+export function askAiChatTabAccessibilityLabel() {
+  return fbs("Chat", "Ask AI header tab for the conversation");
+}
+
+export function askAiNotesTabAccessibilityLabel() {
+  return fbs("Notes", "Ask AI header tab for generated notes");
+}
+
+export function askAiNotesEmptyLabel() {
+  return fbs("No notes yet.", "Empty state for the Ask AI notes tab");
+}
+
 export function askAiCloseAccessibilityLabel() {
   return fbs("Close Ask AI", "Accessibility label to close the Ask AI overlay");
 }
