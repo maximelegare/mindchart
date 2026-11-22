@@ -9,12 +9,17 @@ type LlamaChatMessage = RNLlamaOAICompatibleMessage & {
 const asString = (value: unknown, fallback = "") =>
   typeof value === "string" ? value : fallback;
 
-export const stripThinkTags = (text: string) =>
+const stripTaggedBlocks = (text: string, tag: string) =>
   text
-    .replace(/<think\b[^>]*>[\s\S]*?<\/think>/gi, "")
-    .replace(/<\/?think\b[^>]*\/?>/gi, "")
-    .replace(/<think\b[^>]*>[\s\S]*$/gi, "")
-    .trim();
+    .replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?<\\/${tag}>`, "gi"), "")
+    .replace(new RegExp(`<\\/?${tag}\\b[^>]*\\/?>`, "gi"), "")
+    .replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*$`, "gi"), "");
+
+export const stripThinkTags = (text: string) =>
+  stripTaggedBlocks(
+    stripTaggedBlocks(stripTaggedBlocks(text, "think"), "tool_call"),
+    "tool_response"
+  ).trim();
 
 export const sanitizeToolCalls = (
   calls: ToolCall[] | null | undefined

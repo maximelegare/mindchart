@@ -11,9 +11,11 @@ import { askAiOpenNoteAccessibilityLabel } from "../labels/askAiLabels";
 export const AskAiNoteChip = ({
   noteId,
   title,
+  timestamp,
 }: {
   noteId: string;
   title: string;
+  timestamp?: string;
 }) => {
   const router = useRouter();
   const { colorScheme } = useColorScheme();
@@ -35,23 +37,34 @@ export const AskAiNoteChip = ({
       onPress={handlePress}
       accessibilityRole="button"
       accessibilityLabel={askAiOpenNoteAccessibilityLabel(label)}
-      className="self-start max-w-[90%] rounded-2xl px-3 py-2 flex-row items-center gap-2"
+      className="self-start rounded-2xl px-3 py-2"
       style={{
-        backgroundColor: hsl("secondary", colorScheme),
-        borderColor: hsl("border", colorScheme),
-        borderWidth: 1,
+        backgroundColor: hsl("muted", colorScheme),
+        maxWidth: "100%",
       }}
     >
-      <Icon name="notebook-text" size={16} color="secondary-foreground" />
-      <View className="flex-1 min-w-0">
+      <View className="flex-row items-center gap-2">
+        <View className="h-5 w-5 shrink-0 items-center justify-center">
+          <Icon name="notebook-text" size={16} color="foreground" />
+        </View>
         <Typography
           variant="h5"
-          className="text-secondary-foreground"
+          className="text-foreground"
           numberOfLines={2}
+          style={{ flexShrink: 1, includeFontPadding: false }}
         >
           {label}
         </Typography>
       </View>
+      {timestamp ? (
+        <Typography
+          variant="span"
+          className="mt-1 text-xs text-foreground"
+          style={{ opacity: 0.55, textAlign: "right" }}
+        >
+          {timestamp}
+        </Typography>
+      ) : null}
     </Pressable>
   );
 };

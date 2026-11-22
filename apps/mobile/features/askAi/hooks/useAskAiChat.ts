@@ -16,6 +16,11 @@ import type { AiToolContext } from "../tools/types";
 import { sanitizeToolCalls, toLlamaMessages } from "../utils/toLlamaMessages";
 
 const MAX_TOOL_ROUNDS = 3;
+export const ASK_AI_VOICE_SOURCE = "voice";
+
+export type AskAiSendOptions = {
+  fromVoice?: boolean;
+};
 
 export const useAskAiChat = () => {
   const { aiChat } = useControllers();
@@ -52,7 +57,7 @@ export const useAskAiChat = () => {
   );
 
   const send = useCallback(
-    async (text: string) => {
+    async (text: string, options?: AskAiSendOptions) => {
       const trimmed = text.trim();
       if (!trimmed || status !== "idle") return;
 
@@ -63,6 +68,7 @@ export const useAskAiChat = () => {
         const userMessage = await persist({
           role: "user",
           content: trimmed,
+          toolName: options?.fromVoice ? ASK_AI_VOICE_SOURCE : undefined,
         });
 
         await runWithAi("llamaChat", async (state) => {

@@ -1,10 +1,14 @@
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import { ScrollView, View } from "react-native";
 import type { AiChatMessage } from "@repo/zod-schemas";
+import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
+import { useLocaleContext } from "@/features/translations/context/translations";
 import { stripThinkTags } from "@/features/llama/utils/sanitizeLlamaMessages";
+import { ASK_AI_VOICE_SOURCE } from "../hooks/useAskAiChat";
+import { formatAskAiMessageTime } from "../utils/formatMessageTime";
 import { AskAiNoteChip } from "./askAiNoteChip";
 import {
   askAiCreatingNoteLabel,
@@ -30,27 +34,96 @@ export const isVisibleAskAiMessage = (message: AiChatMessage) => {
 
 const Bubble = ({
   align,
+  isVoice,
+  timestamp,
   children,
 }: {
   align: "left" | "right";
+  isVoice?: boolean;
+  timestamp?: string;
   children: React.ReactNode;
 }) => {
   const { colorScheme } = useColorScheme();
   const isUser = align === "right";
+  const backgroundColor = isUser
+    ? colorScheme === "dark"
+      ? hsl("primary", colorScheme, 30)
+      : hsl("secondary", colorScheme, 40)
+    : hsl("muted", colorScheme);
+
   return (
-    <View
-      className={`max-w-[85%] rounded-2xl px-3 py-2 ${
-        isUser ? "self-end" : "self-start"
-      }`}
-      style={{
-        backgroundColor: isUser
-          ? hsl("primary", colorScheme)
-          : hsl("muted", colorScheme),
-      }}
-    >
-      {children}
+    <View className={`max-w-[85%] ${isUser ? "self-end" : "self-start"}`}>
+      <View
+        className="rounded-2xl px-3 pt-2 pb-1.5"
+        style={{ backgroundColor }}
+      >
+        {isVoice ? (
+          <View className="absolute top-1.5 right-1.5">
+            <Icon name="mic" size={12} color="primary-foreground" />
+          </View>
+        ) : null}
+        <View className={isVoice ? "pr-4" : undefined}>{children}</View>
+        {timestamp ? (
+          <Typography
+            variant="span"
+            className={`mt-1 text-xs ${
+              isUser ? "text-primary-foreground" : "text-foreground"
+            }`}
+            style={{
+              opacity: 0.55,
+              textAlign: isUser ? "right" : "left",
+              alignSelf: isUser ? "flex-end" : "flex-start",
+            }}
+          >
+            {timestamp}
+          </Typography>
+        ) : null}
+      </View>
     </View>
   );
+};
+
+const MessageRow = ({
+  message,
+  locale,
+}: {
+  message: AiChatMessage;
+  locale?: string;
+}) => {
+  const timestamp = formatAskAiMessageTime(message.createdAt, locale);
+  if (message.role === "tool" && message.noteId) {
+    return (
+      <View className="self-start" style={{ maxWidth: "90%" }}>
+        <AskAiNoteChip
+          noteId={message.noteId}
+          title={titleFromToolContent(message.content)}
+          timestamp={timestamp}
+        />
+      </View>
+    );
+  }
+  const isUser = message.role === "user";
+  return (
+    <Bubble
+      align={isUser ? "right" : "left"}
+      isVoice={isUser && message.toolName === ASK_AI_VOICE_SOURCE}
+      timestamp={timestamp}
+    >
+      <Typography
+        className={isUser ? "text-primary-foreground" : "text-foreground"}
+      >
+        {message.role === "assistant"
+          ? stripThinkTags(message.content)
+          : message.content}
+      </Typography>
+    </Bubble>
+  );
+};
+
+const invertStyle = {
+  transform: [{ scaleY: -1 as const }],
+  alignSelf: "stretch" as const,
+  width: "100%" as const,
 };
 
 export const AskAiMessageList = ({
@@ -62,73 +135,52 @@ export const AskAiMessageList = ({
   draftAssistant: string;
   status: "idle" | "thinking" | "creating_note";
 }) => {
-  const scrollRef = useRef<ScrollView>(null);
   const visible = messages.filter(isVisibleAskAiMessage);
   const { colorScheme } = useColorScheme();
-
-  useEffect(() => {
-    scrollRef.current?.scrollToEnd({ animated: true });
-  }, [visible.length, draftAssistant, status]);
+  const { locale } = useLocaleContext();
 
   return (
     <ScrollView
-      ref={scrollRef}
       className="flex-1"
       keyboardShouldPersistTaps="handled"
-      onContentSizeChange={() =>
-        scrollRef.current?.scrollToEnd({ animated: true })
-      }
+      style={invertStyle}
     >
       <View className="gap-3 px-3 py-3">
-        {visible.map((message) => {
-          if (message.role === "tool" && message.noteId) {
-            return (
-              <AskAiNoteChip
-                key={message.id}
-                noteId={message.noteId}
-                title={titleFromToolContent(message.content)}
-              />
-            );
-          }
-          const isUser = message.role === "user";
-          return (
-            <Bubble key={message.id} align={isUser ? "right" : "left"}>
-              <Typography
-                className={
-                  isUser ? "text-primary-foreground" : "text-foreground"
-                }
-              >
-                {message.role === "assistant"
-                  ? stripThinkTags(message.content)
-                  : message.content}
-              </Typography>
-            </Bubble>
-          );
-        })}
-
-        {status === "creating_note" ? (
-          <Typography variant="muted" className="self-start px-1">
-            {askAiCreatingNoteLabel()}
-          </Typography>
+        {status === "thinking" && !draftAssistant ? (
+          <View style={invertStyle} collapsable={false}>
+            <Typography
+              variant="muted"
+              className="self-start px-1"
+              style={{ color: hsl("muted-foreground", colorScheme) }}
+            >
+              {askAiThinkingLabel()}
+            </Typography>
+          </View>
         ) : null}
 
         {status === "thinking" && draftAssistant ? (
-          <Bubble align="left">
-            <Typography className="text-foreground">
-              {stripThinkTags(draftAssistant)}
-            </Typography>
-          </Bubble>
+          <View style={invertStyle} collapsable={false}>
+            <Bubble align="left">
+              <Typography className="text-foreground">
+                {stripThinkTags(draftAssistant)}
+              </Typography>
+            </Bubble>
+          </View>
         ) : null}
 
-        {status === "thinking" && !draftAssistant ? (
-          <Typography
-            variant="muted"
-            className="self-start px-1"
-            style={{ color: hsl("muted-foreground", colorScheme) }}
-          >
-            {askAiThinkingLabel()}
-          </Typography>
+        {status === "creating_note" ? (
+          <View style={invertStyle} collapsable={false}>
+            <Typography variant="muted" className="self-start px-1">
+              {askAiCreatingNoteLabel()}
+            </Typography>
+          </View>
         ) : null}
+
+        {[...visible].reverse().map((message) => (
+          <View key={message.id} style={invertStyle} collapsable={false}>
+            <MessageRow message={message} locale={locale} />
+          </View>
+        ))}
       </View>
     </ScrollView>
   );

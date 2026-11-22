@@ -15,13 +15,16 @@ import {
   askAiStopRecordingAccessibilityLabel,
   askAiTranscribingLabel,
 } from "../labels/askAiLabels";
+import type { AskAiSendOptions } from "../hooks/useAskAiChat";
+
+const ACTION_SIZE = 44;
 
 export const AskAiComposer = ({
   disabled,
   onSend,
 }: {
   disabled: boolean;
-  onSend: (text: string) => Promise<void> | void;
+  onSend: (text: string, options?: AskAiSendOptions) => Promise<void> | void;
 }) => {
   const { colorScheme } = useColorScheme();
   const insets = useSafeAreaInsets();
@@ -32,9 +35,17 @@ export const AskAiComposer = ({
     useExpoAudioRecorder();
   const { transcribeLocal } = useWhisperService();
 
-  const canSend = value.trim().length > 0 && !disabled && !isRecording;
+  const hasText = value.trim().length > 0;
+  const canSend = hasText && !disabled && !isRecording && !isTranscribing;
+  const showSend = canSend;
   const micDisabled =
     disabled || isTranscribing || isRecorderBusy || !canUseWhisper;
+  const actionColor =
+    colorScheme === "dark"
+      ? hsl("primary", colorScheme)
+      : hsl("secondary", colorScheme);
+  const inputColor = hsl("muted", colorScheme);
+  const borderColor = hsl("border", colorScheme);
 
   const handleSend = async () => {
     const text = value.trim();
@@ -53,7 +64,7 @@ export const AskAiComposer = ({
       try {
         const transcript = await transcribeLocal(uri);
         const text = transcript.trim();
-        if (text) await onSend(text);
+        if (text) await onSend(text, { fromVoice: true });
       } catch (error) {
         console.error("Ask AI transcription failed:", error);
       } finally {
@@ -66,9 +77,10 @@ export const AskAiComposer = ({
 
   return (
     <View
-      className="px-3 pt-2 border-t border-border"
+      className="px-3 pt-2"
       style={{
-        borderTopColor: hsl("border", colorScheme),
+        borderTopWidth: 1,
+        borderTopColor: borderColor,
         paddingBottom: Math.max(insets.bottom, 8),
       }}
     >
@@ -80,7 +92,7 @@ export const AskAiComposer = ({
       <View className="flex-row items-end gap-2">
         <View
           className="flex-1 min-w-0 rounded-2xl px-3 py-1"
-          style={{ backgroundColor: hsl("muted", colorScheme) }}
+          style={{ backgroundColor: inputColor }}
         >
           <TextInput
             value={value}
@@ -101,15 +113,19 @@ export const AskAiComposer = ({
             }}
           />
         </View>
-        {canSend ? (
+        {showSend ? (
           <Pressable
             onPress={() => {
               void handleSend();
             }}
             accessibilityRole="button"
             accessibilityLabel={askAiSendAccessibilityLabel()}
-            className="h-11 w-11 items-center justify-center rounded-full"
-            style={{ backgroundColor: hsl("primary", colorScheme) }}
+            className="items-center justify-center rounded-full"
+            style={{
+              width: ACTION_SIZE,
+              height: ACTION_SIZE,
+              backgroundColor: actionColor,
+            }}
           >
             <Icon
               name="arrow-up-from-line"
@@ -117,34 +133,33 @@ export const AskAiComposer = ({
               color="primary-foreground"
             />
           </Pressable>
-        ) : null}
-        <Pressable
-          onPress={() => {
-            void handleMic();
-          }}
-          disabled={micDisabled && !isRecording}
-          accessibilityRole="button"
-          accessibilityLabel={
-            isRecording
-              ? askAiStopRecordingAccessibilityLabel()
-              : askAiMicAccessibilityLabel()
-          }
-          className="h-11 w-11 items-center justify-center rounded-full"
-          style={{
-            backgroundColor: isRecording
-              ? hsl("destructive", colorScheme)
-              : hsl("secondary", colorScheme),
-            opacity: micDisabled && !isRecording ? 0.45 : 1,
-          }}
-        >
-          <Icon
-            name={isRecording ? "square" : "mic"}
-            size={18}
-            color={
-              isRecording ? "destructive-foreground" : "secondary-foreground"
+        ) : (
+          <Pressable
+            onPress={() => {
+              void handleMic();
+            }}
+            disabled={micDisabled && !isRecording}
+            accessibilityRole="button"
+            accessibilityLabel={
+              isRecording
+                ? askAiStopRecordingAccessibilityLabel()
+                : askAiMicAccessibilityLabel()
             }
-          />
-        </Pressable>
+            className="items-center justify-center rounded-full"
+            style={{
+              width: ACTION_SIZE,
+              height: ACTION_SIZE,
+              backgroundColor: actionColor,
+              opacity: micDisabled && !isRecording ? 0.45 : 1,
+            }}
+          >
+            <Icon
+              name={isRecording ? "square" : "mic"}
+              size={18}
+              color="primary-foreground"
+            />
+          </Pressable>
+        )}
       </View>
     </View>
   );

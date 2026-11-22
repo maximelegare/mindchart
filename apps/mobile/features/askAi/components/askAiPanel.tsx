@@ -24,7 +24,7 @@ const AskAiRequired = ({ onClose }: { onClose: () => void }) => {
 
   return (
     <View className="flex-1 items-center justify-center gap-4 px-6">
-      <Typography className="text-center text-popover-foreground">
+      <Typography className="text-center text-foreground">
         {askAiLlamaRequiredMessage()}
       </Typography>
       <Button
@@ -35,7 +35,7 @@ const AskAiRequired = ({ onClose }: { onClose: () => void }) => {
           router.push("/settings");
         }}
       >
-        <Typography className="font-semibold text-popover-foreground">
+        <Typography className="font-semibold text-foreground">
           Go to Settings
         </Typography>
       </Button>
@@ -52,7 +52,9 @@ export const AskAiPanel = ({ onClose }: { onClose: () => void }) => {
   return (
     <View
       className="flex-1 min-h-0"
-      style={{ paddingTop: Math.max(insets.top, 8) }}
+      style={{
+        paddingTop: Math.max(insets.top, 8),
+      }}
     >
       <View
         className="flex-row items-center gap-2 px-2 pb-2"
@@ -61,8 +63,8 @@ export const AskAiPanel = ({ onClose }: { onClose: () => void }) => {
           borderBottomColor: hsl("border", colorScheme),
         }}
       >
-        <Icon name="sparkles" size={18} />
-        <Typography variant="h4" className="flex-1 text-popover-foreground">
+        <Icon name="sparkles" size={18} color="foreground" />
+        <Typography variant="h4" className="flex-1 text-foreground">
           <AskAiTitleLabel />
         </Typography>
         <Button
@@ -71,7 +73,7 @@ export const AskAiPanel = ({ onClose }: { onClose: () => void }) => {
           onPress={onClose}
           accessibilityLabel={askAiCloseAccessibilityLabel()}
         >
-          <X className="text-popover-foreground" size={22} />
+          <X className="text-foreground" size={22} />
         </Button>
       </View>
 
