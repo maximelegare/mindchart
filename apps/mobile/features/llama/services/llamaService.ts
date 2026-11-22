@@ -4,6 +4,7 @@ import { useLlamaDecision } from "@/features/llama/hooks/useLlamaDecision";
 import { stringToJson } from "@/features/llama/utils/stringToJson";
 import { formatNote } from "@/features/notes/noteCreation/features/generateNote/utils/formatNote";
 import { QUERIES } from "../data/models/chat/queries/queries";
+import { GENERATED_NOTE_JSON_SCHEMA } from "../data/models/chat/queries/generateNote/generatedNoteJsonSchema";
 import { ServiceResponse } from "@/api/utils/responseObject";
 import { Note, Thought } from "@repo/zod-schemas";
 import { useAISettingsPreferences } from "@/features/settings/context/ai";
@@ -35,7 +36,15 @@ export const useLlamaService = () => {
           const promptFn = QUERIES[modelId as keyof typeof QUERIES];
           const prompt = promptFn(transcript);
 
-          const chatResponse = await generate(prompt);
+          const chatResponse = await generate(prompt, {
+            responseFormat: {
+              type: "json_schema",
+              json_schema: {
+                strict: true,
+                schema: GENERATED_NOTE_JSON_SCHEMA,
+              },
+            },
+          });
           if (!chatResponse) {
             return ServiceResponse.failure("Response is null", null);
           }

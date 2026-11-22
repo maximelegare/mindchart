@@ -3,20 +3,11 @@ You must ONLY use information from the input text.
 Do NOT use prior knowledge.
 Do NOT add general facts.
 
-Extract structured notes.
+Write a note title and a summary of the transcription.
+The summary can be free-form notes: paragraphs, line breaks, and bullets are all fine.
+Include every distinct idea from the input.
 
-Return JSON:
-{
-  "title": "4-10 word title",
-  "summary": "1-2 sentence summary",
-  "thoughts": [
-    {
-      "title": "short bullet title",
-      "summary": "1-2 sentence explanation",
-      "semanticLabel": "2-4 word semantic label"
-    }
-  ]
-}
+Fill title (4-10 words) and summary (the full notes as natural text).
 
 Transcription:
 ${input}

@@ -114,10 +114,10 @@ export const LocalAIResNoteSchema = z.object({
   summary: z
     .union([z.string(), z.array(z.string())])
     .transform((value) =>
-      Array.isArray(value) ? value.join(" ").trim() : value
+      Array.isArray(value) ? value.join("\n").trim() : value
     ),
   rawText: z.string().optional(),
-  thoughts: z.array(LocalAIResThoughtSchema),
+  thoughts: z.array(LocalAIResThoughtSchema).optional().default([]),
 });
 
 export const SeedLocalAIResNoteSchema = z.object({
