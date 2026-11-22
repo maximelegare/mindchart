@@ -83,13 +83,6 @@ export function askAiThinkingLabel() {
   return fbs("Thinking…", "Status shown while Ask AI is generating a reply");
 }
 
-export function askAiTranscribingLabel() {
-  return fbs(
-    "Transcribing…",
-    "Status shown while Ask AI is transcribing recorded audio"
-  );
-}
-
 export function askAiOpenNoteAccessibilityLabel(title: string) {
   return fbs(
     ["Open note ", fbs.param("title", title)],

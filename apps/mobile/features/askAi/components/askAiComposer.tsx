@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Keyboard, Pressable, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icons/icon";
-import { Typography } from "@/components/ui/typography";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import { useFileSystem } from "@/hooks/useFileSystem";
@@ -15,7 +14,6 @@ import {
   askAiInputPlaceholder,
   askAiMicAccessibilityLabel,
   askAiSendAccessibilityLabel,
-  askAiTranscribingLabel,
 } from "../labels/askAiLabels";
 import type { AskAiSendOptions } from "../hooks/useAskAiChat";
 import { AskAiRecorderBar } from "./askAiRecorderBar";
@@ -106,11 +104,13 @@ export const AskAiComposer = ({
     try {
       const transcript = await transcribeLocal(uri);
       const text = transcript.trim();
+      setIsTranscribing(false);
       if (text) await onSend(text, { fromVoice: true });
     } catch (error) {
       console.error("Ask AI transcription failed:", error);
     } finally {
       setIsTranscribing(false);
+      await deleteFile(uri);
     }
   };
 
@@ -172,11 +172,6 @@ export const AskAiComposer = ({
       }}
     >
       <View className="px-3 pt-2" style={{ paddingBottom: bottomInset }}>
-        {isTranscribing && !recorderOpen ? (
-          <Typography variant="muted" className="mb-2 px-1">
-            {askAiTranscribingLabel()}
-          </Typography>
-        ) : null}
         <View className="flex-row items-end gap-2">
           <View
             className="flex-1 min-w-0 rounded-2xl px-3 py-1"
