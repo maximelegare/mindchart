@@ -4,7 +4,7 @@ import { TextInputFeature } from "@/features/notes/noteCreation/features/textInp
 import { useNoteCreationStore } from "@/features/notes/noteCreation/context/noteCreationContext";
 import { GenerateNote } from "@/features/notes/noteCreation/features/generateNote/components/index";
 import { useFileSystem } from "@/hooks/useFileSystem";
-import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
+import { useCanUseAiEngine } from "@/features/aiManager";
 import { AiModelRequired } from "@/features/notes/noteCreation/features/floatingButton/components/aiModelRequired";
 
 /** Button height (h-11) + bottom padding inside the white card. */
@@ -16,7 +16,7 @@ export const KeyboardView = () => {
   const fileURI = useNoteCreationStore((state) => state.fileURI);
   const resetInputs = useNoteCreationStore((state) => state.resetInputs);
   const { deleteFile } = useFileSystem();
-  const { isReady: isLlamaReady } = useLlamaChat();
+  const canUseLlamaChat = useCanUseAiEngine("llamaChat");
   const [keyboardHeight, setKeyboardHeight] = React.useState(0);
 
   React.useEffect(() => {
@@ -40,9 +40,9 @@ export const KeyboardView = () => {
     resetInputs();
   };
 
-  if (!isLlamaReady) {
+  if (!canUseLlamaChat) {
     return (
-      <AiModelRequired message="Initialize Llama Chat in Settings to use text input." />
+      <AiModelRequired message="Download or enable Llama Chat in Settings to use text input." />
     );
   }
 

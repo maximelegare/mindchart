@@ -1,5 +1,6 @@
 import { useCallback, useContext } from "react";
 import { LlamaContextInstance } from "@/features/llama/context/llamaContext";
+import { getEmbeddingRuntime } from "../runtime/embeddingsRuntime";
 import { ModelId } from "../data/types";
 
 /**
@@ -63,7 +64,9 @@ export const useLlamaEmbeddings = () => {
       text: string,
       task: "query" | "document" | "clustering" | "classification"
     ) => {
-      if (!context.embeddingContext) {
+      const embeddingContext =
+        getEmbeddingRuntime() ?? context.embeddingContext;
+      if (!embeddingContext) {
         throw new Error("Embedding model not initialized.");
       }
 
@@ -87,8 +90,7 @@ export const useLlamaEmbeddings = () => {
 
       const formattedText = `${prefix}${text.trim().toLowerCase()}`;
 
-      const embeddingResult =
-        await context.embeddingContext.embedding(formattedText);
+      const embeddingResult = await embeddingContext.embedding(formattedText);
       return normalizeEmbeddingVector(embeddingResult);
     },
     [context.embeddingContext]
@@ -99,12 +101,14 @@ export const useLlamaEmbeddings = () => {
    */
   const embedBatch = useCallback(
     async (texts: string[]) => {
-      if (!context.embeddingContext) {
+      const embeddingContext =
+        getEmbeddingRuntime() ?? context.embeddingContext;
+      if (!embeddingContext) {
         throw new Error("Embedding model not initialized.");
       }
 
       const results = await Promise.all(
-        texts.map((text) => context.embeddingContext!.embedding(text))
+        texts.map((text) => embeddingContext.embedding(text))
       );
 
       return results.map((r) => normalizeEmbeddingVector(r));
@@ -118,7 +122,7 @@ export const useLlamaEmbeddings = () => {
     embedBatch,
     currentModelId: context.currentEmbeddingModelId as ModelId,
     isReady:
-      !!context.embeddingContext &&
+      !!(getEmbeddingRuntime() ?? context.embeddingContext) &&
       !context.isInitializingEmbedding &&
       !context.isDownloading,
   };

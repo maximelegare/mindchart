@@ -14931,13 +14931,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"llama.rn@npm:^0.11.0":
-  version: 0.11.0
-  resolution: "llama.rn@npm:0.11.0"
+"llama.rn@npm:0.13.0-rc.12":
+  version: 0.13.0-rc.12
+  resolution: "llama.rn@npm:0.13.0-rc.12"
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 10c0/bfca431291372bb674eafc1f0ae6571e17a8d2361ecb4d131f43c96465b9bc7c1c2bbc1a30b3476643fcc3b5aff1645619d5aacd89db6b5efbb01887fd6cce2e
+  bin:
+    llama-rn-download-artifacts: install/download-native-artifacts.js
+  checksum: 10c0/a442b969255d3f66be74c81cf14de258f66fbb31eaf73cfcce6aa0589f1a665aad4bda5923394437d35d48d6d208da8e2d6d741177b846f507b660a7f25c3b8b
   languageName: node
   linkType: hard
 
@@ -16458,7 +16460,7 @@ __metadata:
     fs-extra: "npm:^11.3.3"
     glob: "npm:^13.0.0"
     jsonrepair: "npm:^3.13.2"
-    llama.rn: "npm:^0.11.0"
+    llama.rn: "npm:0.13.0-rc.12"
     lucide-react-native: "npm:^0.514.0"
     nativewind: "npm:^4.1.23"
     next-themes: "npm:^0.4.6"

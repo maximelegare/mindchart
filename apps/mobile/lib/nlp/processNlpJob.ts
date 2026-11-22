@@ -79,8 +79,17 @@ const ensureLeadingSpace = (text: string, needed: boolean): string => {
   return ` ${body}`;
 };
 
-const processMetadata = (job: NlpJob, texts: string[]): NlpResultPiece[] =>
-  texts.map((text, index) => {
+export type ClassifyNlpCategory = (
+  text: string
+) => string | null | Promise<string | null>;
+
+const processMetadata = async (
+  job: NlpJob,
+  texts: string[],
+  classify?: ClassifyNlpCategory
+): Promise<NlpResultPiece[]> => {
+  const pieces: NlpResultPiece[] = [];
+  for (const [index, text] of texts.entries()) {
     const nlp = analyzeThought(text);
     const generatedTitle = headlineForThought(text, nlp.semanticLabel);
     const keepUserTitle =
@@ -91,8 +100,14 @@ const processMetadata = (job: NlpJob, texts: string[]): NlpResultPiece[] =>
       index === 0 &&
       job.categorySource === "user" &&
       Boolean(job.fallbackCategoryId);
-    const generatedCategory =
+    let generatedCategory: string | undefined =
       nlp.category && nlp.categoryConfidence >= 0.35 ? nlp.category : undefined;
+    if (!keepUserCategory && classify) {
+      const decided = await classify(text);
+      if (decided && decided !== "uncategorized") {
+        generatedCategory = decided;
+      }
+    }
     const categoryId = keepUserCategory
       ? (job.fallbackCategoryId ?? "uncategorized")
       : (generatedCategory ??
@@ -107,7 +122,7 @@ const processMetadata = (job: NlpJob, texts: string[]): NlpResultPiece[] =>
             : "block"
           : "inline"
         : "block";
-    return {
+    pieces.push({
       text: ensureLeadingSpace(
         text,
         job.type === "text" && (index > 0 || style === "inline")
@@ -116,11 +131,16 @@ const processMetadata = (job: NlpJob, texts: string[]): NlpResultPiece[] =>
       semanticLabel: nlp.semanticLabel ?? generatedTitle,
       categoryId,
       style,
-    };
-  });
+    });
+  }
+  return pieces;
+};
 
-export const processNlpJob = (job: NlpJob): NlpJobResult => ({
+export const processNlpJob = async (
+  job: NlpJob,
+  classify?: ClassifyNlpCategory
+): Promise<NlpJobResult> => ({
   thoughtId: job.thoughtId,
   sourceHash: job.sourceHash,
-  pieces: processMetadata(job, processStructure(job)),
+  pieces: await processMetadata(job, processStructure(job), classify),
 });

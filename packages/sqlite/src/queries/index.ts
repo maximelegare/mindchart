@@ -7,6 +7,7 @@ export * from "./categories/getCategoryTranslationsByLang";
 export * from "./databaseInspector/getMigratingStatus";
 export * from "./databaseInspector/updateMigratingStatus";
 export * from "./dbStatus/validateIfDBExists";
+export * from "./embeddings/deleteEmbeddingsByThoughtIds";
 export * from "./embeddings/getPendingEmbeddings";
 export * from "./embeddings/insertEmbeddings";
 export * from "./embeddings/insertPendingEmbeddings";

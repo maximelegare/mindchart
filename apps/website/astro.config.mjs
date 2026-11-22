@@ -97,7 +97,6 @@ export default defineConfig({
             { label: "Speech to text", slug: "ai/speach-to-text" },
             { label: "LLM", slug: "ai/llm" },
             { label: "Embeddings", slug: "ai/embeddings" },
-            { label: "Auto connect", slug: "ai/auto-connect" },
             { label: "AI privacy", slug: "ai/privacy" },
           ],
         },

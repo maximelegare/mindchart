@@ -73,10 +73,18 @@ export const useSaveNewNote = () => {
       });
 
       runThoughtNlpInBackground(thoughtsToInsert, queryClient);
-      const generatedEmbeddings = await generateLocalEmbeddingsMutateAsync({
-        thoughts: thoughtsToInsert,
-      });
-      await insertEmbeddingsMutateAsync({ data: generatedEmbeddings });
+      void (async () => {
+        try {
+          const generatedEmbeddings = await generateLocalEmbeddingsMutateAsync({
+            thoughts: thoughtsToInsert,
+          });
+          if (generatedEmbeddings.length > 0) {
+            await insertEmbeddingsMutateAsync({ data: generatedEmbeddings });
+          }
+        } catch (error) {
+          console.warn("Embeddings skipped:", error);
+        }
+      })();
     },
     [
       generateLocalEmbeddingsMutateAsync,

@@ -9,7 +9,7 @@ import { AudioProgressBar } from "@/components/ui/audioProgessBar";
 import { Timer } from "@/features/notes/noteCreation/features/audio/timer/components/timer";
 import { RecordingLabel } from "@/features/notes/noteCreation/features/audio/timer/components/isRecordingLabel";
 import { normalizePath } from "@/utils/path";
-import { useWhisper } from "@/features/whisper/hooks/useWhisperModels";
+import { useCanUseAiEngine } from "@/features/aiManager";
 import { RecordGenerateButton } from "@/features/notes/noteCreation/features/audio/components/recordGenerateButton";
 
 export function AudioFeature({
@@ -23,7 +23,10 @@ export function AudioFeature({
   compact?: boolean;
   onGenerateSuccess?: () => void;
 }) {
-  const { currentModelId } = useWhisper();
+  const canUseWhisper = useCanUseAiEngine("whisper");
+  const canUseLlamaChat = useCanUseAiEngine("llamaChat");
+  const canRecord = canUseWhisper;
+  const canGenerate = canUseWhisper && canUseLlamaChat;
   const { startRecording, stopRecording, isRecording, isRecorderBusy } =
     useExpoAudioRecorder();
 
@@ -84,7 +87,7 @@ export function AudioFeature({
 
         <View className="items-center justify-center">
           <RecordGenerateButton
-            disabled={!currentModelId}
+            disabled={fileURI ? !canGenerate : !canRecord}
             fileURI={fileURI}
             isRecording={isRecording}
             isTransitioning={isRecorderBusy}
@@ -125,7 +128,7 @@ export function AudioFeature({
           isPlaying={isPlaying}
         />
         <Recorder
-          disabled={!currentModelId}
+          disabled={!canRecord}
           fileURI={fileURI}
           onStartRecording={startRecording}
           onStopRecording={async () => {
