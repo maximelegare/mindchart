@@ -52,6 +52,12 @@ import {
   floatingMenuNewNoteAccessibilityLabel,
 } from "@/features/notes/noteCreation/features/floatingButton/components/floatingButtonLabels";
 import { AskAiPanel } from "@/features/askAi/components/askAiPanel";
+import {
+  ASK_AI_MINI_HEIGHT,
+  ASK_AI_MINI_WIDTH,
+  AskAiMiniRecorder,
+} from "@/features/askAi/components/askAiMiniRecorder";
+import { useAskAiRecording } from "@/features/askAi/context/askAiRecordingContext";
 
 const BUTTON_SIZE = 72;
 const BORDER_RADIUS = BUTTON_SIZE / 2;
@@ -120,6 +126,7 @@ export const FloatingModal = ({
   const { colorScheme } = useColorScheme();
   const { TAB_BAR_HEIGHT } = LAYOUT_SIZES;
   const chromeHidden = useTabChromeStore((state) => state.hidden);
+  const { recorderActive, queueSend } = useAskAiRecording();
   const fabCloseNonce = useNoteCreationStore((state) => state.fabCloseNonce);
   const layoutHeightSV = useSharedValue(
     Dimensions.get("window").height || windowHeight
@@ -147,7 +154,12 @@ export const FloatingModal = ({
   );
 
   const tabBarTop = insets.bottom + TAB_BAR_HEIGHT;
-  const fabBottomOffset = bottomOffsetProp ?? tabBarTop + FAB_BOTTOM_GAP;
+  const fabBottomOffset =
+    chromeHidden && recorderActive
+      ? insets.bottom + FAB_BOTTOM_GAP
+      : (bottomOffsetProp ?? tabBarTop + FAB_BOTTOM_GAP);
+  const showMini = recorderActive && !sheetOpen;
+  const chromeInteractive = !chromeHidden || recorderActive || sheetOpen;
 
   const popoverColor = hsl("popover", colorScheme);
   const pageColor =
@@ -286,19 +298,15 @@ export const FloatingModal = ({
       contentOpacity.value = 0;
       menuIconProgress.value = 0;
       iconOpacity.value = 1;
-      chromeOpacity.value = withTiming(0, { duration: CHROME_FADE_MS });
-      return;
     }
+  }, [chromeHidden, contentOpacity, iconOpacity, menuIconProgress, progress]);
 
-    chromeOpacity.value = withTiming(1, { duration: CHROME_FADE_MS });
-  }, [
-    chromeHidden,
-    chromeOpacity,
-    contentOpacity,
-    iconOpacity,
-    menuIconProgress,
-    progress,
-  ]);
+  useEffect(() => {
+    const visible = !chromeHidden || recorderActive || sheetOpen;
+    chromeOpacity.value = withTiming(visible ? 1 : 0, {
+      duration: CHROME_FADE_MS,
+    });
+  }, [chromeHidden, chromeOpacity, recorderActive, sheetOpen]);
 
   const anchorStyle = useAnimatedStyle(() => {
     // Always position with `bottom` (never `top`) so collapsing cannot leave a
@@ -410,7 +418,7 @@ export const FloatingModal = ({
   return (
     <Animated.View
       style={[StyleSheet.absoluteFillObject, chromeStyle]}
-      pointerEvents={chromeHidden ? "none" : "box-none"}
+      pointerEvents={chromeInteractive ? "box-none" : "none"}
     >
       {menuOpen || sheetOpen ? (
         <Pressable
@@ -432,20 +440,33 @@ export const FloatingModal = ({
       <Animated.View
         // Remount on mode change so a previous `top` position cannot stick
         // around after collapsing the sheet (which hid the FAB).
-        key={sheetOpen ? "sheet" : "fab"}
+        key={sheetOpen ? "sheet" : showMini ? "mini" : "fab"}
         pointerEvents="box-none"
         style={[
           styles.anchor,
           anchorStyle,
           !sheetOpen
-            ? {
-                width: SPEED_DIAL_WIDTH,
-                height: BUTTON_SIZE + SPEED_DIAL_HEIGHT,
-              }
+            ? showMini
+              ? {
+                  width: ASK_AI_MINI_WIDTH,
+                  height: ASK_AI_MINI_HEIGHT,
+                }
+              : {
+                  width: SPEED_DIAL_WIDTH,
+                  height: BUTTON_SIZE + SPEED_DIAL_HEIGHT,
+                }
             : null,
         ]}
       >
-        {!sheetOpen && (
+        {showMini ? (
+          <AskAiMiniRecorder
+            onExpand={expandSheet}
+            onSend={() => {
+              queueSend();
+              expandSheet();
+            }}
+          />
+        ) : !sheetOpen ? (
           <View style={styles.fabStack} pointerEvents="box-none">
             <FabSpeedDial open={menuOpen} actions={speedDialActions} />
             <Pressable
@@ -473,7 +494,7 @@ export const FloatingModal = ({
               </Animated.View>
             </Pressable>
           </View>
-        )}
+        ) : null}
 
         {sheetOpen && (
           <Animated.View style={[styles.shell, shellStyle]}>

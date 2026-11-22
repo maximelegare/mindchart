@@ -35,6 +35,7 @@ export type IconName =
   | "droplet"
   | "ellipsis-vertical"
   | "ellipsis"
+  | "expand"
   | "eye-off"
   | "eye"
   | "folder-tree"
@@ -67,6 +68,7 @@ export type IconName =
   | "message-circle-question-mark"
   | "message-circle-text"
   | "mic"
+  | "minus"
   | "notebook-text"
   | "palette"
   | "panel-right-close"
@@ -245,6 +247,10 @@ export const ICON_METADATA: Record<
     viewBox: "0 0 24 24",
     content: `<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></g>`,
   },
+  expand: {
+    viewBox: "0 0 24 24",
+    content: `<path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 15l6 6M15 9l6-6m0 13v5h-5m5-13V3h-5M3 16v5h5m-5 0l6-6M3 8V3h5m1 6L3 3"></path>`,
+  },
   "eye-off": {
     viewBox: "0 0 24 24",
     content: `<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575a1 1 0 0 1 0 .696a10.8 10.8 0 0 1-1.444 2.49m-6.41-.679a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151a1 1 0 0 1 0-.696a10.75 10.75 0 0 1 4.446-5.143M2 2l20 20"></path></g>`,
@@ -372,6 +378,10 @@ export const ICON_METADATA: Record<
   mic: {
     viewBox: "0 0 24 24",
     content: `<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 19v3m7-12v2a7 7 0 0 1-14 0v-2"></path><rect width="6" height="13" x="9" y="2" rx="3"></rect></g>`,
+  },
+  minus: {
+    viewBox: "0 0 24 24",
+    content: `<path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14"></path>`,
   },
   "notebook-text": {
     viewBox: "0 0 24 24",

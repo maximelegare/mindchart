@@ -1,15 +1,13 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Keyboard, Pressable, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icons/icon";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import { useFileSystem } from "@/hooks/useFileSystem";
-import { normalizePath } from "@/utils/path";
 import { useCanUseAiEngine } from "@/features/aiManager";
-import { useAskAiAudioPlayer } from "../audio/useAskAiAudioPlayer";
-import { useAskAiAudioRecorder } from "../audio/useAskAiAudioRecorder";
 import { useWhisperService } from "@/features/whisper/services/whisperService";
+import { useAskAiRecording } from "../context/askAiRecordingContext";
 import {
   askAiInputPlaceholder,
   askAiMicAccessibilityLabel,
@@ -31,68 +29,55 @@ export const AskAiComposer = ({
   const insets = useSafeAreaInsets();
   const { deleteFile } = useFileSystem();
   const [value, setValue] = useState("");
-  const [fileURI, setFileURI] = useState<string | null>(null);
-  const [clipSeconds, setClipSeconds] = useState(0);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const canUseWhisper = useCanUseAiEngine("whisper");
   const {
-    startRecording,
-    stopRecording,
+    fileURI,
+    clipSeconds,
     isRecording,
-    durationMs,
-    isRecorderBusy,
-  } = useAskAiAudioRecorder();
-  const { transcribeLocal } = useWhisperService();
-  const recorderOpen = isRecording || Boolean(fileURI);
-  const [recorderVisible, setRecorderVisible] = useState(false);
-  const stopRecordingRef = useRef(stopRecording);
-  stopRecordingRef.current = stopRecording;
-  const {
     isPlaying,
-    startPlaying,
-    stopPlaying,
+    isRecorderBusy,
     durationMillis,
     positionSeconds,
+    recorderActive,
+    startRecording,
+    stopRecording,
+    restartRecording,
+    discardRecording,
+    takeRecording,
+    consumePendingSend,
+    play,
+    stopPlaying,
     seekTo,
-  } = useAskAiAudioPlayer({ uri: fileURI });
-
-  useEffect(() => {
-    if (recorderOpen) setRecorderVisible(true);
-  }, [recorderOpen]);
-
-  useEffect(() => {
-    if (isRecording && durationMs > 0) {
-      setClipSeconds(durationMs / 1000);
-    }
-  }, [durationMs, isRecording]);
-
-  const hideRecorder = useCallback(() => {
-    setRecorderVisible(false);
-  }, []);
-
-  const hasText = value.trim().length > 0;
-  const canSend = hasText && !disabled && !recorderOpen && !isTranscribing;
-  const showSend = canSend;
-  const micDisabled =
-    disabled ||
-    isTranscribing ||
-    isRecorderBusy ||
-    !canUseWhisper ||
-    recorderOpen;
+  } = useAskAiRecording();
+  const { transcribeLocal } = useWhisperService();
+  const [recorderVisible, setRecorderVisible] = useState(recorderActive);
   const actionColor = hsl("primary", colorScheme);
   const inputColor = hsl("muted", colorScheme);
   const borderColor = hsl("border", colorScheme);
   const bottomInset = Math.max(insets.bottom, 8);
 
   useEffect(() => {
-    return () => {
-      void stopRecordingRef.current();
-    };
+    if (recorderActive) setRecorderVisible(true);
+  }, [recorderActive]);
+
+  const hideRecorder = useCallback(() => {
+    setRecorderVisible(false);
   }, []);
+
+  const hasText = value.trim().length > 0;
+  const canSend = hasText && !disabled && !recorderActive && !isTranscribing;
+  const showSend = canSend;
+  const micDisabled =
+    disabled ||
+    isTranscribing ||
+    isRecorderBusy ||
+    !canUseWhisper ||
+    recorderActive;
 
   const handleSend = async () => {
     const text = value.trim();
-    if (!text || disabled || recorderOpen) return;
+    if (!text || disabled || recorderActive) return;
     setValue("");
     Keyboard.dismiss();
     await onSend(text);
@@ -120,46 +105,16 @@ export const AskAiComposer = ({
     await startRecording();
   };
 
-  const handleStartRecording = async () => {
-    stopPlaying();
-    if (fileURI) {
-      await deleteFile(fileURI);
-      setFileURI(null);
-    }
-    setClipSeconds(0);
-    await startRecording();
-  };
-
-  const handleStopRecording = async () => {
-    stopPlaying();
-    setClipSeconds(durationMs / 1000);
-    const uri = normalizePath(await stopRecording());
-    setFileURI(uri);
-  };
-
-  const handleDelete = async () => {
-    stopPlaying();
-    if (isRecording) {
-      const uri = normalizePath(await stopRecording());
-      if (uri) await deleteFile(uri);
-    } else if (fileURI) {
-      await deleteFile(fileURI);
-    }
-    setFileURI(null);
-    setClipSeconds(0);
-  };
-
   const handleSendRecording = async () => {
     if (isRecorderBusy || isTranscribing) return;
-    stopPlaying();
-    let uri = fileURI;
-    if (isRecording) {
-      uri = normalizePath(await stopRecording());
-      setFileURI(uri);
-    }
-    setFileURI(null);
+    const uri = await takeRecording();
     await transcribeAndSend(uri);
   };
+
+  useEffect(() => {
+    if (!consumePendingSend()) return;
+    void handleSendRecording();
+  }, [consumePendingSend]);
 
   return (
     <View
@@ -182,7 +137,7 @@ export const AskAiComposer = ({
               onChangeText={setValue}
               placeholder={askAiInputPlaceholder()}
               placeholderTextColor={hsl("muted-foreground", colorScheme)}
-              editable={!disabled && !recorderOpen && !isTranscribing}
+              editable={!disabled && !recorderActive && !isTranscribing}
               multiline
               onSubmitEditing={() => {
                 void handleSend();
@@ -237,7 +192,7 @@ export const AskAiComposer = ({
       </View>
       {recorderVisible ? (
         <AskAiRecorderBar
-          open={recorderOpen}
+          open={recorderActive}
           fileURI={fileURI}
           isRecording={isRecording}
           isPlaying={isPlaying}
@@ -251,13 +206,15 @@ export const AskAiComposer = ({
           )}
           timerSeconds={isPlaying ? positionSeconds : clipSeconds}
           onHidden={hideRecorder}
-          onStartRecording={handleStartRecording}
-          onStopRecording={handleStopRecording}
-          onPlay={startPlaying}
+          onStartRecording={restartRecording}
+          onStopRecording={async () => {
+            await stopRecording();
+          }}
+          onPlay={play}
           onStopPlaying={stopPlaying}
           onSeek={seekTo}
           onDelete={() => {
-            void handleDelete();
+            void discardRecording();
           }}
           onSend={() => {
             void handleSendRecording();

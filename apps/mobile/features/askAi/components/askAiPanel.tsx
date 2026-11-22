@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
-import { X } from "@/lib/icons/Times";
 import { cn } from "@/lib/cn";
 import { useCanUseAiEngine } from "@/features/aiManager";
 import { useAskAiChat } from "../hooks/useAskAiChat";
@@ -125,7 +124,7 @@ export const AskAiPanel = ({ onClose }: { onClose: () => void }) => {
           onPress={onClose}
           accessibilityLabel={askAiCloseAccessibilityLabel()}
         >
-          <X className="text-foreground" size={22} />
+          <Icon name="minus" size={22} color="foreground" />
         </Button>
       </View>
 

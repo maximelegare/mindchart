@@ -20,6 +20,13 @@ export function askAiCloseAccessibilityLabel() {
   return fbs("Close Ask AI", "Accessibility label to close the Ask AI overlay");
 }
 
+export function askAiExpandAccessibilityLabel() {
+  return fbs(
+    "Expand Ask AI",
+    "Accessibility label to expand the minimized Ask AI recorder"
+  );
+}
+
 export function askAiInputPlaceholder() {
   return fbs("Ask anything…", "Placeholder for Ask AI chat input");
 }
