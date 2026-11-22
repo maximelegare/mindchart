@@ -1,9 +1,7 @@
 import { fbs } from "fbtee";
 
 export function FloatingMenuAiGeneratedLabel() {
-  return (
-    <fbt desc="Floating create menu: AI generated note">AI Generated...</fbt>
-  );
+  return <fbt desc="Floating create menu: Ask AI">Ask AI</fbt>;
 }
 
 export function floatingMenuDismissAccessibilityLabel() {
@@ -42,8 +40,5 @@ export function floatingMenuNewFolderAccessibilityLabel() {
 }
 
 export function floatingMenuAiGeneratedAccessibilityLabel() {
-  return fbs(
-    "AI Generated",
-    "Accessibility label for floating menu AI generated note action"
-  );
+  return fbs("Ask AI", "Accessibility label for floating menu Ask AI action");
 }

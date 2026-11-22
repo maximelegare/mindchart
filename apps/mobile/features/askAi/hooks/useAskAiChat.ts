@@ -1,0 +1,187 @@
+import { useCallback, useState } from "react";
+import type { AiChatMessage } from "@repo/zod-schemas";
+import { generateID } from "@/utils/genrateID";
+import { useControllers } from "@/api/controllers/useControllers";
+import { useRunWithAi } from "@/features/aiManager";
+import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
+import { useLlamaDecision } from "@/features/llama/hooks/useLlamaDecision";
+import { useSaveNewNote } from "@/features/notes/noteDraft/hooks/useSaveNewNote";
+import { useOptionsBar } from "@/features/contentList/components/optionsBar/context/optionBarContext";
+import {
+  getAskAiTool,
+  parseToolArguments,
+  toOpenAITools,
+} from "../tools/registry";
+import type { AiToolContext } from "../tools/types";
+import { sanitizeToolCalls, toLlamaMessages } from "../utils/toLlamaMessages";
+
+const MAX_TOOL_ROUNDS = 3;
+
+export const useAskAiChat = () => {
+  const { aiChat } = useControllers();
+  const { data: messages = [] } = aiChat.useFetchAiChatMessagesQuery();
+  const { mutateAsync: insertMessage } =
+    aiChat.useInsertAiChatMessageMutation();
+  const { completeChat } = useLlamaChat();
+  const { classifyThoughtCategory } = useLlamaDecision();
+  const { saveNewNote } = useSaveNewNote();
+  const folderId = useOptionsBar((state) => state.currentFolderId);
+  const runWithAi = useRunWithAi();
+
+  const [draftAssistant, setDraftAssistant] = useState("");
+  const [status, setStatus] = useState<"idle" | "thinking" | "creating_note">(
+    "idle"
+  );
+
+  const persist = useCallback(
+    async (
+      data: Omit<AiChatMessage, "id" | "position" | "createdAt"> &
+        Partial<Pick<AiChatMessage, "id">>
+    ) => {
+      return insertMessage({
+        id: data.id ?? generateID(),
+        role: data.role,
+        content: data.content ?? "",
+        toolCalls: data.toolCalls,
+        toolCallId: data.toolCallId,
+        toolName: data.toolName,
+        noteId: data.noteId,
+      });
+    },
+    [insertMessage]
+  );
+
+  const send = useCallback(
+    async (text: string) => {
+      const trimmed = text.trim();
+      if (!trimmed || status !== "idle") return;
+
+      setStatus("thinking");
+      setDraftAssistant("");
+
+      try {
+        const userMessage = await persist({
+          role: "user",
+          content: trimmed,
+        });
+
+        await runWithAi("llamaChat", async (state) => {
+          if (!state.ready) {
+            throw new Error("Chat model is not available");
+          }
+
+          const history: AiChatMessage[] = [
+            ...messages.filter((message) => message.id !== userMessage.id),
+            userMessage,
+          ];
+          const tools = toOpenAITools();
+          const toolCtx: AiToolContext = {
+            folderId,
+            classify: classifyThoughtCategory,
+            saveNote: saveNewNote,
+          };
+
+          for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {
+            setStatus("thinking");
+            setDraftAssistant("");
+            const result = await completeChat({
+              messages: toLlamaMessages(history),
+              tools,
+              onToken: (token) => {
+                setDraftAssistant((previous) => previous + token);
+              },
+            });
+
+            const toolCalls = sanitizeToolCalls(result.tool_calls);
+            const assistantMessage = await persist({
+              role: "assistant",
+              content: result.text ?? "",
+              toolCalls,
+            });
+            history.push(assistantMessage);
+            setDraftAssistant("");
+
+            if (!toolCalls?.length) {
+              break;
+            }
+
+            for (const call of toolCalls) {
+              const tool = getAskAiTool(call.function.name);
+              if (!tool) {
+                const missing = await persist({
+                  role: "tool",
+                  content: JSON.stringify({
+                    ok: false,
+                    error: `Unknown tool: ${call.function.name}`,
+                  }),
+                  toolCallId: call.id,
+                  toolName: call.function.name,
+                });
+                history.push(missing);
+                continue;
+              }
+
+              if (tool.name === "create_note") {
+                setStatus("creating_note");
+              }
+
+              try {
+                const executed = await tool.execute(
+                  parseToolArguments(call.function.arguments),
+                  toolCtx
+                );
+                const toolMessage = await persist({
+                  role: "tool",
+                  content: executed.content,
+                  toolCallId: call.id,
+                  toolName: tool.name,
+                  noteId: executed.noteId,
+                });
+                history.push(toolMessage);
+              } catch (error) {
+                const failed = await persist({
+                  role: "tool",
+                  content: JSON.stringify({
+                    ok: false,
+                    error:
+                      error instanceof Error ? error.message : "Tool failed",
+                  }),
+                  toolCallId: call.id,
+                  toolName: tool.name,
+                });
+                history.push(failed);
+              }
+            }
+          }
+        });
+      } catch (error) {
+        console.error("Ask AI failed:", error);
+        await persist({
+          role: "assistant",
+          content: "Something went wrong. Please try again.",
+        });
+      } finally {
+        setDraftAssistant("");
+        setStatus("idle");
+      }
+    },
+    [
+      classifyThoughtCategory,
+      completeChat,
+      folderId,
+      messages,
+      persist,
+      runWithAi,
+      saveNewNote,
+      status,
+    ]
+  );
+
+  return {
+    messages,
+    draftAssistant,
+    status,
+    isBusy: status !== "idle",
+    send,
+  };
+};

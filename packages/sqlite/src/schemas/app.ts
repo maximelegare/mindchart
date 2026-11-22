@@ -263,3 +263,27 @@ export const PersonToNoteTable = sqliteTable(
     }).onDelete("cascade"),
   ]
 );
+
+export const AiChatMessageTable = sqliteTable(
+  "ai_chat_message",
+  {
+    id: text("id").notNull().primaryKey(),
+    role: text("role").notNull(),
+    content: text("content").notNull().default(""),
+    toolCalls: text("tool_calls"),
+    toolCallId: text("tool_call_id"),
+    toolName: text("tool_name"),
+    noteId: text("note_id"),
+    position: integer("position").notNull().default(0),
+    createdAt: text("created_at")
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+  },
+  (table) => [
+    foreignKey({
+      name: "ai_chat_message_note_id_fk",
+      columns: [table.noteId],
+      foreignColumns: [NoteTable.id],
+    }).onDelete("set null"),
+  ]
+);

@@ -1,13 +1,39 @@
 import { useCallback, useContext } from "react";
-import type { CompletionResponseFormat } from "llama.rn";
+import type {
+  CompletionResponseFormat,
+  RNLlamaOAICompatibleMessage,
+  ToolCall,
+} from "llama.rn";
 import { LlamaContextInstance } from "../context/llamaContext";
 import { getChatRuntime } from "../runtime/chatRuntime";
+import {
+  sanitizeLlamaMessages,
+  sanitizeToolCalls,
+} from "../utils/sanitizeLlamaMessages";
 import { logAiEvent } from "@/features/aiManager/services/aiLog";
 import { ModelId } from "../data/types";
 
 export type LlamaGenerateOptions = {
   onToken?: (token: string) => void;
   responseFormat?: CompletionResponseFormat;
+};
+
+export type LlamaChatMessage = RNLlamaOAICompatibleMessage & {
+  tool_calls?: ToolCall[];
+  tool_call_id?: string;
+  name?: string;
+};
+
+export type LlamaCompleteChatOptions = {
+  messages: LlamaChatMessage[];
+  tools?: object;
+  toolChoice?: string;
+  onToken?: (token: string) => void;
+};
+
+export type LlamaCompleteChatResult = {
+  text: string;
+  tool_calls?: ToolCall[];
 };
 
 export const useLlamaChat = () => {
@@ -53,9 +79,48 @@ export const useLlamaChat = () => {
     [context.chatContext]
   );
 
+  const completeChat = useCallback(
+    async (
+      options: LlamaCompleteChatOptions
+    ): Promise<LlamaCompleteChatResult> => {
+      const chatContext = getChatRuntime() ?? context.chatContext;
+      if (!chatContext) {
+        throw new Error(
+          "Llama model not initialized. Call initializeModel first."
+        );
+      }
+
+      logAiEvent("llamaChat", "run", context.currentChatModelId);
+      const result = await chatContext.completion(
+        {
+          messages: sanitizeLlamaMessages(options.messages),
+          tools: options.tools,
+          tool_choice: options.toolChoice ?? "auto",
+          jinja: true,
+          enable_thinking: false,
+          n_predict: 1024,
+          temperature: 0.3,
+          n_threads: 4,
+          top_p: 0.9,
+        },
+        (data) => {
+          const token = data.content || data.token;
+          if (token) options.onToken?.(token);
+        }
+      );
+
+      return {
+        text: (result.content || result.text || "").trim(),
+        tool_calls: sanitizeToolCalls(result.tool_calls),
+      };
+    },
+    [context.chatContext]
+  );
+
   return {
     ...context,
     generate,
+    completeChat,
     currentModelId: context.currentChatModelId as ModelId,
     isReady:
       !!(getChatRuntime() ?? context.chatContext) &&

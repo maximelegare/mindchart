@@ -1,0 +1,19 @@
+import {
+  getAllAiChatMessagesQuery,
+  getOPDatabase,
+  insertAiChatMessageQuery,
+} from "@repo/sqlite";
+import type { AiChatMessage } from "@repo/zod-schemas";
+
+export const getAllAiChatMessages = async () => {
+  const db = getOPDatabase();
+  return await getAllAiChatMessagesQuery(db);
+};
+
+export const insertAiChatMessage = async (
+  data: Omit<AiChatMessage, "position" | "createdAt"> &
+    Partial<Pick<AiChatMessage, "position" | "createdAt">>
+) => {
+  const db = getOPDatabase();
+  return await insertAiChatMessageQuery(db, data);
+};

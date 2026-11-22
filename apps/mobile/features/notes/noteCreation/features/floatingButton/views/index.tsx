@@ -17,29 +17,21 @@ import Animated, {
   Extrapolation,
   interpolate,
   runOnJS,
-  useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
-import {
-  useKeyboardHandler,
-  useKeyboardState,
-} from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { getCornerRadiusSync } from "expo-screen-corner-radius";
 import { Icon } from "@/components/ui/icons/icon";
 import { LAYOUT_SIZES } from "@/components/layout/constants";
 import { useTabChromeStore } from "@/components/layout/tabs/tabChromeStore";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
-import { FloatingModalTabs } from "@/features/notes/noteCreation/features/floatingButton/components/header";
 import {
   FabSpeedDial,
   getFabSpeedDialHeight,
   type FabSpeedDialAction,
 } from "@/features/notes/noteCreation/features/floatingButton/components/fabSpeedDial";
-import type { FloatingModalTab } from "@/features/notes/noteCreation/features/floatingButton/types/types";
 import { useNoteCreationStore } from "@/features/notes/noteCreation/context/noteCreationContext";
 import { useCreateBlankNote } from "@/features/notes/noteCreation/hooks/useCreateBlankNote";
 import { useFolderActions } from "@/features/contentList/features/folderContents/hooks/useFolderActions";
@@ -58,43 +50,17 @@ import {
   floatingMenuNewFolderAccessibilityLabel,
   floatingMenuNewNoteAccessibilityLabel,
 } from "@/features/notes/noteCreation/features/floatingButton/components/floatingButtonLabels";
+import { AskAiPanel } from "@/features/askAi/components/askAiPanel";
 
 const BUTTON_SIZE = 72;
 const BORDER_RADIUS = BUTTON_SIZE / 2;
-const EXPANDED_TOP_BORDER_RADIUS = 20;
-const EXPANDED_TOP_PADDING = 0;
 const FAB_BOTTOM_GAP = 16;
 const FAB_HORIZONTAL_GUTTER = 8;
-const EXPANDED_HORIZONTAL_GUTTER = 4;
 const FAB_BORDER_WIDTH = 2;
-const EXPANDED_BORDER_WIDTH = 1;
-/** Compact AI sheet docks under the page header and covers pageOptions. */
-const EXPANDED_SHEET_HEIGHT = 200;
-/** Ignore in-progress IME frames; real keyboards are taller than this. */
-const MIN_KEYBOARD_HEIGHT = 200;
-const SHEET_SIZE_MS = 280;
 const SPEED_DIAL_ACTION_COUNT = 3;
 const SPEED_DIAL_HEIGHT = getFabSpeedDialHeight(SPEED_DIAL_ACTION_COUNT);
 /** Wide enough for action labels to the left of the FAB. */
 const SPEED_DIAL_WIDTH = 220;
-
-const sheetSizeTiming = {
-  duration: SHEET_SIZE_MS,
-  easing: Easing.out(Easing.cubic),
-};
-
-function getExpandedBottomRadius() {
-  try {
-    const deviceRadius = getCornerRadiusSync();
-    if (deviceRadius != null && deviceRadius > 0) {
-      return deviceRadius;
-    }
-  } catch {
-    return EXPANDED_TOP_BORDER_RADIUS;
-  }
-
-  return EXPANDED_TOP_BORDER_RADIUS;
-}
 
 const ANIMATION_MS = 380;
 const CHROME_FADE_MS = 180;
@@ -107,17 +73,13 @@ const timingConfig = {
 };
 
 type FloatingModalProps = {
-  children?: React.ReactNode;
-  tabs?: FloatingModalTab[];
   bottomOffset?: number;
   topOffset?: number;
 };
 
 export const FloatingModal = ({
-  children,
-  tabs,
   bottomOffset: bottomOffsetProp,
-  topOffset: topOffsetProp,
+  topOffset: _topOffset,
 }: FloatingModalProps) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -128,38 +90,25 @@ export const FloatingModal = ({
   const iconOpacity = useSharedValue(1);
   const chromeOpacity = useSharedValue(1);
   const menuIconProgress = useSharedValue(0);
-  const isKeyboardVisible = useKeyboardState((state) => state.isVisible);
   const { width: screenWidth, height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { colorScheme } = useColorScheme();
   const { TAB_BAR_HEIGHT } = LAYOUT_SIZES;
   const chromeHidden = useTabChromeStore((state) => state.hidden);
   const fabCloseNonce = useNoteCreationStore((state) => state.fabCloseNonce);
-  const inputView = useNoteCreationStore((state) => state.inputView);
-  /** 1 = text-input tab (keyboard-sized); 0 = recorder (fixed 200). */
-  const followKeyboardSV = useSharedValue(inputView === "input" ? 1 : 0);
-  /** 0 = not measured yet; otherwise last settled keyboard height. */
-  const lastKeyboardHeightSV = useSharedValue(0);
-  const animatedSheetHeightSV = useSharedValue(EXPANDED_SHEET_HEIGHT);
-  /** Full window height while keyboard is closed (stable during adjustResize). */
   const layoutHeightSV = useSharedValue(
     Dimensions.get("window").height || windowHeight
   );
+  const screenWidthSV = useSharedValue(screenWidth);
   const lastFabCloseNonceRef = useRef(fabCloseNonce);
-  const setCreationMode = useNoteCreationStore(
-    (state) => state.setCreationMode
-  );
 
   useEffect(() => {
-    followKeyboardSV.value = inputView === "input" ? 1 : 0;
-  }, [followKeyboardSV, inputView]);
+    if (windowHeight > 0) layoutHeightSV.value = windowHeight;
+  }, [layoutHeightSV, windowHeight]);
 
-  // Keep a keyboard-closed window height so sheet math is not skewed by resize.
   useEffect(() => {
-    if (!isKeyboardVisible && windowHeight > 0) {
-      layoutHeightSV.value = windowHeight;
-    }
-  }, [isKeyboardVisible, layoutHeightSV, windowHeight]);
+    if (screenWidth > 0) screenWidthSV.value = screenWidth;
+  }, [screenWidth, screenWidthSV]);
 
   const { createBlankNote } = useCreateBlankNote();
   const { openCreateFolderModal } = useFolderActions();
@@ -174,62 +123,6 @@ export const FloatingModal = ({
 
   const tabBarTop = insets.bottom + TAB_BAR_HEIGHT;
   const fabBottomOffset = bottomOffsetProp ?? tabBarTop + FAB_BOTTOM_GAP;
-  const topOffset =
-    (topOffsetProp ?? fabBottomOffset - tabBarTop) + EXPANDED_TOP_PADDING;
-
-  const expandedWidth = screenWidth - EXPANDED_HORIZONTAL_GUTTER * 2;
-  const expandedBottomRadius = useMemo(() => getExpandedBottomRadius(), []);
-
-  const applySheetHeightForTab = (followKeyboard: number, animate: boolean) => {
-    "worklet";
-    const keyboardHeight = lastKeyboardHeightSV.value;
-    const openHeight =
-      followKeyboard === 1 && keyboardHeight >= MIN_KEYBOARD_HEIGHT
-        ? Math.max(
-            EXPANDED_SHEET_HEIGHT,
-            layoutHeightSV.value - topOffset - keyboardHeight
-          )
-        : EXPANDED_SHEET_HEIGHT;
-
-    if (animate) {
-      animatedSheetHeightSV.value = withTiming(openHeight, sheetSizeTiming);
-    } else {
-      animatedSheetHeightSV.value = openHeight;
-    }
-  };
-
-  // Capture only the settled keyboard height (not in-between IME frames).
-  useKeyboardHandler(
-    {
-      onEnd: (event) => {
-        "worklet";
-        const keyboardHeight = Math.abs(event.height);
-        if (event.progress !== 1 || keyboardHeight < MIN_KEYBOARD_HEIGHT) {
-          return;
-        }
-
-        const hadSettledHeight =
-          lastKeyboardHeightSV.value >= MIN_KEYBOARD_HEIGHT;
-        lastKeyboardHeightSV.value = keyboardHeight;
-
-        // First settled measurement on the text-input tab → animate 200 → slot.
-        if (followKeyboardSV.value === 1 && !hadSettledHeight) {
-          applySheetHeightForTab(1, true);
-        }
-      },
-    },
-    [topOffset]
-  );
-
-  // Animate only when switching recorder ↔ text-input.
-  useAnimatedReaction(
-    () => followKeyboardSV.value,
-    (followKeyboard, previousFollow) => {
-      if (previousFollow != null && followKeyboard === previousFollow) return;
-      applySheetHeightForTab(followKeyboard, previousFollow != null);
-    },
-    [topOffset]
-  );
 
   const popoverColor = hsl("popover", colorScheme);
   const borderColor = hsl("background", colorScheme);
@@ -267,7 +160,6 @@ export const FloatingModal = ({
     setMenuOpen(false);
     menuIconProgress.value = withTiming(0, { duration: 160 });
     iconOpacity.value = 0;
-    setCreationMode("ai");
     setSheetOpen(true);
     setMountHeader(false);
     setMountTabContent(false);
@@ -283,7 +175,6 @@ export const FloatingModal = ({
     menuIconProgress,
     onExpandComplete,
     progress,
-    setCreationMode,
   ]);
 
   const collapseSheet = useCallback(() => {
@@ -398,23 +289,17 @@ export const FloatingModal = ({
   const anchorStyle = useAnimatedStyle(() => {
     // Always position with `bottom` (never `top`) so collapsing cannot leave a
     // stale top offset that hides the FAB after the sheet closes.
-    const openHeight = animatedSheetHeightSV.value;
-    const openBottom = Math.max(
-      0,
-      layoutHeightSV.value - topOffset - openHeight
-    );
-
     return {
       right: interpolate(
         progress.value,
         [0, 1],
-        [FAB_HORIZONTAL_GUTTER, EXPANDED_HORIZONTAL_GUTTER],
+        [FAB_HORIZONTAL_GUTTER, 0],
         Extrapolation.CLAMP
       ),
       bottom: interpolate(
         progress.value,
         [0, 1],
-        [fabBottomOffset, openBottom],
+        [fabBottomOffset, 0],
         Extrapolation.CLAMP
       ),
     };
@@ -424,43 +309,43 @@ export const FloatingModal = ({
     width: interpolate(
       progress.value,
       [0, 1],
-      [BUTTON_SIZE, expandedWidth],
+      [BUTTON_SIZE, screenWidthSV.value],
       Extrapolation.CLAMP
     ),
     height: interpolate(
       progress.value,
       [0, 1],
-      [BUTTON_SIZE, animatedSheetHeightSV.value],
+      [BUTTON_SIZE, layoutHeightSV.value],
       Extrapolation.CLAMP
     ),
     borderWidth: interpolate(
       progress.value,
       [0, 1],
-      [FAB_BORDER_WIDTH, EXPANDED_BORDER_WIDTH],
+      [FAB_BORDER_WIDTH, 0],
       Extrapolation.CLAMP
     ),
     borderTopLeftRadius: interpolate(
       progress.value,
       [0, 0.15, 1],
-      [BORDER_RADIUS, BORDER_RADIUS, EXPANDED_TOP_BORDER_RADIUS],
+      [BORDER_RADIUS, BORDER_RADIUS, 0],
       Extrapolation.CLAMP
     ),
     borderTopRightRadius: interpolate(
       progress.value,
       [0, 0.15, 1],
-      [BORDER_RADIUS, BORDER_RADIUS, EXPANDED_TOP_BORDER_RADIUS],
+      [BORDER_RADIUS, BORDER_RADIUS, 0],
       Extrapolation.CLAMP
     ),
     borderBottomLeftRadius: interpolate(
       progress.value,
       [0, 0.15, 1],
-      [BORDER_RADIUS, BORDER_RADIUS, expandedBottomRadius],
+      [BORDER_RADIUS, BORDER_RADIUS, 0],
       Extrapolation.CLAMP
     ),
     borderBottomRightRadius: interpolate(
       progress.value,
       [0, 0.15, 1],
-      [BORDER_RADIUS, BORDER_RADIUS, expandedBottomRadius],
+      [BORDER_RADIUS, BORDER_RADIUS, 0],
       Extrapolation.CLAMP
     ),
   }));
@@ -498,7 +383,7 @@ export const FloatingModal = ({
   }));
 
   const backdropStyle = useAnimatedStyle(() => ({
-    opacity: menuIconProgress.value * 0.35,
+    opacity: Math.max(menuIconProgress.value * 0.35, progress.value * 0.45),
   }));
 
   return (
@@ -506,10 +391,10 @@ export const FloatingModal = ({
       style={[StyleSheet.absoluteFillObject, chromeStyle]}
       pointerEvents={chromeHidden ? "none" : "box-none"}
     >
-      {menuOpen && !sheetOpen ? (
+      {menuOpen || sheetOpen ? (
         <Pressable
           style={StyleSheet.absoluteFill}
-          onPress={closeMenu}
+          onPress={sheetOpen ? collapseSheet : closeMenu}
           accessibilityRole="button"
           accessibilityLabel={floatingMenuDismissAccessibilityLabel()}
         >
@@ -582,33 +467,13 @@ export const FloatingModal = ({
               },
             ]}
           >
-            {mountHeader &&
-              (children ? (
-                <View
-                  style={[
-                    styles.expandedContent,
-                    { paddingTop: EXPANDED_TOP_PADDING },
-                  ]}
-                >
-                  {mountTabContent && (
-                    <View className="flex-1 min-h-0">{children}</View>
-                  )}
-                </View>
-              ) : (
-                <View
-                  className="flex-1 min-h-0"
-                  style={[
-                    styles.expandedContent,
-                    { paddingTop: EXPANDED_TOP_PADDING },
-                  ]}
-                >
-                  <FloatingModalTabs
-                    tabs={tabs}
-                    onClose={collapseSheet}
-                    mountTabContent={mountTabContent}
-                  />
-                </View>
-              ))}
+            {mountHeader && (
+              <View className="flex-1 min-h-0" style={styles.expandedContent}>
+                {mountTabContent ? (
+                  <AskAiPanel onClose={collapseSheet} />
+                ) : null}
+              </View>
+            )}
           </Animated.View>
         )}
       </Animated.View>
