@@ -200,7 +200,10 @@ export const AskAiMessageList = ({
   return (
     <ScrollView
       className="flex-1"
-      keyboardShouldPersistTaps="handled"
+      keyboardShouldPersistTaps="always"
+      keyboardDismissMode="none"
+      automaticallyAdjustKeyboardInsets={false}
+      automaticallyAdjustContentInsets={false}
       style={invertStyle}
     >
       <View className="gap-3 px-3 py-3">

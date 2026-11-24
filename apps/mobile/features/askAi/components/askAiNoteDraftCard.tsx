@@ -40,8 +40,6 @@ type FormValues = {
   thoughts: ThoughtsFormValue[];
 };
 
-const EDITOR_HEIGHT = 220;
-
 const mapThoughtToFormValue = (thought: Thought, noteId: string) =>
   assembleThought({
     ...thought,
@@ -195,44 +193,35 @@ export const AskAiNoteDraftCard = ({
         style={{ backgroundColor }}
       >
         <View className="px-3 pt-3 pb-1">
-          {saved ? (
-            <Typography
-              variant="h5"
-              className="text-foreground"
-              style={{ includeFontPadding: false }}
-            >
-              {savedNote?.title || savedTitle || payload.title}
-            </Typography>
-          ) : (
-            <Controller
-              control={control}
-              name="title"
-              render={({ field: { onChange, value } }) => (
-                <TextInput
-                  value={value}
-                  onChangeText={onChange}
-                  placeholder="Title"
-                  placeholderTextColor={hsl("muted-foreground", colorScheme)}
-                  multiline
-                  scrollEnabled={false}
-                  textAlignVertical="top"
-                  blurOnSubmit={false}
-                  className="w-full m-0 p-0 bg-transparent border-0 text-foreground"
-                  style={{
-                    fontFamily: "QuicksandBold",
-                    fontSize: 18,
-                    lineHeight: 24,
-                    minHeight: 24,
-                    padding: 0,
-                    margin: 0,
-                  }}
-                />
-              )}
-            />
-          )}
+          <Controller
+            control={control}
+            name="title"
+            render={({ field: { onChange, value } }) => (
+              <TextInput
+                value={saved ? savedNote?.title || savedTitle || value : value}
+                onChangeText={onChange}
+                editable={!saved}
+                placeholder="Title"
+                placeholderTextColor={hsl("muted-foreground", colorScheme)}
+                multiline
+                scrollEnabled={false}
+                textAlignVertical="top"
+                blurOnSubmit={false}
+                className="w-full m-0 p-0 bg-transparent border-0 text-foreground"
+                style={{
+                  fontFamily: "QuicksandBold",
+                  fontSize: 18,
+                  lineHeight: 24,
+                  minHeight: 24,
+                  padding: 0,
+                  margin: 0,
+                }}
+              />
+            )}
+          />
         </View>
 
-        <View style={{ height: EDITOR_HEIGHT }} className="px-1">
+        <View className="px-1">
           <ThoughtsEditor
             ref={thoughtsEditorRef}
             noteId={note.id}
@@ -243,6 +232,9 @@ export const AskAiNoteDraftCard = ({
             }
             readOnly={saved}
             plain
+            simplified
+            categoryPickerEnabled={false}
+            embedInPageScroll
             dockToolbarToKeyboard
             toolbarWhenKeyboard
             onEditorFocusChange={setNoteEditorActive}

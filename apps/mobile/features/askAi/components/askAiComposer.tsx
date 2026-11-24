@@ -18,6 +18,7 @@ import { useFileSystem } from "@/hooks/useFileSystem";
 import { useCanUseAiEngine } from "@/features/aiManager";
 import { useWhisperService } from "@/features/whisper/services/whisperService";
 import { useAskAiRecording } from "../context/askAiRecordingContext";
+import { useAskAiEditorChrome } from "../context/askAiEditorChromeContext";
 import {
   askAiInputPlaceholder,
   askAiMicAccessibilityLabel,
@@ -74,19 +75,24 @@ export const AskAiComposer = ({
   const actionColor = hsl("primary", colorScheme);
   const footerColor = hsl("footer", colorScheme);
   const bottomInset = 8;
+  const { noteEditorActive } = useAskAiEditorChrome();
   const enterProgress = useSharedValue(0);
-  const enterStyle = useAnimatedStyle(() => ({
-    opacity: enterProgress.value,
-    transform: [
-      {
-        translateY: interpolate(
-          enterProgress.value,
-          [0, 1],
-          [ENTER_DISTANCE, 0]
-        ),
-      },
-    ],
-  }));
+  const enterStyle = useAnimatedStyle(() => {
+    const hidden = noteEditorActive.value > 0;
+    return {
+      opacity: hidden ? 0 : enterProgress.value,
+      pointerEvents: hidden ? "none" : "auto",
+      transform: [
+        {
+          translateY: interpolate(
+            enterProgress.value,
+            [0, 1],
+            [ENTER_DISTANCE, 0]
+          ),
+        },
+      ],
+    };
+  });
 
   useFocusEffect(
     useCallback(() => {
@@ -174,6 +180,7 @@ export const AskAiComposer = ({
         closed: 0,
         opened: LAYOUT_SIZES.TAB_BAR_HEIGHT + FOOTER_RADIUS,
       }}
+      pointerEvents="box-none"
       style={{
         position: "absolute",
         left: SIDE_GUTTER,

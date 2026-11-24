@@ -102,7 +102,7 @@ type ThoughtsEditorToolbarProps = {
   /** When docked, hide the bar until the keyboard is open. */
   keyboardOnly?: boolean;
   /** Hide a docked bar without unmounting it. */
-  visible?: boolean;
+  visible?: boolean | SharedValue<number>;
   mode: ThoughtsToolbarMode;
   onModeChange: (mode: ThoughtsToolbarMode) => void;
   activeFormats: Record<FormatCommand, boolean>;
@@ -1300,20 +1300,25 @@ export function ThoughtsEditorToolbar({
   const darkKeyboardFill = "#000000";
 
   React.useEffect(() => {
-    if (!dockToKeyboard || Platform.OS !== "android") return;
+    if (!dockToKeyboard || keyboardOnly || Platform.OS !== "android") return;
     KeyboardController.setInputMode(
       AndroidSoftInputModes.SOFT_INPUT_ADJUST_NOTHING
     );
     return () => {
       KeyboardController.setDefaultMode();
     };
-  }, [dockToKeyboard]);
+  }, [dockToKeyboard, keyboardOnly]);
 
   useGenericKeyboardHandler(
     {
       onStart: (event) => {
         "worklet";
         const willOpen = event.progress === 1;
+        if (keyboardOnly) {
+          isOpening.value = false;
+          keyboardHeight.value = Math.max(0, event.height);
+          return;
+        }
         if (willOpen && keyboardHeight.value <= 0) {
           isOpening.value = true;
           opacity.value = 0;
@@ -1326,7 +1331,7 @@ export function ThoughtsEditorToolbar({
       },
       onMove: (event) => {
         "worklet";
-        if (!isOpening.value) {
+        if (keyboardOnly || !isOpening.value) {
           keyboardHeight.value = Math.max(0, event.height);
         }
       },
@@ -1340,17 +1345,19 @@ export function ThoughtsEditorToolbar({
         isOpening.value = false;
         if (event.progress === 1) {
           keyboardHeight.value = Math.max(0, event.height);
-          opacity.value = withTiming(1, {
-            duration: APPEAR_OPACITY_MS,
-            easing: Easing.out(Easing.quad),
-          });
+          if (!keyboardOnly) {
+            opacity.value = withTiming(1, {
+              duration: APPEAR_OPACITY_MS,
+              easing: Easing.out(Easing.quad),
+            });
+          }
         } else {
           keyboardHeight.value = 0;
           opacity.value = 1;
         }
       },
     },
-    []
+    [keyboardOnly]
   );
 
   const contentHeight = useSharedValue(
@@ -1376,11 +1383,15 @@ export function ThoughtsEditorToolbar({
 
   const dockedStyle = useAnimatedStyle(() => {
     const keyboard = Math.max(0, keyboardHeight.value);
+    const isVisible =
+      typeof visible === "object" && visible != null && "value" in visible
+        ? visible.value > 0
+        : visible !== false;
     if (keyboardOnly) {
-      const shown = visible && keyboard > 0 && !isOpening.value;
+      const shown = isVisible && keyboard > 0;
       return {
         height: shown ? contentHeight.value + keyboard : 0,
-        opacity: shown ? opacity.value : 0,
+        opacity: shown ? 1 : 0,
         pointerEvents: shown ? "box-none" : "none",
       };
     }
