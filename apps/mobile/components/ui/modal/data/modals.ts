@@ -22,6 +22,7 @@ export const MODALS_CONTENT: Record<
   | "DELETE_NOTE_CONFIRMATION"
   | "DISCARD_UNSAVED_NOTE"
   | "DISCARD_NOTE_CHANGES"
+  | "DISCARD_ASK_AI_RECORDING"
   | "DISABLE_RECOVERY_PASSWORD"
   | "BIOMETRICS_UNAVAILABLE"
   | "DELETE_FOLDER_CONFIRMATION"
@@ -104,6 +105,12 @@ export const MODALS_CONTENT: Record<
   DISCARD_NOTE_CHANGES: {
     title: "Discard changes?",
     description: "Your unsaved edits will be lost.",
+    confirmButton: { text: "Discard", variant: "destructive" },
+    cancelButton: { text: "Cancel", variant: "default" },
+  },
+  DISCARD_ASK_AI_RECORDING: {
+    title: "Discard recording?",
+    description: "This recording will be deleted.",
     confirmButton: { text: "Discard", variant: "destructive" },
     cancelButton: { text: "Cancel", variant: "default" },
   },

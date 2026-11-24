@@ -1,95 +1,85 @@
 import React from "react";
 import { Pressable, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icons/icon";
+import { LAYOUT_SIZES } from "@/components/layout/constants";
+import { useTabChromeStore } from "@/components/layout/tabs/tabChromeStore";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import { useAskAiRecording } from "../context/askAiRecordingContext";
-import {
-  askAiExpandAccessibilityLabel,
-  askAiPlayRecordingAccessibilityLabel,
-  askAiRestartRecordingAccessibilityLabel,
-  askAiSendAccessibilityLabel,
-  askAiStopPlaybackAccessibilityLabel,
-} from "../labels/askAiLabels";
+import { AskAiAudioPlayer } from "../audio/askAiAudioPlayer";
+import { AskAiAudioTimer } from "../audio/askAiAudioTimer";
+import { RecordingDot } from "./askAiRecorderBar";
+import { askAiExpandAccessibilityLabel } from "../labels/askAiLabels";
 
-export const ASK_AI_MINI_WIDTH = 52;
-export const ASK_AI_MINI_HEIGHT = 176;
-const ACTION_SIZE = 44;
+const SIDE_GUTTER = 4;
+const EXPAND_SIZE = 36;
 
-export const AskAiMiniRecorder = ({
-  onExpand,
-  onSend,
-}: {
-  onExpand: () => void;
-  onSend: () => void;
-}) => {
+export const AskAiMiniRecorder = ({ onExpand }: { onExpand: () => void }) => {
+  const insets = useSafeAreaInsets();
+  const chromeHidden = useTabChromeStore((state) => state.hidden);
   const { colorScheme } = useColorScheme();
-  const { isPlaying, isRecording, isRecorderBusy, play, restartRecording } =
-    useAskAiRecording();
-  const cardColor = hsl("background", "dark", 62);
-  const sendColor = hsl("primary", colorScheme);
+  const {
+    fileURI,
+    clipSeconds,
+    isPlaying,
+    isRecording,
+    positionSeconds,
+    play,
+    stopPlaying,
+  } = useAskAiRecording();
+  const cardColor = hsl("footer", colorScheme);
   const iconColor = "#FFFFFF";
+  const bottom = chromeHidden
+    ? insets.bottom
+    : insets.bottom + LAYOUT_SIZES.TAB_BAR_HEIGHT;
 
   return (
     <View
+      pointerEvents="box-none"
       style={{
-        width: ASK_AI_MINI_WIDTH,
-        height: ASK_AI_MINI_HEIGHT,
-        borderRadius: 16,
-        overflow: "hidden",
-        backgroundColor: cardColor,
+        position: "absolute",
+        left: SIDE_GUTTER,
+        right: SIDE_GUTTER,
+        bottom,
       }}
     >
-      <Pressable
-        onPress={onExpand}
-        accessibilityRole="button"
-        accessibilityLabel={askAiExpandAccessibilityLabel()}
-        className="items-center justify-center"
-        style={{ height: ACTION_SIZE }}
-      >
-        <Icon name="expand" size={16} hslColor={iconColor} />
-      </Pressable>
-      <Pressable
-        onPress={play}
-        accessibilityRole="button"
-        accessibilityLabel={
-          isPlaying
-            ? askAiStopPlaybackAccessibilityLabel()
-            : askAiPlayRecordingAccessibilityLabel()
-        }
-        className="items-center justify-center"
-        style={{ height: ACTION_SIZE }}
-      >
-        <Icon
-          name={isPlaying ? "square" : "play"}
-          size={16}
-          hslColor={iconColor}
-        />
-      </Pressable>
-      <Pressable
-        onPress={() => {
-          void restartRecording();
-        }}
-        disabled={isRecorderBusy}
-        accessibilityRole="button"
-        accessibilityLabel={askAiRestartRecordingAccessibilityLabel()}
-        className="items-center justify-center"
-        style={{ height: ACTION_SIZE, opacity: isRecorderBusy ? 0.45 : 1 }}
-      >
-        <Icon name="rotate-cw" size={16} hslColor={iconColor} />
-      </Pressable>
-      <Pressable
-        onPress={onSend}
-        accessibilityRole="button"
-        accessibilityLabel={askAiSendAccessibilityLabel()}
-        className="flex-1 items-center justify-center"
+      <View
+        className="flex-row items-center"
         style={{
-          backgroundColor: sendColor,
-          opacity: isRecording && isRecorderBusy ? 0.7 : 1,
+          height: LAYOUT_SIZES.TAB_BAR_HEIGHT,
+          paddingHorizontal: 12,
+          backgroundColor: cardColor,
+          borderTopLeftRadius: LAYOUT_SIZES.TAB_TOP_RADIUS,
+          borderTopRightRadius: LAYOUT_SIZES.TAB_TOP_RADIUS,
         }}
       >
-        <Icon name="send" size={16} color="primary-foreground" />
-      </Pressable>
+        {isRecording || !fileURI ? (
+          <RecordingDot />
+        ) : (
+          <AskAiAudioPlayer
+            fileURI={fileURI}
+            isPlaying={isPlaying}
+            onPlay={play}
+            onStop={stopPlaying}
+          />
+        )}
+        <View className="ml-2 min-w-0 flex-1">
+          <AskAiAudioTimer
+            seconds={isPlaying ? positionSeconds : clipSeconds}
+            className="text-left"
+          />
+        </View>
+        <Pressable
+          onPress={onExpand}
+          accessibilityRole="button"
+          accessibilityLabel={askAiExpandAccessibilityLabel()}
+          className="items-center justify-center"
+          style={{ width: EXPAND_SIZE, height: EXPAND_SIZE }}
+        >
+          <Icon name="expand" size={18} hslColor={iconColor} />
+        </Pressable>
+      </View>
     </View>
   );
 };

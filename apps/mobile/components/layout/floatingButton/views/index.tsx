@@ -42,11 +42,7 @@ import {
   floatingMenuNewFolderAccessibilityLabel,
   floatingMenuNewNoteAccessibilityLabel,
 } from "@/components/layout/floatingButton/components/floatingButtonLabels";
-import {
-  ASK_AI_MINI_HEIGHT,
-  ASK_AI_MINI_WIDTH,
-  AskAiMiniRecorder,
-} from "@/features/askAi/components/askAiMiniRecorder";
+import { AskAiMiniRecorder } from "@/features/askAi/components/askAiMiniRecorder";
 import { useAskAiRecording } from "@/features/askAi/context/askAiRecordingContext";
 
 const BUTTON_SIZE = 72;
@@ -73,12 +69,13 @@ export const FloatingModal = ({
   const { colorScheme } = useColorScheme();
   const { TAB_BAR_HEIGHT } = LAYOUT_SIZES;
   const chromeHidden = useTabChromeStore((state) => state.hidden);
-  const { recorderActive, queueSend } = useAskAiRecording();
+  const { recorderActive } = useAskAiRecording();
   const fabCloseNonce = useNoteCreationStore((state) => state.fabCloseNonce);
   const lastFabCloseNonceRef = useRef(fabCloseNonce);
   const router = useRouter();
   const pathname = usePathname();
   const onAskAiTab = pathname === "/ask-ai" || pathname.startsWith("/ask-ai/");
+  const onAskAiComposer = pathname === "/ask-ai" || pathname === "/ask-ai/";
 
   const { createBlankNote } = useCreateBlankNote();
   const { openCreateFolderModal } = useFolderActions();
@@ -92,11 +89,8 @@ export const FloatingModal = ({
   );
 
   const tabBarTop = insets.bottom + TAB_BAR_HEIGHT;
-  const fabBottomOffset =
-    chromeHidden && recorderActive
-      ? insets.bottom + FAB_BOTTOM_GAP
-      : (bottomOffsetProp ?? tabBarTop + FAB_BOTTOM_GAP);
-  const showMini = recorderActive && !onAskAiTab;
+  const fabBottomOffset = bottomOffsetProp ?? tabBarTop + FAB_BOTTOM_GAP;
+  const showMini = recorderActive && !onAskAiComposer;
   const showFab = !onAskAiTab && !showMini;
   const chromeInteractive = showMini || (showFab && !chromeHidden);
 
@@ -242,34 +236,21 @@ export const FloatingModal = ({
         </Pressable>
       ) : null}
 
-      <View
-        pointerEvents="box-none"
-        style={[
-          styles.anchor,
-          {
-            right: FAB_HORIZONTAL_GUTTER,
-            bottom: fabBottomOffset,
-          },
-          showMini
-            ? {
-                width: ASK_AI_MINI_WIDTH,
-                height: ASK_AI_MINI_HEIGHT,
-              }
-            : {
-                width: SPEED_DIAL_WIDTH,
-                height: BUTTON_SIZE + SPEED_DIAL_HEIGHT,
-              },
-        ]}
-      >
-        {showMini ? (
-          <AskAiMiniRecorder
-            onExpand={openAskAiTab}
-            onSend={() => {
-              queueSend();
-              openAskAiTab();
-            }}
-          />
-        ) : showFab ? (
+      {showMini ? <AskAiMiniRecorder onExpand={openAskAiTab} /> : null}
+
+      {showFab ? (
+        <View
+          pointerEvents="box-none"
+          style={[
+            styles.anchor,
+            {
+              right: FAB_HORIZONTAL_GUTTER,
+              bottom: fabBottomOffset,
+              width: SPEED_DIAL_WIDTH,
+              height: BUTTON_SIZE + SPEED_DIAL_HEIGHT,
+            },
+          ]}
+        >
           <View style={styles.fabStack} pointerEvents="box-none">
             <FabSpeedDial open={menuOpen} actions={speedDialActions} />
             <Pressable
@@ -297,8 +278,8 @@ export const FloatingModal = ({
               </View>
             </Pressable>
           </View>
-        ) : null}
-      </View>
+        </View>
+      ) : null}
     </Animated.View>
   );
 };

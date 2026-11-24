@@ -188,20 +188,19 @@ export const AskAiComposer = ({
         bottom: -FOOTER_TAIL,
         zIndex: 15,
         elevation: 0,
+        overflow: "visible",
       }}
     >
-      <Animated.View
-        style={[
-          {
-            paddingBottom: FOOTER_TAIL,
+      <Animated.View style={[{ overflow: "visible" }, enterStyle]}>
+        <View
+          className="px-3 pt-2"
+          style={{
+            paddingBottom: FOOTER_TAIL + bottomInset,
             backgroundColor: footerColor,
-            borderTopLeftRadius: FOOTER_RADIUS,
-            borderTopRightRadius: FOOTER_RADIUS,
-          },
-          enterStyle,
-        ]}
-      >
-        <View className="px-3 pt-2" style={{ paddingBottom: bottomInset }}>
+            borderTopLeftRadius: recorderVisible ? 0 : FOOTER_RADIUS,
+            borderTopRightRadius: recorderVisible ? 0 : FOOTER_RADIUS,
+          }}
+        >
           <View className="flex-row items-end gap-2">
             <View className="flex-1 min-w-0 px-3 py-1">
               <TextInput
@@ -271,6 +270,7 @@ export const AskAiComposer = ({
             isTransitioning={isRecorderBusy}
             disabled={isTranscribing}
             bottomInset={bottomInset}
+            anchorBottom={FOOTER_TAIL}
             positionSeconds={positionSeconds}
             durationMillis={Math.max(
               durationMillis === 1 ? 0 : durationMillis,

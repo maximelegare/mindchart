@@ -15,6 +15,7 @@ import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import { LOGO_CHART_COLOR } from "@/components/ui/logo";
 import { LAYOUT_SIZES } from "../constants";
+import { useAskAiRecording } from "@/features/askAi/context/askAiRecordingContext";
 
 /** Match `PageContainer` SIDE_GUTTER / `gutter("sm")` so the pill aligns with the page sheet. */
 const SIDE_GUTTER = 4;
@@ -57,7 +58,9 @@ export function CustomTabBar({ state, navigation }: BottomTabBarProps) {
     visibleRoutes.findIndex((route) => route.name === focusedName)
   );
   const onAskAiTab = focusedName === "ask-ai";
-  const footerTopRadius = onAskAiTab ? 0 : LAYOUT_SIZES.TAB_TOP_RADIUS;
+  const { recorderActive } = useAskAiRecording();
+  const footerTopRadius =
+    onAskAiTab || recorderActive ? 0 : LAYOUT_SIZES.TAB_TOP_RADIUS;
 
   const rowWidth = useSharedValue(0);
   const indicatorX = useSharedValue(0);

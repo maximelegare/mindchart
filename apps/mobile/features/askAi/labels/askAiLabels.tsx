@@ -118,7 +118,7 @@ export function askAiEditNoteAccessibilityLabel() {
 
 export function askAiGeneratedNoteKindLabel() {
   return fbs(
-    "Note",
+    "Generated Note",
     "Kind label beside the note icon on an Ask AI generated note"
   );
 }

@@ -11,6 +11,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { Icon } from "@/components/ui/icons/icon";
+import { LAYOUT_SIZES } from "@/components/layout/constants";
+import { useModal } from "@/components/ui/modal/modal";
 import { Typography } from "@/components/ui/typography";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
@@ -42,7 +44,7 @@ const CENTER_FILL = {
   left: 0,
 };
 
-const RecordingDot = () => {
+export const RecordingDot = () => {
   const blink = useSharedValue(1);
 
   useEffect(() => {
@@ -91,6 +93,7 @@ export const AskAiRecorderBar = ({
   isTransitioning,
   disabled,
   bottomInset,
+  anchorBottom,
   positionSeconds,
   durationMillis,
   timerSeconds,
@@ -110,6 +113,7 @@ export const AskAiRecorderBar = ({
   isTransitioning?: boolean;
   disabled?: boolean;
   bottomInset: number;
+  anchorBottom: number;
   positionSeconds: number;
   durationMillis: number;
   timerSeconds: number;
@@ -123,7 +127,8 @@ export const AskAiRecorderBar = ({
   onSend: () => void;
 }) => {
   const { colorScheme } = useColorScheme();
-  const recorderBg = hsl("background", "dark", 62);
+  const { openModal, closeModal } = useModal();
+  const recorderBg = hsl("footer", colorScheme);
   const accentGreen = hsl("primary", colorScheme);
   const pauseColor = hsl("muted", colorScheme);
   const glyphColor = "#FFFFFF";
@@ -184,15 +189,18 @@ export const AskAiRecorderBar = ({
         }
   );
 
-  const overlayLayout = {
+  const barLayout = {
     position: "absolute" as const,
     right: 0,
-    bottom: 0,
+    bottom: anchorBottom,
     left: 0,
     zIndex: 4,
     elevation: 12,
     height: ASK_AI_RECORDER_BODY_HEIGHT + bottomInset,
     backgroundColor: recorderBg,
+    borderTopLeftRadius: LAYOUT_SIZES.TAB_TOP_RADIUS,
+    borderTopRightRadius: LAYOUT_SIZES.TAB_TOP_RADIUS,
+    overflow: "hidden" as const,
     paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: bottomInset,
@@ -231,7 +239,15 @@ export const AskAiRecorderBar = ({
       </View>
       <View className="flex-row items-center">
         <Pressable
-          onPress={onDelete}
+          onPress={() => {
+            openModal({
+              modalName: "DISCARD_ASK_AI_RECORDING",
+              onConfirm: () => {
+                closeModal();
+                onDelete();
+              },
+            });
+          }}
           accessibilityRole="button"
           accessibilityLabel={askAiQuitRecordingAccessibilityLabel()}
           className="items-center justify-center"
@@ -320,13 +336,13 @@ export const AskAiRecorderBar = ({
   );
 
   if (settled && open) {
-    return <View style={overlayLayout}>{content}</View>;
+    return <View style={barLayout}>{content}</View>;
   }
 
   return (
     <Animated.View
       pointerEvents={open ? "auto" : "none"}
-      style={[overlayLayout, animatedStyle]}
+      style={[barLayout, animatedStyle]}
     >
       {content}
     </Animated.View>
