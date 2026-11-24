@@ -5,23 +5,14 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  Dimensions,
-  Pressable,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import Animated, {
-  Easing,
-  Extrapolation,
   interpolate,
-  interpolateColor,
-  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
+import { usePathname, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icons/icon";
 import { LAYOUT_SIZES } from "@/components/layout/constants";
@@ -32,7 +23,7 @@ import {
   FabSpeedDial,
   getFabSpeedDialHeight,
   type FabSpeedDialAction,
-} from "@/features/notes/noteCreation/features/floatingButton/components/fabSpeedDial";
+} from "@/components/layout/floatingButton/components/fabSpeedDial";
 import { useNoteCreationStore } from "@/features/notes/noteCreation/context/noteCreationContext";
 import { useCreateBlankNote } from "@/features/notes/noteCreation/hooks/useCreateBlankNote";
 import { useFolderActions } from "@/features/contentList/features/folderContents/hooks/useFolderActions";
@@ -50,8 +41,7 @@ import {
   floatingMenuDismissAccessibilityLabel,
   floatingMenuNewFolderAccessibilityLabel,
   floatingMenuNewNoteAccessibilityLabel,
-} from "@/features/notes/noteCreation/features/floatingButton/components/floatingButtonLabels";
-import { AskAiPanel } from "@/features/askAi/components/askAiPanel";
+} from "@/components/layout/floatingButton/components/floatingButtonLabels";
 import {
   ASK_AI_MINI_HEIGHT,
   ASK_AI_MINI_WIDTH,
@@ -67,80 +57,28 @@ const SPEED_DIAL_ACTION_COUNT = 3;
 const SPEED_DIAL_HEIGHT = getFabSpeedDialHeight(SPEED_DIAL_ACTION_COUNT);
 /** Wide enough for action labels to the left of the FAB. */
 const SPEED_DIAL_WIDTH = 220;
-
-const ANIMATION_MS = 380;
 const CHROME_FADE_MS = 180;
-const ICON_FADE_MS = 220;
-const CONTENT_FADE_MS = 320;
-
-const timingConfig = {
-  duration: ANIMATION_MS,
-  easing: Easing.out(Easing.cubic),
-};
-
-const hslToRgb = (value: string) => {
-  const match = value.match(
-    /hsl\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%\s*\)/
-  );
-  if (!match) return value;
-  const h = Number(match[1]) / 360;
-  const s = Number(match[2]) / 100;
-  const l = Number(match[3]) / 100;
-  const hueToRgb = (p: number, q: number, t: number) => {
-    let next = t;
-    if (next < 0) next += 1;
-    if (next > 1) next -= 1;
-    if (next < 1 / 6) return p + (q - p) * 6 * next;
-    if (next < 1 / 2) return q;
-    if (next < 2 / 3) return p + (q - p) * (2 / 3 - next) * 6;
-    return p;
-  };
-  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-  const p = 2 * l - q;
-  const r = Math.round(hueToRgb(p, q, h + 1 / 3) * 255);
-  const g = Math.round(hueToRgb(p, q, h) * 255);
-  const b = Math.round(hueToRgb(p, q, h - 1 / 3) * 255);
-  return `rgb(${r},${g},${b})`;
-};
 
 type FloatingModalProps = {
   bottomOffset?: number;
-  topOffset?: number;
 };
 
 export const FloatingModal = ({
   bottomOffset: bottomOffsetProp,
-  topOffset: _topOffset,
 }: FloatingModalProps) => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [mountHeader, setMountHeader] = useState(false);
-  const [mountTabContent, setMountTabContent] = useState(false);
-  const progress = useSharedValue(0);
-  const iconOpacity = useSharedValue(1);
   const chromeOpacity = useSharedValue(1);
   const menuIconProgress = useSharedValue(0);
-  const contentOpacity = useSharedValue(0);
-  const { width: screenWidth, height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { colorScheme } = useColorScheme();
   const { TAB_BAR_HEIGHT } = LAYOUT_SIZES;
   const chromeHidden = useTabChromeStore((state) => state.hidden);
   const { recorderActive, queueSend } = useAskAiRecording();
   const fabCloseNonce = useNoteCreationStore((state) => state.fabCloseNonce);
-  const layoutHeightSV = useSharedValue(
-    Dimensions.get("window").height || windowHeight
-  );
-  const screenWidthSV = useSharedValue(screenWidth);
   const lastFabCloseNonceRef = useRef(fabCloseNonce);
-
-  useEffect(() => {
-    if (windowHeight > 0) layoutHeightSV.value = windowHeight;
-  }, [layoutHeightSV, windowHeight]);
-
-  useEffect(() => {
-    if (screenWidth > 0) screenWidthSV.value = screenWidth;
-  }, [screenWidth, screenWidthSV]);
+  const router = useRouter();
+  const pathname = usePathname();
+  const onAskAiTab = pathname === "/ask-ai" || pathname.startsWith("/ask-ai/");
 
   const { createBlankNote } = useCreateBlankNote();
   const { openCreateFolderModal } = useFolderActions();
@@ -158,63 +96,10 @@ export const FloatingModal = ({
     chromeHidden && recorderActive
       ? insets.bottom + FAB_BOTTOM_GAP
       : (bottomOffsetProp ?? tabBarTop + FAB_BOTTOM_GAP);
-  const showMini = recorderActive && !sheetOpen;
-  const chromeInteractive = !chromeHidden || recorderActive || sheetOpen;
+  const showMini = recorderActive && !onAskAiTab;
+  const chromeInteractive = !chromeHidden || recorderActive;
 
   const popoverColor = hsl("popover", colorScheme);
-  const pageColor =
-    colorScheme === "dark"
-      ? hsl("background", colorScheme)
-      : hsl("background", colorScheme, 42);
-  const popoverRgb = hslToRgb(popoverColor);
-  const pageRgb = hslToRgb(pageColor);
-
-  const animateIconIn = useCallback(() => {
-    iconOpacity.value = 0;
-    iconOpacity.value = withTiming(1, { duration: ICON_FADE_MS });
-  }, [iconOpacity]);
-
-  const onCollapseComplete = useCallback(() => {
-    // Ensure shared values are fully reset before swapping back to the FAB.
-    progress.value = 0;
-    contentOpacity.value = 0;
-    setMountHeader(false);
-    setMountTabContent(false);
-    setSheetOpen(false);
-    animateIconIn();
-  }, [animateIconIn, contentOpacity, progress]);
-
-  const fadeContentIn = useCallback(() => {
-    contentOpacity.value = withTiming(1, {
-      duration: CONTENT_FADE_MS,
-      easing: Easing.out(Easing.cubic),
-    });
-  }, [contentOpacity]);
-
-  const expandSheet = useCallback(() => {
-    setMenuOpen(false);
-    menuIconProgress.value = withTiming(0, { duration: 160 });
-    iconOpacity.value = 0;
-    contentOpacity.value = 0;
-    setSheetOpen(true);
-    setMountHeader(true);
-    setMountTabContent(true);
-    progress.value = 0;
-    progress.value = withTiming(1, timingConfig, (finished) => {
-      if (finished) runOnJS(fadeContentIn)();
-    });
-  }, [contentOpacity, fadeContentIn, iconOpacity, menuIconProgress, progress]);
-
-  const collapseSheet = useCallback(() => {
-    contentOpacity.value = 0;
-    setMountHeader(false);
-    setMountTabContent(false);
-    progress.value = withTiming(0, timingConfig, (finished) => {
-      if (finished) {
-        runOnJS(onCollapseComplete)();
-      }
-    });
-  }, [contentOpacity, onCollapseComplete, progress]);
 
   const closeMenu = useCallback(() => {
     setMenuOpen(false);
@@ -228,6 +113,13 @@ export const FloatingModal = ({
       return next;
     });
   }, [menuIconProgress]);
+
+  const openAskAiTab = useCallback(() => {
+    closeMenu();
+    if (!onAskAiTab) {
+      router.navigate("/ask-ai");
+    }
+  }, [closeMenu, onAskAiTab, router]);
 
   const handleCreateFolder = useCallback(() => {
     closeMenu();
@@ -243,11 +135,6 @@ export const FloatingModal = ({
     await createBlankNote();
   }, [closeMenu, createBlankNote]);
 
-  const handleGenerateWithAi = useCallback(() => {
-    expandSheet();
-  }, [expandSheet]);
-
-  // Top → bottom (closest to FAB last): note, folder, AI.
   const speedDialActions = useMemo<FabSpeedDialAction[]>(
     () => [
       {
@@ -274,107 +161,31 @@ export const FloatingModal = ({
         accessibilityLabel: floatingMenuAiGeneratedAccessibilityLabel(),
         icon: "sparkles",
         createAction: "aiGenerated",
-        onPress: handleGenerateWithAi,
+        onPress: openAskAiTab,
       },
     ],
-    [handleCreateFolder, handleCreateNote, handleGenerateWithAi]
+    [handleCreateFolder, handleCreateNote, openAskAiTab]
   );
 
   useEffect(() => {
     if (fabCloseNonce === lastFabCloseNonceRef.current) return;
     lastFabCloseNonceRef.current = fabCloseNonce;
-    if (sheetOpen) {
-      collapseSheet();
-    }
-  }, [collapseSheet, fabCloseNonce, sheetOpen]);
+    closeMenu();
+  }, [closeMenu, fabCloseNonce]);
 
   useEffect(() => {
     if (chromeHidden) {
       setMenuOpen(false);
-      setSheetOpen(false);
-      setMountHeader(false);
-      setMountTabContent(false);
-      progress.value = 0;
-      contentOpacity.value = 0;
       menuIconProgress.value = 0;
-      iconOpacity.value = 1;
     }
-  }, [chromeHidden, contentOpacity, iconOpacity, menuIconProgress, progress]);
+  }, [chromeHidden, menuIconProgress]);
 
   useEffect(() => {
-    const visible = !chromeHidden || recorderActive || sheetOpen;
+    const visible = !chromeHidden || recorderActive;
     chromeOpacity.value = withTiming(visible ? 1 : 0, {
       duration: CHROME_FADE_MS,
     });
-  }, [chromeHidden, chromeOpacity, recorderActive, sheetOpen]);
-
-  const anchorStyle = useAnimatedStyle(() => {
-    // Always position with `bottom` (never `top`) so collapsing cannot leave a
-    // stale top offset that hides the FAB after the sheet closes.
-    return {
-      right: interpolate(
-        progress.value,
-        [0, 1],
-        [FAB_HORIZONTAL_GUTTER, 0],
-        Extrapolation.CLAMP
-      ),
-      bottom: interpolate(
-        progress.value,
-        [0, 1],
-        [fabBottomOffset, 0],
-        Extrapolation.CLAMP
-      ),
-    };
-  });
-
-  const shellStyle = useAnimatedStyle(() => ({
-    width: interpolate(
-      progress.value,
-      [0, 1],
-      [BUTTON_SIZE, screenWidthSV.value],
-      Extrapolation.CLAMP
-    ),
-    height: interpolate(
-      progress.value,
-      [0, 1],
-      [BUTTON_SIZE, layoutHeightSV.value],
-      Extrapolation.CLAMP
-    ),
-    borderWidth: 0,
-    borderTopLeftRadius: interpolate(
-      progress.value,
-      [0, 0.15, 1],
-      [BORDER_RADIUS, BORDER_RADIUS, 0],
-      Extrapolation.CLAMP
-    ),
-    borderTopRightRadius: interpolate(
-      progress.value,
-      [0, 0.15, 1],
-      [BORDER_RADIUS, BORDER_RADIUS, 0],
-      Extrapolation.CLAMP
-    ),
-    borderBottomLeftRadius: interpolate(
-      progress.value,
-      [0, 0.15, 1],
-      [BORDER_RADIUS, BORDER_RADIUS, 0],
-      Extrapolation.CLAMP
-    ),
-    borderBottomRightRadius: interpolate(
-      progress.value,
-      [0, 0.15, 1],
-      [BORDER_RADIUS, BORDER_RADIUS, 0],
-      Extrapolation.CLAMP
-    ),
-    backgroundColor: interpolateColor(
-      progress.value,
-      [0, 0.28],
-      [popoverRgb, pageRgb]
-    ),
-  }));
-
-  const iconStyle = useAnimatedStyle(() => ({
-    opacity: iconOpacity.value,
-  }));
+  }, [chromeHidden, chromeOpacity, recorderActive]);
 
   const plusIconStyle = useAnimatedStyle(() => ({
     opacity: interpolate(menuIconProgress.value, [0, 1], [1, 0]),
@@ -405,14 +216,7 @@ export const FloatingModal = ({
   }));
 
   const backdropStyle = useAnimatedStyle(() => ({
-    opacity: Math.max(
-      menuIconProgress.value * 0.35,
-      interpolate(progress.value, [0, 0.35], [0, 0.62], Extrapolation.CLAMP)
-    ),
-  }));
-
-  const panelFadeStyle = useAnimatedStyle(() => ({
-    opacity: contentOpacity.value,
+    opacity: menuIconProgress.value * 0.35,
   }));
 
   return (
@@ -420,10 +224,10 @@ export const FloatingModal = ({
       style={[StyleSheet.absoluteFillObject, chromeStyle]}
       pointerEvents={chromeInteractive ? "box-none" : "none"}
     >
-      {menuOpen || sheetOpen ? (
+      {menuOpen ? (
         <Pressable
           style={StyleSheet.absoluteFill}
-          onPress={sheetOpen ? collapseSheet : closeMenu}
+          onPress={closeMenu}
           accessibilityRole="button"
           accessibilityLabel={floatingMenuDismissAccessibilityLabel()}
         >
@@ -437,36 +241,34 @@ export const FloatingModal = ({
         </Pressable>
       ) : null}
 
-      <Animated.View
-        // Remount on mode change so a previous `top` position cannot stick
-        // around after collapsing the sheet (which hid the FAB).
-        key={sheetOpen ? "sheet" : showMini ? "mini" : "fab"}
+      <View
         pointerEvents="box-none"
         style={[
           styles.anchor,
-          anchorStyle,
-          !sheetOpen
-            ? showMini
-              ? {
-                  width: ASK_AI_MINI_WIDTH,
-                  height: ASK_AI_MINI_HEIGHT,
-                }
-              : {
-                  width: SPEED_DIAL_WIDTH,
-                  height: BUTTON_SIZE + SPEED_DIAL_HEIGHT,
-                }
-            : null,
+          {
+            right: FAB_HORIZONTAL_GUTTER,
+            bottom: fabBottomOffset,
+          },
+          showMini
+            ? {
+                width: ASK_AI_MINI_WIDTH,
+                height: ASK_AI_MINI_HEIGHT,
+              }
+            : {
+                width: SPEED_DIAL_WIDTH,
+                height: BUTTON_SIZE + SPEED_DIAL_HEIGHT,
+              },
         ]}
       >
         {showMini ? (
           <AskAiMiniRecorder
-            onExpand={expandSheet}
+            onExpand={openAskAiTab}
             onSend={() => {
               queueSend();
-              expandSheet();
+              openAskAiTab();
             }}
           />
-        ) : !sheetOpen ? (
+        ) : (
           <View style={styles.fabStack} pointerEvents="box-none">
             <FabSpeedDial open={menuOpen} actions={speedDialActions} />
             <Pressable
@@ -484,34 +286,18 @@ export const FloatingModal = ({
                   : floatingMenuCreateAccessibilityLabel()
               }
             >
-              <Animated.View style={[styles.iconLayer, iconStyle]}>
+              <View style={styles.iconLayer}>
                 <Animated.View style={[styles.iconAbsolute, plusIconStyle]}>
                   <Icon name="plus" size={32} color="popover-foreground" />
                 </Animated.View>
                 <Animated.View style={[styles.iconAbsolute, closeIconStyle]}>
                   <Icon name="plus" size={32} color="popover-foreground" />
                 </Animated.View>
-              </Animated.View>
+              </View>
             </Pressable>
           </View>
-        ) : null}
-
-        {sheetOpen && (
-          <Animated.View style={[styles.shell, shellStyle]}>
-            {mountHeader && (
-              <Animated.View
-                className="flex-1 min-h-0"
-                pointerEvents="box-none"
-                style={[styles.expandedContent, panelFadeStyle]}
-              >
-                {mountTabContent ? (
-                  <AskAiPanel onClose={collapseSheet} />
-                ) : null}
-              </Animated.View>
-            )}
-          </Animated.View>
         )}
-      </Animated.View>
+      </View>
     </Animated.View>
   );
 };
@@ -545,11 +331,5 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     alignItems: "center",
     justifyContent: "center",
-  },
-  shell: {
-    overflow: "hidden",
-  },
-  expandedContent: {
-    ...StyleSheet.absoluteFillObject,
   },
 });

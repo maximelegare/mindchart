@@ -1,8 +1,7 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useRouter } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
@@ -14,14 +13,12 @@ import { AskAiMessageList, isAskAiNoteMessage } from "./askAiMessageList";
 import { AskAiNotesList } from "./askAiNotesList";
 import { AskAiViewPager, type AskAiTab } from "./askAiViewPager";
 import {
-  AskAiTitleLabel,
   askAiChatTabAccessibilityLabel,
-  askAiCloseAccessibilityLabel,
   askAiLlamaRequiredMessage,
   askAiNotesTabAccessibilityLabel,
 } from "../labels/askAiLabels";
 
-const AskAiRequired = ({ onClose }: { onClose: () => void }) => {
+const AskAiRequired = () => {
   const router = useRouter();
 
   return (
@@ -33,7 +30,6 @@ const AskAiRequired = ({ onClose }: { onClose: () => void }) => {
         variant="outline"
         size="sm"
         onPress={() => {
-          onClose();
           router.push("/settings");
         }}
       >
@@ -45,7 +41,7 @@ const AskAiRequired = ({ onClose }: { onClose: () => void }) => {
   );
 };
 
-const AskAiViewToggle = ({
+export const AskAiViewToggle = ({
   view,
   onChange,
 }: {
@@ -86,11 +82,15 @@ const AskAiViewToggle = ({
   </View>
 );
 
-export const AskAiPanel = ({ onClose }: { onClose: () => void }) => {
-  const insets = useSafeAreaInsets();
+export const AskAiPanel = ({
+  tab,
+  onTabChange,
+}: {
+  tab: AskAiTab;
+  onTabChange: (tab: AskAiTab) => void;
+}) => {
   const canUseLlamaChat = useCanUseAiEngine("llamaChat");
   const { messages, draftAssistant, status, isBusy, send } = useAskAiChat();
-  const [tab, setTab] = useState<AskAiTab>("chat");
   const noteIds = useMemo(() => {
     const ids: string[] = [];
     const seen = new Set<string>();
@@ -105,59 +105,36 @@ export const AskAiPanel = ({ onClose }: { onClose: () => void }) => {
     return ids;
   }, [messages]);
 
-  return (
-    <View
-      className="flex-1 min-h-0"
-      style={{
-        paddingTop: Math.max(insets.top, 8),
-      }}
-    >
-      <View className="flex-row items-center gap-2 px-2 pb-2">
-        <Icon name="sparkles" size={18} color="foreground" />
-        <Typography variant="h4" className="min-w-0 flex-1 text-foreground">
-          <AskAiTitleLabel />
-        </Typography>
-        <AskAiViewToggle view={tab} onChange={setTab} />
-        <Button
-          variant="ghost"
-          size="icon"
-          onPress={onClose}
-          accessibilityLabel={askAiCloseAccessibilityLabel()}
-        >
-          <Icon name="minus" size={22} color="foreground" />
-        </Button>
-      </View>
+  if (!canUseLlamaChat) {
+    return <AskAiRequired />;
+  }
 
-      {canUseLlamaChat ? (
-        <AskAiViewPager
-          view={tab}
-          onChange={setTab}
-          chat={
-            <KeyboardAvoidingView
-              behavior="padding"
-              style={{ flex: 1, overflow: "visible" }}
-            >
-              <View className="min-h-0 flex-1" style={{ overflow: "visible" }}>
-                <AskAiMessageList
-                  messages={messages}
-                  draftAssistant={draftAssistant}
-                  status={status}
-                />
-                <AskAiComposer disabled={isBusy} onSend={send} />
-              </View>
-            </KeyboardAvoidingView>
-          }
-          notes={
-            <AskAiNotesList
-              noteIds={noteIds}
-              active={tab === "notes"}
-              isCreating={status === "creating_note"}
+  return (
+    <AskAiViewPager
+      view={tab}
+      onChange={onTabChange}
+      chat={
+        <KeyboardAvoidingView
+          behavior="padding"
+          style={{ flex: 1, overflow: "visible" }}
+        >
+          <View className="min-h-0 flex-1" style={{ overflow: "visible" }}>
+            <AskAiMessageList
+              messages={messages}
+              draftAssistant={draftAssistant}
+              status={status}
             />
-          }
+            <AskAiComposer disabled={isBusy} onSend={send} />
+          </View>
+        </KeyboardAvoidingView>
+      }
+      notes={
+        <AskAiNotesList
+          noteIds={noteIds}
+          active={tab === "notes"}
+          isCreating={status === "creating_note"}
         />
-      ) : (
-        <AskAiRequired onClose={onClose} />
-      )}
-    </View>
+      }
+    />
   );
 };

@@ -27,8 +27,8 @@ type AskAiRecordingContextValue = {
   restartRecording: () => Promise<void>;
   discardRecording: () => Promise<void>;
   takeRecording: () => Promise<string | null>;
+  sendNonce: number;
   queueSend: () => void;
-  consumePendingSend: () => boolean;
   play: () => void;
   stopPlaying: () => void;
   seekTo: (value: number) => void;
@@ -54,7 +54,7 @@ export const AskAiRecordingProvider = ({
   const [fileURI, setFileURI] = useState<string | null>(null);
   const [clipSeconds, setClipSeconds] = useState(0);
   const pendingPlay = useRef(false);
-  const pendingSend = useRef(false);
+  const [sendNonce, setSendNonce] = useState(0);
   const {
     isPlaying,
     startPlaying,
@@ -132,13 +132,7 @@ export const AskAiRecordingProvider = ({
   }, [durationMs, fileURI, isRecording, stop, stopPlaying]);
 
   const queueSend = useCallback(() => {
-    pendingSend.current = true;
-  }, []);
-
-  const consumePendingSend = useCallback(() => {
-    const pending = pendingSend.current;
-    pendingSend.current = false;
-    return pending;
+    setSendNonce((value) => value + 1);
   }, []);
 
   const play = useCallback(() => {
@@ -177,17 +171,17 @@ export const AskAiRecordingProvider = ({
       restartRecording,
       discardRecording,
       takeRecording,
+      sendNonce,
       queueSend,
-      consumePendingSend,
       play,
       stopPlaying,
       seekTo,
     }),
     [
       clipSeconds,
-      consumePendingSend,
       discardRecording,
       queueSend,
+      sendNonce,
       takeRecording,
       durationMillis,
       durationMs,

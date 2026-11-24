@@ -1,9 +1,7 @@
 import { View, StyleSheet } from "react-native";
 import { Tabs } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CustomTabBar } from "@/components/layout/tabs/customTabBar";
-import { LAYOUT_SIZES } from "@/components/layout/constants";
 import { FloatingModal } from "@/components/layout/floatingButton/views";
 import { NoteCreationProvider } from "@/features/notes/noteCreation/context/noteCreationContext";
 import { AskAiRecordingProvider } from "@/features/askAi/context/askAiRecordingContext";
@@ -15,9 +13,6 @@ export const unstable_settings = {
 };
 
 export default function TabLayout() {
-  const insets = useSafeAreaInsets();
-  const topOffset = LAYOUT_SIZES.HEADER_HEIGHT + insets.top;
-
   return (
     <NoteCreationProvider>
       <AskAiRecordingProvider>
@@ -37,6 +32,12 @@ export default function TabLayout() {
               }}
             />
             <Tabs.Screen
+              name="ask-ai"
+              options={{
+                title: "Ask AI",
+              }}
+            />
+            <Tabs.Screen
               name="notes"
               options={{
                 title: "Notes",
@@ -51,7 +52,7 @@ export default function TabLayout() {
           </Tabs>
 
           <View style={styles.floatingLayer} pointerEvents="box-none">
-            <FloatingModal topOffset={topOffset} />
+            <FloatingModal />
             <FolderTreeSidebar />
           </View>
         </View>

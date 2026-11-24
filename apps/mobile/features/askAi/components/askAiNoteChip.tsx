@@ -5,7 +5,6 @@ import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
-import { useNoteCreationStore } from "@/features/notes/noteCreation/context/noteCreationContext";
 import { askAiOpenNoteAccessibilityLabel } from "../labels/askAiLabels";
 
 export const AskAiNoteChip = ({
@@ -19,13 +18,9 @@ export const AskAiNoteChip = ({
 }) => {
   const router = useRouter();
   const { colorScheme } = useColorScheme();
-  const requestFabClose = useNoteCreationStore(
-    (state) => state.requestFabClose
-  );
   const label = title.trim() || "Note";
 
   const handlePress = () => {
-    requestFabClose();
     router.push({
       pathname: "/notes/[id]",
       params: { id: noteId },

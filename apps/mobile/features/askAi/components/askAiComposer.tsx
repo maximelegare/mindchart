@@ -1,6 +1,5 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Keyboard, Pressable, TextInput, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icons/icon";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
@@ -26,7 +25,6 @@ export const AskAiComposer = ({
   onSend: (text: string, options?: AskAiSendOptions) => Promise<void> | void;
 }) => {
   const { colorScheme } = useColorScheme();
-  const insets = useSafeAreaInsets();
   const { deleteFile } = useFileSystem();
   const [value, setValue] = useState("");
   const [isTranscribing, setIsTranscribing] = useState(false);
@@ -45,7 +43,7 @@ export const AskAiComposer = ({
     restartRecording,
     discardRecording,
     takeRecording,
-    consumePendingSend,
+    sendNonce,
     play,
     stopPlaying,
     seekTo,
@@ -55,7 +53,7 @@ export const AskAiComposer = ({
   const actionColor = hsl("primary", colorScheme);
   const inputColor = hsl("muted", colorScheme);
   const borderColor = hsl("border", colorScheme);
-  const bottomInset = Math.max(insets.bottom, 8);
+  const bottomInset = 8;
 
   useEffect(() => {
     if (recorderActive) setRecorderVisible(true);
@@ -83,21 +81,24 @@ export const AskAiComposer = ({
     await onSend(text);
   };
 
-  const transcribeAndSend = async (uri: string | null) => {
-    if (!uri) return;
-    setIsTranscribing(true);
-    try {
-      const transcript = await transcribeLocal(uri);
-      const text = transcript.trim();
-      setIsTranscribing(false);
-      if (text) await onSend(text, { fromVoice: true });
-    } catch (error) {
-      console.error("Ask AI transcription failed:", error);
-    } finally {
-      setIsTranscribing(false);
-      await deleteFile(uri);
-    }
-  };
+  const transcribeAndSend = useCallback(
+    async (uri: string | null) => {
+      if (!uri) return;
+      setIsTranscribing(true);
+      try {
+        const transcript = await transcribeLocal(uri);
+        const text = transcript.trim();
+        setIsTranscribing(false);
+        if (text) await onSend(text, { fromVoice: true });
+      } catch (error) {
+        console.error("Ask AI transcription failed:", error);
+      } finally {
+        setIsTranscribing(false);
+        await deleteFile(uri);
+      }
+    },
+    [deleteFile, onSend, transcribeLocal]
+  );
 
   const handleMic = async () => {
     if (micDisabled) return;
@@ -105,16 +106,19 @@ export const AskAiComposer = ({
     await startRecording();
   };
 
-  const handleSendRecording = async () => {
+  const handleSendRecording = useCallback(async () => {
     if (isRecorderBusy || isTranscribing) return;
     const uri = await takeRecording();
     await transcribeAndSend(uri);
-  };
+  }, [isRecorderBusy, isTranscribing, takeRecording, transcribeAndSend]);
+
+  const handleSendRecordingRef = useRef(handleSendRecording);
+  handleSendRecordingRef.current = handleSendRecording;
 
   useEffect(() => {
-    if (!consumePendingSend()) return;
-    void handleSendRecording();
-  }, [consumePendingSend]);
+    if (sendNonce === 0) return;
+    void handleSendRecordingRef.current();
+  }, [sendNonce]);
 
   return (
     <View

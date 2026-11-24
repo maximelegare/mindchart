@@ -8,7 +8,6 @@ import {
   thoughtToOverviewItem,
 } from "@/features/contentList/components/cards/noteWithOverview";
 import { parseNoteAndThoughts } from "@/features/notes/shared/utils/parseNoteAndThoughts";
-import { useNoteCreationStore } from "@/features/notes/noteCreation/context/noteCreationContext";
 import {
   askAiCreatingNoteLabel,
   askAiNotesEmptyLabel,
@@ -24,9 +23,6 @@ export const AskAiNotesList = ({
   isCreating?: boolean;
 }) => {
   const router = useRouter();
-  const requestFabClose = useNoteCreationStore(
-    (state) => state.requestFabClose
-  );
   const { useFetchNotesByIdsWithThoughtsQuery } =
     useControllers().notesAndThoughts;
   const { data } = useFetchNotesByIdsWithThoughtsQuery(noteIds, {
@@ -35,13 +31,12 @@ export const AskAiNotesList = ({
 
   const openNote = useCallback(
     (id: string) => {
-      requestFabClose();
       router.push({
         pathname: "/notes/[id]",
         params: { id },
       });
     },
-    [requestFabClose, router]
+    [router]
   );
 
   const notes = useMemo(() => {
