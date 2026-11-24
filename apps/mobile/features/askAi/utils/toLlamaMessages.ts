@@ -7,6 +7,10 @@ import {
 } from "@/features/llama/utils/sanitizeLlamaMessages";
 import { ASK_AI_SYSTEM_PROMPT } from "../data/systemPrompt";
 
+/** Leave room in the 4096 chat context for tools, template, and generation. */
+const MAX_HISTORY_CHARS = 6000;
+const MAX_USER_CHARS = 10000;
+
 const compactToolContent = (toolName: string, content: string) => {
   if (toolName !== "create_note") return content;
   try {
@@ -23,6 +27,60 @@ const compactToolContent = (toolName: string, content: string) => {
   }
 };
 
+const compactCreateNoteArguments = (raw: string) => {
+  try {
+    const parsed = JSON.parse(raw) as { title?: unknown };
+    return JSON.stringify({
+      title: typeof parsed.title === "string" ? parsed.title : "",
+    });
+  } catch {
+    return "{}";
+  }
+};
+
+const compactAssistantToolCalls = (
+  calls: ToolCall[] | undefined
+): ToolCall[] | undefined => {
+  if (!calls?.length) return calls;
+  return calls.map((call) => {
+    if (call.function.name !== "create_note") return call;
+    return {
+      ...call,
+      function: {
+        ...call.function,
+        arguments: compactCreateNoteArguments(call.function.arguments),
+      },
+    };
+  });
+};
+
+const messageChars = (message: LlamaChatMessage) => {
+  const content = typeof message.content === "string" ? message.content : "";
+  const toolCalls = message.tool_calls
+    ? JSON.stringify(message.tool_calls)
+    : "";
+  return content.length + toolCalls.length;
+};
+
+const windowHistory = (messages: LlamaChatMessage[]): LlamaChatMessage[] => {
+  const kept: LlamaChatMessage[] = [];
+  let used = 0;
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const message = messages[index];
+    const size = messageChars(message);
+    if (kept.length > 0 && used + size > MAX_HISTORY_CHARS) break;
+    kept.unshift(message);
+    used += size;
+  }
+  while (kept[0]?.role === "tool") kept.shift();
+  return kept;
+};
+
+const clipUserContent = (content: string) =>
+  content.length > MAX_USER_CHARS
+    ? `${content.slice(0, MAX_USER_CHARS)}\n…`
+    : content;
+
 export const sanitizeToolCalls = (
   calls: AiChatToolCall[] | ToolCall[] | null | undefined
 ) => sanitizeLlamaToolCalls(calls as ToolCall[] | null | undefined);
@@ -30,9 +88,7 @@ export const sanitizeToolCalls = (
 export const toLlamaMessages = (
   history: AiChatMessage[]
 ): LlamaChatMessage[] => {
-  const messages: LlamaChatMessage[] = [
-    { role: "system", content: ASK_AI_SYSTEM_PROMPT },
-  ];
+  const rest: LlamaChatMessage[] = [];
 
   for (const row of history) {
     if (row.role === "system") continue;
@@ -44,7 +100,7 @@ export const toLlamaMessages = (
       const toolCallId =
         typeof row.toolCallId === "string" ? row.toolCallId.trim() : "";
       const name = typeof row.toolName === "string" ? row.toolName.trim() : "";
-      messages.push({
+      rest.push({
         role: "tool",
         content: compactToolContent(name, content),
         ...(toolCallId ? { tool_call_id: toolCallId } : {}),
@@ -54,8 +110,10 @@ export const toLlamaMessages = (
     }
 
     if (row.role === "assistant") {
-      const toolCalls = sanitizeToolCalls(row.toolCalls);
-      messages.push({
+      const toolCalls = compactAssistantToolCalls(
+        sanitizeToolCalls(row.toolCalls)
+      );
+      rest.push({
         role: "assistant",
         content,
         ...(toolCalls ? { tool_calls: toolCalls } : {}),
@@ -63,11 +121,14 @@ export const toLlamaMessages = (
       continue;
     }
 
-    messages.push({
+    rest.push({
       role: "user",
-      content,
+      content: clipUserContent(content),
     });
   }
 
-  return messages;
+  return [
+    { role: "system", content: ASK_AI_SYSTEM_PROMPT },
+    ...windowHistory(rest),
+  ];
 };

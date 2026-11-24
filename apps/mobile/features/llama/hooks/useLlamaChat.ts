@@ -92,37 +92,52 @@ export const useLlamaChat = () => {
       }
 
       logAiEvent("llamaChat", "run", context.currentChatModelId);
-      let lastVisible = "";
-      const result = await chatContext.completion(
-        {
-          messages: sanitizeLlamaMessages(options.messages),
-          tools: options.tools,
-          tool_choice: options.toolChoice ?? "auto",
-          jinja: true,
-          enable_thinking: false,
-          reasoning_format: "auto",
-          n_predict: 1024,
-          temperature: 0.3,
-          n_threads: 4,
-          top_p: 0.9,
-        },
-        (data) => {
-          const visible = stripThinkTags(
-            typeof data.content === "string" ? data.content : lastVisible
-          );
-          if (!visible || visible === lastVisible) return;
-          const delta = visible.startsWith(lastVisible)
-            ? visible.slice(lastVisible.length)
-            : visible;
-          lastVisible = visible;
-          if (delta) options.onToken?.(delta);
-        }
-      );
-
-      return {
-        text: stripThinkTags(result.content || result.text || ""),
-        tool_calls: sanitizeToolCalls(result.tool_calls),
+      const run = async (messages: LlamaChatMessage[]) => {
+        let lastVisible = "";
+        const result = await chatContext.completion(
+          {
+            messages: sanitizeLlamaMessages(messages),
+            tools: options.tools,
+            tool_choice: options.toolChoice ?? "auto",
+            jinja: true,
+            enable_thinking: false,
+            reasoning_format: "auto",
+            n_predict: 1024,
+            temperature: 0.3,
+            n_threads: 4,
+            top_p: 0.9,
+          },
+          (data) => {
+            const visible = stripThinkTags(
+              typeof data.content === "string" ? data.content : lastVisible
+            );
+            if (!visible || visible === lastVisible) return;
+            const delta = visible.startsWith(lastVisible)
+              ? visible.slice(lastVisible.length)
+              : visible;
+            lastVisible = visible;
+            if (delta) options.onToken?.(delta);
+          }
+        );
+        return {
+          text: stripThinkTags(result.content || result.text || ""),
+          tool_calls: sanitizeToolCalls(result.tool_calls),
+        };
       };
+
+      try {
+        return await run(options.messages);
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : String(error ?? "");
+        if (!/context is full/i.test(message)) throw error;
+        const system = options.messages.filter((row) => row.role === "system");
+        const lastUser = [...options.messages]
+          .reverse()
+          .find((row) => row.role === "user");
+        if (!lastUser) throw error;
+        return await run([...system, lastUser]);
+      }
     },
     [context.chatContext]
   );

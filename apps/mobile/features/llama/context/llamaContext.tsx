@@ -307,7 +307,7 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
         logAiEvent("llamaChat", "loading", modelKey);
         const context = await initLlama({
           model: modelPath,
-          n_ctx: 2048,
+          n_ctx: 4096,
           n_gpu_layers: 99,
           use_mlock: true,
         });
