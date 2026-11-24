@@ -109,6 +109,20 @@ export function askAiOpenNoteAccessibilityLabel(title: string) {
   );
 }
 
+export function askAiEditNoteAccessibilityLabel() {
+  return fbs(
+    "Edit note",
+    "Accessibility label for the edit button on an Ask AI generated note"
+  );
+}
+
+export function askAiGeneratedNoteKindLabel() {
+  return fbs(
+    "Note",
+    "Kind label beside the note icon on an Ask AI generated note"
+  );
+}
+
 export function askAiSaveNoteLabel() {
   return fbs("Save", "Ask AI generated note save button");
 }

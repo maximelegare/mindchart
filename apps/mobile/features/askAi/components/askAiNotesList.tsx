@@ -32,7 +32,7 @@ export const AskAiNotesList = ({
   const openNote = useCallback(
     (id: string) => {
       router.push({
-        pathname: "/notes/[id]",
+        pathname: "/ask-ai/note/[id]",
         params: { id },
       });
     },

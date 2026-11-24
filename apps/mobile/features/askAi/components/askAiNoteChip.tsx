@@ -22,7 +22,7 @@ export const AskAiNoteChip = ({
 
   const handlePress = () => {
     router.push({
-      pathname: "/notes/[id]",
+      pathname: "/ask-ai/note/[id]",
       params: { id: noteId },
     });
   };

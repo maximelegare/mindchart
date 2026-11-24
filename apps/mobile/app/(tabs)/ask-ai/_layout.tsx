@@ -7,6 +7,14 @@ export default function AskAiLayout() {
         name="index"
         options={{ title: "Ask AI", headerShown: false, header: () => null }}
       />
+      <Stack.Screen
+        name="note/[id]"
+        options={{
+          headerShown: false,
+          header: () => null,
+          title: "Note",
+        }}
+      />
     </Stack>
   );
 }

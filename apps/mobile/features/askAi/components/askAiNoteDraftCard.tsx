@@ -1,5 +1,6 @@
 import React from "react";
-import { Alert, Keyboard, TextInput, View } from "react-native";
+import { Alert, Keyboard, Pressable, TextInput, View } from "react-native";
+import { useRouter } from "expo-router";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import {
   assembleThought,
@@ -29,6 +30,8 @@ import { useAskAiEditorChrome } from "../context/askAiEditorChromeContext";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import {
+  askAiEditNoteAccessibilityLabel,
+  askAiGeneratedNoteKindLabel,
   askAiSaveNoteLabel,
   askAiSaveNoteMissingAlertMessage,
   askAiSaveNoteMissingAlertTitle,
@@ -58,6 +61,7 @@ export const AskAiNoteDraftCard = ({
   const [locked, setLocked] = React.useState(false);
   const [savedTitle, setSavedTitle] = React.useState<string | null>(null);
   const saved = Boolean(savedNote) || locked;
+  const router = useRouter();
   const { saveNewNote } = useSaveNewNote();
   const { setNoteEditorActive } = useAskAiEditorChrome();
   const { colorScheme } = useColorScheme();
@@ -186,13 +190,46 @@ export const AskAiNoteDraftCard = ({
     }
   };
 
+  const openNoteDetails = () => {
+    if (!saved) return;
+    Keyboard.dismiss();
+    router.push({
+      pathname: "/ask-ai/note/[id]",
+      params: { id: note.id, mode: "edit" },
+    });
+  };
+
   return (
     <FormProvider {...form}>
       <View
         className="self-stretch overflow-hidden rounded-2xl"
         style={{ backgroundColor }}
       >
-        <View className="px-3 pt-3 pb-1">
+        <View
+          className="flex-row items-center justify-between px-3 pt-2.5 pb-2"
+          style={{ opacity: 0.45 }}
+        >
+          <View className="flex-row items-center gap-1.5">
+            <Icon name="notebook-text" size={13} color="foreground" />
+            <Typography
+              variant="span"
+              className="text-xs text-foreground"
+              style={{ includeFontPadding: false }}
+            >
+              {askAiGeneratedNoteKindLabel()}
+            </Typography>
+          </View>
+          <Pressable
+            onPress={openNoteDetails}
+            accessibilityRole="button"
+            accessibilityLabel={askAiEditNoteAccessibilityLabel()}
+            hitSlop={8}
+          >
+            <Icon name="pencil" size={14} color="foreground" />
+          </Pressable>
+        </View>
+
+        <View className="px-3 pb-1">
           <Controller
             control={control}
             name="title"
