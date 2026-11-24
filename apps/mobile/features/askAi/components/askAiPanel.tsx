@@ -16,7 +16,6 @@ import { AskAiMessageList } from "./askAiMessageList";
 import { parseAskAiGeneratedNote } from "../utils/parseAskAiGeneratedNote";
 import type { AskAiChat } from "../hooks/useAskAiChat";
 import { ASK_AI_COMPOSER_REST_HEIGHT } from "./askAiComposer";
-import { useAskAiEditorChrome } from "../context/askAiEditorChromeContext";
 import { AskAiNotesList } from "./askAiNotesList";
 import { AskAiViewPager, type AskAiTab } from "./askAiViewPager";
 import {
@@ -100,14 +99,10 @@ export const AskAiPanel = ({
 }) => {
   const canUseLlamaChat = useCanUseAiEngine("llamaChat");
   const { messages, draftAssistant, status } = chat;
-  const { noteEditorActive } = useAskAiEditorChrome();
   const { height: keyboardHeight, progress } = useReanimatedKeyboardAnimation();
   // `height` is negative while the keyboard is open (KeyboardStickyView uses
   // `height + offset`). Treating it as a positive padding kept the thread still.
   const conversationStyle = useAnimatedStyle(() => {
-    if (noteEditorActive.value > 0) {
-      return { transform: [{ translateY: 0 }] };
-    }
     const offset = interpolate(
       progress.value,
       [0, 1],

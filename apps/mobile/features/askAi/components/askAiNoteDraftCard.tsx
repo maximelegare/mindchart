@@ -242,14 +242,16 @@ export const AskAiNoteDraftCard = ({
                 {askAiGeneratedNoteKindLabel()}
               </Typography>
             </View>
-            <Pressable
-              onPress={openNoteDetails}
-              accessibilityRole="button"
-              accessibilityLabel={askAiEditNoteAccessibilityLabel()}
-              hitSlop={8}
-            >
-              <Icon name="pencil" size={14} color="foreground" />
-            </Pressable>
+            {saved ? (
+              <Pressable
+                onPress={openNoteDetails}
+                accessibilityRole="button"
+                accessibilityLabel={askAiEditNoteAccessibilityLabel()}
+                hitSlop={8}
+              >
+                <Icon name="pencil" size={14} color="foreground" />
+              </Pressable>
+            ) : null}
           </View>
 
           <View className="px-3 pb-1">
@@ -314,7 +316,7 @@ export const AskAiNoteDraftCard = ({
                   setFolder(next);
                   if (next) setFolderError(false);
                 }}
-                maxChars={14}
+                maxChars={16}
                 allowRoot={false}
                 error={folderError}
               />
@@ -322,13 +324,17 @@ export const AskAiNoteDraftCard = ({
                 onPress={() => {
                   void handleSave();
                 }}
-                disabled={saving}
-                variant="secondary"
+                disabled={saving || !folder}
+                variant="default"
                 size="sm"
                 cornerRadius="full"
                 className="flex-row items-center gap-2 px-4"
               >
-                <Icon name="save" color="card" size={16} />
+                <Icon
+                  name="circle-check"
+                  color="primary-foreground"
+                  size={16}
+                />
                 <Typography variant="h4">{askAiSaveNoteLabel()}</Typography>
               </Button>
             </View>
