@@ -1,15 +1,20 @@
 import React, { useMemo } from "react";
 import { View } from "react-native";
-import { KeyboardAvoidingView } from "react-native-keyboard-controller";
+import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+} from "react-native-reanimated";
 import { useRouter } from "expo-router";
+import { LAYOUT_SIZES } from "@/components/layout/constants";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/cn";
 import { useCanUseAiEngine } from "@/features/aiManager";
-import { useAskAiChat } from "../hooks/useAskAiChat";
-import { AskAiComposer } from "./askAiComposer";
 import { AskAiMessageList, isAskAiNoteMessage } from "./askAiMessageList";
+import type { AskAiChat } from "../hooks/useAskAiChat";
+import { ASK_AI_COMPOSER_REST_HEIGHT } from "./askAiComposer";
 import { AskAiNotesList } from "./askAiNotesList";
 import { AskAiViewPager, type AskAiTab } from "./askAiViewPager";
 import {
@@ -85,12 +90,27 @@ export const AskAiViewToggle = ({
 export const AskAiPanel = ({
   tab,
   onTabChange,
+  chat,
 }: {
   tab: AskAiTab;
   onTabChange: (tab: AskAiTab) => void;
+  chat: AskAiChat;
 }) => {
   const canUseLlamaChat = useCanUseAiEngine("llamaChat");
-  const { messages, draftAssistant, status, isBusy, send } = useAskAiChat();
+  const { messages, draftAssistant, status } = chat;
+  const { height: keyboardHeight, progress } = useReanimatedKeyboardAnimation();
+  // `height` is negative while the keyboard is open (KeyboardStickyView uses
+  // `height + offset`). Treating it as a positive padding kept the thread still.
+  const conversationStyle = useAnimatedStyle(() => {
+    const offset = interpolate(
+      progress.value,
+      [0, 1],
+      [0, LAYOUT_SIZES.TAB_BAR_HEIGHT + LAYOUT_SIZES.TAB_TOP_RADIUS]
+    );
+    return {
+      transform: [{ translateY: keyboardHeight.value + offset }],
+    };
+  });
   const noteIds = useMemo(() => {
     const ids: string[] = [];
     const seen = new Set<string>();
@@ -110,31 +130,28 @@ export const AskAiPanel = ({
   }
 
   return (
-    <AskAiViewPager
-      view={tab}
-      onChange={onTabChange}
-      chat={
-        <KeyboardAvoidingView
-          behavior="padding"
-          style={{ flex: 1, overflow: "visible" }}
-        >
-          <View className="min-h-0 flex-1" style={{ overflow: "visible" }}>
-            <AskAiMessageList
-              messages={messages}
-              draftAssistant={draftAssistant}
-              status={status}
-            />
-            <AskAiComposer disabled={isBusy} onSend={send} />
-          </View>
-        </KeyboardAvoidingView>
-      }
-      notes={
-        <AskAiNotesList
-          noteIds={noteIds}
-          active={tab === "notes"}
-          isCreating={status === "creating_note"}
-        />
-      }
-    />
+    <Animated.View
+      className="min-h-0 flex-1"
+      style={[{ marginBottom: ASK_AI_COMPOSER_REST_HEIGHT }, conversationStyle]}
+    >
+      <AskAiViewPager
+        view={tab}
+        onChange={onTabChange}
+        chat={
+          <AskAiMessageList
+            messages={messages}
+            draftAssistant={draftAssistant}
+            status={status}
+          />
+        }
+        notes={
+          <AskAiNotesList
+            noteIds={noteIds}
+            active={tab === "notes"}
+            isCreating={status === "creating_note"}
+          />
+        }
+      />
+    </Animated.View>
   );
 };

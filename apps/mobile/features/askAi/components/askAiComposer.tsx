@@ -1,6 +1,17 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Keyboard, Pressable, TextInput, View } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
+import { KeyboardStickyView } from "react-native-keyboard-controller";
+import Animated, {
+  Easing,
+  cancelAnimation,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { Icon } from "@/components/ui/icons/icon";
+import { LAYOUT_SIZES } from "@/components/layout/constants";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import { useFileSystem } from "@/hooks/useFileSystem";
@@ -16,6 +27,16 @@ import type { AskAiSendOptions } from "../hooks/useAskAiChat";
 import { AskAiRecorderBar } from "./askAiRecorderBar";
 
 const ACTION_SIZE = 44;
+/** Match tab bar side inset so the composer tucks behind the footer. */
+const SIDE_GUTTER = 4;
+const FOOTER_RADIUS = LAYOUT_SIZES.TAB_TOP_RADIUS;
+/** Extra footer-colored fill kept behind the tab bar so a seam cannot flash
+ * while the keyboard is finishing its hide animation. */
+const FOOTER_TAIL = LAYOUT_SIZES.TAB_BAR_HEIGHT + FOOTER_RADIUS;
+export const ASK_AI_COMPOSER_REST_HEIGHT = 56;
+const ENTER_DISTANCE = ASK_AI_COMPOSER_REST_HEIGHT + FOOTER_TAIL;
+const ENTER_MS = 320;
+const ENTER_EASING = Easing.out(Easing.cubic);
 
 export const AskAiComposer = ({
   disabled,
@@ -51,9 +72,36 @@ export const AskAiComposer = ({
   const { transcribeLocal } = useWhisperService();
   const [recorderVisible, setRecorderVisible] = useState(recorderActive);
   const actionColor = hsl("primary", colorScheme);
-  const inputColor = hsl("muted", colorScheme);
-  const borderColor = hsl("border", colorScheme);
+  const footerColor = hsl("footer", colorScheme);
   const bottomInset = 8;
+  const enterProgress = useSharedValue(0);
+  const enterStyle = useAnimatedStyle(() => ({
+    opacity: enterProgress.value,
+    transform: [
+      {
+        translateY: interpolate(
+          enterProgress.value,
+          [0, 1],
+          [ENTER_DISTANCE, 0]
+        ),
+      },
+    ],
+  }));
+
+  useFocusEffect(
+    useCallback(() => {
+      cancelAnimation(enterProgress);
+      enterProgress.value = 0;
+      enterProgress.value = withTiming(1, {
+        duration: ENTER_MS,
+        easing: ENTER_EASING,
+      });
+      return () => {
+        cancelAnimation(enterProgress);
+        enterProgress.value = 0;
+      };
+    }, [enterProgress])
+  );
 
   useEffect(() => {
     if (recorderActive) setRecorderVisible(true);
@@ -121,110 +169,124 @@ export const AskAiComposer = ({
   }, [sendNonce]);
 
   return (
-    <View
+    <KeyboardStickyView
+      offset={{
+        closed: 0,
+        opened: LAYOUT_SIZES.TAB_BAR_HEIGHT + FOOTER_RADIUS,
+      }}
       style={{
-        position: "relative",
-        overflow: "visible",
-        zIndex: 2,
-        borderTopWidth: 1,
-        borderTopColor: borderColor,
+        position: "absolute",
+        left: SIDE_GUTTER,
+        right: SIDE_GUTTER,
+        bottom: -FOOTER_TAIL,
+        zIndex: 15,
+        elevation: 0,
       }}
     >
-      <View className="px-3 pt-2" style={{ paddingBottom: bottomInset }}>
-        <View className="flex-row items-end gap-2">
-          <View
-            className="flex-1 min-w-0 rounded-2xl px-3 py-1"
-            style={{ backgroundColor: inputColor }}
-          >
-            <TextInput
-              value={value}
-              onChangeText={setValue}
-              placeholder={askAiInputPlaceholder()}
-              placeholderTextColor={hsl("muted-foreground", colorScheme)}
-              editable={!disabled && !recorderActive && !isTranscribing}
-              multiline
-              onSubmitEditing={() => {
-                void handleSend();
-              }}
-              style={{
-                maxHeight: 120,
-                minHeight: 40,
-                color: hsl("foreground", colorScheme),
-                paddingVertical: 8,
-                fontSize: 16,
-              }}
-            />
+      <Animated.View
+        style={[
+          {
+            paddingBottom: FOOTER_TAIL,
+            backgroundColor: footerColor,
+            borderTopLeftRadius: FOOTER_RADIUS,
+            borderTopRightRadius: FOOTER_RADIUS,
+          },
+          enterStyle,
+        ]}
+      >
+        <View className="px-3 pt-2" style={{ paddingBottom: bottomInset }}>
+          <View className="flex-row items-end gap-2">
+            <View className="flex-1 min-w-0 px-3 py-1">
+              <TextInput
+                value={value}
+                onChangeText={setValue}
+                placeholder={askAiInputPlaceholder()}
+                placeholderTextColor={hsl("muted-foreground", colorScheme)}
+                editable={!disabled && !recorderActive && !isTranscribing}
+                multiline
+                onSubmitEditing={() => {
+                  void handleSend();
+                }}
+                style={{
+                  maxHeight: 120,
+                  minHeight: 40,
+                  color: hsl("foreground", colorScheme),
+                  paddingVertical: 8,
+                  fontSize: 16,
+                }}
+              />
+            </View>
+            {showSend ? (
+              <Pressable
+                onPress={() => {
+                  void handleSend();
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={askAiSendAccessibilityLabel()}
+                className="items-center justify-center"
+                style={{
+                  width: ACTION_SIZE,
+                  height: ACTION_SIZE,
+                  borderRadius: ACTION_SIZE / 2,
+                  backgroundColor: actionColor,
+                }}
+              >
+                <Icon name="send" size={18} color="primary-foreground" />
+              </Pressable>
+            ) : (
+              <Pressable
+                onPress={() => {
+                  void handleMic();
+                }}
+                disabled={micDisabled}
+                accessibilityRole="button"
+                accessibilityLabel={askAiMicAccessibilityLabel()}
+                className="items-center justify-center"
+                style={{
+                  width: ACTION_SIZE,
+                  height: ACTION_SIZE,
+                  borderRadius: ACTION_SIZE / 2,
+                  backgroundColor: actionColor,
+                  opacity: micDisabled ? 0.45 : 1,
+                }}
+              >
+                <Icon name="mic" size={18} color="primary-foreground" />
+              </Pressable>
+            )}
           </View>
-          {showSend ? (
-            <Pressable
-              onPress={() => {
-                void handleSend();
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={askAiSendAccessibilityLabel()}
-              className="items-center justify-center"
-              style={{
-                width: ACTION_SIZE,
-                height: ACTION_SIZE,
-                borderRadius: ACTION_SIZE / 2,
-                backgroundColor: actionColor,
-              }}
-            >
-              <Icon name="send" size={18} color="primary-foreground" />
-            </Pressable>
-          ) : (
-            <Pressable
-              onPress={() => {
-                void handleMic();
-              }}
-              disabled={micDisabled}
-              accessibilityRole="button"
-              accessibilityLabel={askAiMicAccessibilityLabel()}
-              className="items-center justify-center"
-              style={{
-                width: ACTION_SIZE,
-                height: ACTION_SIZE,
-                borderRadius: ACTION_SIZE / 2,
-                backgroundColor: actionColor,
-                opacity: micDisabled ? 0.45 : 1,
-              }}
-            >
-              <Icon name="mic" size={18} color="primary-foreground" />
-            </Pressable>
-          )}
         </View>
-      </View>
-      {recorderVisible ? (
-        <AskAiRecorderBar
-          open={recorderActive}
-          fileURI={fileURI}
-          isRecording={isRecording}
-          isPlaying={isPlaying}
-          isTransitioning={isRecorderBusy}
-          disabled={isTranscribing}
-          bottomInset={bottomInset}
-          positionSeconds={positionSeconds}
-          durationMillis={Math.max(
-            durationMillis === 1 ? 0 : durationMillis,
-            clipSeconds
-          )}
-          timerSeconds={isPlaying ? positionSeconds : clipSeconds}
-          onHidden={hideRecorder}
-          onStartRecording={restartRecording}
-          onStopRecording={async () => {
-            await stopRecording();
-          }}
-          onPlay={play}
-          onStopPlaying={stopPlaying}
-          onSeek={seekTo}
-          onDelete={() => {
-            void discardRecording();
-          }}
-          onSend={() => {
-            void handleSendRecording();
-          }}
-        />
-      ) : null}
-    </View>
+        {recorderVisible ? (
+          <AskAiRecorderBar
+            open={recorderActive}
+            fileURI={fileURI}
+            isRecording={isRecording}
+            isPlaying={isPlaying}
+            isTransitioning={isRecorderBusy}
+            disabled={isTranscribing}
+            bottomInset={bottomInset}
+            positionSeconds={positionSeconds}
+            durationMillis={Math.max(
+              durationMillis === 1 ? 0 : durationMillis,
+              clipSeconds
+            )}
+            timerSeconds={isPlaying ? positionSeconds : clipSeconds}
+            onHidden={hideRecorder}
+            onStartRecording={restartRecording}
+            onStopRecording={async () => {
+              await stopRecording();
+            }}
+            onPlay={play}
+            onStopPlaying={stopPlaying}
+            onSeek={seekTo}
+            onDelete={() => {
+              void discardRecording();
+            }}
+            onSend={() => {
+              void handleSendRecording();
+            }}
+          />
+        ) : null}
+      </Animated.View>
+    </KeyboardStickyView>
   );
 };

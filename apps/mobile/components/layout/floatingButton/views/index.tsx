@@ -97,7 +97,8 @@ export const FloatingModal = ({
       ? insets.bottom + FAB_BOTTOM_GAP
       : (bottomOffsetProp ?? tabBarTop + FAB_BOTTOM_GAP);
   const showMini = recorderActive && !onAskAiTab;
-  const chromeInteractive = !chromeHidden || recorderActive;
+  const showFab = !onAskAiTab && !showMini;
+  const chromeInteractive = showMini || (showFab && !chromeHidden);
 
   const popoverColor = hsl("popover", colorScheme);
 
@@ -174,18 +175,18 @@ export const FloatingModal = ({
   }, [closeMenu, fabCloseNonce]);
 
   useEffect(() => {
-    if (chromeHidden) {
+    if (chromeHidden || onAskAiTab) {
       setMenuOpen(false);
       menuIconProgress.value = 0;
     }
-  }, [chromeHidden, menuIconProgress]);
+  }, [chromeHidden, menuIconProgress, onAskAiTab]);
 
   useEffect(() => {
-    const visible = !chromeHidden || recorderActive;
+    const visible = showMini || (showFab && !chromeHidden);
     chromeOpacity.value = withTiming(visible ? 1 : 0, {
       duration: CHROME_FADE_MS,
     });
-  }, [chromeHidden, chromeOpacity, recorderActive]);
+  }, [chromeHidden, chromeOpacity, showFab, showMini]);
 
   const plusIconStyle = useAnimatedStyle(() => ({
     opacity: interpolate(menuIconProgress.value, [0, 1], [1, 0]),
@@ -268,7 +269,7 @@ export const FloatingModal = ({
               openAskAiTab();
             }}
           />
-        ) : (
+        ) : showFab ? (
           <View style={styles.fabStack} pointerEvents="box-none">
             <FabSpeedDial open={menuOpen} actions={speedDialActions} />
             <Pressable
@@ -296,7 +297,7 @@ export const FloatingModal = ({
               </View>
             </Pressable>
           </View>
-        )}
+        ) : null}
       </View>
     </Animated.View>
   );

@@ -14,10 +14,10 @@ import { useTabChromeStore } from "./tabChromeStore";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import { LOGO_CHART_COLOR } from "@/components/ui/logo";
+import { LAYOUT_SIZES } from "../constants";
 
 /** Match `PageContainer` SIDE_GUTTER / `gutter("sm")` so the pill aligns with the page sheet. */
 const SIDE_GUTTER = 4;
-const TAB_TOP_RADIUS = 24;
 const FADE_MS = 220;
 const INDICATOR_WIDTH = 36;
 const INDICATOR_HEIGHT = 2.5;
@@ -56,6 +56,8 @@ export function CustomTabBar({ state, navigation }: BottomTabBarProps) {
     0,
     visibleRoutes.findIndex((route) => route.name === focusedName)
   );
+  const onAskAiTab = focusedName === "ask-ai";
+  const footerTopRadius = onAskAiTab ? 0 : LAYOUT_SIZES.TAB_TOP_RADIUS;
 
   const rowWidth = useSharedValue(0);
   const indicatorX = useSharedValue(0);
@@ -114,7 +116,10 @@ export function CustomTabBar({ state, navigation }: BottomTabBarProps) {
     <Animated.View
       collapsable={false}
       pointerEvents={hidden ? "none" : "auto"}
-      style={[animatedStyle, { backgroundColor: sideChrome, zIndex: 30 }]}
+      style={[
+        animatedStyle,
+        { backgroundColor: sideChrome, zIndex: 40, elevation: 40 },
+      ]}
     >
       {/* Inset to the page sheet; page bg fills the radius cutouts ("fake corners"). */}
       <View
@@ -126,8 +131,8 @@ export function CustomTabBar({ state, navigation }: BottomTabBarProps) {
         <View
           style={{
             backgroundColor: footerColor,
-            borderTopLeftRadius: TAB_TOP_RADIUS,
-            borderTopRightRadius: TAB_TOP_RADIUS,
+            borderTopLeftRadius: footerTopRadius,
+            borderTopRightRadius: footerTopRadius,
             overflow: "hidden",
           }}
         >
@@ -135,22 +140,24 @@ export function CustomTabBar({ state, navigation }: BottomTabBarProps) {
             className="relative flex-row items-start"
             onLayout={onRowLayout}
           >
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                {
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  width: INDICATOR_WIDTH,
-                  height: INDICATOR_HEIGHT,
-                  borderRadius: INDICATOR_HEIGHT / 2,
-                  backgroundColor: indicatorColor,
-                  zIndex: 2,
-                },
-                indicatorStyle,
-              ]}
-            />
+            {onAskAiTab ? null : (
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  {
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    width: INDICATOR_WIDTH,
+                    height: INDICATOR_HEIGHT,
+                    borderRadius: INDICATOR_HEIGHT / 2,
+                    backgroundColor: indicatorColor,
+                    zIndex: 2,
+                  },
+                  indicatorStyle,
+                ]}
+              />
+            )}
             {visibleRoutes.map((route) => {
               const isFocused = route.name === focusedName;
               const label = getTabLabel(route.name);

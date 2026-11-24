@@ -7,13 +7,18 @@ import {
   AskAiPanel,
   AskAiViewToggle,
 } from "@/features/askAi/components/askAiPanel";
+import { AskAiComposer } from "@/features/askAi/components/askAiComposer";
 import type { AskAiTab } from "@/features/askAi/components/askAiViewPager";
 import { useAskAiRecording } from "@/features/askAi/context/askAiRecordingContext";
+import { useAskAiChat } from "@/features/askAi/hooks/useAskAiChat";
+import { useCanUseAiEngine } from "@/features/aiManager";
 
 export const AskAiPage = () => {
   const [tab, setTab] = useState<AskAiTab>("chat");
   const [open, setOpen] = useState(false);
   const { sendNonce } = useAskAiRecording();
+  const chat = useAskAiChat();
+  const canUseLlamaChat = useCanUseAiEngine("llamaChat");
 
   useEffect(() => {
     if (sendNonce === 0) return;
@@ -25,21 +30,30 @@ export const AskAiPage = () => {
   ];
 
   return (
-    <PageContainer
-      showLogo={true}
-      headerVariant="stack"
-      noScrollView
-      buttons={[
-        <AskAiViewToggle key="ask-ai-toggle" view={tab} onChange={setTab} />,
-      ]}
-      moreOptionsMenu={{
-        links: moreOptionsMenuLinks,
-        state: { open, setOpen },
-      }}
+    <View
+      className="flex-1"
+      collapsable={false}
+      style={{ overflow: "visible" }}
     >
-      <View className="min-h-0 flex-1">
-        <AskAiPanel tab={tab} onTabChange={setTab} />
-      </View>
-    </PageContainer>
+      <PageContainer
+        showLogo={true}
+        headerVariant="stack"
+        noScrollView
+        buttons={[
+          <AskAiViewToggle key="ask-ai-toggle" view={tab} onChange={setTab} />,
+        ]}
+        moreOptionsMenu={{
+          links: moreOptionsMenuLinks,
+          state: { open, setOpen },
+        }}
+      >
+        <View className="min-h-0 flex-1">
+          <AskAiPanel tab={tab} onTabChange={setTab} chat={chat} />
+        </View>
+      </PageContainer>
+      {canUseLlamaChat ? (
+        <AskAiComposer disabled={chat.isBusy} onSend={chat.send} />
+      ) : null}
+    </View>
   );
 };

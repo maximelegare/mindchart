@@ -191,3 +191,5 @@ export const useAskAiChat = () => {
     send,
   };
 };
+
+export type AskAiChat = ReturnType<typeof useAskAiChat>;
