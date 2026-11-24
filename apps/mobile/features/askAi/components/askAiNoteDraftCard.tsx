@@ -1,5 +1,12 @@
 import React from "react";
-import { Alert, Keyboard, Pressable, TextInput, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  Keyboard,
+  Pressable,
+  TextInput,
+  View,
+} from "react-native";
 import { useRouter } from "expo-router";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import {
@@ -72,6 +79,7 @@ export const AskAiNoteDraftCard = ({
   const { data: allFolders } = useFetchAllFoldersQuery();
   const thoughtsEditorRef = React.useRef<ThoughtsEditorHandle>(null);
   const [saving, setSaving] = React.useState(false);
+  const [editorReady, setEditorReady] = React.useState(false);
   const [folderError, setFolderError] = React.useState(false);
   const [folder, setFolder] = React.useState<FolderSelection>(null);
   const note = payload.note;
@@ -203,118 +211,139 @@ export const AskAiNoteDraftCard = ({
     <FormProvider {...form}>
       <View
         className="self-stretch overflow-hidden rounded-2xl"
-        style={{ backgroundColor }}
+        style={{ backgroundColor, height: editorReady ? undefined : 180 }}
       >
+        {!editorReady ? (
+          <View
+            pointerEvents="none"
+            className="absolute inset-0 z-10 items-center justify-center"
+          >
+            <ActivityIndicator
+              size="large"
+              color={hsl("foreground", colorScheme)}
+            />
+          </View>
+        ) : null}
         <View
-          className="flex-row items-center justify-between px-3 pt-2.5 pb-2"
-          style={{ opacity: 0.45 }}
+          pointerEvents={editorReady ? "auto" : "none"}
+          style={{ opacity: editorReady ? 1 : 0 }}
         >
-          <View className="flex-row items-center gap-1.5">
-            <Icon name="notebook-text" size={13} color="foreground" />
+          <View
+            className="flex-row items-center justify-between px-3 pt-2.5 pb-2"
+            style={{ opacity: 0.45 }}
+          >
+            <View className="flex-row items-center gap-1.5">
+              <Icon name="notebook-text" size={13} color="foreground" />
+              <Typography
+                variant="span"
+                className="text-xs text-foreground"
+                style={{ includeFontPadding: false }}
+              >
+                {askAiGeneratedNoteKindLabel()}
+              </Typography>
+            </View>
+            <Pressable
+              onPress={openNoteDetails}
+              accessibilityRole="button"
+              accessibilityLabel={askAiEditNoteAccessibilityLabel()}
+              hitSlop={8}
+            >
+              <Icon name="pencil" size={14} color="foreground" />
+            </Pressable>
+          </View>
+
+          <View className="px-3 pb-1">
+            <Controller
+              control={control}
+              name="title"
+              render={({ field: { onChange, value } }) => (
+                <TextInput
+                  value={
+                    saved ? savedNote?.title || savedTitle || value : value
+                  }
+                  onChangeText={onChange}
+                  editable={!saved}
+                  placeholder="Title"
+                  placeholderTextColor={hsl("muted-foreground", colorScheme)}
+                  multiline
+                  scrollEnabled={false}
+                  textAlignVertical="top"
+                  blurOnSubmit={false}
+                  className="w-full m-0 p-0 bg-transparent border-0 text-foreground"
+                  style={{
+                    fontFamily: "QuicksandBold",
+                    fontSize: 18,
+                    lineHeight: 24,
+                    minHeight: 24,
+                    padding: 0,
+                    margin: 0,
+                  }}
+                />
+              )}
+            />
+          </View>
+
+          <View className="px-1">
+            <ThoughtsEditor
+              ref={thoughtsEditorRef}
+              noteId={note.id}
+              categories={categoriesData ?? []}
+              defaultShowTitles={
+                savedNote?.showTitles ??
+                payload.thoughts.some((thought) =>
+                  Boolean(thought.title?.trim())
+                )
+              }
+              readOnly={saved}
+              plain
+              simplified
+              categoryPickerEnabled={false}
+              embedInPageScroll
+              dockToolbarToKeyboard
+              toolbarWhenKeyboard
+              onEditorFocusChange={setNoteEditorActive}
+              onReady={() => setEditorReady(true)}
+            />
+          </View>
+
+          {saved ? null : (
+            <View className="flex-row items-center justify-between gap-3 px-3 py-2.5">
+              <FolderSelector
+                selectedFolder={folder}
+                onSelect={(next) => {
+                  setFolder(next);
+                  if (next) setFolderError(false);
+                }}
+                maxChars={14}
+                allowRoot={false}
+                error={folderError}
+              />
+              <Button
+                onPress={() => {
+                  void handleSave();
+                }}
+                disabled={saving}
+                variant="secondary"
+                size="sm"
+                cornerRadius="full"
+                className="flex-row items-center gap-2 px-4"
+              >
+                <Icon name="save" color="card" size={16} />
+                <Typography variant="h4">{askAiSaveNoteLabel()}</Typography>
+              </Button>
+            </View>
+          )}
+
+          {timestamp ? (
             <Typography
               variant="span"
-              className="text-xs text-foreground"
-              style={{ includeFontPadding: false }}
+              className="px-3 pb-2 text-xs text-foreground"
+              style={{ opacity: 0.55, textAlign: "right" }}
             >
-              {askAiGeneratedNoteKindLabel()}
+              {timestamp}
             </Typography>
-          </View>
-          <Pressable
-            onPress={openNoteDetails}
-            accessibilityRole="button"
-            accessibilityLabel={askAiEditNoteAccessibilityLabel()}
-            hitSlop={8}
-          >
-            <Icon name="pencil" size={14} color="foreground" />
-          </Pressable>
+          ) : null}
         </View>
-
-        <View className="px-3 pb-1">
-          <Controller
-            control={control}
-            name="title"
-            render={({ field: { onChange, value } }) => (
-              <TextInput
-                value={saved ? savedNote?.title || savedTitle || value : value}
-                onChangeText={onChange}
-                editable={!saved}
-                placeholder="Title"
-                placeholderTextColor={hsl("muted-foreground", colorScheme)}
-                multiline
-                scrollEnabled={false}
-                textAlignVertical="top"
-                blurOnSubmit={false}
-                className="w-full m-0 p-0 bg-transparent border-0 text-foreground"
-                style={{
-                  fontFamily: "QuicksandBold",
-                  fontSize: 18,
-                  lineHeight: 24,
-                  minHeight: 24,
-                  padding: 0,
-                  margin: 0,
-                }}
-              />
-            )}
-          />
-        </View>
-
-        <View className="px-1">
-          <ThoughtsEditor
-            ref={thoughtsEditorRef}
-            noteId={note.id}
-            categories={categoriesData ?? []}
-            defaultShowTitles={
-              savedNote?.showTitles ??
-              payload.thoughts.some((thought) => Boolean(thought.title?.trim()))
-            }
-            readOnly={saved}
-            plain
-            simplified
-            categoryPickerEnabled={false}
-            embedInPageScroll
-            dockToolbarToKeyboard
-            toolbarWhenKeyboard
-            onEditorFocusChange={setNoteEditorActive}
-          />
-        </View>
-
-        {saved ? null : (
-          <View className="flex-row items-center justify-between gap-3 px-3 py-2.5">
-            <FolderSelector
-              selectedFolder={folder}
-              onSelect={(next) => {
-                setFolder(next);
-                if (next) setFolderError(false);
-              }}
-              maxChars={14}
-              allowRoot={false}
-              error={folderError}
-            />
-            <Button
-              onPress={() => {
-                void handleSave();
-              }}
-              disabled={saving}
-              variant="secondary"
-              size="sm"
-              cornerRadius="full"
-              className="flex-row items-center gap-2 px-4"
-            >
-              <Icon name="save" color="card" size={16} />
-              <Typography variant="h4">{askAiSaveNoteLabel()}</Typography>
-            </Button>
-          </View>
-        )}
-
-        {timestamp ? (
-          <Typography
-            variant="span"
-            className="px-3 pb-2 text-xs text-foreground"
-            style={{ opacity: 0.55, textAlign: "right" }}
-          >
-            {timestamp}
-          </Typography>
-        ) : null}
       </View>
     </FormProvider>
   );

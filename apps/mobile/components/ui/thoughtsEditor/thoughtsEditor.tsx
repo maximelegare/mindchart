@@ -407,6 +407,8 @@ type ThoughtsEditorProps = {
   onToolSessionChange?: (active: boolean) => void;
   /** Fired when the WebView editor takes or loses a keyboard session. */
   onEditorFocusChange?: (focused: boolean) => void;
+  /** Fired once the editor WebView has loaded and is ready to show. */
+  onReady?: () => void;
   /** When false, category chips cannot be opened or changed. */
   categoryPickerEnabled?: boolean;
 };
@@ -434,6 +436,7 @@ function ThoughtsEditorInner(
     dockToolbarToKeyboard = false,
     toolbarWhenKeyboard = false,
     onEditorFocusChange,
+    onReady,
     categoryPickerEnabled = true,
     onToggleCompleted,
     onChangeCategory,
@@ -510,6 +513,12 @@ function ThoughtsEditorInner(
   const [mergeCategoryPicking, setMergeCategoryPicking] = React.useState(false);
   const [pageEditorVisible, setPageEditorVisible] =
     React.useState(!embedInPageScroll);
+  const onReadyRef = React.useRef(onReady);
+  onReadyRef.current = onReady;
+  React.useEffect(() => {
+    if (!pageEditorVisible) return;
+    onReadyRef.current?.();
+  }, [pageEditorVisible]);
 
   const richRef = React.useRef<RichEditor>(null);
   const editorBoxRef = React.useRef<View>(null);
