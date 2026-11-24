@@ -108,3 +108,21 @@ export function askAiOpenNoteAccessibilityLabel(title: string) {
     "Accessibility label for a generated note title in Ask AI chat"
   );
 }
+
+export function askAiSaveNoteLabel() {
+  return fbs("Save", "Ask AI generated note save button");
+}
+
+export function askAiSaveNoteMissingAlertTitle() {
+  return fbs(
+    "Can't save yet",
+    "Alert title when an Ask AI note draft is missing required fields"
+  );
+}
+
+export function askAiSaveNoteMissingAlertMessage(missing: string) {
+  return fbs(
+    ["Please add ", fbs.param("missing", missing), " before saving."],
+    "Alert message when an Ask AI note draft is missing required fields"
+  );
+}

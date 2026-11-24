@@ -1,3 +1,4 @@
+import type { Thought } from "@repo/zod-schemas";
 import { runWithAi } from "@/features/aiManager";
 import { formatNote } from "@/features/notes/noteCreation/features/generateNote/utils/formatNote";
 import { GENERATED_NOTE_JSON_SCHEMA } from "@/features/llama/data/models/chat/queries/generateNote/generatedNoteJsonSchema";
@@ -10,10 +11,21 @@ const asRecord = (value: unknown): Record<string, unknown> => {
   return {};
 };
 
+const jsonSafeThoughts = (thoughts: Thought[]) =>
+  thoughts.map((thought) => {
+    const { nlpStructureAnchor, ...rest } = thought;
+    return {
+      ...rest,
+      ...(nlpStructureAnchor
+        ? { nlpStructureAnchor: Array.from(nlpStructureAnchor) }
+        : {}),
+    };
+  });
+
 export const createNoteTool: AiTool = {
   name: "create_note",
   description:
-    "Create a note in the user's MindChart from a title and a summary. Use this when the user wants to save, capture, or turn spoken or written content into a note. The summary can be free-form notes with paragraphs, line breaks, and bullets.",
+    "Prepare a note draft in the user's MindChart from a title and a summary. Use this when the user wants to save, capture, or turn spoken or written content into a note. The summary can be free-form notes with paragraphs, line breaks, and bullets. The user reviews the draft in chat and saves it themselves.",
   parameters: GENERATED_NOTE_JSON_SCHEMA as Record<string, unknown>,
   execute: async (args, ctx): Promise<AiToolResult> => {
     const record = asRecord(args);
@@ -32,17 +44,14 @@ export const createNoteTool: AiTool = {
         { optional: true }
       )) ?? (await formatNote(payload, fallback, ctx.classify));
 
-    const note = { ...formatted.note, folderId: ctx.folderId };
-    await ctx.saveNote(note, formatted.thoughts);
-
     return {
       content: JSON.stringify({
         ok: true,
-        noteId: note.id,
-        title: note.title,
+        title: formatted.note.title,
+        note: formatted.note,
+        thoughts: jsonSafeThoughts(formatted.thoughts),
       }),
-      noteId: note.id,
-      noteTitle: note.title,
+      noteTitle: formatted.note.title,
     };
   },
 };

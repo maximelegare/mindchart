@@ -5,8 +5,6 @@ import { useControllers } from "@/api/controllers/useControllers";
 import { useRunWithAi } from "@/features/aiManager";
 import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
 import { useLlamaDecision } from "@/features/llama/hooks/useLlamaDecision";
-import { useSaveNewNote } from "@/features/notes/noteDraft/hooks/useSaveNewNote";
-import { useOptionsBar } from "@/features/contentList/components/optionsBar/context/optionBarContext";
 import {
   getAskAiTool,
   parseToolArguments,
@@ -29,8 +27,6 @@ export const useAskAiChat = () => {
     aiChat.useInsertAiChatMessageMutation();
   const { completeChat } = useLlamaChat();
   const { classifyThoughtCategory } = useLlamaDecision();
-  const { saveNewNote } = useSaveNewNote();
-  const folderId = useOptionsBar((state) => state.currentFolderId);
   const runWithAi = useRunWithAi();
 
   const [draftAssistant, setDraftAssistant] = useState("");
@@ -82,9 +78,7 @@ export const useAskAiChat = () => {
           ];
           const tools = toOpenAITools();
           const toolCtx: AiToolContext = {
-            folderId,
             classify: classifyThoughtCategory,
-            saveNote: saveNewNote,
           };
 
           for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {
@@ -174,11 +168,9 @@ export const useAskAiChat = () => {
     [
       classifyThoughtCategory,
       completeChat,
-      folderId,
       messages,
       persist,
       runWithAi,
-      saveNewNote,
       status,
     ]
   );

@@ -392,6 +392,11 @@ type ThoughtsEditorProps = {
   embedInPageScroll?: boolean;
   /** Dock the format toolbar to the keyboard (note details). */
   dockToolbarToKeyboard?: boolean;
+  /**
+   * Docked toolbar is shown only while the keyboard is open, and the editor
+   * layout does not reserve space for it (Ask AI chat cards).
+   */
+  toolbarWhenKeyboard?: boolean;
   /** Enter edit mode when the format toolbar is requested from view. */
   onRequestEdit?: () => void;
   /** Persist completion when the checkbox is toggled in view mode. */
@@ -400,6 +405,8 @@ type ThoughtsEditorProps = {
   onChangeCategory?: (thought: { id: string; categoryId: string }) => void;
   /** True while split or merge is using the toolbar session. */
   onToolSessionChange?: (active: boolean) => void;
+  /** Fired when the WebView editor takes or loses a keyboard session. */
+  onEditorFocusChange?: (focused: boolean) => void;
 };
 
 export type ThoughtsEditorHandle = {
@@ -422,6 +429,8 @@ function ThoughtsEditorInner(
     plain = false,
     embedInPageScroll = false,
     dockToolbarToKeyboard = false,
+    toolbarWhenKeyboard = false,
+    onEditorFocusChange,
     onToggleCompleted,
     onChangeCategory,
     onRequestEdit,
@@ -452,6 +461,7 @@ function ThoughtsEditorInner(
   const effectiveSimplified = hideCategories && readOnly;
   const [keyboardOpen, setKeyboardOpen] = React.useState(false);
   const [keyboardHeight, setKeyboardHeight] = React.useState(0);
+  const [editorFocused, setEditorFocused] = React.useState(false);
   const [activeFormats, setActiveFormats] = React.useState({
     bold: false,
     italic: false,
@@ -876,6 +886,7 @@ function ThoughtsEditorInner(
     pendingFormatRef.current = null;
     setKeyboardOpen(false);
     setKeyboardHeight(0);
+    setEditorFocused(false);
   }, []);
 
   useKeyboardHandler(
@@ -964,7 +975,13 @@ function ThoughtsEditorInner(
   }, [keyboardHeight, readOnly, scrollCaretIntoView]);
 
   React.useEffect(() => {
-    if (readOnly || !keyboardOpen || dockToolbarToKeyboard) return;
+    if (
+      readOnly ||
+      !keyboardOpen ||
+      dockToolbarToKeyboard ||
+      toolbarWhenKeyboard
+    )
+      return;
     const pad =
       CARET_BOTTOM_MARGIN +
       getThoughtsEditorToolbarHeight(toolbarMode) +
@@ -1934,6 +1951,10 @@ function ThoughtsEditorInner(
         }
         return;
       }
+      if (message.type === "EDITOR_FOCUS") {
+        if (!readOnly) setEditorFocused(true);
+        return;
+      }
       if (message.type === "DISMISS_KEYBOARD") {
         richRef.current?.dismissKeyboard();
         Keyboard.dismiss();
@@ -2181,7 +2202,11 @@ function ThoughtsEditorInner(
   const placeholderColor = mutedFg;
   const errorPlaceholderColor = hsl("foreground-errors", colorScheme);
   const caretColor = hsl("primary", colorScheme);
-  const showToolbar = true;
+  const showToolbar = toolbarWhenKeyboard ? !readOnly : true;
+  const showDockedToolbar =
+    showToolbar &&
+    dockToolbarToKeyboard &&
+    (!toolbarWhenKeyboard || editorFocused);
   const toolbarBarHeight = getThoughtsEditorToolbarHeight(toolbarMode);
   const toolbarPad = useSharedValue(toolbarBarHeight);
   React.useEffect(() => {
@@ -2199,6 +2224,16 @@ function ThoughtsEditorInner(
     }),
     [editorToolbarPad]
   );
+
+  React.useEffect(() => {
+    onEditorFocusChange?.(editorFocused);
+  }, [editorFocused, onEditorFocusChange]);
+
+  React.useEffect(() => {
+    return () => {
+      onEditorFocusChange?.(false);
+    };
+  }, [onEditorFocusChange]);
 
   React.useEffect(() => {
     onToolSessionChange?.(Boolean(splitSide) || merging);
@@ -2331,7 +2366,9 @@ function ThoughtsEditorInner(
                   : "flex-1 min-h-0 overflow-hidden"
             }
             style={
-              showToolbar && dockToolbarToKeyboard ? editorPadStyle : undefined
+              showToolbar && dockToolbarToKeyboard && !toolbarWhenKeyboard
+                ? editorPadStyle
+                : undefined
             }
             onLayout={(event) => {
               scrollViewHeightRef.current = event.nativeEvent.layout.height;
@@ -2391,14 +2428,16 @@ function ThoughtsEditorInner(
                   padding: ${plain ? "8px 0" : "12px"};
                   padding-left: 0;
                   padding-bottom: ${
-                    showToolbar && dockToolbarToKeyboard
-                      ? CARET_BOTTOM_MARGIN +
-                        THOUGHTS_EDITOR_TOOLBAR_TOGGLE_SIZE / 2
-                      : !readOnly && keyboardOpen
+                    toolbarWhenKeyboard
+                      ? 12
+                      : showToolbar && dockToolbarToKeyboard
                         ? CARET_BOTTOM_MARGIN +
-                          toolbarBarHeight +
                           THOUGHTS_EDITOR_TOOLBAR_TOGGLE_SIZE / 2
-                        : 12
+                        : !readOnly && keyboardOpen
+                          ? CARET_BOTTOM_MARGIN +
+                            toolbarBarHeight +
+                            THOUGHTS_EDITOR_TOOLBAR_TOGGLE_SIZE / 2
+                          : 12
                   }px;
                   ${
                     embedInPageScroll
@@ -3347,9 +3386,11 @@ function ThoughtsEditorInner(
             />
           ) : null}
         </View>
-        {showToolbar && dockToolbarToKeyboard ? (
+        {showDockedToolbar ? (
           <ThoughtsEditorToolbar
             dockToKeyboard
+            keyboardOnly={toolbarWhenKeyboard}
+            visible={toolbarWhenKeyboard ? keyboardOpen : true}
             mode={toolbarMode}
             onModeChange={handleToolbarModeChange}
             activeFormats={activeFormats}

@@ -1,15 +1,22 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { ScrollView, View } from "react-native";
-import type { AiChatMessage } from "@repo/zod-schemas";
+import type { AiChatMessage, Thought } from "@repo/zod-schemas";
 import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import { useLocaleContext } from "@/features/translations/context/translations";
 import { stripThinkTags } from "@/features/llama/utils/sanitizeLlamaMessages";
+import { useControllers } from "@/api/controllers/useControllers";
+import { parseNoteAndThoughts } from "@/features/notes/shared/utils/parseNoteAndThoughts";
 import { ASK_AI_VOICE_SOURCE } from "../hooks/useAskAiChat";
 import { formatAskAiMessageTime } from "../utils/formatMessageTime";
+import {
+  isAskAiNoteMessage,
+  parseAskAiGeneratedNote,
+} from "../utils/parseAskAiGeneratedNote";
 import { AskAiNoteChip } from "./askAiNoteChip";
+import { AskAiNoteDraftCard } from "./askAiNoteDraftCard";
 import {
   askAiCreatingNoteLabel,
   askAiThinkingLabel,
@@ -24,8 +31,7 @@ const titleFromToolContent = (content: string) => {
   }
 };
 
-export const isAskAiNoteMessage = (message: AiChatMessage) =>
-  message.role === "tool" && Boolean(message.noteId);
+export { isAskAiNoteMessage };
 
 export const isVisibleAskAiMessage = (message: AiChatMessage) => {
   if (message.role === "user") return true;
@@ -86,20 +92,38 @@ const Bubble = ({
   );
 };
 
+type SavedNotePreview = {
+  title: string;
+  thoughts: Thought[];
+  showTitles?: boolean;
+};
+
 const MessageRow = ({
   message,
   locale,
+  savedById,
 }: {
   message: AiChatMessage;
   locale?: string;
+  savedById: Map<string, SavedNotePreview>;
 }) => {
   const timestamp = formatAskAiMessageTime(message.createdAt, locale);
-  if (message.role === "tool" && message.noteId) {
+  const generated = parseAskAiGeneratedNote(message);
+  if (generated?.isDraft) {
+    return (
+      <AskAiNoteDraftCard
+        payload={generated}
+        savedNote={savedById.get(generated.note.id)}
+        timestamp={timestamp}
+      />
+    );
+  }
+  if (generated || message.noteId) {
     return (
       <View className="self-start" style={{ maxWidth: "90%" }}>
         <AskAiNoteChip
-          noteId={message.noteId}
-          title={titleFromToolContent(message.content)}
+          noteId={message.noteId ?? generated?.note.id ?? ""}
+          title={generated?.title || titleFromToolContent(message.content)}
           timestamp={timestamp}
         />
       </View>
@@ -143,6 +167,35 @@ export const AskAiMessageList = ({
   const { locale } = useLocaleContext();
   const showThinking = status === "thinking";
   const showCreating = status === "creating_note";
+  const generatedIds = useMemo(() => {
+    const ids: string[] = [];
+    const seen = new Set<string>();
+    for (const message of messages) {
+      const generated = parseAskAiGeneratedNote(message);
+      if (!generated || seen.has(generated.note.id)) continue;
+      seen.add(generated.note.id);
+      ids.push(generated.note.id);
+    }
+    return ids;
+  }, [messages]);
+  const { useFetchNotesByIdsWithThoughtsQuery } =
+    useControllers().notesAndThoughts;
+  const { data } = useFetchNotesByIdsWithThoughtsQuery(generatedIds, {
+    enabled: generatedIds.length > 0,
+  });
+  const savedById = useMemo(() => {
+    const parsed = parseNoteAndThoughts(data) ?? [];
+    return new Map(
+      parsed.map((note) => [
+        note.id,
+        {
+          title: note.title,
+          thoughts: note.thoughts as Thought[],
+          showTitles: note.showTitles,
+        },
+      ])
+    );
+  }, [data]);
 
   return (
     <ScrollView
@@ -183,7 +236,11 @@ export const AskAiMessageList = ({
 
         {[...visible].reverse().map((message) => (
           <View key={message.id} style={invertStyle} collapsable={false}>
-            <MessageRow message={message} locale={locale} />
+            <MessageRow
+              message={message}
+              locale={locale}
+              savedById={savedById}
+            />
           </View>
         ))}
       </View>

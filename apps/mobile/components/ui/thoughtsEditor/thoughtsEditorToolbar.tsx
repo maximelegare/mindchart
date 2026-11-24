@@ -99,6 +99,10 @@ type FormatCommand = "bold" | "italic" | "underline";
 type ThoughtsEditorToolbarProps = {
   /** When true, the bar sits at the page bottom and snaps onto the keyboard. */
   dockToKeyboard?: boolean;
+  /** When docked, hide the bar until the keyboard is open. */
+  keyboardOnly?: boolean;
+  /** Hide a docked bar without unmounting it. */
+  visible?: boolean;
   mode: ThoughtsToolbarMode;
   onModeChange: (mode: ThoughtsToolbarMode) => void;
   activeFormats: Record<FormatCommand, boolean>;
@@ -1280,6 +1284,8 @@ function ToolbarContent({
 
 export function ThoughtsEditorToolbar({
   dockToKeyboard = false,
+  keyboardOnly = false,
+  visible = true,
   ...contentProps
 }: ThoughtsEditorToolbarProps) {
   const insets = useSafeAreaInsets();
@@ -1370,6 +1376,14 @@ export function ThoughtsEditorToolbar({
 
   const dockedStyle = useAnimatedStyle(() => {
     const keyboard = Math.max(0, keyboardHeight.value);
+    if (keyboardOnly) {
+      const shown = visible && keyboard > 0 && !isOpening.value;
+      return {
+        height: shown ? contentHeight.value + keyboard : 0,
+        opacity: shown ? opacity.value : 0,
+        pointerEvents: shown ? "box-none" : "none",
+      };
+    }
     const fill = Math.max(bottomInset, keyboard);
     const hidden = isOpening.value || opacity.value <= 0;
     return {
@@ -1377,7 +1391,7 @@ export function ThoughtsEditorToolbar({
       opacity: opacity.value,
       pointerEvents: hidden ? "none" : "box-none",
     };
-  }, [bottomInset]);
+  }, [bottomInset, keyboardOnly, visible]);
 
   const contentRowStyle = useAnimatedStyle(() => ({
     height: contentHeight.value,

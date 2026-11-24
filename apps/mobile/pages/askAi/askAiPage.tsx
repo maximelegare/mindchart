@@ -10,15 +10,20 @@ import {
 import { AskAiComposer } from "@/features/askAi/components/askAiComposer";
 import type { AskAiTab } from "@/features/askAi/components/askAiViewPager";
 import { useAskAiRecording } from "@/features/askAi/context/askAiRecordingContext";
+import {
+  AskAiEditorChromeProvider,
+  useAskAiEditorChrome,
+} from "@/features/askAi/context/askAiEditorChromeContext";
 import { useAskAiChat } from "@/features/askAi/hooks/useAskAiChat";
 import { useCanUseAiEngine } from "@/features/aiManager";
 
-export const AskAiPage = () => {
+const AskAiPageContent = () => {
   const [tab, setTab] = useState<AskAiTab>("chat");
   const [open, setOpen] = useState(false);
   const { sendNonce } = useAskAiRecording();
   const chat = useAskAiChat();
   const canUseLlamaChat = useCanUseAiEngine("llamaChat");
+  const { noteEditorActive } = useAskAiEditorChrome();
 
   useEffect(() => {
     if (sendNonce === 0) return;
@@ -51,9 +56,15 @@ export const AskAiPage = () => {
           <AskAiPanel tab={tab} onTabChange={setTab} chat={chat} />
         </View>
       </PageContainer>
-      {canUseLlamaChat ? (
+      {canUseLlamaChat && !noteEditorActive ? (
         <AskAiComposer disabled={chat.isBusy} onSend={chat.send} />
       ) : null}
     </View>
   );
 };
+
+export const AskAiPage = () => (
+  <AskAiEditorChromeProvider>
+    <AskAiPageContent />
+  </AskAiEditorChromeProvider>
+);

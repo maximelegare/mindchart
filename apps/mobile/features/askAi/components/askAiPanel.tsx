@@ -12,7 +12,8 @@ import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/cn";
 import { useCanUseAiEngine } from "@/features/aiManager";
-import { AskAiMessageList, isAskAiNoteMessage } from "./askAiMessageList";
+import { AskAiMessageList } from "./askAiMessageList";
+import { parseAskAiGeneratedNote } from "../utils/parseAskAiGeneratedNote";
 import type { AskAiChat } from "../hooks/useAskAiChat";
 import { ASK_AI_COMPOSER_REST_HEIGHT } from "./askAiComposer";
 import { AskAiNotesList } from "./askAiNotesList";
@@ -115,10 +116,10 @@ export const AskAiPanel = ({
     const ids: string[] = [];
     const seen = new Set<string>();
     for (let index = messages.length - 1; index >= 0; index -= 1) {
-      const noteId = messages[index]?.noteId;
-      if (!noteId || seen.has(noteId) || !isAskAiNoteMessage(messages[index])) {
-        continue;
-      }
+      const message = messages[index];
+      const generated = message ? parseAskAiGeneratedNote(message) : null;
+      const noteId = generated?.note.id ?? message?.noteId;
+      if (!noteId || seen.has(noteId)) continue;
       seen.add(noteId);
       ids.push(noteId);
     }

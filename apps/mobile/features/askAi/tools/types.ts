@@ -1,10 +1,7 @@
-import type { Note, Thought } from "@repo/zod-schemas";
 import type { ClassifyThoughtCategory } from "@/features/notes/noteCreation/features/generateNote/utils/formatNote";
 
 export type AiToolContext = {
-  folderId: string | null;
   classify: ClassifyThoughtCategory;
-  saveNote: (note: Note, thoughts: Thought[]) => Promise<void>;
 };
 
 export type AiToolResult = {

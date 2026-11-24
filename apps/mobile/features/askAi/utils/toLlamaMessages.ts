@@ -7,6 +7,22 @@ import {
 } from "@/features/llama/utils/sanitizeLlamaMessages";
 import { ASK_AI_SYSTEM_PROMPT } from "../data/systemPrompt";
 
+const compactToolContent = (toolName: string, content: string) => {
+  if (toolName !== "create_note") return content;
+  try {
+    const parsed = JSON.parse(content) as {
+      ok?: unknown;
+      title?: unknown;
+    };
+    return JSON.stringify({
+      ok: parsed.ok === true,
+      title: typeof parsed.title === "string" ? parsed.title : "",
+    });
+  } catch {
+    return content;
+  }
+};
+
 export const sanitizeToolCalls = (
   calls: AiChatToolCall[] | ToolCall[] | null | undefined
 ) => sanitizeLlamaToolCalls(calls as ToolCall[] | null | undefined);
@@ -30,7 +46,7 @@ export const toLlamaMessages = (
       const name = typeof row.toolName === "string" ? row.toolName.trim() : "";
       messages.push({
         role: "tool",
-        content,
+        content: compactToolContent(name, content),
         ...(toolCallId ? { tool_call_id: toolCallId } : {}),
         ...(name ? { name } : {}),
       });
