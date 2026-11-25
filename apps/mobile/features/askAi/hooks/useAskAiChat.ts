@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { AiChatMessage } from "@repo/zod-schemas";
 import { generateID } from "@/utils/genrateID";
 import { useControllers } from "@/api/controllers/useControllers";
@@ -12,6 +12,7 @@ import {
 } from "../tools/registry";
 import type { AiToolContext } from "../tools/types";
 import { sanitizeToolCalls, toLlamaMessages } from "../utils/toLlamaMessages";
+import { useAskAiTabIndicatorStore } from "../context/askAiTabIndicatorStore";
 
 const MAX_TOOL_ROUNDS = 3;
 export const ASK_AI_VOICE_SOURCE = "voice";
@@ -33,6 +34,10 @@ export const useAskAiChat = () => {
   const [status, setStatus] = useState<"idle" | "thinking" | "creating_note">(
     "idle"
   );
+
+  useEffect(() => {
+    useAskAiTabIndicatorStore.getState().setBusy(status !== "idle");
+  }, [status]);
 
   const persist = useCallback(
     async (
@@ -58,6 +63,7 @@ export const useAskAiChat = () => {
       if (!trimmed || status !== "idle") return;
 
       setStatus("thinking");
+      useAskAiTabIndicatorStore.getState().setBusy(true);
       setDraftAssistant("");
 
       try {
@@ -163,6 +169,7 @@ export const useAskAiChat = () => {
       } finally {
         setDraftAssistant("");
         setStatus("idle");
+        useAskAiTabIndicatorStore.getState().setBusy(false);
       }
     },
     [
