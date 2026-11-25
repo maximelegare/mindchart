@@ -99,15 +99,19 @@ export function askAiFilterDateSheetTitle() {
 }
 
 export function askAiFilterTypeAllLabel() {
-  return fbs("All", "Ask AI filter: show all message types");
-}
-
-export function askAiFilterTypeMessageLabel() {
-  return fbs("Messages", "Ask AI filter: chat messages only");
+  return fbs("All messages", "Ask AI filter: show all chat items");
 }
 
 export function askAiFilterTypeNoteLabel() {
   return fbs("Notes", "Ask AI filter: generated notes only");
+}
+
+export function askAiFilterTypeSavedLabel() {
+  return fbs("Saved", "Ask AI filter: notes that were saved");
+}
+
+export function askAiFilterTypeDraftLabel() {
+  return fbs("Drafts", "Ask AI filter: notes still in draft");
 }
 
 export function askAiFilterDateAllLabel() {

@@ -2,10 +2,13 @@ import type { AiChatMessage } from "@repo/zod-schemas";
 import { stripThinkTags } from "@/features/llama/utils/sanitizeLlamaMessages";
 import type {
   AskAiDateFilter,
-  AskAiTypeFilter,
+  AskAiKindFilter,
 } from "../context/askAiChatFilterStore";
 import { askAiMessageDayKey } from "./formatMessageTime";
-import { isAskAiNoteMessage } from "./parseAskAiGeneratedNote";
+import {
+  askAiGeneratedNoteId,
+  isAskAiNoteMessage,
+} from "./parseAskAiGeneratedNote";
 
 export const isVisibleAskAiMessage = (message: AiChatMessage) => {
   if (message.type === "generated-note" || isAskAiNoteMessage(message))
@@ -25,11 +28,18 @@ export const askAiMessageType = (
 
 export const matchesAskAiFilters = (
   message: AiChatMessage,
-  typeFilter: AskAiTypeFilter,
-  dateFilter: AskAiDateFilter
+  kindFilter: AskAiKindFilter,
+  dateFilter: AskAiDateFilter,
+  savedNoteIds: Set<string>
 ) => {
-  if (typeFilter !== "all" && askAiMessageType(message) !== typeFilter) {
-    return false;
+  if (kindFilter === "generated-note") {
+    if (askAiMessageType(message) !== "generated-note") return false;
+  } else if (kindFilter === "saved" || kindFilter === "draft") {
+    if (askAiMessageType(message) !== "generated-note") return false;
+    const noteId = askAiGeneratedNoteId(message);
+    const saved = Boolean(noteId && savedNoteIds.has(noteId));
+    if (kindFilter === "saved" && !saved) return false;
+    if (kindFilter === "draft" && saved) return false;
   }
   if (
     dateFilter !== "all" &&

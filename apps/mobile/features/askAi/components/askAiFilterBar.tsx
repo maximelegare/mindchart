@@ -7,14 +7,15 @@ import { useLocaleContext } from "@/features/translations/context/translations";
 import {
   useAskAiChatFilterStore,
   type AskAiDateFilter,
-  type AskAiTypeFilter,
+  type AskAiKindFilter,
 } from "../context/askAiChatFilterStore";
 import {
   askAiFilterDateAllLabel,
   askAiFilterDateSheetTitle,
   askAiFilterTypeAllLabel,
-  askAiFilterTypeMessageLabel,
+  askAiFilterTypeDraftLabel,
   askAiFilterTypeNoteLabel,
+  askAiFilterTypeSavedLabel,
   askAiFilterTypeSheetTitle,
 } from "../labels/askAiLabels";
 import { isVisibleAskAiMessage } from "../utils/filterAskAiMessages";
@@ -23,26 +24,28 @@ import {
   formatAskAiFilterDate,
 } from "../utils/formatMessageTime";
 
-const TYPE_OPTIONS: {
-  value: AskAiTypeFilter;
-  icon: "layers" | "message-circle-text" | "notebook-text";
+const KIND_OPTIONS: {
+  value: AskAiKindFilter;
+  icon: "message-circle-text" | "notebook-text" | "circle-check" | "pencil";
 }[] = [
-  { value: "all", icon: "layers" },
-  { value: "message", icon: "message-circle-text" },
+  { value: "all", icon: "message-circle-text" },
   { value: "generated-note", icon: "notebook-text" },
+  { value: "saved", icon: "circle-check" },
+  { value: "draft", icon: "pencil" },
 ];
 
-const typeLabel = (value: AskAiTypeFilter) => {
-  if (value === "message") return askAiFilterTypeMessageLabel();
+const kindLabel = (value: AskAiKindFilter) => {
   if (value === "generated-note") return askAiFilterTypeNoteLabel();
+  if (value === "saved") return askAiFilterTypeSavedLabel();
+  if (value === "draft") return askAiFilterTypeDraftLabel();
   return askAiFilterTypeAllLabel();
 };
 
 export const AskAiFilterBar = ({ messages }: { messages: AiChatMessage[] }) => {
   const { locale } = useLocaleContext();
-  const typeFilter = useAskAiChatFilterStore((state) => state.typeFilter);
+  const kindFilter = useAskAiChatFilterStore((state) => state.kindFilter);
   const dateFilter = useAskAiChatFilterStore((state) => state.dateFilter);
-  const setTypeFilter = useAskAiChatFilterStore((state) => state.setTypeFilter);
+  const setKindFilter = useAskAiChatFilterStore((state) => state.setKindFilter);
   const setDateFilter = useAskAiChatFilterStore((state) => state.setDateFilter);
 
   const dateOptions = useMemo(() => {
@@ -82,13 +85,13 @@ export const AskAiFilterBar = ({ messages }: { messages: AiChatMessage[] }) => {
         >
           <OptionsSheet
             title={askAiFilterTypeSheetTitle()}
-            value={typeFilter}
-            options={TYPE_OPTIONS}
-            renderOptionLabel={typeLabel}
-            renderChipLabel={typeLabel}
-            onValueChange={setTypeFilter}
+            value={kindFilter}
+            options={KIND_OPTIONS}
+            renderOptionLabel={kindLabel}
+            renderChipLabel={kindLabel}
+            onValueChange={setKindFilter}
             largeChip
-            selected={typeFilter !== "all"}
+            selected
           />
           <OptionsSheet
             title={askAiFilterDateSheetTitle()}
@@ -98,7 +101,7 @@ export const AskAiFilterBar = ({ messages }: { messages: AiChatMessage[] }) => {
             renderChipLabel={dateLabel}
             onValueChange={setDateFilter}
             largeChip
-            selected={dateFilter !== "all"}
+            selected
           />
         </ScrollView>
       </View>

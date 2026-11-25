@@ -157,17 +157,8 @@ export const AskAiMessageList = ({
   draftAssistant: string;
   status: "idle" | "thinking" | "creating_note";
 }) => {
-  const typeFilter = useAskAiChatFilterStore((state) => state.typeFilter);
+  const kindFilter = useAskAiChatFilterStore((state) => state.kindFilter);
   const dateFilter = useAskAiChatFilterStore((state) => state.dateFilter);
-  const visible = useMemo(
-    () =>
-      messages.filter(
-        (message) =>
-          isVisibleAskAiMessage(message) &&
-          matchesAskAiFilters(message, typeFilter, dateFilter)
-      ),
-    [dateFilter, messages, typeFilter]
-  );
   const { colorScheme } = useColorScheme();
   const { locale } = useLocaleContext();
   const showThinking = status === "thinking";
@@ -185,9 +176,12 @@ export const AskAiMessageList = ({
   }, [messages]);
   const { useFetchNotesByIdsWithThoughtsQuery } =
     useControllers().notesAndThoughts;
-  const { data } = useFetchNotesByIdsWithThoughtsQuery(generatedIds, {
-    enabled: generatedIds.length > 0,
-  });
+  const { data, isFetched } = useFetchNotesByIdsWithThoughtsQuery(
+    generatedIds,
+    {
+      enabled: generatedIds.length > 0,
+    }
+  );
   const savedById = useMemo(() => {
     const parsed = parseNoteAndThoughts(data) ?? [];
     return new Map(
@@ -201,6 +195,32 @@ export const AskAiMessageList = ({
       ])
     );
   }, [data]);
+  const savedNoteIds = useMemo(() => new Set(savedById.keys()), [savedById]);
+  const needsSavedLookup = kindFilter === "saved" || kindFilter === "draft";
+  const visible = useMemo(
+    () =>
+      messages.filter(
+        (message) =>
+          isVisibleAskAiMessage(message) &&
+          matchesAskAiFilters(
+            message,
+            needsSavedLookup && generatedIds.length > 0 && !isFetched
+              ? "all"
+              : kindFilter,
+            dateFilter,
+            savedNoteIds
+          )
+      ),
+    [
+      dateFilter,
+      generatedIds.length,
+      isFetched,
+      kindFilter,
+      messages,
+      needsSavedLookup,
+      savedNoteIds,
+    ]
+  );
 
   return (
     <ScrollView

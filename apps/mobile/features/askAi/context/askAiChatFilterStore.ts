@@ -1,19 +1,18 @@
 import { create } from "zustand";
-import type { AiChatMessageType } from "@repo/zod-schemas";
 
-export type AskAiTypeFilter = "all" | AiChatMessageType;
+export type AskAiKindFilter = "all" | "generated-note" | "saved" | "draft";
 export type AskAiDateFilter = "all" | string;
 
 type AskAiChatFilterStore = {
-  typeFilter: AskAiTypeFilter;
+  kindFilter: AskAiKindFilter;
   dateFilter: AskAiDateFilter;
-  setTypeFilter: (typeFilter: AskAiTypeFilter) => void;
+  setKindFilter: (kindFilter: AskAiKindFilter) => void;
   setDateFilter: (dateFilter: AskAiDateFilter) => void;
 };
 
 export const useAskAiChatFilterStore = create<AskAiChatFilterStore>((set) => ({
-  typeFilter: "all",
+  kindFilter: "all",
   dateFilter: "all",
-  setTypeFilter: (typeFilter) => set({ typeFilter }),
+  setKindFilter: (kindFilter) => set({ kindFilter }),
   setDateFilter: (dateFilter) => set({ dateFilter }),
 }));

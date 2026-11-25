@@ -91,3 +91,6 @@ export const parseAskAiGeneratedNote = (
 
 export const isAskAiNoteMessage = (message: AiChatMessage) =>
   parseAskAiGeneratedNote(message) != null;
+
+export const askAiGeneratedNoteId = (message: AiChatMessage) =>
+  parseAskAiGeneratedNote(message)?.note.id ?? message.noteId ?? null;
