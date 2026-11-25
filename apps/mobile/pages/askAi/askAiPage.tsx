@@ -1,30 +1,19 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { PageContainer } from "@/components/layout/page/pageContainer";
 import { MoreOptionsMenuProps } from "@/components/layout/header/moreOptions/moreOptionsMenu";
 import { settingsPageTitleString } from "@/features/settings/settingsLabels";
-import {
-  AskAiPanel,
-  AskAiViewToggle,
-} from "@/features/askAi/components/askAiPanel";
+import { AskAiPanel } from "@/features/askAi/components/askAiPanel";
 import { AskAiComposer } from "@/features/askAi/components/askAiComposer";
-import type { AskAiTab } from "@/features/askAi/components/askAiViewPager";
-import { useAskAiRecording } from "@/features/askAi/context/askAiRecordingContext";
+import { SearchFeature } from "@/features/search/views";
 import { AskAiEditorChromeProvider } from "@/features/askAi/context/askAiEditorChromeContext";
 import { useAskAiChat } from "@/features/askAi/hooks/useAskAiChat";
 import { useCanUseAiEngine } from "@/features/aiManager";
 
 const AskAiPageContent = () => {
-  const [tab, setTab] = useState<AskAiTab>("chat");
   const [open, setOpen] = useState(false);
-  const { sendNonce } = useAskAiRecording();
   const chat = useAskAiChat();
   const canUseLlamaChat = useCanUseAiEngine("llamaChat");
-
-  useEffect(() => {
-    if (sendNonce === 0) return;
-    setTab("chat");
-  }, [sendNonce]);
 
   const moreOptionsMenuLinks: MoreOptionsMenuProps["links"] = [
     { label: settingsPageTitleString(), icon: "settings", href: "/settings" },
@@ -40,16 +29,14 @@ const AskAiPageContent = () => {
         showLogo={true}
         headerVariant="stack"
         noScrollView
-        buttons={[
-          <AskAiViewToggle key="ask-ai-toggle" view={tab} onChange={setTab} />,
-        ]}
+        buttons={[<SearchFeature />]}
         moreOptionsMenu={{
           links: moreOptionsMenuLinks,
           state: { open, setOpen },
         }}
       >
         <View className="min-h-0 flex-1">
-          <AskAiPanel tab={tab} onTabChange={setTab} chat={chat} />
+          <AskAiPanel chat={chat} />
         </View>
       </PageContainer>
       {canUseLlamaChat ? (
