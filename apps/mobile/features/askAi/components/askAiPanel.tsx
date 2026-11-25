@@ -13,6 +13,7 @@ import { useCanUseAiEngine } from "@/features/aiManager";
 import { AskAiMessageList } from "./askAiMessageList";
 import type { AskAiChat } from "../hooks/useAskAiChat";
 import { ASK_AI_COMPOSER_REST_HEIGHT } from "./askAiComposer";
+import { useAskAiEditorChrome } from "../context/askAiEditorChromeContext";
 import { askAiLlamaRequiredMessage } from "../labels/askAiLabels";
 
 const AskAiRequired = () => {
@@ -41,6 +42,7 @@ const AskAiRequired = () => {
 export const AskAiPanel = ({ chat }: { chat: AskAiChat }) => {
   const canUseLlamaChat = useCanUseAiEngine("llamaChat");
   const { messages, draftAssistant, status } = chat;
+  const { composerExtraHeight } = useAskAiEditorChrome();
   const { height: keyboardHeight, progress } = useReanimatedKeyboardAnimation();
   // `height` is negative while the keyboard is open (KeyboardStickyView uses
   // `height + offset`). Treating it as a positive padding kept the thread still.
@@ -51,6 +53,7 @@ export const AskAiPanel = ({ chat }: { chat: AskAiChat }) => {
       [0, LAYOUT_SIZES.TAB_BAR_HEIGHT + LAYOUT_SIZES.TAB_TOP_RADIUS]
     );
     return {
+      marginBottom: ASK_AI_COMPOSER_REST_HEIGHT + composerExtraHeight.value,
       transform: [{ translateY: keyboardHeight.value + offset }],
     };
   });
@@ -60,10 +63,7 @@ export const AskAiPanel = ({ chat }: { chat: AskAiChat }) => {
   }
 
   return (
-    <Animated.View
-      className="min-h-0 flex-1"
-      style={[{ marginBottom: ASK_AI_COMPOSER_REST_HEIGHT }, conversationStyle]}
-    >
+    <Animated.View className="min-h-0 flex-1" style={conversationStyle}>
       <AskAiMessageList
         messages={messages}
         draftAssistant={draftAssistant}

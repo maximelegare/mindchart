@@ -35,6 +35,13 @@ const FOOTER_RADIUS = LAYOUT_SIZES.TAB_TOP_RADIUS;
  * while the keyboard is finishing its hide animation. */
 const FOOTER_TAIL = LAYOUT_SIZES.TAB_BAR_HEIGHT + FOOTER_RADIUS;
 export const ASK_AI_COMPOSER_REST_HEIGHT = 56;
+const INPUT_FONT_SIZE = 16;
+const INPUT_LINE_HEIGHT = 22;
+const INPUT_PADDING_V = 8;
+const INPUT_MAX_LINES = 3;
+const INPUT_MIN_HEIGHT = 40;
+const INPUT_MAX_HEIGHT =
+  INPUT_MIN_HEIGHT + INPUT_LINE_HEIGHT * (INPUT_MAX_LINES - 1);
 const ENTER_DISTANCE = ASK_AI_COMPOSER_REST_HEIGHT + FOOTER_TAIL;
 const ENTER_MS = 320;
 const ENTER_EASING = Easing.out(Easing.cubic);
@@ -75,7 +82,8 @@ export const AskAiComposer = ({
   const actionColor = hsl("primary", colorScheme);
   const footerColor = hsl("footer", colorScheme);
   const bottomInset = 8;
-  const { noteEditorActive } = useAskAiEditorChrome();
+  const { noteEditorActive, composerExtraHeight } = useAskAiEditorChrome();
+  const [inputHeight, setInputHeight] = useState(INPUT_MIN_HEIGHT);
   const enterProgress = useSharedValue(0);
   const enterStyle = useAnimatedStyle(() => {
     const hidden = noteEditorActive.value > 0;
@@ -131,6 +139,8 @@ export const AskAiComposer = ({
     const text = value.trim();
     if (!text || disabled || recorderActive) return;
     setValue("");
+    setInputHeight(INPUT_MIN_HEIGHT);
+    composerExtraHeight.value = withTiming(0, { duration: 120 });
     Keyboard.dismiss();
     await onSend(text);
   };
@@ -174,6 +184,12 @@ export const AskAiComposer = ({
     void handleSendRecordingRef.current();
   }, [sendNonce]);
 
+  useEffect(() => {
+    return () => {
+      composerExtraHeight.value = 0;
+    };
+  }, [composerExtraHeight]);
+
   return (
     <KeyboardStickyView
       offset={{
@@ -210,15 +226,33 @@ export const AskAiComposer = ({
                 placeholderTextColor={hsl("muted-foreground", colorScheme)}
                 editable={!disabled && !recorderActive && !isTranscribing}
                 multiline
+                scrollEnabled={inputHeight >= INPUT_MAX_HEIGHT}
+                textAlignVertical="top"
+                onContentSizeChange={(event) => {
+                  const next = Math.min(
+                    INPUT_MAX_HEIGHT,
+                    Math.max(
+                      INPUT_MIN_HEIGHT,
+                      event.nativeEvent.contentSize.height
+                    )
+                  );
+                  setInputHeight(next);
+                  composerExtraHeight.value = withTiming(
+                    next - INPUT_MIN_HEIGHT,
+                    { duration: 120 }
+                  );
+                }}
                 onSubmitEditing={() => {
                   void handleSend();
                 }}
                 style={{
-                  maxHeight: 120,
-                  minHeight: 40,
+                  height: inputHeight,
+                  maxHeight: INPUT_MAX_HEIGHT,
+                  minHeight: INPUT_MIN_HEIGHT,
                   color: hsl("foreground", colorScheme),
-                  paddingVertical: 8,
-                  fontSize: 16,
+                  paddingVertical: INPUT_PADDING_V,
+                  fontSize: INPUT_FONT_SIZE,
+                  lineHeight: INPUT_LINE_HEIGHT,
                 }}
               />
             </View>
