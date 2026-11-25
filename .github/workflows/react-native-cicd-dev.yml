@@ -77,8 +77,9 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+
       # ------------------------------------------------------------
-      # Free as much runner disk as possible
+      # Free runner disk space
       # ------------------------------------------------------------
 
       - name: 🧹 Free runner disk space
@@ -93,7 +94,6 @@ jobs:
           sudo du -xhd1 / 2>/dev/null | sort -h | tail -20 || true
 
           echo "===== REMOVE UNUSED SOFTWARE ====="
-
           sudo rm -rf /usr/share/dotnet
           sudo rm -rf /opt/ghc
           sudo rm -rf /usr/local/share/powershell
@@ -102,27 +102,23 @@ jobs:
           sudo rm -rf /usr/local/lib/android/sdk/emulator
 
           echo "===== CLEAN DOCKER ====="
-
           sudo docker system prune -af --volumes || true
 
           echo "===== CLEAN USER CACHES ====="
-
-          rm -rf ~/.cache || true
-          rm -rf ~/.npm || true
+          rm -rf ~/.cache
+          rm -rf ~/.npm
 
           echo "===== CLEAN GRADLE TEMPORARY STATE ====="
-
-          rm -rf ~/.gradle/daemon || true
-          rm -rf ~/.gradle/notifications || true
-          rm -rf ~/.gradle/native || true
+          rm -rf ~/.gradle/daemon
+          rm -rf ~/.gradle/notifications
+          rm -rf ~/.gradle/native
+          rm -rf ~/.gradle/caches/build-cache-1
 
           echo "===== CLEAN TEMP ====="
-
           sudo find /tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + || true
           sudo find /var/tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + || true
 
           echo "===== AFTER CLEANUP ====="
-
           df -h /
           df -ih /
 
@@ -140,7 +136,7 @@ jobs:
         run: yarn install --immutable
 
       # ------------------------------------------------------------
-      # Android / Gradle
+      # Android / Gradle configuration
       # ------------------------------------------------------------
 
       - name: 🧹 Configure Gradle
@@ -149,7 +145,7 @@ jobs:
 
           cat > ~/.gradle/gradle.properties <<'EOF'
           org.gradle.daemon=false
-          org.gradle.caching=true
+          org.gradle.caching=false
           org.gradle.parallel=false
           org.gradle.configureondemand=false
           org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m
@@ -164,7 +160,6 @@ jobs:
       - name: 📱 Configure Android architecture
         run: |
           echo "Using ARM64 Android build"
-
           echo "ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a" >> "$GITHUB_ENV"
 
       # ------------------------------------------------------------
@@ -215,24 +210,45 @@ jobs:
             --no-install
 
       # ------------------------------------------------------------
-      # Check disk before Gradle
+      # Disk diagnostics after prebuild
       # ------------------------------------------------------------
 
-      - name: 💾 Check disk before Gradle
+      - name: 💾 Check disk after prebuild
         run: |
           echo "===== DISK ====="
           df -h /
           df -ih /
 
           echo "===== GRADLE ====="
-          du -sh ~/.gradle 2>/dev/null || true
+          du -sh ~/.gradle/* 2>/dev/null | sort -h || true
 
           echo "===== NODE MODULES ====="
           du -sh node_modules 2>/dev/null || true
           du -sh apps/mobile/node_modules 2>/dev/null || true
 
           echo "===== ANDROID ====="
-          du -sh apps/mobile/android 2>/dev/null || true
+          du -sh apps/mobile/android/* 2>/dev/null | sort -h || true
+
+          echo "===== ANDROID SDK ====="
+          du -sh "$ANDROID_HOME"/* 2>/dev/null | sort -h || true
+
+      # ------------------------------------------------------------
+      # Clean unnecessary temporary files before Gradle
+      # ------------------------------------------------------------
+
+      - name: 🧹 Prepare disk for Gradle
+        run: |
+          set -eux
+
+          echo "===== BEFORE CLEANUP ====="
+          df -h /
+
+          rm -rf ~/.gradle/caches/build-cache-1
+
+          sudo find /tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + || true
+
+          echo "===== AFTER CLEANUP ====="
+          df -h /
 
       # ------------------------------------------------------------
       # Build directly with Gradle
@@ -242,19 +258,17 @@ jobs:
         working-directory: apps/mobile/android
         env:
           NODE_ENV: production
-
           GRADLE_OPTS: >-
             -Dorg.gradle.jvmargs=-Xmx4096m
             -XX:MaxMetaspaceSize=1024m
             -Dorg.gradle.daemon=false
-            -Dorg.gradle.caching=true
+            -Dorg.gradle.caching=false
             -Dorg.gradle.parallel=false
-
         run: |
           ./gradlew assembleRelease \
             --no-daemon \
-            --build-cache \
-            --max-workers=2
+            --no-build-cache \
+            --max-workers=1
 
       # ------------------------------------------------------------
       # Locate APK
