@@ -12,6 +12,25 @@ const MAX_HISTORY_CHARS = 6000;
 const MAX_USER_CHARS = 10000;
 
 const compactToolContent = (toolName: string, content: string) => {
+  if (toolName === "retrieve_notes") {
+    try {
+      const parsed = JSON.parse(content) as {
+        ok?: unknown;
+        matches?: unknown;
+        error?: unknown;
+      };
+      const matches = Array.isArray(parsed.matches)
+        ? parsed.matches.slice(0, 8)
+        : [];
+      return JSON.stringify({
+        ok: parsed.ok === true,
+        error: typeof parsed.error === "string" ? parsed.error : undefined,
+        matches,
+      });
+    } catch {
+      return content;
+    }
+  }
   if (toolName !== "create_note") return content;
   try {
     const parsed = JSON.parse(content) as {

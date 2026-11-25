@@ -1,7 +1,8 @@
 import { createNoteTool } from "./createNote";
+import { retrieveNotesTool } from "./retrieveNotes";
 import type { AiTool, OpenAiTool } from "./types";
 
-export const ASK_AI_TOOLS: AiTool[] = [createNoteTool];
+export const ASK_AI_TOOLS: AiTool[] = [createNoteTool, retrieveNotesTool];
 
 export const toOpenAITools = (tools: AiTool[] = ASK_AI_TOOLS): OpenAiTool[] =>
   tools.map((tool) => ({

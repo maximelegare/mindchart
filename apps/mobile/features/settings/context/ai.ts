@@ -17,7 +17,7 @@ import { mmkv } from "@/context/bridge/zustand_mmkv";
 const DEFAULT_LLAMA_CHAT_MODEL = (Object.keys(CHAT_MODELS)[0] ??
   "QWEN2_5_OMNI_3B") as keyof typeof CHAT_MODELS;
 const DEFAULT_LLAMA_EMBEDDINGS_MODEL = (Object.keys(EMBEDDINGS_MODELS)[0] ??
-  "NOMIC_EMBED_TEXT_V1_5") as keyof typeof EMBEDDINGS_MODELS;
+  "EMBEDDINGGEMMA_2") as keyof typeof EMBEDDINGS_MODELS;
 const DEFAULT_LLAMA_DECISION_MODEL = (Object.keys(DECISION_MODELS)[0] ??
   "JULIA_1_BF16") as keyof typeof DECISION_MODELS;
 
@@ -94,10 +94,12 @@ export const useAISettingsPreferences = create<UserAISettingsPreferences>()(
           {}) as Partial<UserAISettingsPreferences> & {
           autoConnect?: boolean;
           llamaChatReasoning?: boolean;
+          embeddingsVectorsModelId?: string | null;
         };
         const {
           autoConnect: _removedAutoConnect,
           llamaChatReasoning: _removedReasoning,
+          embeddingsVectorsModelId: _removedEmbeddingsVectorsModelId,
           ...persistedRest
         } = persisted;
         return {
