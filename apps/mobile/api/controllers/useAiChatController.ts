@@ -19,8 +19,8 @@ export const useAiChatController = () => {
     return useMutation<
       Awaited<ReturnType<typeof insertAiChatMessage>>,
       Error,
-      Omit<AiChatMessage, "position" | "createdAt"> &
-        Partial<Pick<AiChatMessage, "position" | "createdAt">>
+      Omit<AiChatMessage, "position" | "createdAt" | "type"> &
+        Partial<Pick<AiChatMessage, "position" | "createdAt" | "type">>
     >({
       mutationKey: [REACT_QUERY_KEYS.insertAiChatMessage],
       mutationFn: insertAiChatMessage,

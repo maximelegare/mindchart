@@ -90,6 +90,30 @@ export function askAiThinkingLabel() {
   return fbs("Thinking…", "Status shown while Ask AI is generating a reply");
 }
 
+export function askAiFilterTypeSheetTitle() {
+  return fbs("Type", "Ask AI filter sheet title for message type");
+}
+
+export function askAiFilterDateSheetTitle() {
+  return fbs("Date", "Ask AI filter sheet title for date");
+}
+
+export function askAiFilterTypeAllLabel() {
+  return fbs("All", "Ask AI filter: show all message types");
+}
+
+export function askAiFilterTypeMessageLabel() {
+  return fbs("Messages", "Ask AI filter: chat messages only");
+}
+
+export function askAiFilterTypeNoteLabel() {
+  return fbs("Notes", "Ask AI filter: generated notes only");
+}
+
+export function askAiFilterDateAllLabel() {
+  return fbs("All dates", "Ask AI filter: no date filter");
+}
+
 export function askAiOpenNoteAccessibilityLabel(title: string) {
   return fbs(
     ["Open note ", fbs.param("title", title)],

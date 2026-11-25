@@ -11,16 +11,18 @@ import { useControllers } from "@/api/controllers/useControllers";
 import { parseNoteAndThoughts } from "@/features/notes/shared/utils/parseNoteAndThoughts";
 import { ASK_AI_VOICE_SOURCE } from "../hooks/useAskAiChat";
 import { formatAskAiMessageTime } from "../utils/formatMessageTime";
-import {
-  isAskAiNoteMessage,
-  parseAskAiGeneratedNote,
-} from "../utils/parseAskAiGeneratedNote";
+import { parseAskAiGeneratedNote } from "../utils/parseAskAiGeneratedNote";
 import { AskAiNoteChip } from "./askAiNoteChip";
 import { AskAiNoteDraftCard } from "./askAiNoteDraftCard";
 import {
   askAiCreatingNoteLabel,
   askAiThinkingLabel,
 } from "../labels/askAiLabels";
+import { useAskAiChatFilterStore } from "../context/askAiChatFilterStore";
+import {
+  isVisibleAskAiMessage,
+  matchesAskAiFilters,
+} from "../utils/filterAskAiMessages";
 
 const titleFromToolContent = (content: string) => {
   try {
@@ -31,15 +33,8 @@ const titleFromToolContent = (content: string) => {
   }
 };
 
-export { isAskAiNoteMessage };
-
-export const isVisibleAskAiMessage = (message: AiChatMessage) => {
-  if (message.role === "user") return true;
-  if (message.role === "assistant" && stripThinkTags(message.content))
-    return true;
-  if (isAskAiNoteMessage(message)) return true;
-  return false;
-};
+export { isAskAiNoteMessage } from "../utils/parseAskAiGeneratedNote";
+export { isVisibleAskAiMessage };
 
 const Bubble = ({
   align,
@@ -118,7 +113,7 @@ const MessageRow = ({
       />
     );
   }
-  if (generated || message.noteId) {
+  if (generated || message.noteId || message.type === "generated-note") {
     return (
       <View className="self-start" style={{ maxWidth: "90%" }}>
         <AskAiNoteChip
@@ -162,7 +157,17 @@ export const AskAiMessageList = ({
   draftAssistant: string;
   status: "idle" | "thinking" | "creating_note";
 }) => {
-  const visible = messages.filter(isVisibleAskAiMessage);
+  const typeFilter = useAskAiChatFilterStore((state) => state.typeFilter);
+  const dateFilter = useAskAiChatFilterStore((state) => state.dateFilter);
+  const visible = useMemo(
+    () =>
+      messages.filter(
+        (message) =>
+          isVisibleAskAiMessage(message) &&
+          matchesAskAiFilters(message, typeFilter, dateFilter)
+      ),
+    [dateFilter, messages, typeFilter]
+  );
   const { colorScheme } = useColorScheme();
   const { locale } = useLocaleContext();
   const showThinking = status === "thinking";

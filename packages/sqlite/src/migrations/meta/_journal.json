@@ -176,6 +176,13 @@
       "when": 1789800000000,
       "tag": "0024_ai_chat_message",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1789900000000,
+      "tag": "0025_ai_chat_message_type",
+      "breakpoints": true
     }
   ]
 }

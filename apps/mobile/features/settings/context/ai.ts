@@ -93,9 +93,13 @@ export const useAISettingsPreferences = create<UserAISettingsPreferences>()(
         const persisted = (persistedState ??
           {}) as Partial<UserAISettingsPreferences> & {
           autoConnect?: boolean;
+          llamaChatReasoning?: boolean;
         };
-        const { autoConnect: _removedAutoConnect, ...persistedRest } =
-          persisted;
+        const {
+          autoConnect: _removedAutoConnect,
+          llamaChatReasoning: _removedReasoning,
+          ...persistedRest
+        } = persisted;
         return {
           ...currentState,
           ...persistedRest,

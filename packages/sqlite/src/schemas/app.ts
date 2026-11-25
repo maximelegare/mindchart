@@ -269,6 +269,7 @@ export const AiChatMessageTable = sqliteTable(
   {
     id: text("id").notNull().primaryKey(),
     role: text("role").notNull(),
+    type: text("type").notNull().default("message"),
     content: text("content").notNull().default(""),
     toolCalls: text("tool_calls"),
     toolCallId: text("tool_call_id"),

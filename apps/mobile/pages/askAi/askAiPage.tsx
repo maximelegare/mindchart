@@ -5,6 +5,7 @@ import { MoreOptionsMenuProps } from "@/components/layout/header/moreOptions/mor
 import { settingsPageTitleString } from "@/features/settings/settingsLabels";
 import { AskAiPanel } from "@/features/askAi/components/askAiPanel";
 import { AskAiComposer } from "@/features/askAi/components/askAiComposer";
+import { AskAiFilterBar } from "@/features/askAi/components/askAiFilterBar";
 import { SearchFeature } from "@/features/search/views";
 import { AskAiEditorChromeProvider } from "@/features/askAi/context/askAiEditorChromeContext";
 import { useAskAiChat } from "@/features/askAi/hooks/useAskAiChat";
@@ -30,6 +31,7 @@ const AskAiPageContent = () => {
         headerVariant="stack"
         noScrollView
         buttons={[<SearchFeature />]}
+        optionsHeader={<AskAiFilterBar messages={chat.messages} />}
         moreOptionsMenu={{
           links: moreOptionsMenuLinks,
           state: { open, setOpen },

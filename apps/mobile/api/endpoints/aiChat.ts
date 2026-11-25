@@ -11,8 +11,8 @@ export const getAllAiChatMessages = async () => {
 };
 
 export const insertAiChatMessage = async (
-  data: Omit<AiChatMessage, "position" | "createdAt"> &
-    Partial<Pick<AiChatMessage, "position" | "createdAt">>
+  data: Omit<AiChatMessage, "position" | "createdAt" | "type"> &
+    Partial<Pick<AiChatMessage, "position" | "createdAt" | "type">>
 ) => {
   const db = getOPDatabase();
   return await insertAiChatMessageQuery(db, data);

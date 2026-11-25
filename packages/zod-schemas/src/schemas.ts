@@ -389,6 +389,8 @@ export const AiChatMessageRoleSchema = z.enum([
   "tool",
 ]);
 
+export const AiChatMessageTypeSchema = z.enum(["message", "generated-note"]);
+
 export const AiChatToolCallSchema = z.object({
   type: z.literal("function"),
   id: z.string().optional(),
@@ -401,6 +403,7 @@ export const AiChatToolCallSchema = z.object({
 export const AiChatMessageSchema = z.object({
   id: z.string(),
   role: AiChatMessageRoleSchema,
+  type: AiChatMessageTypeSchema.default("message"),
   content: z.string().default(""),
   toolCalls: z.array(AiChatToolCallSchema).nullable().optional(),
   toolCallId: z.string().nullable().optional(),
@@ -411,5 +414,6 @@ export const AiChatMessageSchema = z.object({
 });
 
 export type AiChatMessageRole = z.infer<typeof AiChatMessageRoleSchema>;
+export type AiChatMessageType = z.infer<typeof AiChatMessageTypeSchema>;
 export type AiChatToolCall = z.infer<typeof AiChatToolCallSchema>;
 export type AiChatMessage = z.infer<typeof AiChatMessageSchema>;

@@ -6,8 +6,8 @@ import { serializeAiChatToolCalls } from "./mapAiChatMessage";
 
 export const insertAiChatMessageQuery = async (
   db: DB,
-  data: Omit<AiChatMessage, "position" | "createdAt"> &
-    Partial<Pick<AiChatMessage, "position" | "createdAt">>
+  data: Omit<AiChatMessage, "position" | "createdAt" | "type"> &
+    Partial<Pick<AiChatMessage, "position" | "createdAt" | "type">>
 ): Promise<AiChatMessage> => {
   const position =
     data.position ?? (await getNextAiChatMessagePositionQuery(db));
@@ -15,6 +15,7 @@ export const insertAiChatMessageQuery = async (
   await db.insert(AiChatMessageTable).values({
     id: data.id,
     role: data.role,
+    type: data.type ?? "message",
     content: data.content ?? "",
     toolCalls: serializeAiChatToolCalls(data.toolCalls),
     toolCallId: data.toolCallId ?? null,
@@ -25,6 +26,7 @@ export const insertAiChatMessageQuery = async (
   });
   return {
     ...data,
+    type: data.type ?? "message",
     content: data.content ?? "",
     position,
     createdAt,

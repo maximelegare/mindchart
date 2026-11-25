@@ -3,6 +3,7 @@ import type { AiChatMessage, AiChatToolCall } from "@repo/zod-schemas";
 type AiChatMessageRow = {
   id: string;
   role: string;
+  type?: string | null;
   content: string;
   toolCalls: string | null;
   toolCallId: string | null;
@@ -22,9 +23,13 @@ const parseToolCalls = (value: string | null): AiChatToolCall[] | null => {
   }
 };
 
+const mapMessageType = (value: string): AiChatMessage["type"] =>
+  value === "generated-note" ? "generated-note" : "message";
+
 export const mapAiChatMessageRow = (row: AiChatMessageRow): AiChatMessage => ({
   id: row.id,
   role: row.role as AiChatMessage["role"],
+  type: mapMessageType(row.type ?? "message"),
   content: row.content ?? "",
   toolCalls: parseToolCalls(row.toolCalls),
   toolCallId: row.toolCallId ?? undefined,

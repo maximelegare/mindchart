@@ -41,12 +41,13 @@ export const useAskAiChat = () => {
 
   const persist = useCallback(
     async (
-      data: Omit<AiChatMessage, "id" | "position" | "createdAt"> &
-        Partial<Pick<AiChatMessage, "id">>
+      data: Omit<AiChatMessage, "id" | "position" | "createdAt" | "type"> &
+        Partial<Pick<AiChatMessage, "id" | "type">>
     ) => {
       return insertMessage({
         id: data.id ?? generateID(),
         role: data.role,
+        type: data.type ?? "message",
         content: data.content ?? "",
         toolCalls: data.toolCalls,
         toolCallId: data.toolCallId,
@@ -138,6 +139,8 @@ export const useAskAiChat = () => {
                 );
                 const toolMessage = await persist({
                   role: "tool",
+                  type:
+                    tool.name === "create_note" ? "generated-note" : "message",
                   content: executed.content,
                   toolCallId: call.id,
                   toolName: tool.name,

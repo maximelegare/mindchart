@@ -187,6 +187,7 @@ export {
   LocationSchema,
   EmbeddingSchema,
   AiChatMessageRoleSchema,
+  AiChatMessageTypeSchema,
   AiChatToolCallSchema,
   AiChatMessageSchema,
 } from "./schemas";
@@ -210,6 +211,7 @@ export type {
   Embedding,
   Folder,
   AiChatMessageRole,
+  AiChatMessageType,
   AiChatToolCall,
   AiChatMessage,
 } from "./schemas";
