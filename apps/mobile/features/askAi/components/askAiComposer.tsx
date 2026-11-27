@@ -198,7 +198,14 @@ export const AskAiComposer = ({
         const transcript = await transcribeLocal(uri);
         const text = transcript.trim();
         setIsTranscribing(false);
-        if (text) await onSend(text, { fromVoice: true });
+        if (!text) return;
+        const payload = command
+          ? formatAskAiCommandMessage(command.token, text)
+          : text;
+        setCommand(null);
+        setInputHeight(INPUT_MIN_HEIGHT);
+        composerExtraHeight.value = withTiming(0, { duration: 120 });
+        await onSend(payload, { fromVoice: true });
       } catch (error) {
         console.error("Ask AI transcription failed:", error);
       } finally {
@@ -206,7 +213,7 @@ export const AskAiComposer = ({
         await deleteFile(uri);
       }
     },
-    [deleteFile, onSend, transcribeLocal]
+    [command, composerExtraHeight, deleteFile, onSend, transcribeLocal]
   );
 
   const handleMic = async () => {

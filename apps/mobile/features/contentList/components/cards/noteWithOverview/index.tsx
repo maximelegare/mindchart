@@ -1,10 +1,15 @@
 import { memo } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View, type TextStyle } from "react-native";
 import { useRouter } from "expo-router";
 
 import { Typography } from "@/components/ui/typography";
 import { DisplayDate } from "@/components/ui/date";
-import { CardTitleRow, pushNoteDetails } from "../shared/cardTitleRow";
+import { Separator } from "@/components/ui/separator";
+import {
+  CARD_MENU_SLOT_WIDTH,
+  CardTitleRow,
+  pushNoteDetails,
+} from "../shared/cardTitleRow";
 import { NoteBottomSheet } from "@/features/notes/noteBottomSheet";
 import {
   CHECKBOX_MARK_SIZE,
@@ -26,8 +31,21 @@ const MAX_VISIBLE_BULLETS = 4;
 
 const BULLET_SIZE = 6;
 const TEXT_LINE_HEIGHT = 18;
-const HEADING_FONT_SIZE = 18;
-const HEADING_LINE_HEIGHT = 22;
+
+const HEADING_TEXT_STYLES: Record<
+  "h1" | "h2" | "h3" | "h4" | "h5" | "h6",
+  TextStyle
+> = {
+  h1: { fontFamily: "QuicksandBold", fontSize: 28, lineHeight: 35 },
+  h2: { fontFamily: "QuicksandBold", fontSize: 24, lineHeight: 31 },
+  h3: { fontFamily: "QuicksandBold", fontSize: 20, lineHeight: 27 },
+  h4: { fontFamily: "QuicksandBold", fontSize: 18, lineHeight: 25 },
+  h5: { fontFamily: "QuicksandBold", fontSize: 16, lineHeight: 22 },
+  h6: { fontFamily: "QuicksandBold", fontSize: 14, lineHeight: 20 },
+};
+
+const headingTextStyle = (type: ThoughtType): TextStyle | null =>
+  isHeadingType(type) ? HEADING_TEXT_STYLES[type] : null;
 
 const COMPACT_GAP = 4;
 const TYPE_CHANGE_GAP = 8;
@@ -97,7 +115,6 @@ type ThoughtOverviewItemProps = {
 const ThoughtOverviewItem = memo(
   ({ item, markerColor }: ThoughtOverviewItemProps) => {
     const isParagraph = isTextLikeType(item.type);
-    const isHeading = isHeadingType(item.type);
     const isCheckbox = item.type === "checkbox";
     const isCompleted = isCheckbox && Boolean(item.isCompleted);
 
@@ -138,14 +155,9 @@ const ThoughtOverviewItem = memo(
             variant="p"
             padding={false}
             style={{
-              lineHeight: isHeading ? HEADING_LINE_HEIGHT : TEXT_LINE_HEIGHT,
+              lineHeight: TEXT_LINE_HEIGHT,
               includeFontPadding: false,
-              ...(isHeading
-                ? {
-                    fontFamily: "QuicksandBold",
-                    fontSize: HEADING_FONT_SIZE,
-                  }
-                : null),
+              ...headingTextStyle(item.type),
               ...(isCompleted
                 ? {
                     textDecorationLine: "line-through",
@@ -289,15 +301,32 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
         <View pointerEvents="box-none">
           <View
             className="mb-1 flex-row items-center justify-between"
-            pointerEvents="none"
+            pointerEvents="box-none"
           >
-            <DisplayDate date={date} />
+            <View pointerEvents="none">
+              <DisplayDate date={date} />
+            </View>
+            <View
+              className="relative items-center justify-center"
+              pointerEvents="auto"
+              style={{ width: CARD_MENU_SLOT_WIDTH }}
+            >
+              <NoteBottomSheet noteId={id} />
+            </View>
           </View>
 
-          <CardTitleRow title={title} menu={<NoteBottomSheet noteId={id} />} />
+          <View pointerEvents="none">
+            <CardTitleRow title={title} />
+          </View>
+
+          <Separator
+            className="mt-2 mb-3"
+            color="border"
+            pointerEvents="none"
+          />
 
           {visibleItems.length > 0 && (
-            <View className="mt-4 ml-2" pointerEvents="none">
+            <View className="ml-2" pointerEvents="none">
               {groupOverviewRows(visibleItems).map((row, rowIndex, rows) => {
                 const isLastRow = rowIndex === rows.length - 1;
                 const nextRow = rows[rowIndex + 1];
