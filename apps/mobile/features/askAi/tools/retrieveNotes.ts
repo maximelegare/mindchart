@@ -1,13 +1,18 @@
-import { getThoughtPlainText } from "@repo/zod-schemas";
-import { getAllThoughtsWithEmbeddingsQuery, getOPDatabase } from "@repo/sqlite";
+import { getThoughtPlainText, type Thought } from "@repo/zod-schemas";
+import {
+  getAllThoughtsWithEmbeddingsQuery,
+  getNotesByIdsWithAssociatedThoughtsQuery,
+  getOPDatabase,
+} from "@repo/sqlite";
 import { runWithAi } from "@/features/aiManager";
 import { cosineSimilarity } from "@/lib/nlp/embeddingSimilarity";
 import { embedText } from "@/features/llama/utils/embedText";
+import { parseNoteAndThoughts } from "@/features/notes/shared/utils/parseNoteAndThoughts";
+import { stripHtml } from "@/components/ui/thoughtsEditor";
 import type { AiTool, AiToolResult } from "./types";
 
 const DEFAULT_LIMIT = 8;
 const MAX_LIMIT = 16;
-const MAX_TEXT_CHARS = 400;
 
 const asRecord = (value: unknown): Record<string, unknown> => {
   if (value && typeof value === "object" && !Array.isArray(value)) {
@@ -16,10 +21,19 @@ const asRecord = (value: unknown): Record<string, unknown> => {
   return {};
 };
 
-const clip = (value: string) =>
-  value.length > MAX_TEXT_CHARS
-    ? `${value.slice(0, MAX_TEXT_CHARS).trimEnd()}…`
-    : value;
+const thoughtLine = (thought: Thought) => {
+  const title = stripHtml(thought.title || "").trim();
+  const text = stripHtml(
+    getThoughtPlainText(thought) || thought.semanticLabel || ""
+  ).trim();
+  if (title && text && title !== text) return `${title}\n${text}`;
+  return title || text;
+};
+
+const formatNoteContent = (thoughts: Thought[], fallback = "") => {
+  const body = thoughts.map(thoughtLine).filter(Boolean).join("\n\n");
+  return body || fallback.trim();
+};
 
 export const retrieveNotesTool: AiTool = {
   name: "retrieve_notes",
@@ -34,7 +48,7 @@ export const retrieveNotesTool: AiTool = {
       },
       limit: {
         type: "integer",
-        description: "Maximum number of matches to return",
+        description: "Maximum number of notes to return",
       },
     },
     required: ["query"],
@@ -83,21 +97,47 @@ export const retrieveNotesTool: AiTool = {
             {
               thoughtId: thought.id,
               noteId: thought.noteId,
-              noteTitle: (() => {
-                const title = (thought as { noteTitle?: unknown }).noteTitle;
-                return typeof title === "string" && title.trim()
-                  ? title.trim()
-                  : "Untitled";
-              })(),
-              text: clip(text),
-              score: Number(score.toFixed(4)),
+              score,
             },
           ];
         })
-        .sort((left, right) => right.score - left.score)
-        .slice(0, limit);
+        .sort((left, right) => right.score - left.score);
 
-      return { ok: true as const, query, matches: ranked };
+      const noteIds: string[] = [];
+      const scoreByNoteId = new Map<string, number>();
+      const thoughtIdByNoteId = new Map<string, string>();
+      for (const match of ranked) {
+        if (scoreByNoteId.has(match.noteId)) continue;
+        scoreByNoteId.set(match.noteId, match.score);
+        thoughtIdByNoteId.set(match.noteId, match.thoughtId);
+        noteIds.push(match.noteId);
+        if (noteIds.length >= limit) break;
+      }
+
+      const rows = await getNotesByIdsWithAssociatedThoughtsQuery(
+        getOPDatabase(),
+        noteIds
+      );
+      const notes = parseNoteAndThoughts(rows) ?? [];
+      const notesById = new Map(notes.map((note) => [note.id, note]));
+
+      const matches = noteIds.flatMap((noteId) => {
+        const note = notesById.get(noteId);
+        if (!note) return [];
+        const fallback =
+          typeof note.rawText === "string" ? note.rawText : note.summary;
+        return [
+          {
+            thoughtId: thoughtIdByNoteId.get(noteId) ?? "",
+            noteId,
+            noteTitle: note.title.trim() || "Untitled",
+            text: formatNoteContent(note.thoughts as Thought[], fallback),
+            score: Number((scoreByNoteId.get(noteId) ?? 0).toFixed(4)),
+          },
+        ];
+      });
+
+      return { ok: true as const, query, matches };
     });
 
     return {

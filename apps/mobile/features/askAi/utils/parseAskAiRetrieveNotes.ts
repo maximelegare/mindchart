@@ -15,6 +15,38 @@ export type AskAiRetrieveNotesPayload = {
   matches: AskAiRetrieveMatch[];
 };
 
+export type AskAiRetrieveNoteCard = {
+  noteId: string;
+  title: string;
+  content: string;
+  score: number;
+};
+
+export const groupRetrieveMatchesByNote = (
+  matches: AskAiRetrieveMatch[]
+): AskAiRetrieveNoteCard[] => {
+  const grouped = new Map<string, AskAiRetrieveNoteCard>();
+  for (const match of matches) {
+    const existing = grouped.get(match.noteId);
+    if (existing) {
+      if (match.text && !existing.content.includes(match.text)) {
+        existing.content = existing.content
+          ? `${existing.content}\n\n${match.text}`
+          : match.text;
+      }
+      existing.score = Math.max(existing.score, match.score);
+      continue;
+    }
+    grouped.set(match.noteId, {
+      noteId: match.noteId,
+      title: match.noteTitle,
+      content: match.text,
+      score: match.score,
+    });
+  }
+  return [...grouped.values()].sort((left, right) => right.score - left.score);
+};
+
 const asRecord = (value: unknown): Record<string, unknown> | null => {
   if (value && typeof value === "object" && !Array.isArray(value)) {
     return value as Record<string, unknown>;

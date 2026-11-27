@@ -20,7 +20,17 @@ const compactToolContent = (toolName: string, content: string) => {
         error?: unknown;
       };
       const matches = Array.isArray(parsed.matches)
-        ? parsed.matches.slice(0, 8)
+        ? parsed.matches.slice(0, 8).map((item) => {
+            if (!item || typeof item !== "object" || Array.isArray(item)) {
+              return item;
+            }
+            const match = item as Record<string, unknown>;
+            const text =
+              typeof match.text === "string" && match.text.length > 400
+                ? `${match.text.slice(0, 400).trimEnd()}…`
+                : match.text;
+            return { ...match, text };
+          })
         : [];
       return JSON.stringify({
         ok: parsed.ok === true,

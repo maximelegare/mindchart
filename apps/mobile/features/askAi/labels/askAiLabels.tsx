@@ -185,3 +185,10 @@ export function askAiRetrieveEmptyLabel() {
     "Ask AI retrieve_notes tool returned no matches"
   );
 }
+
+export function askAiRetrieveResultsKindLabel() {
+  return fbs(
+    "Retrieved Content",
+    "Kind label on an Ask AI retrieve_notes result"
+  );
+}
