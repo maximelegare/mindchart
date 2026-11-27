@@ -1,4 +1,4 @@
-import { Fragment, memo } from "react";
+import { memo } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 
@@ -41,6 +41,13 @@ export type NoteOverviewItem = {
   markerColor?: string;
 };
 
+const normalizeOverviewText = (value: string) =>
+  value
+    .replace(/\r\n/g, "\n")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{2,}/g, "\n")
+    .trim();
+
 export function thoughtToOverviewItem(thought: {
   title?: string | null;
   type?: ThoughtType;
@@ -55,14 +62,16 @@ export function thoughtToOverviewItem(thought: {
 }): NoteOverviewItem {
   const type = thought.type ?? "text";
 
-  const text = stripHtml(
-    thought.content?.text ||
-      thought.summary ||
-      thought.title ||
-      (thought.content
-        ? getThoughtPlainText({ content: thought.content })
-        : "") ||
-      ""
+  const text = normalizeOverviewText(
+    stripHtml(
+      thought.content?.text ||
+        thought.summary ||
+        thought.title ||
+        (thought.content
+          ? getThoughtPlainText({ content: thought.content })
+          : "") ||
+        ""
+    )
   );
 
   const isCompleted =
@@ -211,6 +220,34 @@ function getItemGap(
   return TYPE_CHANGE_GAP;
 }
 
+function groupOverviewRows(items: NoteOverviewItem[]): NoteOverviewItem[][] {
+  const rows: NoteOverviewItem[][] = [];
+  let index = 0;
+  while (index < items.length) {
+    const item = items[index];
+    const next = items[index + 1];
+    const startsInlineRun =
+      isTextLikeType(item.type) &&
+      item.style !== "inline" &&
+      Boolean(next && isInlineParagraph(next));
+
+    if (isInlineParagraph(item) || startsInlineRun) {
+      const run = [item];
+      index += 1;
+      while (index < items.length && isInlineParagraph(items[index])) {
+        run.push(items[index]);
+        index += 1;
+      }
+      rows.push(run);
+      continue;
+    }
+
+    rows.push([item]);
+    index += 1;
+  }
+  return rows;
+}
+
 export const NoteWithThoughts: React.FC<ListItemProps> = memo(
   ({ title, id, date, overviewItems, showAllContent = false, onPress }) => {
     const { push } = useRouter();
@@ -218,7 +255,9 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
 
     const markerColor = hsl("muted-foreground", colorScheme);
 
-    const contentItems = overviewItems.filter((item) => item.text.trim());
+    const contentItems = overviewItems.filter((item) =>
+      item.text.replace(/[\s\u200B-\u200D\uFEFF]/g, "")
+    );
     const hasMore =
       !showAllContent && contentItems.length > MAX_VISIBLE_BULLETS;
 
@@ -258,57 +297,58 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
           <CardTitleRow title={title} menu={<NoteBottomSheet noteId={id} />} />
 
           {visibleItems.length > 0 && (
-            <View className="mt-4 ml-2 flex-row flex-wrap" pointerEvents="none">
-              {visibleItems.map((item, index) => {
-                const nextItem = visibleItems[index + 1];
-                const prevItem = visibleItems[index - 1];
-                const gap = getItemGap(item, nextItem);
-                const inline = isInlineParagraph(item);
-                const startsInlineRun =
-                  isTextLikeType(item.type) &&
-                  item.style !== "inline" &&
-                  Boolean(nextItem && isInlineParagraph(nextItem));
-                const shareRow = inline || startsInlineRun;
-                const breakBefore =
-                  startsInlineRun &&
-                  Boolean(prevItem && isInlineParagraph(prevItem));
+            <View className="mt-4 ml-2" pointerEvents="none">
+              {groupOverviewRows(visibleItems).map((row, rowIndex, rows) => {
+                const isLastRow = rowIndex === rows.length - 1;
+                const nextRow = rows[rowIndex + 1];
+                const gap = getItemGap(row[row.length - 1], nextRow?.[0]);
+                const wrapInline = row.length > 1 || isInlineParagraph(row[0]);
 
                 return (
-                  <Fragment key={index}>
-                    {breakBefore ? (
-                      <View style={{ width: "100%", height: PARAGRAPH_GAP }} />
+                  <View
+                    key={rowIndex}
+                    className={wrapInline ? "flex-row flex-wrap" : undefined}
+                    style={{
+                      ...(wrapInline ? { alignContent: "flex-start" } : null),
+                      marginBottom: isLastRow ? 0 : gap,
+                    }}
+                  >
+                    {row.map((item, itemIndex) => (
+                      <View
+                        key={itemIndex}
+                        style={
+                          wrapInline && isInlineParagraph(item)
+                            ? undefined
+                            : { width: "100%" }
+                        }
+                      >
+                        <ThoughtOverviewItem
+                          item={item}
+                          markerColor={markerColor}
+                        />
+                      </View>
+                    ))}
+                    {isLastRow && hasMore ? (
+                      <View className="mt-1 ml-1 w-full flex-row items-center gap-1">
+                        <Typography
+                          variant="muted"
+                          padding={false}
+                          style={{
+                            fontSize: 13,
+                            opacity: 0.75,
+                          }}
+                        >
+                          See more
+                        </Typography>
+                        <Icon
+                          name="arrow-right"
+                          size={12}
+                          color="muted-foreground"
+                          style={{ marginTop: 2 }}
+                        />
+                      </View>
                     ) : null}
-                    <View style={shareRow ? undefined : { width: "100%" }}>
-                      <ThoughtOverviewItem
-                        item={item}
-                        markerColor={markerColor}
-                      />
-
-                      {gap > 0 && <View style={{ height: gap }} />}
-
-                      {index === visibleItems.length - 1 && hasMore ? (
-                        <View className="mt-1 ml-1 flex-row items-center gap-1">
-                          <Typography
-                            variant="muted"
-                            padding={false}
-                            style={{
-                              fontSize: 13,
-                              opacity: 0.75,
-                            }}
-                          >
-                            See more
-                          </Typography>
-
-                          <Icon
-                            name="arrow-right"
-                            size={12}
-                            color="muted-foreground"
-                            style={{ marginTop: 2 }}
-                          />
-                        </View>
-                      ) : null}
-                    </View>
-                  </Fragment>
+                  </View>
                 );
               })}
             </View>
