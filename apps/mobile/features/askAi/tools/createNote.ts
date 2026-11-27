@@ -2,6 +2,7 @@ import type { Thought } from "@repo/zod-schemas";
 import { runWithAi } from "@/features/aiManager";
 import { formatNote } from "@/features/notes/noteCreation/features/generateNote/utils/formatNote";
 import { GENERATED_NOTE_JSON_SCHEMA } from "@/features/llama/data/models/chat/queries/generateNote/generatedNoteJsonSchema";
+import { generateNoteFromText } from "@/features/llama/services/generateNoteFromText";
 import type { AiTool, AiToolResult } from "./types";
 
 const asRecord = (value: unknown): Record<string, unknown> => {
@@ -36,11 +37,23 @@ export const createNoteTool: AiTool = {
     if (!fallback) {
       throw new Error("create_note requires a title or summary");
     }
+    const source = [title.trim() && `Title: ${title.trim()}`, summary.trim()]
+      .filter(Boolean)
+      .join("\n\n");
 
     const formatted =
       (await runWithAi(
-        "llamaDecision",
-        async () => formatNote(payload, fallback, ctx.classify),
+        "llamaChat",
+        async (state) => {
+          if (!state.ready) return null;
+          return (
+            (await runWithAi(
+              "llamaDecision",
+              async () => generateNoteFromText(source, ctx.classify),
+              { optional: true }
+            )) ?? generateNoteFromText(source, ctx.classify)
+          );
+        },
         { optional: true }
       )) ?? (await formatNote(payload, fallback, ctx.classify));
 
