@@ -16,6 +16,8 @@ export const isVisibleAskAiMessage = (message: AiChatMessage) => {
   if (message.role === "user") return true;
   if (message.role === "assistant" && stripThinkTags(message.content))
     return true;
+  if (message.role === "tool" && message.toolName === "retrieve_notes")
+    return true;
   return false;
 };
 

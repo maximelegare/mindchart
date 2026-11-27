@@ -13,6 +13,7 @@ import { useCanUseAiEngine } from "@/features/aiManager";
 import { AskAiMessageList } from "./askAiMessageList";
 import type { AskAiChat } from "../hooks/useAskAiChat";
 import { ASK_AI_COMPOSER_REST_HEIGHT } from "./askAiComposer";
+import { ASK_AI_CHIP_BAR_HEIGHT } from "./askAiComposerChips";
 import { useAskAiEditorChrome } from "../context/askAiEditorChromeContext";
 import { askAiLlamaRequiredMessage } from "../labels/askAiLabels";
 
@@ -42,7 +43,7 @@ const AskAiRequired = () => {
 export const AskAiPanel = ({ chat }: { chat: AskAiChat }) => {
   const canUseLlamaChat = useCanUseAiEngine("llamaChat");
   const { messages, draftAssistant, status } = chat;
-  const { composerExtraHeight } = useAskAiEditorChrome();
+  const { composerExtraHeight, noteEditorActive } = useAskAiEditorChrome();
   const { height: keyboardHeight, progress } = useReanimatedKeyboardAnimation();
   // `height` is negative while the keyboard is open (KeyboardStickyView uses
   // `height + offset`). Treating it as a positive padding kept the thread still.
@@ -52,8 +53,13 @@ export const AskAiPanel = ({ chat }: { chat: AskAiChat }) => {
       [0, 1],
       [0, LAYOUT_SIZES.TAB_BAR_HEIGHT + LAYOUT_SIZES.TAB_TOP_RADIUS]
     );
+    const chips =
+      noteEditorActive.value > 0
+        ? 0
+        : interpolate(progress.value, [0, 1], [0, ASK_AI_CHIP_BAR_HEIGHT]);
     return {
-      marginBottom: ASK_AI_COMPOSER_REST_HEIGHT + composerExtraHeight.value,
+      marginBottom:
+        ASK_AI_COMPOSER_REST_HEIGHT + composerExtraHeight.value + chips,
       transform: [{ translateY: keyboardHeight.value + offset }],
     };
   });

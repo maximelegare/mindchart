@@ -12,8 +12,11 @@ import { parseNoteAndThoughts } from "@/features/notes/shared/utils/parseNoteAnd
 import { ASK_AI_VOICE_SOURCE } from "../hooks/useAskAiChat";
 import { formatAskAiMessageTime } from "../utils/formatMessageTime";
 import { parseAskAiGeneratedNote } from "../utils/parseAskAiGeneratedNote";
+import { parseAskAiRetrieveNotes } from "../utils/parseAskAiRetrieveNotes";
+import { AskAiCommandMessageText } from "./askAiCommandToken";
 import { AskAiNoteChip } from "./askAiNoteChip";
 import { AskAiNoteDraftCard } from "./askAiNoteDraftCard";
+import { AskAiRetrieveResults } from "./askAiRetrieveResults";
 import {
   askAiCreatingNoteLabel,
   askAiThinkingLabel,
@@ -104,6 +107,10 @@ const MessageRow = ({
 }) => {
   const timestamp = formatAskAiMessageTime(message.createdAt, locale);
   const generated = parseAskAiGeneratedNote(message);
+  const retrieved = parseAskAiRetrieveNotes(message);
+  if (retrieved) {
+    return <AskAiRetrieveResults payload={retrieved} timestamp={timestamp} />;
+  }
   if (generated?.isDraft) {
     return (
       <AskAiNoteDraftCard
@@ -131,13 +138,18 @@ const MessageRow = ({
       isVoice={isUser && message.toolName === ASK_AI_VOICE_SOURCE}
       timestamp={timestamp}
     >
-      <Typography
-        className={isUser ? "text-primary-foreground" : "text-foreground"}
-      >
-        {message.role === "assistant"
-          ? stripThinkTags(message.content)
-          : message.content}
-      </Typography>
+      {isUser ? (
+        <AskAiCommandMessageText
+          content={message.content}
+          className="text-primary-foreground"
+        />
+      ) : (
+        <Typography className="text-foreground">
+          {message.role === "assistant"
+            ? stripThinkTags(message.content)
+            : message.content}
+        </Typography>
+      )}
     </Bubble>
   );
 };

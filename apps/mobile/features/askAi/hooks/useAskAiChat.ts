@@ -6,6 +6,10 @@ import { useRunWithAi } from "@/features/aiManager";
 import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
 import { useLlamaDecision } from "@/features/llama/hooks/useLlamaDecision";
 import {
+  formatAskAiCommandMessage,
+  parseAskAiCommand,
+} from "../data/askAiCommands";
+import {
   getAskAiTool,
   parseToolArguments,
   toOpenAITools,
@@ -68,11 +72,62 @@ export const useAskAiChat = () => {
       setDraftAssistant("");
 
       try {
+        const parsedCommand = parseAskAiCommand(trimmed);
+        if (parsedCommand.command && !parsedCommand.content) {
+          setStatus("idle");
+          useAskAiTabIndicatorStore.getState().setBusy(false);
+          return;
+        }
+
         const userMessage = await persist({
           role: "user",
-          content: trimmed,
+          content: parsedCommand.command
+            ? formatAskAiCommandMessage(
+                parsedCommand.command.token,
+                parsedCommand.content
+              )
+            : trimmed,
           toolName: options?.fromVoice ? ASK_AI_VOICE_SOURCE : undefined,
         });
+
+        if (parsedCommand.command) {
+          const tool = getAskAiTool(parsedCommand.command.toolName);
+          const toolCtx: AiToolContext = {
+            classify: classifyThoughtCategory,
+          };
+          if (!tool) {
+            throw new Error(`Unknown tool: ${parsedCommand.command.toolName}`);
+          }
+          if (tool.name === "create_note") {
+            setStatus("creating_note");
+          }
+          const args =
+            tool.name === "create_note"
+              ? { summary: parsedCommand.content }
+              : { query: parsedCommand.content };
+          try {
+            const executed = await tool.execute(args, toolCtx);
+            await persist({
+              role: "tool",
+              type: tool.name === "create_note" ? "generated-note" : "message",
+              content: executed.content,
+              toolCallId: generateID(),
+              toolName: tool.name,
+              noteId: executed.noteId,
+            });
+          } catch (error) {
+            await persist({
+              role: "tool",
+              content: JSON.stringify({
+                ok: false,
+                error: error instanceof Error ? error.message : "Tool failed",
+              }),
+              toolCallId: generateID(),
+              toolName: tool.name,
+            });
+          }
+          return;
+        }
 
         await runWithAi("llamaChat", async (state) => {
           if (!state.ready) {

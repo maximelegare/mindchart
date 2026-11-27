@@ -20,11 +20,22 @@ import { useWhisperService } from "@/features/whisper/services/whisperService";
 import { useAskAiRecording } from "../context/askAiRecordingContext";
 import { useAskAiEditorChrome } from "../context/askAiEditorChromeContext";
 import {
+  askAiCommandCreateNotePlaceholder,
+  askAiCommandRetrievePlaceholder,
   askAiInputPlaceholder,
   askAiMicAccessibilityLabel,
   askAiSendAccessibilityLabel,
 } from "../labels/askAiLabels";
 import type { AskAiSendOptions } from "../hooks/useAskAiChat";
+import {
+  formatAskAiCommandMessage,
+  type AskAiCommand,
+} from "../data/askAiCommands";
+import { AskAiCommandToken } from "./askAiCommandToken";
+import {
+  ASK_AI_CHIP_BAR_HEIGHT,
+  AskAiComposerChips,
+} from "./askAiComposerChips";
 import { AskAiRecorderBar } from "./askAiRecorderBar";
 
 const ACTION_SIZE = 44;
@@ -42,6 +53,7 @@ const INPUT_MAX_LINES = 3;
 const INPUT_MIN_HEIGHT = 40;
 const INPUT_MAX_HEIGHT =
   INPUT_MIN_HEIGHT + INPUT_LINE_HEIGHT * (INPUT_MAX_LINES - 1);
+const COMMAND_TOKEN_HEIGHT = 28;
 const ENTER_DISTANCE = ASK_AI_COMPOSER_REST_HEIGHT + FOOTER_TAIL;
 const ENTER_MS = 320;
 const ENTER_EASING = Easing.out(Easing.cubic);
@@ -56,7 +68,9 @@ export const AskAiComposer = ({
   const { colorScheme } = useColorScheme();
   const { deleteFile } = useFileSystem();
   const [value, setValue] = useState("");
+  const [command, setCommand] = useState<AskAiCommand | null>(null);
   const [isTranscribing, setIsTranscribing] = useState(false);
+  const inputRef = useRef<TextInput>(null);
   const canUseWhisper = useCanUseAiEngine("whisper");
   const {
     fileURI,
@@ -125,8 +139,35 @@ export const AskAiComposer = ({
     setRecorderVisible(false);
   }, []);
 
+  const chipsEnabled = !recorderActive && !isTranscribing;
   const hasText = value.trim().length > 0;
   const canSend = hasText && !disabled && !recorderActive && !isTranscribing;
+  const placeholder = command
+    ? command.token === "@retrieve_content"
+      ? askAiCommandRetrievePlaceholder()
+      : askAiCommandCreateNotePlaceholder()
+    : askAiInputPlaceholder();
+
+  const keepInputFocused = useCallback(() => {
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+  }, []);
+
+  const handleSelectCommand = useCallback(
+    (next: AskAiCommand) => {
+      keepInputFocused();
+      setCommand((current) => (current?.token === next.token ? null : next));
+    },
+    [keepInputFocused]
+  );
+
+  useEffect(() => {
+    composerExtraHeight.value = withTiming(
+      inputHeight - INPUT_MIN_HEIGHT + (command ? COMMAND_TOKEN_HEIGHT : 0),
+      { duration: 120 }
+    );
+  }, [command, composerExtraHeight, inputHeight]);
   const showSend = canSend;
   const micDisabled =
     disabled ||
@@ -138,11 +179,15 @@ export const AskAiComposer = ({
   const handleSend = async () => {
     const text = value.trim();
     if (!text || disabled || recorderActive) return;
+    const payload = command
+      ? formatAskAiCommandMessage(command.token, text)
+      : text;
     setValue("");
+    setCommand(null);
     setInputHeight(INPUT_MIN_HEIGHT);
     composerExtraHeight.value = withTiming(0, { duration: 120 });
     Keyboard.dismiss();
-    await onSend(text);
+    await onSend(payload);
   };
 
   const transcribeAndSend = useCallback(
@@ -199,8 +244,8 @@ export const AskAiComposer = ({
       pointerEvents="box-none"
       style={{
         position: "absolute",
-        left: SIDE_GUTTER,
-        right: SIDE_GUTTER,
+        left: 0,
+        right: 0,
         bottom: -FOOTER_TAIL,
         zIndex: 15,
         elevation: 0,
@@ -209,25 +254,48 @@ export const AskAiComposer = ({
     >
       <Animated.View style={[{ overflow: "visible" }, enterStyle]}>
         <View
-          className="px-3 pt-2"
           style={{
-            paddingBottom: FOOTER_TAIL + bottomInset,
             backgroundColor: footerColor,
             borderTopLeftRadius: recorderVisible ? 0 : FOOTER_RADIUS,
             borderTopRightRadius: recorderVisible ? 0 : FOOTER_RADIUS,
           }}
         >
-          <View className="flex-row items-end gap-2">
+          <View
+            className="flex-row items-end gap-2 pt-2"
+            style={{
+              paddingHorizontal: 12 + SIDE_GUTTER,
+              paddingBottom: bottomInset,
+            }}
+          >
             <View className="flex-1 min-w-0 px-3 py-1">
+              {command ? (
+                <AskAiCommandToken
+                  token={command.token}
+                  onPress={() => {
+                    keepInputFocused();
+                    setCommand(null);
+                  }}
+                />
+              ) : null}
               <TextInput
+                ref={inputRef}
                 value={value}
                 onChangeText={setValue}
-                placeholder={askAiInputPlaceholder()}
+                placeholder={placeholder}
                 placeholderTextColor={hsl("muted-foreground", colorScheme)}
                 editable={!disabled && !recorderActive && !isTranscribing}
                 multiline
                 scrollEnabled={inputHeight >= INPUT_MAX_HEIGHT}
                 textAlignVertical="top"
+                onKeyPress={({ nativeEvent }) => {
+                  if (
+                    nativeEvent.key === "Backspace" &&
+                    value.length === 0 &&
+                    command
+                  ) {
+                    setCommand(null);
+                  }
+                }}
                 onContentSizeChange={(event) => {
                   const next = Math.min(
                     INPUT_MAX_HEIGHT,
@@ -237,15 +305,12 @@ export const AskAiComposer = ({
                     )
                   );
                   setInputHeight(next);
-                  composerExtraHeight.value = withTiming(
-                    next - INPUT_MIN_HEIGHT,
-                    { duration: 120 }
-                  );
                 }}
                 onSubmitEditing={() => {
                   void handleSend();
                 }}
                 style={{
+                  width: "100%",
                   height: inputHeight,
                   maxHeight: INPUT_MAX_HEIGHT,
                   minHeight: INPUT_MIN_HEIGHT,
@@ -294,6 +359,12 @@ export const AskAiComposer = ({
               </Pressable>
             )}
           </View>
+          <AskAiComposerChips
+            enabled={chipsEnabled}
+            selected={command}
+            onSelect={handleSelectCommand}
+          />
+          <View style={{ height: FOOTER_TAIL, backgroundColor: footerColor }} />
         </View>
         {recorderVisible ? (
           <AskAiRecorderBar

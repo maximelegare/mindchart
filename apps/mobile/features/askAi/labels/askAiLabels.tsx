@@ -156,3 +156,32 @@ export function askAiSaveNoteMissingAlertMessage(missing: string) {
     "Alert message when an Ask AI note draft is missing required fields"
   );
 }
+
+export function askAiCommandRetrieveLabel() {
+  return fbs("@retrieve_content", "Ask AI keyboard chip to search saved notes");
+}
+
+export function askAiCommandCreateNoteLabel() {
+  return fbs("@create_note", "Ask AI keyboard chip to create a note");
+}
+
+export function askAiCommandRetrievePlaceholder() {
+  return fbs(
+    "What should I look for…",
+    "Ask AI input placeholder after choosing retrieve content"
+  );
+}
+
+export function askAiCommandCreateNotePlaceholder() {
+  return fbs(
+    "What should I write down…",
+    "Ask AI input placeholder after choosing create note"
+  );
+}
+
+export function askAiRetrieveEmptyLabel() {
+  return fbs(
+    "No matching notes.",
+    "Ask AI retrieve_notes tool returned no matches"
+  );
+}
