@@ -25,7 +25,10 @@ export const parseAskAiCommand = (text: string) => {
     if (trimmed === command.token) {
       return { command, content: "" };
     }
-    if (trimmed.startsWith(`${command.token} `)) {
+    if (
+      trimmed.startsWith(`${command.token} `) ||
+      trimmed.startsWith(`${command.token}\n`)
+    ) {
       return { command, content: trimmed.slice(command.token.length).trim() };
     }
   }

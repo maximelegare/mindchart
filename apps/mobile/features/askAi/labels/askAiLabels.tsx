@@ -165,6 +165,13 @@ export function askAiCommandCreateNoteLabel() {
   return fbs("@create_note", "Ask AI keyboard chip to create a note");
 }
 
+export function askAiTranscribingPlaceholder() {
+  return fbs(
+    "Transcribing…",
+    "Placeholder shown while Ask AI transcribes a voice recording"
+  );
+}
+
 export function askAiCommandRetrievePlaceholder() {
   return fbs(
     "What should I look for…",

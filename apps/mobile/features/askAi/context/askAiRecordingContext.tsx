@@ -11,6 +11,7 @@ import { useFileSystem } from "@/hooks/useFileSystem";
 import { normalizePath } from "@/utils/path";
 import { useAskAiAudioPlayer } from "../audio/useAskAiAudioPlayer";
 import { useAskAiAudioRecorder } from "../audio/useAskAiAudioRecorder";
+import type { AskAiCommand } from "../data/askAiCommands";
 
 type AskAiRecordingContextValue = {
   fileURI: string | null;
@@ -22,7 +23,8 @@ type AskAiRecordingContextValue = {
   durationMillis: number;
   positionSeconds: number;
   recorderActive: boolean;
-  startRecording: () => Promise<void>;
+  voiceCommand: AskAiCommand | null;
+  startRecording: (command?: AskAiCommand | null) => Promise<void>;
   stopRecording: () => Promise<string | null>;
   restartRecording: () => Promise<void>;
   discardRecording: () => Promise<void>;
@@ -53,6 +55,7 @@ export const AskAiRecordingProvider = ({
   } = useAskAiAudioRecorder();
   const [fileURI, setFileURI] = useState<string | null>(null);
   const [clipSeconds, setClipSeconds] = useState(0);
+  const [voiceCommand, setVoiceCommand] = useState<AskAiCommand | null>(null);
   const pendingPlay = useRef(false);
   const [sendNonce, setSendNonce] = useState(0);
   const {
@@ -76,15 +79,19 @@ export const AskAiRecordingProvider = ({
     startPlaying();
   }, [fileURI, startPlaying]);
 
-  const startRecording = useCallback(async () => {
-    stopPlaying();
-    if (fileURI) {
-      await deleteFile(fileURI);
-      setFileURI(null);
-    }
-    setClipSeconds(0);
-    await start();
-  }, [deleteFile, fileURI, start, stopPlaying]);
+  const startRecording = useCallback(
+    async (command?: AskAiCommand | null) => {
+      stopPlaying();
+      if (fileURI) {
+        await deleteFile(fileURI);
+        setFileURI(null);
+      }
+      setClipSeconds(0);
+      setVoiceCommand(command ?? null);
+      await start();
+    },
+    [deleteFile, fileURI, start, stopPlaying]
+  );
 
   const stopRecording = useCallback(async () => {
     stopPlaying();
@@ -117,6 +124,7 @@ export const AskAiRecordingProvider = ({
     }
     setFileURI(null);
     setClipSeconds(0);
+    setVoiceCommand(null);
   }, [deleteFile, fileURI, isRecording, stop, stopPlaying]);
 
   const takeRecording = useCallback(async () => {
@@ -166,6 +174,7 @@ export const AskAiRecordingProvider = ({
       durationMillis,
       positionSeconds,
       recorderActive: isRecording || Boolean(fileURI),
+      voiceCommand,
       startRecording,
       stopRecording,
       restartRecording,
@@ -196,6 +205,7 @@ export const AskAiRecordingProvider = ({
       startRecording,
       stopPlaying,
       stopRecording,
+      voiceCommand,
     ]
   );
 

@@ -1,5 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Keyboard, Pressable, TextInput, View } from "react-native";
+import {
+  InteractionManager,
+  Keyboard,
+  Pressable,
+  TextInput,
+  View,
+} from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { KeyboardStickyView } from "react-native-keyboard-controller";
 import Animated, {
@@ -25,6 +31,7 @@ import {
   askAiInputPlaceholder,
   askAiMicAccessibilityLabel,
   askAiSendAccessibilityLabel,
+  askAiTranscribingPlaceholder,
 } from "../labels/askAiLabels";
 import type { AskAiSendOptions } from "../hooks/useAskAiChat";
 import {
@@ -71,6 +78,8 @@ export const AskAiComposer = ({
   const [command, setCommand] = useState<AskAiCommand | null>(null);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const inputRef = useRef<TextInput>(null);
+  const commandRef = useRef<AskAiCommand | null>(null);
+  commandRef.current = command;
   const canUseWhisper = useCanUseAiEngine("whisper");
   const {
     fileURI,
@@ -86,6 +95,7 @@ export const AskAiComposer = ({
     restartRecording,
     discardRecording,
     takeRecording,
+    voiceCommand,
     sendNonce,
     play,
     stopPlaying,
@@ -142,11 +152,13 @@ export const AskAiComposer = ({
   const chipsEnabled = !recorderActive && !isTranscribing;
   const hasText = value.trim().length > 0;
   const canSend = hasText && !disabled && !recorderActive && !isTranscribing;
-  const placeholder = command
-    ? command.token === "@retrieve_content"
-      ? askAiCommandRetrievePlaceholder()
-      : askAiCommandCreateNotePlaceholder()
-    : askAiInputPlaceholder();
+  const placeholder = isTranscribing
+    ? askAiTranscribingPlaceholder()
+    : command
+      ? command.token === "@retrieve_content"
+        ? askAiCommandRetrievePlaceholder()
+        : askAiCommandCreateNotePlaceholder()
+      : askAiInputPlaceholder();
 
   const keepInputFocused = useCallback(() => {
     requestAnimationFrame(() => {
@@ -176,36 +188,45 @@ export const AskAiComposer = ({
     !canUseWhisper ||
     recorderActive;
 
+  const sendComposed = useCallback(
+    async (text: string, selected: AskAiCommand | null, fromVoice: boolean) => {
+      const payload = selected
+        ? formatAskAiCommandMessage(selected.token, text)
+        : text;
+      setValue("");
+      setCommand(null);
+      setInputHeight(INPUT_MIN_HEIGHT);
+      composerExtraHeight.value = withTiming(0, { duration: 120 });
+      Keyboard.dismiss();
+      await onSend(payload, {
+        command: selected,
+        ...(fromVoice ? { fromVoice: true } : {}),
+      });
+    },
+    [composerExtraHeight, onSend]
+  );
+
   const handleSend = async () => {
     const text = value.trim();
     if (!text || disabled || recorderActive) return;
-    const payload = command
-      ? formatAskAiCommandMessage(command.token, text)
-      : text;
-    setValue("");
-    setCommand(null);
-    setInputHeight(INPUT_MIN_HEIGHT);
-    composerExtraHeight.value = withTiming(0, { duration: 120 });
-    Keyboard.dismiss();
-    await onSend(payload);
+    await sendComposed(text, command, false);
   };
 
   const transcribeAndSend = useCallback(
-    async (uri: string | null) => {
+    async (uri: string | null, selected: AskAiCommand | null) => {
       if (!uri) return;
+      if (selected) setCommand(selected);
       setIsTranscribing(true);
       try {
         const transcript = await transcribeLocal(uri);
         const text = transcript.trim();
-        setIsTranscribing(false);
         if (!text) return;
-        const payload = command
-          ? formatAskAiCommandMessage(command.token, text)
-          : text;
-        setCommand(null);
-        setInputHeight(INPUT_MIN_HEIGHT);
-        composerExtraHeight.value = withTiming(0, { duration: 120 });
-        await onSend(payload, { fromVoice: true });
+        setValue(text);
+        setIsTranscribing(false);
+        await new Promise<void>((resolve) => {
+          InteractionManager.runAfterInteractions(() => resolve());
+        });
+        await sendComposed(text, selected, true);
       } catch (error) {
         console.error("Ask AI transcription failed:", error);
       } finally {
@@ -213,20 +234,27 @@ export const AskAiComposer = ({
         await deleteFile(uri);
       }
     },
-    [command, composerExtraHeight, deleteFile, onSend, transcribeLocal]
+    [deleteFile, sendComposed, transcribeLocal]
   );
 
   const handleMic = async () => {
     if (micDisabled) return;
     Keyboard.dismiss();
-    await startRecording();
+    await startRecording(commandRef.current);
   };
 
   const handleSendRecording = useCallback(async () => {
     if (isRecorderBusy || isTranscribing) return;
+    const selected = commandRef.current ?? voiceCommand;
     const uri = await takeRecording();
-    await transcribeAndSend(uri);
-  }, [isRecorderBusy, isTranscribing, takeRecording, transcribeAndSend]);
+    await transcribeAndSend(uri, selected);
+  }, [
+    isRecorderBusy,
+    isTranscribing,
+    takeRecording,
+    transcribeAndSend,
+    voiceCommand,
+  ]);
 
   const handleSendRecordingRef = useRef(handleSendRecording);
   handleSendRecordingRef.current = handleSendRecording;

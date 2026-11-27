@@ -8,6 +8,7 @@ import { useLlamaDecision } from "@/features/llama/hooks/useLlamaDecision";
 import {
   formatAskAiCommandMessage,
   parseAskAiCommand,
+  type AskAiCommand,
 } from "../data/askAiCommands";
 import {
   getAskAiTool,
@@ -23,6 +24,7 @@ export const ASK_AI_VOICE_SOURCE = "voice";
 
 export type AskAiSendOptions = {
   fromVoice?: boolean;
+  command?: AskAiCommand | null;
 };
 
 export const useAskAiChat = () => {
@@ -73,7 +75,9 @@ export const useAskAiChat = () => {
 
       try {
         const parsedCommand = parseAskAiCommand(trimmed);
-        if (parsedCommand.command && !parsedCommand.content) {
+        const command = options?.command ?? parsedCommand.command;
+        const content = parsedCommand.command ? parsedCommand.content : trimmed;
+        if (command && !content) {
           setStatus("idle");
           useAskAiTabIndicatorStore.getState().setBusy(false);
           return;
@@ -81,30 +85,27 @@ export const useAskAiChat = () => {
 
         const userMessage = await persist({
           role: "user",
-          content: parsedCommand.command
-            ? formatAskAiCommandMessage(
-                parsedCommand.command.token,
-                parsedCommand.content
-              )
+          content: command
+            ? formatAskAiCommandMessage(command.token, content)
             : trimmed,
           toolName: options?.fromVoice ? ASK_AI_VOICE_SOURCE : undefined,
         });
 
-        if (parsedCommand.command) {
-          const tool = getAskAiTool(parsedCommand.command.toolName);
+        if (command) {
+          const tool = getAskAiTool(command.toolName);
           const toolCtx: AiToolContext = {
             classify: classifyThoughtCategory,
           };
           if (!tool) {
-            throw new Error(`Unknown tool: ${parsedCommand.command.toolName}`);
+            throw new Error(`Unknown tool: ${command.toolName}`);
           }
           if (tool.name === "create_note") {
             setStatus("creating_note");
           }
           const args =
             tool.name === "create_note"
-              ? { summary: parsedCommand.content }
-              : { query: parsedCommand.content };
+              ? { summary: content }
+              : { query: content };
           try {
             const executed = await tool.execute(args, toolCtx);
             await persist({
