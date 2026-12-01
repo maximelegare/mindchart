@@ -1,4 +1,5 @@
 import type { AiChatMessage } from "@repo/zod-schemas";
+import type { AskAiMatchLevel } from "./rankRetrieveMatches";
 
 export type AskAiRetrieveMatch = {
   thoughtId: string;
@@ -6,6 +7,8 @@ export type AskAiRetrieveMatch = {
   noteTitle: string;
   text: string;
   score: number;
+  matchLevel: AskAiMatchLevel;
+  matchPercent: number;
 };
 
 export type AskAiRetrieveNotesPayload = {
@@ -18,8 +21,15 @@ export type AskAiRetrieveNotesPayload = {
 export type AskAiRetrieveNoteCard = {
   noteId: string;
   title: string;
-  content: string;
+  thoughtIds: string[];
   score: number;
+  matchLevel: AskAiMatchLevel;
+  matchPercent: number;
+};
+
+const parseMatchLevel = (value: unknown): AskAiMatchLevel => {
+  if (value === "high" || value === "medium" || value === "far") return value;
+  return "medium";
 };
 
 export const groupRetrieveMatchesByNote = (
@@ -29,19 +39,23 @@ export const groupRetrieveMatchesByNote = (
   for (const match of matches) {
     const existing = grouped.get(match.noteId);
     if (existing) {
-      if (match.text && !existing.content.includes(match.text)) {
-        existing.content = existing.content
-          ? `${existing.content}\n\n${match.text}`
-          : match.text;
+      if (match.thoughtId && !existing.thoughtIds.includes(match.thoughtId)) {
+        existing.thoughtIds.push(match.thoughtId);
       }
-      existing.score = Math.max(existing.score, match.score);
+      if (match.score > existing.score) {
+        existing.score = match.score;
+        existing.matchLevel = match.matchLevel;
+        existing.matchPercent = match.matchPercent;
+      }
       continue;
     }
     grouped.set(match.noteId, {
       noteId: match.noteId,
       title: match.noteTitle,
-      content: match.text,
+      thoughtIds: match.thoughtId ? [match.thoughtId] : [],
       score: match.score,
+      matchLevel: match.matchLevel,
+      matchPercent: match.matchPercent,
     });
   }
   return [...grouped.values()].sort((left, right) => right.score - left.score);
@@ -68,6 +82,19 @@ const parseMatch = (value: unknown): AskAiRetrieveMatch | null => {
         : "Untitled",
     text: typeof record.text === "string" ? record.text : "",
     score: typeof record.score === "number" ? record.score : 0,
+    matchLevel: parseMatchLevel(record.matchLevel),
+    matchPercent:
+      typeof record.matchPercent === "number"
+        ? Math.max(0, Math.min(99, Math.round(record.matchPercent)))
+        : Math.max(
+            0,
+            Math.min(
+              99,
+              Math.round(
+                (typeof record.score === "number" ? record.score : 0) * 100
+              )
+            )
+          ),
   };
 };
 

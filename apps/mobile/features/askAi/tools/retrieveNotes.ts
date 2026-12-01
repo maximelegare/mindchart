@@ -1,18 +1,14 @@
-import { getThoughtPlainText, type Thought } from "@repo/zod-schemas";
-import {
-  getAllThoughtsWithEmbeddingsQuery,
-  getNotesByIdsWithAssociatedThoughtsQuery,
-  getOPDatabase,
-} from "@repo/sqlite";
+import { getThoughtPlainText } from "@repo/zod-schemas";
+import { getAllThoughtsWithEmbeddingsQuery, getOPDatabase } from "@repo/sqlite";
 import { runWithAi } from "@/features/aiManager";
 import { cosineSimilarity } from "@/lib/nlp/embeddingSimilarity";
 import { embedText } from "@/features/llama/utils/embedText";
-import { parseNoteAndThoughts } from "@/features/notes/shared/utils/parseNoteAndThoughts";
-import { stripHtml } from "@/components/ui/thoughtsEditor";
+import { rankRetrieveMatches } from "../utils/rankRetrieveMatches";
 import type { AiTool, AiToolResult } from "./types";
 
-const DEFAULT_LIMIT = 8;
-const MAX_LIMIT = 16;
+const DEFAULT_LIMIT = 4;
+const MAX_LIMIT = 6;
+const CLIP_CHARS = 240;
 
 const asRecord = (value: unknown): Record<string, unknown> => {
   if (value && typeof value === "object" && !Array.isArray(value)) {
@@ -21,18 +17,10 @@ const asRecord = (value: unknown): Record<string, unknown> => {
   return {};
 };
 
-const thoughtLine = (thought: Thought) => {
-  const title = stripHtml(thought.title || "").trim();
-  const text = stripHtml(
-    getThoughtPlainText(thought) || thought.semanticLabel || ""
-  ).trim();
-  if (title && text && title !== text) return `${title}\n${text}`;
-  return title || text;
-};
-
-const formatNoteContent = (thoughts: Thought[], fallback = "") => {
-  const body = thoughts.map(thoughtLine).filter(Boolean).join("\n\n");
-  return body || fallback.trim();
+const clip = (value: string) => {
+  const trimmed = value.trim();
+  if (trimmed.length <= CLIP_CHARS) return trimmed;
+  return `${trimmed.slice(0, CLIP_CHARS).trimEnd()}…`;
 };
 
 export const retrieveNotesTool: AiTool = {
@@ -48,7 +36,7 @@ export const retrieveNotesTool: AiTool = {
       },
       limit: {
         type: "integer",
-        description: "Maximum number of notes to return",
+        description: "Maximum number of close matches to return",
       },
     },
     required: ["query"],
@@ -83,59 +71,45 @@ export const retrieveNotesTool: AiTool = {
       }
 
       const thoughts = await getAllThoughtsWithEmbeddingsQuery(getOPDatabase());
-      const ranked = thoughts
-        .flatMap((thought) => {
-          if (!thought.embedding) return [];
-          const text =
-            getThoughtPlainText(thought).trim() ||
-            thought.semanticLabel.trim() ||
-            thought.title.trim();
-          if (!text) return [];
-          const score = cosineSimilarity(queryVector, thought.embedding);
-          if (score <= 0) return [];
-          return [
-            {
-              thoughtId: thought.id,
-              noteId: thought.noteId,
-              score,
-            },
-          ];
-        })
-        .sort((left, right) => right.score - left.score);
-
-      const noteIds: string[] = [];
-      const scoreByNoteId = new Map<string, number>();
-      const thoughtIdByNoteId = new Map<string, string>();
-      for (const match of ranked) {
-        if (scoreByNoteId.has(match.noteId)) continue;
-        scoreByNoteId.set(match.noteId, match.score);
-        thoughtIdByNoteId.set(match.noteId, match.thoughtId);
-        noteIds.push(match.noteId);
-        if (noteIds.length >= limit) break;
-      }
-
-      const rows = await getNotesByIdsWithAssociatedThoughtsQuery(
-        getOPDatabase(),
-        noteIds
-      );
-      const notes = parseNoteAndThoughts(rows) ?? [];
-      const notesById = new Map(notes.map((note) => [note.id, note]));
-
-      const matches = noteIds.flatMap((noteId) => {
-        const note = notesById.get(noteId);
-        if (!note) return [];
-        const fallback =
-          typeof note.rawText === "string" ? note.rawText : note.summary;
+      const candidates = thoughts.flatMap((thought) => {
+        if (!thought.embedding) return [];
+        const text =
+          getThoughtPlainText(thought).trim() ||
+          thought.semanticLabel.trim() ||
+          thought.title.trim();
+        if (!text) return [];
+        const cosine = cosineSimilarity(queryVector, thought.embedding);
+        if (cosine <= 0) return [];
+        const haystack = [
+          text,
+          thought.title,
+          thought.semanticLabel,
+          thought.noteTitle,
+        ]
+          .filter(Boolean)
+          .join("\n");
         return [
           {
-            thoughtId: thoughtIdByNoteId.get(noteId) ?? "",
-            noteId,
-            noteTitle: note.title.trim() || "Untitled",
-            text: formatNoteContent(note.thoughts as Thought[], fallback),
-            score: Number((scoreByNoteId.get(noteId) ?? 0).toFixed(4)),
+            thoughtId: thought.id,
+            noteId: thought.noteId,
+            noteTitle: thought.noteTitle?.trim() || "Untitled",
+            text,
+            cosine,
+            haystack,
           },
         ];
       });
+
+      const ranked = rankRetrieveMatches(candidates, query, limit);
+      const matches = ranked.map((match) => ({
+        thoughtId: match.thoughtId,
+        noteId: match.noteId,
+        noteTitle: match.noteTitle,
+        text: clip(match.text),
+        score: Number(match.score.toFixed(4)),
+        matchLevel: match.matchLevel,
+        matchPercent: match.matchPercent,
+      }));
 
       return { ok: true as const, query, matches };
     });

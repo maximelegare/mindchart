@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, type ReactNode } from "react";
 import { Pressable, StyleSheet, View, type TextStyle } from "react-native";
 import { useRouter } from "expo-router";
 
@@ -187,6 +187,12 @@ type ListItemProps = {
   /** When true, render every thought instead of the truncated overview. */
   showAllContent?: boolean;
 
+  /** Hide the overflow menu. Used by Ask AI retrieve cards. */
+  hideMenu?: boolean;
+
+  /** Replaces the overflow menu in the date row when provided. */
+  headerTrailing?: ReactNode;
+
   onPress?: (id: string) => void;
 };
 
@@ -261,7 +267,16 @@ function groupOverviewRows(items: NoteOverviewItem[]): NoteOverviewItem[][] {
 }
 
 export const NoteWithThoughts: React.FC<ListItemProps> = memo(
-  ({ title, id, date, overviewItems, showAllContent = false, onPress }) => {
+  ({
+    title,
+    id,
+    date,
+    overviewItems,
+    showAllContent = false,
+    hideMenu = false,
+    headerTrailing,
+    onPress,
+  }) => {
     const { push } = useRouter();
     const { colorScheme } = useColorScheme();
 
@@ -306,13 +321,17 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
             <View pointerEvents="none">
               <DisplayDate date={date} />
             </View>
-            <View
-              className="relative items-center justify-center"
-              pointerEvents="auto"
-              style={{ width: CARD_MENU_SLOT_WIDTH }}
-            >
-              <NoteBottomSheet noteId={id} />
-            </View>
+            {headerTrailing ? (
+              <View pointerEvents="none">{headerTrailing}</View>
+            ) : hideMenu ? null : (
+              <View
+                className="relative items-center justify-center"
+                pointerEvents="auto"
+                style={{ width: CARD_MENU_SLOT_WIDTH }}
+              >
+                <NoteBottomSheet noteId={id} />
+              </View>
+            )}
           </View>
 
           <View pointerEvents="none">
@@ -391,6 +410,8 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
     prevProps.id === nextProps.id &&
     prevProps.overviewItems === nextProps.overviewItems &&
     prevProps.showAllContent === nextProps.showAllContent &&
+    prevProps.hideMenu === nextProps.hideMenu &&
+    prevProps.headerTrailing === nextProps.headerTrailing &&
     prevProps.onPress === nextProps.onPress
 );
 

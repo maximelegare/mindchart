@@ -19,6 +19,7 @@ import {
   askAiRetrieveEmptyLabel,
   askAiRetrieveResultsKindLabel,
 } from "../labels/askAiLabels";
+import { AskAiMatchChip } from "./askAiMatchChip";
 
 export const AskAiRetrieveResults = ({
   payload,
@@ -42,10 +43,25 @@ export const AskAiRetrieveResults = ({
   const notes = useMemo(() => {
     const parsed = parseNoteAndThoughts(data) ?? [];
     const byId = new Map(parsed.map((note) => [note.id, note]));
-    return noteIds
-      .map((id) => byId.get(id))
-      .filter((note): note is NonNullable<typeof note> => note != null);
-  }, [data, noteIds]);
+    return grouped.flatMap((group) => {
+      const note = byId.get(group.noteId);
+      if (!note) return [];
+      const matchedIds = new Set(group.thoughtIds);
+      const thoughts = note.thoughts.filter((thought) =>
+        matchedIds.has(thought.id)
+      );
+      return [
+        {
+          id: note.id,
+          title: note.title,
+          createdAt: note.createdAt ?? "",
+          overviewItems: thoughts.map(thoughtToOverviewItem),
+          matchLevel: group.matchLevel,
+          matchPercent: group.matchPercent,
+        },
+      ];
+    });
+  }, [data, grouped]);
 
   const openNote = useCallback(
     (id: string) => {
@@ -108,9 +124,16 @@ export const AskAiRetrieveResults = ({
             key={note.id}
             id={note.id}
             title={note.title}
-            date={note.createdAt ?? ""}
-            overviewItems={note.thoughts.map(thoughtToOverviewItem)}
+            date={note.createdAt}
+            overviewItems={note.overviewItems}
             showAllContent
+            hideMenu
+            headerTrailing={
+              <AskAiMatchChip
+                level={note.matchLevel}
+                percent={note.matchPercent}
+              />
+            }
             onPress={openNote}
           />
         ))}
