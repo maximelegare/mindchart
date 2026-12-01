@@ -17,6 +17,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { Icon } from "@/components/ui/icons/icon";
+import { Typography } from "@/components/ui/typography";
 import { LAYOUT_SIZES } from "@/components/layout/constants";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
@@ -36,14 +37,12 @@ import {
 } from "../labels/askAiLabels";
 import type { AskAiSendOptions } from "../hooks/useAskAiChat";
 import {
+  ASK_AI_COMMANDS,
   formatAskAiCommandMessage,
   type AskAiCommand,
 } from "../data/askAiCommands";
-import { AskAiCommandToken } from "./askAiCommandToken";
-import {
-  ASK_AI_CHIP_BAR_HEIGHT,
-  AskAiComposerChips,
-} from "./askAiComposerChips";
+import { AskAiCommandToken, commandTokenLabel } from "./askAiCommandToken";
+import { AskAiComposerChips } from "./askAiComposerChips";
 import { AskAiRecorderBar } from "./askAiRecorderBar";
 
 const ACTION_SIZE = 44;
@@ -154,6 +153,8 @@ export const AskAiComposer = ({
   const chipsEnabled = !recorderActive && !isTranscribing;
   const hasText = value.trim().length > 0;
   const requiresTool = !canUseFunctionModel;
+  const showInput =
+    !requiresTool || command !== null || recorderActive || isTranscribing;
   const canSend =
     hasText &&
     !disabled &&
@@ -166,37 +167,39 @@ export const AskAiComposer = ({
       ? command.token === "@retrieve_content"
         ? askAiCommandRetrievePlaceholder()
         : askAiCommandCreateNotePlaceholder()
-      : requiresTool
-        ? askAiSelectToolPlaceholder()
-        : askAiInputPlaceholder();
+      : askAiInputPlaceholder();
 
-  const keepInputFocused = useCallback(() => {
-    requestAnimationFrame(() => {
-      inputRef.current?.focus();
-    });
+  const handleSelectCommand = useCallback((next: AskAiCommand) => {
+    setCommand((current) => (current?.token === next.token ? null : next));
   }, []);
 
-  const handleSelectCommand = useCallback(
-    (next: AskAiCommand) => {
-      keepInputFocused();
-      setCommand((current) => (current?.token === next.token ? null : next));
-    },
-    [keepInputFocused]
-  );
+  useEffect(() => {
+    if (!command) {
+      if (requiresTool) Keyboard.dismiss();
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [command, requiresTool]);
 
   useEffect(() => {
     composerExtraHeight.value = withTiming(
-      inputHeight - INPUT_MIN_HEIGHT + (command ? COMMAND_TOKEN_HEIGHT : 0),
+      showInput
+        ? inputHeight - INPUT_MIN_HEIGHT + (command ? COMMAND_TOKEN_HEIGHT : 0)
+        : 0,
       { duration: 120 }
     );
-  }, [command, composerExtraHeight, inputHeight]);
+  }, [command, composerExtraHeight, inputHeight, showInput]);
   const showSend = canSend;
   const micDisabled =
     disabled ||
     isTranscribing ||
     isRecorderBusy ||
     !canUseWhisper ||
-    recorderActive;
+    recorderActive ||
+    (requiresTool && command === null);
 
   const sendComposed = useCallback(
     async (text: string, selected: AskAiCommand | null, fromVoice: boolean) => {
@@ -315,60 +318,95 @@ export const AskAiComposer = ({
               paddingBottom: bottomInset,
             }}
           >
-            <View className="flex-1 min-w-0 px-3 py-1">
-              {command ? (
-                <AskAiCommandToken
-                  token={command.token}
-                  onPress={() => {
-                    keepInputFocused();
-                    setCommand(null);
+            {showInput ? (
+              <View className="flex-1 min-w-0 px-3 py-1">
+                {command ? (
+                  <AskAiCommandToken
+                    token={command.token}
+                    onPress={() => {
+                      setCommand(null);
+                    }}
+                  />
+                ) : null}
+                <TextInput
+                  ref={inputRef}
+                  value={value}
+                  onChangeText={setValue}
+                  placeholder={placeholder}
+                  placeholderTextColor={hsl("muted-foreground", colorScheme)}
+                  editable={!disabled && !recorderActive && !isTranscribing}
+                  multiline
+                  scrollEnabled={inputHeight >= INPUT_MAX_HEIGHT}
+                  textAlignVertical="top"
+                  onKeyPress={({ nativeEvent }) => {
+                    if (
+                      nativeEvent.key === "Backspace" &&
+                      value.length === 0 &&
+                      command
+                    ) {
+                      setCommand(null);
+                    }
+                  }}
+                  onContentSizeChange={(event) => {
+                    const next = Math.min(
+                      INPUT_MAX_HEIGHT,
+                      Math.max(
+                        INPUT_MIN_HEIGHT,
+                        event.nativeEvent.contentSize.height
+                      )
+                    );
+                    setInputHeight(next);
+                  }}
+                  onSubmitEditing={() => {
+                    void handleSend();
+                  }}
+                  style={{
+                    width: "100%",
+                    height: inputHeight,
+                    maxHeight: INPUT_MAX_HEIGHT,
+                    minHeight: INPUT_MIN_HEIGHT,
+                    color: hsl("foreground", colorScheme),
+                    paddingVertical: INPUT_PADDING_V,
+                    fontSize: INPUT_FONT_SIZE,
+                    lineHeight: INPUT_LINE_HEIGHT,
                   }}
                 />
-              ) : null}
-              <TextInput
-                ref={inputRef}
-                value={value}
-                onChangeText={setValue}
-                placeholder={placeholder}
-                placeholderTextColor={hsl("muted-foreground", colorScheme)}
-                editable={!disabled && !recorderActive && !isTranscribing}
-                multiline
-                scrollEnabled={inputHeight >= INPUT_MAX_HEIGHT}
-                textAlignVertical="top"
-                onKeyPress={({ nativeEvent }) => {
-                  if (
-                    nativeEvent.key === "Backspace" &&
-                    value.length === 0 &&
-                    command
-                  ) {
-                    setCommand(null);
-                  }
-                }}
-                onContentSizeChange={(event) => {
-                  const next = Math.min(
-                    INPUT_MAX_HEIGHT,
-                    Math.max(
-                      INPUT_MIN_HEIGHT,
-                      event.nativeEvent.contentSize.height
-                    )
-                  );
-                  setInputHeight(next);
-                }}
-                onSubmitEditing={() => {
-                  void handleSend();
-                }}
-                style={{
-                  width: "100%",
-                  height: inputHeight,
-                  maxHeight: INPUT_MAX_HEIGHT,
-                  minHeight: INPUT_MIN_HEIGHT,
-                  color: hsl("foreground", colorScheme),
-                  paddingVertical: INPUT_PADDING_V,
-                  fontSize: INPUT_FONT_SIZE,
-                  lineHeight: INPUT_LINE_HEIGHT,
-                }}
-              />
-            </View>
+              </View>
+            ) : (
+              <View className="min-h-10 flex-1 min-w-0 flex-row flex-wrap items-center gap-2 px-1">
+                {ASK_AI_COMMANDS.map((item) => (
+                  <Pressable
+                    key={item.token}
+                    onPress={() => {
+                      setCommand(item);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={commandTokenLabel(item.token)}
+                    className="h-9 items-center justify-center px-3"
+                    style={{
+                      backgroundColor: hsl("muted", colorScheme).replace(
+                        /^hsl\((.+)\)$/,
+                        "hsla($1, 0.35)"
+                      ),
+                      borderRadius: 8,
+                    }}
+                  >
+                    <Typography
+                      variant="span"
+                      style={{
+                        color: hsl("foreground", colorScheme),
+                        fontSize: 14,
+                        lineHeight: 18,
+                        includeFontPadding: false,
+                        fontFamily: "QuicksandBold",
+                      }}
+                    >
+                      {commandTokenLabel(item.token)}
+                    </Typography>
+                  </Pressable>
+                ))}
+              </View>
+            )}
             {showSend ? (
               <Pressable
                 onPress={() => {
@@ -394,6 +432,12 @@ export const AskAiComposer = ({
                 disabled={micDisabled}
                 accessibilityRole="button"
                 accessibilityLabel={askAiMicAccessibilityLabel()}
+                accessibilityHint={
+                  requiresTool && command === null
+                    ? askAiSelectToolPlaceholder()
+                    : undefined
+                }
+                accessibilityState={{ disabled: micDisabled }}
                 className="items-center justify-center"
                 style={{
                   width: ACTION_SIZE,
@@ -407,11 +451,13 @@ export const AskAiComposer = ({
               </Pressable>
             )}
           </View>
-          <AskAiComposerChips
-            enabled={chipsEnabled}
-            selected={command}
-            onSelect={handleSelectCommand}
-          />
+          {!requiresTool ? (
+            <AskAiComposerChips
+              enabled={chipsEnabled}
+              selected={command}
+              onSelect={handleSelectCommand}
+            />
+          ) : null}
           <View style={{ height: FOOTER_TAIL, backgroundColor: footerColor }} />
         </View>
         {recorderVisible ? (
