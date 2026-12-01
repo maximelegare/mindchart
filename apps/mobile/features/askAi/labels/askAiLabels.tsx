@@ -19,6 +19,13 @@ export function askAiInputPlaceholder() {
   return fbs("Ask anything…", "Placeholder for Ask AI chat input");
 }
 
+export function askAiSelectToolPlaceholder() {
+  return fbs(
+    "Select a tool first…",
+    "Ask AI input placeholder when the function model is not downloaded"
+  );
+}
+
 export function askAiSendAccessibilityLabel() {
   return fbs("Send message", "Accessibility label for Ask AI send button");
 }

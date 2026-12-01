@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import type { AiChatMessage } from "@repo/zod-schemas";
 import { generateID } from "@/utils/genrateID";
 import { useControllers } from "@/api/controllers/useControllers";
-import { useRunWithAi } from "@/features/aiManager";
+import { useCanUseAiEngine, useRunWithAi } from "@/features/aiManager";
 import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
 import { useLlamaDecision } from "@/features/llama/hooks/useLlamaDecision";
+import { useLlamaFunction } from "@/features/llama/hooks/useLlamaFunction";
+import { ASK_AI_FUNCTION_PROMPT } from "../data/functionPrompt";
 import {
   formatAskAiCommandMessage,
   parseAskAiCommand,
@@ -19,7 +21,6 @@ import type { AiToolContext } from "../tools/types";
 import { sanitizeToolCalls, toLlamaMessages } from "../utils/toLlamaMessages";
 import { useAskAiTabIndicatorStore } from "../context/askAiTabIndicatorStore";
 
-const MAX_TOOL_ROUNDS = 3;
 export const ASK_AI_VOICE_SOURCE = "voice";
 
 export type AskAiSendOptions = {
@@ -33,8 +34,10 @@ export const useAskAiChat = () => {
   const { mutateAsync: insertMessage } =
     aiChat.useInsertAiChatMessageMutation();
   const { completeChat } = useLlamaChat();
+  const { completeFunctionChat } = useLlamaFunction();
   const { classifyThoughtCategory } = useLlamaDecision();
   const runWithAi = useRunWithAi();
+  const canUseFunctionModel = useCanUseAiEngine("llamaFunction");
 
   const [draftAssistant, setDraftAssistant] = useState("");
   const [status, setStatus] = useState<"idle" | "thinking" | "creating_note">(
@@ -91,6 +94,14 @@ export const useAskAiChat = () => {
           toolName: options?.fromVoice ? ASK_AI_VOICE_SOURCE : undefined,
         });
 
+        if (!command && !canUseFunctionModel) {
+          await persist({
+            role: "assistant",
+            content: "Select a tool first.",
+          });
+          return;
+        }
+
         if (command) {
           const tool = getAskAiTool(command.toolName);
           const toolCtx: AiToolContext = {
@@ -130,6 +141,71 @@ export const useAskAiChat = () => {
           return;
         }
 
+        const toolCtx: AiToolContext = {
+          classify: classifyThoughtCategory,
+        };
+        const routed = await runWithAi("llamaFunction", async (state) => {
+          if (!state.ready) {
+            throw new Error("Function model is not available");
+          }
+          const result = await completeFunctionChat({
+            messages: [
+              { role: "system", content: ASK_AI_FUNCTION_PROMPT },
+              { role: "user", content },
+            ],
+            tools: toOpenAITools(),
+          });
+          const toolCalls = sanitizeToolCalls(result.tool_calls);
+          if (!toolCalls?.length) return false;
+
+          for (const call of toolCalls) {
+            const tool = getAskAiTool(call.function.name);
+            if (!tool) {
+              await persist({
+                role: "tool",
+                content: JSON.stringify({
+                  ok: false,
+                  error: `Unknown tool: ${call.function.name}`,
+                }),
+                toolCallId: call.id,
+                toolName: call.function.name,
+              });
+              continue;
+            }
+            if (tool.name === "create_note") {
+              setStatus("creating_note");
+            }
+            try {
+              const executed = await tool.execute(
+                parseToolArguments(call.function.arguments),
+                toolCtx
+              );
+              await persist({
+                role: "tool",
+                type:
+                  tool.name === "create_note" ? "generated-note" : "message",
+                content: executed.content,
+                toolCallId: call.id,
+                toolName: tool.name,
+                noteId: executed.noteId,
+              });
+            } catch (error) {
+              await persist({
+                role: "tool",
+                content: JSON.stringify({
+                  ok: false,
+                  error: error instanceof Error ? error.message : "Tool failed",
+                }),
+                toolCallId: call.id,
+                toolName: tool.name,
+              });
+            }
+          }
+          return true;
+        });
+
+        if (routed) return;
+
         await runWithAi("llamaChat", async (state) => {
           if (!state.ready) {
             throw new Error("Chat model is not available");
@@ -139,85 +215,21 @@ export const useAskAiChat = () => {
             ...messages.filter((message) => message.id !== userMessage.id),
             userMessage,
           ];
-          const tools = toOpenAITools();
-          const toolCtx: AiToolContext = {
-            classify: classifyThoughtCategory,
-          };
 
-          for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {
-            setStatus("thinking");
-            setDraftAssistant("");
-            const result = await completeChat({
-              messages: toLlamaMessages(history),
-              tools,
-              onToken: (token) => {
-                setDraftAssistant((previous) => previous + token);
-              },
-            });
+          setStatus("thinking");
+          setDraftAssistant("");
+          const result = await completeChat({
+            messages: toLlamaMessages(history),
+            onToken: (token) => {
+              setDraftAssistant((previous) => previous + token);
+            },
+          });
 
-            const toolCalls = sanitizeToolCalls(result.tool_calls);
-            const assistantMessage = await persist({
-              role: "assistant",
-              content: result.text ?? "",
-              toolCalls,
-            });
-            history.push(assistantMessage);
-            setDraftAssistant("");
-
-            if (!toolCalls?.length) {
-              break;
-            }
-
-            for (const call of toolCalls) {
-              const tool = getAskAiTool(call.function.name);
-              if (!tool) {
-                const missing = await persist({
-                  role: "tool",
-                  content: JSON.stringify({
-                    ok: false,
-                    error: `Unknown tool: ${call.function.name}`,
-                  }),
-                  toolCallId: call.id,
-                  toolName: call.function.name,
-                });
-                history.push(missing);
-                continue;
-              }
-
-              if (tool.name === "create_note") {
-                setStatus("creating_note");
-              }
-
-              try {
-                const executed = await tool.execute(
-                  parseToolArguments(call.function.arguments),
-                  toolCtx
-                );
-                const toolMessage = await persist({
-                  role: "tool",
-                  type:
-                    tool.name === "create_note" ? "generated-note" : "message",
-                  content: executed.content,
-                  toolCallId: call.id,
-                  toolName: tool.name,
-                  noteId: executed.noteId,
-                });
-                history.push(toolMessage);
-              } catch (error) {
-                const failed = await persist({
-                  role: "tool",
-                  content: JSON.stringify({
-                    ok: false,
-                    error:
-                      error instanceof Error ? error.message : "Tool failed",
-                  }),
-                  toolCallId: call.id,
-                  toolName: tool.name,
-                });
-                history.push(failed);
-              }
-            }
-          }
+          await persist({
+            role: "assistant",
+            content: result.text ?? "",
+          });
+          setDraftAssistant("");
         });
       } catch (error) {
         console.error("Ask AI failed:", error);
@@ -232,8 +244,10 @@ export const useAskAiChat = () => {
       }
     },
     [
+      canUseFunctionModel,
       classifyThoughtCategory,
       completeChat,
+      completeFunctionChat,
       messages,
       persist,
       runWithAi,

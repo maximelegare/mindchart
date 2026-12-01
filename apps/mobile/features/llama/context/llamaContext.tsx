@@ -11,11 +11,17 @@ import { ModelDownloader } from "@/features/llama/utils/modelDownloader";
 import { EMBEDDINGS_MODELS } from "@/features/llama/data/models/embeddings/embeddingsModels";
 import { CHAT_MODELS } from "@/features/llama/data/models/chat/chatModels";
 import { DECISION_MODELS } from "@/features/llama/data/models/decision/decisionModels";
+import { FUNCTION_MODELS } from "@/features/llama/data/models/function/functionModels";
 import {
   getDecisionRuntime,
   getDecisionRuntimeModelId,
   setDecisionRuntime,
 } from "@/features/llama/runtime/decisionRuntime";
+import {
+  getFunctionRuntime,
+  getFunctionRuntimeModelId,
+  setFunctionRuntime,
+} from "@/features/llama/runtime/functionRuntime";
 import {
   getEmbeddingRuntime,
   getEmbeddingRuntimeModelId,
@@ -32,16 +38,19 @@ import { useModal } from "@/components/ui/modal/modal";
 interface LlamaState {
   chatContext: NativeLlamaContext | null;
   embeddingContext: NativeLlamaContext | null;
+  functionContext: NativeLlamaContext | null;
   decisionContext: NativeLlamaContext | null;
 
   currentChatModelId: string | null;
   currentEmbeddingModelId: string | null;
+  currentFunctionModelId: string | null;
   currentDecisionModelId: string | null;
 
   isDownloading: boolean;
   activeDownloadModelId: string | null;
   isInitializingChat: boolean;
   isInitializingEmbedding: boolean;
+  isInitializingFunction: boolean;
   isInitializingDecision: boolean;
 
   downloadProgress: Record<string, number>;
@@ -53,10 +62,12 @@ interface LlamaActions {
   downloadModel: (modelKey: string) => Promise<void>;
   initializeChatModel: (modelKey: string) => Promise<void>;
   initializeEmbeddingModel: (modelKey: string) => Promise<void>;
+  initializeFunctionModel: (modelKey: string) => Promise<void>;
   initializeDecisionModel: (modelKey: string) => Promise<void>;
 
   releaseChat: () => Promise<void>;
   releaseEmbedding: () => Promise<void>;
+  releaseFunction: () => Promise<void>;
   releaseDecision: () => Promise<void>;
   releaseAll: () => Promise<void>;
 
@@ -64,7 +75,12 @@ interface LlamaActions {
   deleteModel: (modelKey: string) => Promise<void>;
 }
 
-const MODELS = { ...CHAT_MODELS, ...EMBEDDINGS_MODELS, ...DECISION_MODELS };
+const MODELS = {
+  ...CHAT_MODELS,
+  ...EMBEDDINGS_MODELS,
+  ...FUNCTION_MODELS,
+  ...DECISION_MODELS,
+};
 
 export const LlamaContextInstance = createContext<
   (LlamaState & LlamaActions) | null
@@ -76,16 +92,19 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
   const [state, setState] = useState<LlamaState>({
     chatContext: null,
     embeddingContext: null,
+    functionContext: null,
     decisionContext: null,
 
     currentChatModelId: null,
     currentEmbeddingModelId: null,
+    currentFunctionModelId: null,
     currentDecisionModelId: null,
 
     isDownloading: false,
     activeDownloadModelId: null,
     isInitializingChat: false,
     isInitializingEmbedding: false,
+    isInitializingFunction: false,
     isInitializingDecision: false,
 
     downloadProgress: {},
@@ -161,6 +180,22 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
     }));
   }, []);
 
+  const releaseFunction = useCallback(async () => {
+    const context = getFunctionRuntime();
+    const modelId = getFunctionRuntimeModelId();
+    if (context) {
+      await context.release();
+      logAiEvent("llamaFunction", "unloaded", modelId);
+    }
+    setFunctionRuntime(null);
+
+    setState((prev) => ({
+      ...prev,
+      functionContext: null,
+      currentFunctionModelId: null,
+    }));
+  }, []);
+
   const releaseDecision = useCallback(async () => {
     const context = getDecisionRuntime();
     const modelId = getDecisionRuntimeModelId();
@@ -180,8 +215,9 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
   const releaseAll = useCallback(async () => {
     await releaseChat();
     await releaseEmbedding();
+    await releaseFunction();
     await releaseDecision();
-  }, [releaseChat, releaseEmbedding, releaseDecision]);
+  }, [releaseChat, releaseEmbedding, releaseFunction, releaseDecision]);
 
   const downloadModel = useCallback(
     async (modelKey: string) => {
@@ -381,6 +417,81 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   // -----------------------------
+  // Initialize Function Model
+  // -----------------------------
+
+  const initializeFunctionModel = useCallback(
+    async (modelKey: string) => {
+      const config = MODELS[modelKey as keyof typeof MODELS];
+      if (!config) return;
+
+      try {
+        setState((prev) => ({
+          ...prev,
+          isDownloading: true,
+          activeDownloadModelId: modelKey,
+        }));
+
+        const modelPath = await downloader.downloadModel(
+          config.repo,
+          config.filename,
+          (p) => {
+            setState((prev) => ({
+              ...prev,
+              downloadProgress: {
+                ...prev.downloadProgress,
+                [modelKey]: p.percentage,
+              },
+            }));
+          },
+          "expectedBytes" in config ? config.expectedBytes : undefined
+        );
+
+        await checkLocalModels();
+
+        setState((prev) => ({
+          ...prev,
+          isDownloading: false,
+          activeDownloadModelId: null,
+          isInitializingFunction: true,
+        }));
+
+        const existingFunction = getFunctionRuntime();
+        if (existingFunction) {
+          await existingFunction.release();
+          setFunctionRuntime(null);
+        }
+
+        logAiEvent("llamaFunction", "loading", modelKey);
+        const context = await initLlama({
+          model: modelPath,
+          n_ctx: 2048,
+          n_gpu_layers: 99,
+          use_mlock: true,
+        });
+
+        setFunctionRuntime(context, modelKey);
+        logAiEvent("llamaFunction", "loaded", modelKey);
+        setState((prev) => ({
+          ...prev,
+          functionContext: context,
+          currentFunctionModelId: modelKey,
+          isInitializingFunction: false,
+        }));
+      } catch (error) {
+        setState((prev) => ({
+          ...prev,
+          isInitializingFunction: false,
+          isDownloading: false,
+          activeDownloadModelId: null,
+        }));
+        throw error;
+      }
+    },
+    [state.functionContext, downloader, checkLocalModels]
+  );
+
+  // -----------------------------
   // Initialize Decision Model
   // -----------------------------
 
@@ -493,6 +604,7 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
 
       if (state.currentChatModelId === modelKey) await releaseChat();
       if (state.currentEmbeddingModelId === modelKey) await releaseEmbedding();
+      if (state.currentFunctionModelId === modelKey) await releaseFunction();
       if (state.currentDecisionModelId === modelKey) await releaseDecision();
 
       const modelDir = `${RNBlobUtil.fs.dirs.DocumentDir}/models`;
@@ -523,9 +635,11 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
     [
       state.currentChatModelId,
       state.currentEmbeddingModelId,
+      state.currentFunctionModelId,
       state.currentDecisionModelId,
       releaseChat,
       releaseEmbedding,
+      releaseFunction,
       releaseDecision,
       checkLocalModels,
     ]
@@ -537,9 +651,11 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
       downloadModel,
       initializeChatModel,
       initializeEmbeddingModel,
+      initializeFunctionModel,
       initializeDecisionModel,
       releaseChat,
       releaseEmbedding,
+      releaseFunction,
       releaseDecision,
       releaseAll,
       checkLocalModels,
@@ -550,9 +666,11 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
       downloadModel,
       initializeChatModel,
       initializeEmbeddingModel,
+      initializeFunctionModel,
       initializeDecisionModel,
       releaseChat,
       releaseEmbedding,
+      releaseFunction,
       releaseDecision,
       releaseAll,
       checkLocalModels,

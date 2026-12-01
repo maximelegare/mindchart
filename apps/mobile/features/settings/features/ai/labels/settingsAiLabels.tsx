@@ -24,6 +24,10 @@ export function settingsAiDecisionEngineLabel() {
   return fbs("Decision Engine", "Settings AI row: decision engine");
 }
 
+export function settingsAiLlamaFunctionEngineLabel() {
+  return fbs("Function Engine", "Settings AI row: function-calling engine");
+}
+
 export function settingsAiProviderLocal() {
   return fbs("Local", "AI provider option: local");
 }
@@ -96,6 +100,15 @@ export function SettingsDecisionEngineDescription() {
     <fbt desc="Decision engine settings description">
       Optional on-device classifier for thought categories when generating a
       note. If it is not downloaded, MindChart uses keyword NLP instead.
+    </fbt>
+  );
+}
+
+export function SettingsLlamaFunctionEngineDescription() {
+  return (
+    <fbt desc="Function engine settings description">
+      Chooses which Ask AI tool to use. If it is not downloaded, you must pick a
+      tool before sending a message.
     </fbt>
   );
 }

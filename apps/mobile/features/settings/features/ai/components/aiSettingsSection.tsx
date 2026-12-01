@@ -7,15 +7,18 @@ import { useWhisper } from "@/features/whisper/hooks/useWhisperModels";
 import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
 import { useLlamaEmbeddings } from "@/features/llama/hooks/useLlamaEmbeddings";
 import { useLlamaDecision } from "@/features/llama/hooks/useLlamaDecision";
+import { useLlamaFunction } from "@/features/llama/hooks/useLlamaFunction";
 import { useModal } from "@/components/ui/modal/modal";
 import { WhisperSettingsContent } from "../whisper/whisperSettingsContent";
 import { LlamaChatSettingsContent } from "../llamaChat/llamaChatSettingsContent";
 import { LlamaEmbeddingsSettingsContent } from "../llamaEmbeddingsSettings/llamaEmbeddingsSettingsContent";
 import { LlamaDecisionSettingsContent } from "../llamaDecisionSettings/llamaDecisionSettingsContent";
+import { LlamaFunctionSettingsContent } from "../llamaFunctionSettings/llamaFunctionSettingsContent";
 import { AiProvidersSettingsContent } from "../aiProvidersSettings/aiProvidersSettingsContent";
 import { EMBEDDINGS_MODELS } from "@/features/llama/data/models/embeddings/embeddingsModels";
 import { CHAT_MODELS } from "@/features/llama/data/models/chat/chatModels";
 import { DECISION_MODELS } from "@/features/llama/data/models/decision/decisionModels";
+import { FUNCTION_MODELS } from "@/features/llama/data/models/function/functionModels";
 import { WHISPER_MODELS } from "@/features/whisper/data/whisperModels";
 import {
   settingsAiDownloadRequired,
@@ -27,6 +30,7 @@ import {
   settingsAiDecisionEngineLabel,
   settingsAiEmbeddingsEngineLabel,
   settingsAiLlamaChatEngineLabel,
+  settingsAiLlamaFunctionEngineLabel,
   settingsAiNoModel,
   settingsAiOptional,
   settingsAiProviderCloud,
@@ -77,6 +81,9 @@ const CHAT_MODEL_IDS = Object.keys(CHAT_MODELS) as Array<
 const DECISION_MODEL_IDS = Object.keys(DECISION_MODELS) as Array<
   keyof typeof DECISION_MODELS
 >;
+const FUNCTION_MODEL_IDS = Object.keys(FUNCTION_MODELS) as Array<
+  keyof typeof FUNCTION_MODELS
+>;
 const EMBEDDINGS_MODEL_IDS = Object.keys(EMBEDDINGS_MODELS) as Array<
   keyof typeof EMBEDDINGS_MODELS
 >;
@@ -89,10 +96,12 @@ export function AiSettingsSection() {
     llamaChat: defaultChatId,
     llamaDecision: defaultDecisionId,
     llamaEmbeddings: defaultEmbeddingsId,
+    llamaFunction: defaultFunctionId,
     setWhisperModel,
     setLlamaChatModel,
     setLlamaDecisionModel,
     setLlamaEmbeddingsModel,
+    setLlamaFunctionModel,
     aiInitModes,
   } = useAISettingsPreferences();
   const { openModal, closeModal } = useModal();
@@ -101,6 +110,7 @@ export function AiSettingsSection() {
   const llamaChat = useLlamaChat();
   const llamaEmbeddings = useLlamaEmbeddings();
   const llamaDecision = useLlamaDecision();
+  const llamaFunctionEngine = useLlamaFunction();
 
   useEnsureDownloadedDefault(
     WHISPER_MODEL_IDS,
@@ -119,6 +129,12 @@ export function AiSettingsSection() {
     llamaDecision.downloadedModels,
     defaultDecisionId,
     setLlamaDecisionModel
+  );
+  useEnsureDownloadedDefault(
+    FUNCTION_MODEL_IDS,
+    llamaFunctionEngine.downloadedModels,
+    defaultFunctionId,
+    setLlamaFunctionModel
   );
   useEnsureDownloadedDefault(
     EMBEDDINGS_MODEL_IDS,
@@ -189,6 +205,45 @@ export function AiSettingsSection() {
       }
     },
     [llamaChat, openModal, closeModal]
+  );
+
+  const handleFunctionInitialize = useCallback(
+    async (modelKey: keyof typeof FUNCTION_MODELS) => {
+      if (
+        llamaFunctionEngine.isDownloading ||
+        llamaFunctionEngine.isInitializingFunction
+      )
+        return;
+      try {
+        if (llamaFunctionEngine.downloadedModels[modelKey]) {
+          await llamaFunctionEngine.initializeFunctionModel(modelKey);
+        } else {
+          await llamaFunctionEngine.downloadModel(modelKey);
+        }
+      } catch {
+        openModal({
+          modalName: "DELETE_MODEL_ERROR",
+          aboveBottomSheet: true,
+          onConfirm: () => closeModal(),
+        });
+      }
+    },
+    [llamaFunctionEngine, openModal, closeModal]
+  );
+
+  const handleFunctionDelete = useCallback(
+    (modelKey: string) => {
+      openModal({
+        modalName: "DELETE_MODEL_ACTION",
+        aboveBottomSheet: true,
+        onConfirm: () => {
+          llamaFunctionEngine.deleteModel(modelKey);
+          closeModal();
+        },
+        onCancel: () => closeModal(),
+      });
+    },
+    [llamaFunctionEngine, openModal, closeModal]
   );
 
   const handleChatDelete = useCallback(
@@ -284,11 +339,18 @@ export function AiSettingsSection() {
   const whisperDownloaded = hasDownloadedModel(whisper.modelFiles);
   const chatDownloaded = hasDownloadedModel(llamaChat.downloadedModels);
   const decisionDownloaded = hasDownloadedModel(llamaDecision.downloadedModels);
+  const functionDownloaded = hasDownloadedModel(
+    llamaFunctionEngine.downloadedModels
+  );
   const embeddingsDownloaded = hasDownloadedModel(
     llamaEmbeddings.downloadedModels
   );
   const whisperStatus = engineRowStatus(whisperDownloaded, aiInitModes.whisper);
   const chatStatus = engineRowStatus(chatDownloaded, aiInitModes.llamaChat);
+  const functionStatus = engineRowStatus(
+    functionDownloaded,
+    aiInitModes.llamaFunction
+  );
   const decisionStatus = engineRowStatus(
     decisionDownloaded,
     aiInitModes.llamaDecision
@@ -372,6 +434,41 @@ export function AiSettingsSection() {
           }}
           onRelease={llamaChat.releaseChat}
           onDelete={handleChatDelete}
+        />
+      </SettingsSheetRow>
+
+      <SettingsSheetRow
+        label={settingsAiLlamaFunctionEngineLabel()}
+        subtitle={
+          FUNCTION_MODELS[defaultFunctionId]?.name ||
+          formatModelLabel(defaultFunctionId)
+        }
+        subtitleLoaded={
+          llamaFunctionEngine.currentModelId === defaultFunctionId
+        }
+        status={functionStatus.status}
+        statusTone={functionStatus.statusTone}
+        sheetTitle={settingsAiLlamaFunctionEngineLabel()}
+      >
+        <LlamaFunctionSettingsContent
+          currentModelId={llamaFunctionEngine.currentModelId}
+          defaultModelId={defaultFunctionId}
+          defaultModelLabel={
+            FUNCTION_MODELS[defaultFunctionId]?.name ||
+            formatModelLabel(defaultFunctionId)
+          }
+          isDownloading={llamaFunctionEngine.isDownloading}
+          activeDownloadModelId={llamaFunctionEngine.activeDownloadModelId}
+          isInitializingFunction={llamaFunctionEngine.isInitializingFunction}
+          downloadProgress={llamaFunctionEngine.downloadProgress}
+          downloadedModels={llamaFunctionEngine.downloadedModels}
+          onInitialize={handleFunctionInitialize}
+          onSetDefault={(modelKey) => {
+            if (!llamaFunctionEngine.downloadedModels[modelKey]) return;
+            setLlamaFunctionModel(modelKey);
+          }}
+          onRelease={llamaFunctionEngine.releaseFunction}
+          onDelete={handleFunctionDelete}
         />
       </SettingsSheetRow>
 

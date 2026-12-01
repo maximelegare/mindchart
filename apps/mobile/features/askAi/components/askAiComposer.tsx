@@ -29,6 +29,7 @@ import {
   askAiCommandCreateNotePlaceholder,
   askAiCommandRetrievePlaceholder,
   askAiInputPlaceholder,
+  askAiSelectToolPlaceholder,
   askAiMicAccessibilityLabel,
   askAiSendAccessibilityLabel,
   askAiTranscribingPlaceholder,
@@ -81,6 +82,7 @@ export const AskAiComposer = ({
   const commandRef = useRef<AskAiCommand | null>(null);
   commandRef.current = command;
   const canUseWhisper = useCanUseAiEngine("whisper");
+  const canUseFunctionModel = useCanUseAiEngine("llamaFunction");
   const {
     fileURI,
     clipSeconds,
@@ -151,14 +153,22 @@ export const AskAiComposer = ({
 
   const chipsEnabled = !recorderActive && !isTranscribing;
   const hasText = value.trim().length > 0;
-  const canSend = hasText && !disabled && !recorderActive && !isTranscribing;
+  const requiresTool = !canUseFunctionModel;
+  const canSend =
+    hasText &&
+    !disabled &&
+    !recorderActive &&
+    !isTranscribing &&
+    (!requiresTool || command !== null);
   const placeholder = isTranscribing
     ? askAiTranscribingPlaceholder()
     : command
       ? command.token === "@retrieve_content"
         ? askAiCommandRetrievePlaceholder()
         : askAiCommandCreateNotePlaceholder()
-      : askAiInputPlaceholder();
+      : requiresTool
+        ? askAiSelectToolPlaceholder()
+        : askAiInputPlaceholder();
 
   const keepInputFocused = useCallback(() => {
     requestAnimationFrame(() => {
@@ -209,6 +219,7 @@ export const AskAiComposer = ({
   const handleSend = async () => {
     const text = value.trim();
     if (!text || disabled || recorderActive) return;
+    if (!canUseFunctionModel && !command) return;
     await sendComposed(text, command, false);
   };
 
@@ -246,9 +257,11 @@ export const AskAiComposer = ({
   const handleSendRecording = useCallback(async () => {
     if (isRecorderBusy || isTranscribing) return;
     const selected = commandRef.current ?? voiceCommand;
+    if (!canUseFunctionModel && !selected) return;
     const uri = await takeRecording();
     await transcribeAndSend(uri, selected);
   }, [
+    canUseFunctionModel,
     isRecorderBusy,
     isTranscribing,
     takeRecording,
