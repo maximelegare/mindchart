@@ -26,7 +26,7 @@ const clip = (value: string) => {
 export const retrieveNotesTool: AiTool = {
   name: "retrieve_notes",
   description:
-    "Search the user's saved notes by meaning. Use this when they ask about something they may have written down, or when you need facts from their MindChart before answering.",
+    "Find existing saved notes by meaning. Use this when the user wants to get, show, search, or see notes related to a topic. Example: 'get me notes related to reading'. Do not use this to create a new note.",
   parameters: {
     type: "object",
     properties: {

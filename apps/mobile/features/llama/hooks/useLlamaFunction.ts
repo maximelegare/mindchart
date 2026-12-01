@@ -1,6 +1,7 @@
 import { useCallback, useContext } from "react";
 import { LlamaContextInstance } from "../context/llamaContext";
 import { getFunctionRuntime } from "../runtime/functionRuntime";
+import { parseFunctionGemmaToolCalls } from "../utils/parseFunctionGemmaToolCalls";
 import {
   sanitizeLlamaMessages,
   sanitizeToolCalls,
@@ -44,6 +45,7 @@ export const useLlamaFunction = () => {
           temperature: 0.1,
           n_threads: 4,
           top_p: 0.9,
+          stop: ["<start_function_response>", "<end_of_turn>"],
         },
         (data) => {
           const visible = stripThinkTags(
@@ -58,9 +60,20 @@ export const useLlamaFunction = () => {
         }
       );
 
+      // `text` is the original completion; `content` has tool markup stripped.
+      const raw =
+        (typeof result.text === "string" && result.text) ||
+        (typeof result.content === "string" && result.content) ||
+        "";
+      const nativeCalls = parseFunctionGemmaToolCalls(raw);
+      const tool_calls = nativeCalls ?? sanitizeToolCalls(result.tool_calls);
+      console.log("[AI] llamaFunction output", {
+        raw,
+        tools: tool_calls?.map((call) => call.function.name),
+      });
       return {
-        text: stripThinkTags(result.content || result.text || ""),
-        tool_calls: sanitizeToolCalls(result.tool_calls),
+        text: stripThinkTags(raw),
+        tool_calls,
       };
     },
     [context.functionContext, context.currentFunctionModelId]

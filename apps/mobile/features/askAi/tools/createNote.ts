@@ -26,7 +26,7 @@ const jsonSafeThoughts = (thoughts: Thought[]) =>
 export const createNoteTool: AiTool = {
   name: "create_note",
   description:
-    "Prepare a note draft in the user's MindChart from a title and a summary. Use this when the user wants to save, capture, or turn spoken or written content into a note. The summary can be free-form notes with paragraphs, line breaks, and bullets. The user reviews the draft in chat and saves it themselves.",
+    "Create a NEW note from content the user is providing. Use only when they want to save, capture, or write something down. Do not use this to get, find, search, or show existing notes.",
   parameters: GENERATED_NOTE_JSON_SCHEMA as Record<string, unknown>,
   execute: async (args, ctx): Promise<AiToolResult> => {
     const record = asRecord(args);

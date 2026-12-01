@@ -6,6 +6,7 @@ import { useCanUseAiEngine, useRunWithAi } from "@/features/aiManager";
 import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
 import { useLlamaDecision } from "@/features/llama/hooks/useLlamaDecision";
 import { useLlamaFunction } from "@/features/llama/hooks/useLlamaFunction";
+import { parseFunctionGemmaToolCalls } from "@/features/llama/utils/parseFunctionGemmaToolCalls";
 import { ASK_AI_FUNCTION_PROMPT } from "../data/functionPrompt";
 import {
   formatAskAiCommandMessage,
@@ -15,6 +16,8 @@ import {
 import {
   getAskAiTool,
   parseToolArguments,
+  resolveAskAiRoutedTool,
+  shouldRetrieveExistingNotes,
   toOpenAITools,
 } from "../tools/registry";
 import type { AiToolContext } from "../tools/types";
@@ -155,11 +158,25 @@ export const useAskAiChat = () => {
             ],
             tools: toOpenAITools(),
           });
-          const toolCalls = sanitizeToolCalls(result.tool_calls);
+          const toolCalls =
+            sanitizeToolCalls(result.tool_calls) ??
+            parseFunctionGemmaToolCalls(result.text) ??
+            (shouldRetrieveExistingNotes(content)
+              ? [
+                  {
+                    type: "function" as const,
+                    id: "call_0",
+                    function: {
+                      name: "retrieve_notes",
+                      arguments: JSON.stringify({ query: content }),
+                    },
+                  },
+                ]
+              : undefined);
           if (!toolCalls?.length) return false;
 
           for (const call of toolCalls) {
-            const tool = getAskAiTool(call.function.name);
+            const tool = resolveAskAiRoutedTool(call.function.name, content);
             if (!tool) {
               await persist({
                 role: "tool",
@@ -176,10 +193,26 @@ export const useAskAiChat = () => {
               setStatus("creating_note");
             }
             try {
-              const executed = await tool.execute(
-                parseToolArguments(call.function.arguments),
-                toolCtx
-              );
+              const parsedArgs = parseToolArguments(call.function.arguments);
+              const args =
+                parsedArgs &&
+                typeof parsedArgs === "object" &&
+                !Array.isArray(parsedArgs)
+                  ? { ...(parsedArgs as Record<string, unknown>) }
+                  : {};
+              if (tool.name === "retrieve_notes") {
+                const query =
+                  (typeof args.query === "string" && args.query.trim()) ||
+                  (typeof args.summary === "string" && args.summary.trim()) ||
+                  content;
+                args.query = query;
+              } else if (tool.name === "create_note") {
+                const summary =
+                  (typeof args.summary === "string" && args.summary.trim()) ||
+                  content;
+                args.summary = summary;
+              }
+              const executed = await tool.execute(args, toolCtx);
               await persist({
                 role: "tool",
                 type:
