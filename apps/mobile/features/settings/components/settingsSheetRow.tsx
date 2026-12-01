@@ -19,6 +19,8 @@ type SettingsSheetRowProps = {
   value?: React.ReactNode;
   /** Small line under the label (model / workspace name). */
   subtitle?: React.ReactNode;
+  /** Green subtitle + check when the default model is loaded. */
+  subtitleLoaded?: boolean;
   /** Status line under the subtitle (Loaded / Setup / Enabled). */
   status?: React.ReactNode;
   /** Controls status styling without relying on English status text. */
@@ -41,6 +43,7 @@ export function SettingsSheetRow({
   label,
   value,
   subtitle,
+  subtitleLoaded = false,
   status,
   statusTone = "default",
   dangerChevron = false,
@@ -71,12 +74,21 @@ export function SettingsSheetRow({
             showMeta ? (
               <View className="gap-0.5 mt-0.5">
                 {subtitle ? (
-                  <Typography
-                    variant="small"
-                    style={{ color: hsl("muted-foreground", colorScheme) }}
-                  >
-                    {subtitle}
-                  </Typography>
+                  <View className="flex-row items-center gap-1">
+                    <Typography
+                      variant="small"
+                      style={{
+                        color: subtitleLoaded
+                          ? hsl("primary", colorScheme)
+                          : hsl("muted-foreground", colorScheme),
+                      }}
+                    >
+                      {subtitle}
+                    </Typography>
+                    {subtitleLoaded ? (
+                      <Icon name="check" size={12} color="primary" />
+                    ) : null}
+                  </View>
                 ) : null}
                 {status ? (
                   <Typography

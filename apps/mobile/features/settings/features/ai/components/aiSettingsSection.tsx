@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo } from "react";
+import { useEnsureDownloadedDefault } from "@/features/settings/features/ai/hooks/useEnsureDownloadedDefault";
 import { SettingsSection } from "@/features/settings/components/settingsSection";
 import { SettingsSheetRow } from "@/features/settings/components/settingsSheetRow";
 import { useAISettingsPreferences } from "@/features/settings/context/ai";
@@ -69,15 +70,62 @@ function formatModelLabel(modelId: string | null | undefined) {
   return modelId.replace(/_/g, " ");
 }
 
+const WHISPER_MODEL_IDS = WHISPER_MODELS.map((model) => model.id);
+const CHAT_MODEL_IDS = Object.keys(CHAT_MODELS) as Array<
+  keyof typeof CHAT_MODELS
+>;
+const DECISION_MODEL_IDS = Object.keys(DECISION_MODELS) as Array<
+  keyof typeof DECISION_MODELS
+>;
+const EMBEDDINGS_MODEL_IDS = Object.keys(EMBEDDINGS_MODELS) as Array<
+  keyof typeof EMBEDDINGS_MODELS
+>;
+
 export function AiSettingsSection() {
-  const { aiProviders, setAIProviders, setLlamaDecisionModel, aiInitModes } =
-    useAISettingsPreferences();
+  const {
+    aiProviders,
+    setAIProviders,
+    whisper: defaultWhisperId,
+    llamaChat: defaultChatId,
+    llamaDecision: defaultDecisionId,
+    llamaEmbeddings: defaultEmbeddingsId,
+    setWhisperModel,
+    setLlamaChatModel,
+    setLlamaDecisionModel,
+    setLlamaEmbeddingsModel,
+    aiInitModes,
+  } = useAISettingsPreferences();
   const { openModal, closeModal } = useModal();
 
   const whisper = useWhisper();
   const llamaChat = useLlamaChat();
   const llamaEmbeddings = useLlamaEmbeddings();
   const llamaDecision = useLlamaDecision();
+
+  useEnsureDownloadedDefault(
+    WHISPER_MODEL_IDS,
+    whisper.modelFiles,
+    defaultWhisperId,
+    setWhisperModel
+  );
+  useEnsureDownloadedDefault(
+    CHAT_MODEL_IDS,
+    llamaChat.downloadedModels,
+    defaultChatId,
+    setLlamaChatModel
+  );
+  useEnsureDownloadedDefault(
+    DECISION_MODEL_IDS,
+    llamaDecision.downloadedModels,
+    defaultDecisionId,
+    setLlamaDecisionModel
+  );
+  useEnsureDownloadedDefault(
+    EMBEDDINGS_MODEL_IDS,
+    llamaEmbeddings.downloadedModels,
+    defaultEmbeddingsId,
+    setLlamaEmbeddingsModel
+  );
 
   const providersValue = useMemo(() => {
     const values = Object.values(aiProviders);
@@ -92,7 +140,11 @@ export function AiSettingsSection() {
     async (modelId: string) => {
       if (whisper.isDownloading || whisper.isInitializing) return;
       try {
-        await whisper.initializeModel(modelId);
+        if (whisper.modelFiles[modelId]) {
+          await whisper.initializeModel(modelId);
+        } else {
+          await whisper.downloadModel(modelId);
+        }
       } catch {
         openModal({
           modalName: "INITIALIZE_MODEL_ERROR",
@@ -123,7 +175,11 @@ export function AiSettingsSection() {
     async (modelKey: string) => {
       if (llamaChat.isDownloading || llamaChat.isInitializingChat) return;
       try {
-        await llamaChat.initializeChatModel(modelKey);
+        if (llamaChat.downloadedModels[modelKey]) {
+          await llamaChat.initializeChatModel(modelKey);
+        } else {
+          await llamaChat.downloadModel(modelKey);
+        }
       } catch {
         openModal({
           modalName: "DELETE_MODEL_ERROR",
@@ -158,7 +214,11 @@ export function AiSettingsSection() {
       )
         return;
       try {
-        await llamaEmbeddings.initializeEmbeddingModel(modelKey);
+        if (llamaEmbeddings.downloadedModels[modelKey]) {
+          await llamaEmbeddings.initializeEmbeddingModel(modelKey);
+        } else {
+          await llamaEmbeddings.downloadModel(modelKey);
+        }
       } catch {
         openModal({
           modalName: "DELETE_MODEL_ERROR",
@@ -190,8 +250,11 @@ export function AiSettingsSection() {
       if (llamaDecision.isDownloading || llamaDecision.isInitializingDecision)
         return;
       try {
-        await llamaDecision.initializeDecisionModel(modelKey);
-        setLlamaDecisionModel(modelKey);
+        if (llamaDecision.downloadedModels[modelKey]) {
+          await llamaDecision.initializeDecisionModel(modelKey);
+        } else {
+          await llamaDecision.downloadModel(modelKey);
+        }
       } catch {
         openModal({
           modalName: "INITIALIZE_MODEL_ERROR",
@@ -200,7 +263,7 @@ export function AiSettingsSection() {
         });
       }
     },
-    [llamaDecision, setLlamaDecisionModel, openModal, closeModal]
+    [llamaDecision, openModal, closeModal]
   );
 
   const handleDecisionDelete = useCallback(
@@ -252,20 +315,30 @@ export function AiSettingsSection() {
       <SettingsSheetRow
         label={settingsAiWhisperEngineLabel()}
         subtitle={
-          WHISPER_MODELS.find((m) => m.id === whisper.currentModelId)?.label ??
-          formatModelLabel(whisper.currentModelId)
+          WHISPER_MODELS.find((m) => m.id === defaultWhisperId)?.label ??
+          formatModelLabel(defaultWhisperId)
         }
+        subtitleLoaded={whisper.currentModelId === defaultWhisperId}
         status={whisperStatus.status}
         statusTone={whisperStatus.statusTone}
         sheetTitle={settingsAiWhisperEngineLabel()}
       >
         <WhisperSettingsContent
           currentModelId={whisper.currentModelId}
+          defaultModelId={defaultWhisperId}
+          defaultModelLabel={
+            WHISPER_MODELS.find((m) => m.id === defaultWhisperId)?.label ??
+            formatModelLabel(defaultWhisperId)
+          }
           isDownloading={whisper.isDownloading}
           isInitializing={whisper.isInitializing}
           downloadProgress={whisper.downloadProgress}
           modelFiles={whisper.modelFiles}
           onInitialize={handleWhisperInitialize}
+          onSetDefault={(modelId) => {
+            if (!whisper.modelFiles[modelId]) return;
+            setWhisperModel(modelId);
+          }}
           onRelease={whisper.releaseAll}
           onDelete={handleWhisperDelete}
         />
@@ -274,23 +347,29 @@ export function AiSettingsSection() {
       <SettingsSheetRow
         label={settingsAiLlamaChatEngineLabel()}
         subtitle={
-          (llamaChat.currentModelId &&
-            CHAT_MODELS[llamaChat.currentModelId as keyof typeof CHAT_MODELS]
-              ?.name) ||
-          formatModelLabel(llamaChat.currentModelId)
+          CHAT_MODELS[defaultChatId]?.name || formatModelLabel(defaultChatId)
         }
+        subtitleLoaded={llamaChat.currentModelId === defaultChatId}
         status={chatStatus.status}
         statusTone={chatStatus.statusTone}
         sheetTitle={settingsAiLlamaChatEngineLabel()}
       >
         <LlamaChatSettingsContent
           currentModelId={llamaChat.currentModelId}
+          defaultModelId={defaultChatId}
+          defaultModelLabel={
+            CHAT_MODELS[defaultChatId]?.name || formatModelLabel(defaultChatId)
+          }
           isDownloading={llamaChat.isDownloading}
           activeDownloadModelId={llamaChat.activeDownloadModelId}
           isInitializingChat={llamaChat.isInitializingChat}
           downloadProgress={llamaChat.downloadProgress}
           downloadedModels={llamaChat.downloadedModels}
           onInitialize={handleChatInitialize}
+          onSetDefault={(modelKey) => {
+            if (!llamaChat.downloadedModels[modelKey]) return;
+            setLlamaChatModel(modelKey as keyof typeof CHAT_MODELS);
+          }}
           onRelease={llamaChat.releaseChat}
           onDelete={handleChatDelete}
         />
@@ -299,24 +378,31 @@ export function AiSettingsSection() {
       <SettingsSheetRow
         label={settingsAiDecisionEngineLabel()}
         subtitle={
-          (llamaDecision.currentModelId &&
-            DECISION_MODELS[
-              llamaDecision.currentModelId as keyof typeof DECISION_MODELS
-            ]?.name) ||
-          formatModelLabel(llamaDecision.currentModelId)
+          DECISION_MODELS[defaultDecisionId]?.name ||
+          formatModelLabel(defaultDecisionId)
         }
+        subtitleLoaded={llamaDecision.currentModelId === defaultDecisionId}
         status={decisionStatus.status}
         statusTone={decisionStatus.statusTone}
         sheetTitle={settingsAiDecisionEngineLabel()}
       >
         <LlamaDecisionSettingsContent
           currentModelId={llamaDecision.currentModelId}
+          defaultModelId={defaultDecisionId}
+          defaultModelLabel={
+            DECISION_MODELS[defaultDecisionId]?.name ||
+            formatModelLabel(defaultDecisionId)
+          }
           isDownloading={llamaDecision.isDownloading}
           activeDownloadModelId={llamaDecision.activeDownloadModelId}
           isInitializingDecision={llamaDecision.isInitializingDecision}
           downloadProgress={llamaDecision.downloadProgress}
           downloadedModels={llamaDecision.downloadedModels}
           onInitialize={handleDecisionInitialize}
+          onSetDefault={(modelKey) => {
+            if (!llamaDecision.downloadedModels[modelKey]) return;
+            setLlamaDecisionModel(modelKey);
+          }}
           onRelease={llamaDecision.releaseDecision}
           onDelete={handleDecisionDelete}
         />
@@ -325,12 +411,10 @@ export function AiSettingsSection() {
       <SettingsSheetRow
         label={settingsAiEmbeddingsEngineLabel()}
         subtitle={
-          (llamaEmbeddings.currentModelId &&
-            EMBEDDINGS_MODELS[
-              llamaEmbeddings.currentModelId as keyof typeof EMBEDDINGS_MODELS
-            ]?.name) ||
-          formatModelLabel(llamaEmbeddings.currentModelId)
+          EMBEDDINGS_MODELS[defaultEmbeddingsId]?.name ||
+          formatModelLabel(defaultEmbeddingsId)
         }
+        subtitleLoaded={llamaEmbeddings.currentModelId === defaultEmbeddingsId}
         status={embeddingsStatus.status}
         statusTone={embeddingsStatus.statusTone}
         sheetTitle={settingsAiEmbeddingsEngineLabel()}
@@ -338,12 +422,21 @@ export function AiSettingsSection() {
       >
         <LlamaEmbeddingsSettingsContent
           currentModelId={llamaEmbeddings.currentModelId}
+          defaultModelId={defaultEmbeddingsId}
+          defaultModelLabel={
+            EMBEDDINGS_MODELS[defaultEmbeddingsId]?.name ||
+            formatModelLabel(defaultEmbeddingsId)
+          }
           isDownloading={llamaEmbeddings.isDownloading}
           activeDownloadModelId={llamaEmbeddings.activeDownloadModelId}
           isInitializingEmbedding={llamaEmbeddings.isInitializingEmbedding}
           downloadProgress={llamaEmbeddings.downloadProgress}
           downloadedModels={llamaEmbeddings.downloadedModels}
           onInitialize={handleEmbeddingsInitialize}
+          onSetDefault={(modelKey) => {
+            if (!llamaEmbeddings.downloadedModels[modelKey]) return;
+            setLlamaEmbeddingsModel(modelKey);
+          }}
           onRelease={llamaEmbeddings.releaseEmbedding}
           onDelete={handleEmbeddingsDelete}
         />

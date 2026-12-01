@@ -50,6 +50,7 @@ interface LlamaState {
 }
 
 interface LlamaActions {
+  downloadModel: (modelKey: string) => Promise<void>;
   initializeChatModel: (modelKey: string) => Promise<void>;
   initializeEmbeddingModel: (modelKey: string) => Promise<void>;
   initializeDecisionModel: (modelKey: string) => Promise<void>;
@@ -181,6 +182,52 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
     await releaseEmbedding();
     await releaseDecision();
   }, [releaseChat, releaseEmbedding, releaseDecision]);
+
+  const downloadModel = useCallback(
+    async (modelKey: string) => {
+      const config = MODELS[modelKey as keyof typeof MODELS];
+      if (!config) return;
+
+      try {
+        setState((prev) => ({
+          ...prev,
+          isDownloading: true,
+          activeDownloadModelId: modelKey,
+        }));
+
+        await downloader.downloadModel(
+          config.repo,
+          config.filename,
+          (p) => {
+            setState((prev) => ({
+              ...prev,
+              downloadProgress: {
+                ...prev.downloadProgress,
+                [modelKey]: p.percentage,
+              },
+            }));
+          },
+          "expectedBytes" in config ? config.expectedBytes : undefined
+        );
+
+        await checkLocalModels();
+      } catch (error) {
+        setState((prev) => ({
+          ...prev,
+          isDownloading: false,
+          activeDownloadModelId: null,
+        }));
+        throw error;
+      } finally {
+        setState((prev) => ({
+          ...prev,
+          isDownloading: false,
+          activeDownloadModelId: null,
+        }));
+      }
+    },
+    [downloader, checkLocalModels]
+  );
 
   // -----------------------------
   // Initialize Embedding Model
@@ -487,6 +534,7 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
   const value = useMemo(
     () => ({
       ...state,
+      downloadModel,
       initializeChatModel,
       initializeEmbeddingModel,
       initializeDecisionModel,
@@ -499,6 +547,7 @@ export const LlamaProvider: React.FC<{ children: React.ReactNode }> = ({
     }),
     [
       state,
+      downloadModel,
       initializeChatModel,
       initializeEmbeddingModel,
       initializeDecisionModel,

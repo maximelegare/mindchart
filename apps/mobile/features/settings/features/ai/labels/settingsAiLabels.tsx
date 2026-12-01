@@ -110,6 +110,10 @@ export function SettingsAiActiveContextLabel() {
   );
 }
 
+export function SettingsAiDefaultModelLabel() {
+  return <fbt desc="AI engine settings: default model label">Default</fbt>;
+}
+
 export function settingsAiIdleStatus() {
   return fbs("Idle", "AI engine status: idle");
 }

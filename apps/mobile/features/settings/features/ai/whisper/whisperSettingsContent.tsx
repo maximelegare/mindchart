@@ -1,5 +1,5 @@
 import React from "react";
-import { View, ActivityIndicator } from "react-native";
+import { View } from "react-native";
 import { WHISPER_MODELS } from "@/features/whisper/data/whisperModels";
 import { Typography } from "@/components/ui/typography";
 import { hsl } from "@/utils/hsl";
@@ -7,38 +7,43 @@ import { Button } from "@/components/ui";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { AiInitModePicker } from "@/features/aiManager";
 import {
-  SettingsAiActiveContextLabel,
   SettingsAiAvailableModelsHeading,
   SettingsAiEngineStatusHeading,
   SettingsWhisperEngineDescription,
-  settingsAiIdleStatus,
   settingsAiModelCloudDownloadLabel,
   settingsAiModelDelete,
   settingsAiModelDownload,
   settingsAiModelLoad,
   settingsAiModelLoaded,
   settingsAiModelLocalLabel,
-  settingsAiUnloadFromRam,
 } from "@/features/settings/features/ai/labels/settingsAiLabels";
+import { EngineDefaultModelStatus } from "../components/engineDefaultModelStatus";
+import { EngineModelListRow } from "../components/engineModelListRow";
 
 export type WhisperSettingsContentProps = {
   currentModelId: string | null;
+  defaultModelId: string;
+  defaultModelLabel: React.ReactNode;
   isDownloading: boolean;
   isInitializing: boolean;
   downloadProgress: Record<string, number>;
   modelFiles: Record<string, unknown>;
   onInitialize: (modelId: string) => void;
+  onSetDefault: (modelId: string) => void;
   onRelease: () => void;
   onDelete: (modelId: string) => void;
 };
 
 export function WhisperSettingsContent({
   currentModelId,
+  defaultModelId,
+  defaultModelLabel,
   isDownloading,
   isInitializing,
   downloadProgress,
   modelFiles,
   onInitialize,
+  onSetDefault,
   onRelease,
   onDelete,
 }: WhisperSettingsContentProps) {
@@ -67,31 +72,16 @@ export function WhisperSettingsContent({
         >
           <SettingsAiEngineStatusHeading />
         </Typography>
-        <View className="py-2 flex-row items-center">
-          <View className="flex-1">
-            <Typography
-              variant="h4"
-              style={{
-                fontSize: 12,
-                color: hsl("muted-foreground", colorScheme),
-              }}
-            >
-              <SettingsAiActiveContextLabel />
-            </Typography>
-            <Typography variant="h3" padding>
-              {currentModelId
-                ? currentModelId.toUpperCase()
-                : settingsAiIdleStatus()}
-            </Typography>
-          </View>
-          {isInitializing ? (
-            <ActivityIndicator color={hsl("foreground", colorScheme)} />
-          ) : currentModelId ? (
-            <Button onPress={onRelease} variant="destructive" size="sm">
-              <Typography>{settingsAiUnloadFromRam()}</Typography>
-            </Button>
-          ) : null}
-        </View>
+        <EngineDefaultModelStatus
+          loadedLabel={
+            currentModelId
+              ? (WHISPER_MODELS.find((m) => m.id === currentModelId)?.label ??
+                defaultModelLabel)
+              : null
+          }
+          isInitializing={isInitializing}
+          onUnload={onRelease}
+        />
       </View>
 
       <View className="pt-4">
@@ -112,83 +102,77 @@ export function WhisperSettingsContent({
             const isLast = index === WHISPER_MODELS.length - 1;
 
             return (
-              <View
+              <EngineModelListRow
                 key={model.id}
-                className="py-3 flex-row items-center"
-                style={[
-                  !isLast ? divider : null,
-                  { opacity: isActive ? 1 : 0.55 },
-                ]}
+                name={model.label}
+                sizeLabel={
+                  isDownloaded
+                    ? settingsAiModelLocalLabel(model.size)
+                    : settingsAiModelCloudDownloadLabel(model.size)
+                }
+                isDownloaded={isDownloaded}
+                isDefault={defaultModelId === model.id}
+                isLoaded={isActive}
+                isLast={isLast}
+                divider={divider}
+                onSelectDefault={() => onSetDefault(model.id)}
               >
-                <View className="flex-1">
-                  <Typography variant="h4" padding>
-                    {model.label}
-                  </Typography>
-                  <Typography variant="small" className="text-muted-foreground">
-                    {isDownloaded
-                      ? settingsAiModelLocalLabel(model.size)
-                      : settingsAiModelCloudDownloadLabel(model.size)}
-                  </Typography>
-                </View>
-
-                <View className="flex-row items-center gap-2">
-                  {isDownloaded && !isActive && !isInitializing && (
-                    <Button
-                      onPress={() => onDelete(model.id)}
-                      variant="ghost"
-                      size="sm"
-                    >
-                      <Typography
-                        style={{ color: hsl("muted-foreground", colorScheme) }}
-                      >
-                        {settingsAiModelDelete()}
-                      </Typography>
-                    </Button>
-                  )}
-
+                {isDownloaded && !isActive && !isInitializing && (
                   <Button
-                    onPress={() => onInitialize(model.id)}
-                    disabled={isDownloading || isInitializing || isActive}
-                    variant={isActive ? "outline" : "default"}
+                    onPress={() => onDelete(model.id)}
+                    variant="ghost"
                     size="sm"
-                    style={
-                      isActive
-                        ? {
-                            backgroundColor: "transparent",
-                            borderColor: hsl("border", colorScheme),
-                          }
-                        : {
-                            backgroundColor: hsl("primary", colorScheme),
-                            borderColor: hsl("primary", colorScheme),
-                          }
-                    }
                   >
-                    {downloadingThis ? (
-                      <Typography
-                        style={{
-                          color: hsl("primary-foreground", colorScheme),
-                        }}
-                      >
-                        {(progress * 100).toFixed(0)}%
-                      </Typography>
-                    ) : (
-                      <Typography
-                        style={{
-                          color: isActive
-                            ? hsl("muted-foreground", colorScheme)
-                            : hsl("primary-foreground", colorScheme),
-                        }}
-                      >
-                        {isDownloaded
-                          ? isActive
-                            ? settingsAiModelLoaded()
-                            : settingsAiModelLoad()
-                          : settingsAiModelDownload()}
-                      </Typography>
-                    )}
+                    <Typography
+                      style={{ color: hsl("muted-foreground", colorScheme) }}
+                    >
+                      {settingsAiModelDelete()}
+                    </Typography>
                   </Button>
-                </View>
-              </View>
+                )}
+
+                <Button
+                  onPress={() => onInitialize(model.id)}
+                  disabled={isDownloading || isInitializing || isActive}
+                  variant={isActive ? "outline" : "default"}
+                  size="sm"
+                  style={
+                    isActive
+                      ? {
+                          backgroundColor: "transparent",
+                          borderColor: hsl("border", colorScheme),
+                        }
+                      : {
+                          backgroundColor: hsl("primary", colorScheme),
+                          borderColor: hsl("primary", colorScheme),
+                        }
+                  }
+                >
+                  {downloadingThis ? (
+                    <Typography
+                      style={{
+                        color: hsl("primary-foreground", colorScheme),
+                      }}
+                    >
+                      {(progress * 100).toFixed(0)}%
+                    </Typography>
+                  ) : (
+                    <Typography
+                      style={{
+                        color: isActive
+                          ? hsl("muted-foreground", colorScheme)
+                          : hsl("primary-foreground", colorScheme),
+                      }}
+                    >
+                      {isDownloaded
+                        ? isActive
+                          ? settingsAiModelLoaded()
+                          : settingsAiModelLoad()
+                        : settingsAiModelDownload()}
+                    </Typography>
+                  )}
+                </Button>
+              </EngineModelListRow>
             );
           })}
         </View>
