@@ -3,13 +3,25 @@ import { View } from "react-native";
 import { Typography } from "@/components/ui/typography";
 import type { AskAiMatchLevel } from "../utils/rankRetrieveMatches";
 
-const CHIP_COLORS: Record<
+export const ASK_AI_MATCH_CHIP_COLORS: Record<
   AskAiMatchLevel,
-  { background: string; foreground: string }
+  { background: string; highlight: string; foreground: string }
 > = {
-  high: { background: "hsla(142, 52%, 42%, 0.18)", foreground: "#2F9E44" },
-  medium: { background: "hsla(32, 95%, 48%, 0.2)", foreground: "#E67700" },
-  far: { background: "hsla(4, 80%, 52%, 0.16)", foreground: "#E03131" },
+  high: {
+    background: "hsla(142, 52%, 42%, 0.18)",
+    highlight: "hsla(142, 52%, 42%, 0.09)",
+    foreground: "#2F9E44",
+  },
+  medium: {
+    background: "hsla(32, 95%, 48%, 0.2)",
+    highlight: "hsla(32, 95%, 48%, 0.1)",
+    foreground: "#E67700",
+  },
+  far: {
+    background: "hsla(4, 80%, 52%, 0.16)",
+    highlight: "hsla(4, 80%, 52%, 0.08)",
+    foreground: "#E03131",
+  },
 };
 
 export const AskAiMatchChip = ({
@@ -19,7 +31,7 @@ export const AskAiMatchChip = ({
   level: AskAiMatchLevel;
   percent: number;
 }) => {
-  const colors = CHIP_COLORS[level];
+  const colors = ASK_AI_MATCH_CHIP_COLORS[level];
   return (
     <View
       className="rounded-full px-2 py-0.5"

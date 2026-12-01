@@ -57,6 +57,7 @@ export type NoteOverviewItem = {
   style?: "block" | "inline";
   isCompleted?: boolean;
   markerColor?: string;
+  highlighted?: boolean;
 };
 
 const normalizeOverviewText = (value: string) =>
@@ -110,10 +111,11 @@ export function thoughtToOverviewItem(thought: {
 type ThoughtOverviewItemProps = {
   item: NoteOverviewItem;
   markerColor: string;
+  highlightColor: string;
 };
 
 const ThoughtOverviewItem = memo(
-  ({ item, markerColor }: ThoughtOverviewItemProps) => {
+  ({ item, markerColor, highlightColor }: ThoughtOverviewItemProps) => {
     const isParagraph = isTextLikeType(item.type);
     const isCheckbox = item.type === "checkbox";
     const isCompleted = isCheckbox && Boolean(item.isCompleted);
@@ -158,6 +160,14 @@ const ThoughtOverviewItem = memo(
               lineHeight: TEXT_LINE_HEIGHT,
               includeFontPadding: false,
               ...headingTextStyle(item.type),
+              ...(item.highlighted
+                ? {
+                    alignSelf: "flex-start",
+                    backgroundColor: highlightColor,
+                    borderRadius: 4,
+                    paddingHorizontal: 4,
+                  }
+                : null),
               ...(isCompleted
                 ? {
                     textDecorationLine: "line-through",
@@ -192,6 +202,12 @@ type ListItemProps = {
 
   /** Replaces the overflow menu in the date row when provided. */
   headerTrailing?: ReactNode;
+
+  /** Label shown with an arrow at the bottom of the card. */
+  footerLabel?: ReactNode;
+
+  /** Background for highlighted thoughts. Defaults to match-chip green. */
+  highlightColor?: string;
 
   onPress?: (id: string) => void;
 };
@@ -275,6 +291,8 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
     showAllContent = false,
     hideMenu = false,
     headerTrailing,
+    footerLabel,
+    highlightColor = "hsla(142, 52%, 42%, 0.09)",
     onPress,
   }) => {
     const { push } = useRouter();
@@ -373,6 +391,7 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
                         <ThoughtOverviewItem
                           item={item}
                           markerColor={markerColor}
+                          highlightColor={highlightColor}
                         />
                       </View>
                     ))}
@@ -401,6 +420,30 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
               })}
             </View>
           )}
+
+          {footerLabel ? (
+            <View
+              className="mt-3 flex-row items-center justify-end gap-1"
+              pointerEvents="none"
+            >
+              <Typography
+                variant="muted"
+                padding={false}
+                style={{
+                  fontSize: 13,
+                  opacity: 0.75,
+                }}
+              >
+                {footerLabel}
+              </Typography>
+              <Icon
+                name="arrow-right"
+                size={12}
+                color="muted-foreground"
+                style={{ marginTop: 1 }}
+              />
+            </View>
+          ) : null}
         </View>
       </View>
     );
@@ -412,6 +455,8 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
     prevProps.showAllContent === nextProps.showAllContent &&
     prevProps.hideMenu === nextProps.hideMenu &&
     prevProps.headerTrailing === nextProps.headerTrailing &&
+    prevProps.footerLabel === nextProps.footerLabel &&
+    prevProps.highlightColor === nextProps.highlightColor &&
     prevProps.onPress === nextProps.onPress
 );
 

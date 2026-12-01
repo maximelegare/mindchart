@@ -199,3 +199,14 @@ export function askAiRetrieveResultsKindLabel() {
     "Kind label on an Ask AI retrieve_notes result"
   );
 }
+
+export function askAiOpenNoteFooterLabel() {
+  return fbs("Open note", "Link at the bottom of an Ask AI retrieve note card");
+}
+
+export function askAiRetrieveIntroLabel() {
+  return fbs(
+    "Here is the related content from your notes:",
+    "Intro above Ask AI retrieve_notes result cards"
+  );
+}

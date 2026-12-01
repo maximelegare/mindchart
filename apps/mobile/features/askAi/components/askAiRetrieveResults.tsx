@@ -15,11 +15,13 @@ import {
   groupRetrieveMatchesByNote,
   type AskAiRetrieveNotesPayload,
 } from "../utils/parseAskAiRetrieveNotes";
+import { expandRetrieveThoughts } from "../utils/expandRetrieveThoughts";
 import {
+  askAiOpenNoteFooterLabel,
   askAiRetrieveEmptyLabel,
   askAiRetrieveResultsKindLabel,
 } from "../labels/askAiLabels";
-import { AskAiMatchChip } from "./askAiMatchChip";
+import { AskAiMatchChip, ASK_AI_MATCH_CHIP_COLORS } from "./askAiMatchChip";
 
 export const AskAiRetrieveResults = ({
   payload,
@@ -47,15 +49,19 @@ export const AskAiRetrieveResults = ({
       const note = byId.get(group.noteId);
       if (!note) return [];
       const matchedIds = new Set(group.thoughtIds);
-      const thoughts = note.thoughts.filter((thought) =>
-        matchedIds.has(thought.id)
-      );
+      const thoughts = expandRetrieveThoughts(
+        note.thoughts as Array<{ id: string }>,
+        matchedIds
+      ) as typeof note.thoughts;
       return [
         {
           id: note.id,
           title: note.title,
           createdAt: note.createdAt ?? "",
-          overviewItems: thoughts.map(thoughtToOverviewItem),
+          overviewItems: thoughts.map((thought) => ({
+            ...thoughtToOverviewItem(thought),
+            highlighted: matchedIds.has(thought.id),
+          })),
           matchLevel: group.matchLevel,
           matchPercent: group.matchPercent,
         },
@@ -118,7 +124,7 @@ export const AskAiRetrieveResults = ({
           {askAiRetrieveResultsKindLabel()}
         </Typography>
       </View>
-      <View className="gap-2 px-2.5 pb-2.5">
+      <View className="gap-4 px-2.5 pb-2.5">
         {notes.map((note) => (
           <NoteWithThoughts
             key={note.id}
@@ -134,6 +140,8 @@ export const AskAiRetrieveResults = ({
                 percent={note.matchPercent}
               />
             }
+            footerLabel={askAiOpenNoteFooterLabel()}
+            highlightColor={ASK_AI_MATCH_CHIP_COLORS[note.matchLevel].highlight}
             onPress={openNote}
           />
         ))}
