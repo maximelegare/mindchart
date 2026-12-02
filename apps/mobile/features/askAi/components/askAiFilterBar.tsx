@@ -103,7 +103,7 @@ export const AskAiFilterBar = ({
             renderChipLabel={kindLabel}
             onValueChange={setKindFilter}
             largeChip
-            selected
+            selected={kindFilter !== "all"}
           />
           <OptionsSheet
             title={askAiFilterDateSheetTitle()}
@@ -113,7 +113,7 @@ export const AskAiFilterBar = ({
             renderChipLabel={dateLabel}
             onValueChange={setDateFilter}
             largeChip
-            selected
+            selected={dateFilter !== "all"}
           />
         </ScrollView>
         <Button
