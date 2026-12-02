@@ -8,11 +8,7 @@ import React, {
   type ReactNode,
 } from "react";
 import { View } from "react-native";
-import {
-  canCreateChildFolder,
-  getFolderIdsFromPath,
-  isAreaFolderPath,
-} from "@repo/sqlite";
+import { canCreateChildFolder, getFolderIdsFromPath } from "@repo/sqlite";
 import { Folder } from "@repo/zod-schemas";
 import {
   BottomSheet,
@@ -33,10 +29,7 @@ import {
   folderBreadcrumbRootLabel,
   folderNestingLimitErrorMessage,
 } from "./folderFormLabels";
-import {
-  resolveAreaColor,
-  withHslAlpha,
-} from "@/features/contentList/data/areaColors";
+import { areaTintBackground } from "@/features/contentList/data/areaColors";
 import { FolderFormModalContent } from "./folderFormModalContent";
 
 type FolderFormSheetOptions = {
@@ -83,6 +76,9 @@ function LocationBreadcrumbs({
     const root = { id: FOLDER_TREE_ROOT_ID, name: breadcrumbRootLabel };
     if (!parentFolder) return [root];
     const ids = getFolderIdsFromPath(parentFolder.path);
+    const areaId = ids[0];
+    const area = areaId ? foldersById.get(areaId) : undefined;
+    const tint = area ? areaTintBackground(area.color) : undefined;
     return [
       root,
       ...ids.map((id) => {
@@ -90,10 +86,7 @@ function LocationBreadcrumbs({
         return {
           id,
           name: folder?.label ?? id,
-          tint:
-            folder && isAreaFolderPath(folder.path)
-              ? withHslAlpha(resolveAreaColor(folder.color), 0.18)
-              : undefined,
+          tint,
         };
       }),
     ];

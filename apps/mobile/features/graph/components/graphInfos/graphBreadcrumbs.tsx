@@ -12,6 +12,8 @@ import { useGraphStore } from "../../context/graphContext";
 import { findNodePath, formatBreadcrumbLabel } from "../../utils/findNodePath";
 import { navigateGraphSelection } from "../../utils/focusGraphNode";
 import { useCategoryLabelsMap } from "@/features/categories/hooks/useCategoryLabels";
+import { areaTintBackground } from "@/features/contentList/data/areaColors";
+import { getFolderIdsFromPath } from "@repo/sqlite";
 
 function BreadcrumbsSurface({ children }: { children: React.ReactNode }) {
   const { colorScheme } = useColorScheme();
@@ -62,6 +64,19 @@ export const GraphBreadcrumbs = () => {
     return path.length > 0 ? path : [{ id: "root", name: rootLabel }];
   }, [activeId, categoryLabels, hierarchy, rootLabel]);
 
+  const areaTint = useMemo(() => {
+    if (graphMode !== "folder") return undefined;
+    const firstFolderCrumb = breadcrumbs.find((item) => item.id !== "root");
+    if (!firstFolderCrumb) return undefined;
+    const folderId = folderIdFromGraphTarget(firstFolderCrumb.id, hierarchy);
+    const folder =
+      typeof folderId === "string" ? foldersById.get(folderId) : null;
+    if (!folder) return undefined;
+    const areaId = getFolderIdsFromPath(folder.path)[0];
+    const area = areaId ? foldersById.get(areaId) : folder;
+    return areaTintBackground(area?.color);
+  }, [breadcrumbs, foldersById, graphMode, hierarchy]);
+
   const updateGraphParams = (targetId: string) => {
     navigateGraphSelection(targetId, setParams, hierarchy);
   };
@@ -71,11 +86,12 @@ export const GraphBreadcrumbs = () => {
       <Breadcrumbs
         items={breadcrumbs}
         onNavigate={updateGraphParams}
-        renderItem={({ item, isLast }) => {
+        renderItem={({ item, index, isLast }) => {
           if (graphMode !== "folder") {
             return (
               <BreadcrumbCrumb
                 item={item}
+                index={index}
                 isLast={isLast}
                 onNavigate={updateGraphParams}
               />
@@ -94,9 +110,11 @@ export const GraphBreadcrumbs = () => {
           return (
             <FolderBreadcrumbCrumb
               item={item}
+              index={index}
               isLast={isLast}
               folder={folder}
               onNavigate={updateGraphParams}
+              tint={areaTint}
             />
           );
         }}

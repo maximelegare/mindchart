@@ -20,6 +20,7 @@ import { useOptionsBar } from "../optionsBar/context/optionBarContext";
 import { FolderBreadcrumbCrumb } from "../../features/folderContents/components/folderActionsMenu";
 import { FolderTree, FolderTreeFile } from "./folderTree";
 import { FOLDER_TREE_ROOT_ID } from "./folderTreeUtils";
+import { areaTintBackground } from "@/features/contentList/data/areaColors";
 
 export function FolderTreeSidebar() {
   const router = useRouter();
@@ -72,6 +73,13 @@ export function FolderTreeSidebar() {
     () => new Map(allFolders.map((folder) => [folder.id, folder])),
     [allFolders]
   );
+
+  const areaTint = useMemo(() => {
+    if (!currentFolder) return undefined;
+    const areaId = getFolderIdsFromPath(currentFolder.path)[0];
+    const area = areaId ? foldersById.get(areaId) : undefined;
+    return area ? areaTintBackground(area.color) : undefined;
+  }, [currentFolder, foldersById]);
 
   const files = useMemo<FolderTreeFile[]>(
     () =>
@@ -139,9 +147,10 @@ export function FolderTreeSidebar() {
             <Breadcrumbs
               items={breadcrumbItems}
               onNavigate={onNavigateBreadcrumb}
-              renderItem={({ item, isLast }) => (
+              renderItem={({ item, index, isLast }) => (
                 <FolderBreadcrumbCrumb
                   item={item}
+                  index={index}
                   isLast={isLast}
                   folder={
                     item.id === FOLDER_TREE_ROOT_ID
@@ -149,6 +158,7 @@ export function FolderTreeSidebar() {
                       : (foldersById.get(item.id) ?? null)
                   }
                   onNavigate={onNavigateBreadcrumb}
+                  tint={areaTint}
                 />
               )}
             />

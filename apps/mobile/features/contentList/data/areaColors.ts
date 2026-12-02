@@ -27,3 +27,10 @@ export function withHslAlpha(color: string, alpha: number): string {
 export function resolveAreaColor(color: string | null | undefined): string {
   return color?.trim() ? color : DEFAULT_AREA_COLOR;
 }
+
+export function areaTintBackground(
+  color: string | null | undefined,
+  alpha = 0.28
+): string {
+  return withHslAlpha(resolveAreaColor(color), alpha);
+}

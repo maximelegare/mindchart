@@ -26,6 +26,7 @@ import { OptionChip } from "./options/optionChip";
 import { Gutter } from "@/components/ui/gutter";
 import { BreadcrumbLinkToggle } from "@/features/navigation/breadcrumbLinkToggle";
 import { folderBreadcrumbRootLabel } from "@/features/notes/shared/ui/folderPickerLabels";
+import { areaTintBackground } from "@/features/contentList/data/areaColors";
 import { NotesFilterSheet } from "@/features/contentList/features/notesFilters/components/notesFilterSheet";
 import { hasActiveAttributeFilters } from "@/features/contentList/utils/filterNotesByAttributes";
 import { PageSizeChip } from "@/features/contentList/features/pagination/components/pageSizeChip";
@@ -190,6 +191,13 @@ export const OptionsBar = () => {
     [allFolders]
   );
 
+  const areaTint = useMemo(() => {
+    if (!currentFolder) return undefined;
+    const areaId = getFolderIdsFromPath(currentFolder.path)[0];
+    const area = areaId ? foldersById.get(areaId) : undefined;
+    return area ? areaTintBackground(area.color) : undefined;
+  }, [currentFolder, foldersById]);
+
   const onNavigateFolder = (id: string) => {
     handleCurrentFolderChange(id === "root" ? null : id);
   };
@@ -339,9 +347,10 @@ export const OptionsBar = () => {
             <Breadcrumbs
               items={breadcrumbItems}
               onNavigate={onNavigateFolder}
-              renderItem={({ item, isLast }) => (
+              renderItem={({ item, index, isLast }) => (
                 <FolderBreadcrumbCrumb
                   item={item}
+                  index={index}
                   isLast={isLast}
                   folder={
                     item.id === "root"
@@ -349,6 +358,7 @@ export const OptionsBar = () => {
                       : (foldersById.get(item.id) ?? null)
                   }
                   onNavigate={onNavigateFolder}
+                  tint={areaTint}
                 />
               )}
             />

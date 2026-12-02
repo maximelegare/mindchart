@@ -9,7 +9,10 @@ import { Folder } from "@repo/zod-schemas";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
+import { BreadcrumbChevronSegment } from "@/components/ui/breadcrumbs";
 import { cn } from "@/lib/cn";
+import { useColorScheme } from "@/lib/useColorScheme";
+import { hsl } from "@/utils/hsl";
 import {
   BottomSheet,
   BottomSheetContent,
@@ -38,10 +41,6 @@ import {
 import { useControllers } from "@/api/controllers/useControllers";
 import { useFolderActions } from "../hooks/useFolderActions";
 import { useCreateBlankNote } from "@/features/notes/noteCreation/hooks/useCreateBlankNote";
-import {
-  resolveAreaColor,
-  withHslAlpha,
-} from "@/features/contentList/data/areaColors";
 
 export type FolderActionsTarget =
   | { kind: "root" }
@@ -326,6 +325,9 @@ type FolderBreadcrumbCrumbProps = {
   isLast: boolean;
   folder: Folder | null;
   onNavigate: (id: string) => void;
+  /** Area color wash for every crumb after the house. */
+  tint?: string;
+  index?: number;
 };
 
 export const FolderBreadcrumbCrumb = ({
@@ -333,52 +335,41 @@ export const FolderBreadcrumbCrumb = ({
   isLast,
   folder,
   onNavigate,
+  tint,
+  index = 0,
 }: FolderBreadcrumbCrumbProps) => {
   const isRoot = item.id === "root" || item.id === "Root";
-  const isArea = Boolean(folder && isAreaFolderPath(folder.path));
-  const areaColor = isArea ? resolveAreaColor(folder?.color) : null;
+  const { colorScheme } = useColorScheme();
+  const grey = hsl("input", colorScheme);
+  const color = isRoot ? grey : (tint ?? grey);
   const target: FolderActionsTarget =
     isRoot || !folder
       ? ({ kind: "root" } as const)
       : ({ kind: "folder", folder } as const);
 
   return (
-    <View className="flex-row items-center shrink-0" collapsable={false}>
+    <View
+      className="flex-row items-center shrink-0"
+      collapsable={false}
+      style={{ opacity: isLast ? 1 : 0.5 }}
+    >
       <FolderActionsMenu target={target} onNavigate={() => onNavigate(item.id)}>
-        <View
-          pointerEvents="box-only"
-          className={cn(
-            "h-10 justify-center opacity-50 px-1",
-            isLast ? "opacity-100" : ""
-          )}
-        >
-          {isRoot ? (
-            <Icon name="house" color="text" size={18} />
-          ) : (
-            <View
-              className={isArea ? "rounded-md px-1.5 py-0.5" : undefined}
-              style={
-                areaColor
-                  ? { backgroundColor: withHslAlpha(areaColor, 0.18) }
-                  : undefined
-              }
-            >
+        <View pointerEvents="box-only">
+          <BreadcrumbChevronSegment
+            color={color}
+            nested={!isRoot}
+            zIndex={30 - index}
+          >
+            {isRoot ? (
+              <Icon name="house" color="text" size={16} />
+            ) : (
               <Typography variant="h5" numberOfLines={1}>
                 {item.name}
               </Typography>
-            </View>
-          )}
+            )}
+          </BreadcrumbChevronSegment>
         </View>
       </FolderActionsMenu>
-      {!isLast && (
-        <Typography
-          variant="p"
-          className="opacity-50"
-          style={{ marginHorizontal: 2 }}
-        >
-          /
-        </Typography>
-      )}
     </View>
   );
 };

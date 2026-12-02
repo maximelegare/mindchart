@@ -17,7 +17,6 @@ import {
   buildRootFolderPath,
   canCreateChildFolder,
   getFolderIdsFromPath,
-  isAreaFolderPath,
   isFolderPathUnder,
 } from "@repo/sqlite";
 import {
@@ -45,10 +44,7 @@ import {
   folderNestingLimitErrorMessage,
 } from "@/features/contentList/features/folderContents/components/folderFormLabels";
 import { generateID } from "@/utils/genrateID";
-import {
-  resolveAreaColor,
-  withHslAlpha,
-} from "@/features/contentList/data/areaColors";
+import { areaTintBackground } from "@/features/contentList/data/areaColors";
 import {
   FOLDER_TREE_ROOT_ID,
   FolderSelection,
@@ -417,6 +413,9 @@ export function FolderPickerBrowser({
       if (!folder || !excludePathPrefix) return true;
       return !isFolderPathUnder(excludePathPrefix, folder.path);
     });
+    const areaId = ids[0];
+    const area = areaId ? foldersById.get(areaId) : undefined;
+    const tint = area ? areaTintBackground(area.color) : undefined;
     return [
       root,
       ...ids.map((id) => {
@@ -424,10 +423,7 @@ export function FolderPickerBrowser({
         return {
           id,
           name: folder?.label ?? id,
-          tint:
-            folder && isAreaFolderPath(folder.path)
-              ? withHslAlpha(resolveAreaColor(folder.color), 0.18)
-              : undefined,
+          tint,
         };
       }),
     ];
