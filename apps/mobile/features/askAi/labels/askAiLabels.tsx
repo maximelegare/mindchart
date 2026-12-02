@@ -221,3 +221,31 @@ export function askAiRetrieveIntroLabel() {
     "Intro above Ask AI retrieve_notes result cards"
   );
 }
+
+export function askAiSuggestionRetrieveReadingLabel() {
+  return fbs(
+    "Get me the content related to reading",
+    "Ask AI empty-state suggestion to retrieve reading notes"
+  );
+}
+
+export function askAiSuggestionCreateNoteLabel() {
+  return fbs(
+    "Create a note with this content:…",
+    "Ask AI empty-state suggestion to start a create-note prompt"
+  );
+}
+
+export function askAiSuggestionWeatherMontrealLabel() {
+  return fbs(
+    "What is the weather in Montreal",
+    "Ask AI empty-state suggestion to ask about Montreal weather"
+  );
+}
+
+export function askAiSuggestionGiftIdeasLabel() {
+  return fbs(
+    "Give me a list of gifts ideas for my girlfriend",
+    "Ask AI empty-state suggestion to ask for gift ideas"
+  );
+}

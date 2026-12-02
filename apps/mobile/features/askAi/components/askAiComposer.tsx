@@ -24,6 +24,7 @@ import { hsl } from "@/utils/hsl";
 import { useFileSystem } from "@/hooks/useFileSystem";
 import { useCanUseAiEngine } from "@/features/aiManager";
 import { useWhisperService } from "@/features/whisper/services/whisperService";
+import { useAskAiComposerPrefillStore } from "../context/askAiComposerPrefillStore";
 import { useAskAiRecording } from "../context/askAiRecordingContext";
 import { useAskAiEditorChrome } from "../context/askAiEditorChromeContext";
 import {
@@ -172,6 +173,19 @@ export const AskAiComposer = ({
   const handleSelectCommand = useCallback((next: AskAiCommand) => {
     setCommand((current) => (current?.token === next.token ? null : next));
   }, []);
+
+  const prefillNonce = useAskAiComposerPrefillStore((state) => state.nonce);
+
+  useEffect(() => {
+    if (prefillNonce === 0) return;
+    const next = useAskAiComposerPrefillStore.getState();
+    setValue(next.text);
+    setCommand(next.command);
+    const frame = requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [prefillNonce]);
 
   useEffect(() => {
     if (!command) {

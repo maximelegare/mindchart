@@ -10,6 +10,7 @@ import { LAYOUT_SIZES } from "@/components/layout/constants";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { useCanUseAiEngine } from "@/features/aiManager";
+import { AskAiEmptySuggestions } from "./askAiEmptySuggestions";
 import { AskAiMessageList } from "./askAiMessageList";
 import type { AskAiChat } from "../hooks/useAskAiChat";
 import { ASK_AI_COMPOSER_REST_HEIGHT } from "./askAiComposer";
@@ -42,7 +43,9 @@ const AskAiRequired = () => {
 
 export const AskAiPanel = ({ chat }: { chat: AskAiChat }) => {
   const canUseLlamaChat = useCanUseAiEngine("llamaChat");
-  const { messages, draftAssistant, status } = chat;
+  const { messages, draftAssistant, status, isBusy, send } = chat;
+  const showSuggestions =
+    messages.length === 0 && status === "idle" && !draftAssistant;
   const { composerExtraHeight, noteEditorActive } = useAskAiEditorChrome();
   const { height: keyboardHeight, progress } = useReanimatedKeyboardAnimation();
   // `height` is negative while the keyboard is open (KeyboardStickyView uses
@@ -70,11 +73,15 @@ export const AskAiPanel = ({ chat }: { chat: AskAiChat }) => {
 
   return (
     <Animated.View className="min-h-0 flex-1" style={conversationStyle}>
-      <AskAiMessageList
-        messages={messages}
-        draftAssistant={draftAssistant}
-        status={status}
-      />
+      {showSuggestions ? (
+        <AskAiEmptySuggestions disabled={isBusy} onSend={send} />
+      ) : (
+        <AskAiMessageList
+          messages={messages}
+          draftAssistant={draftAssistant}
+          status={status}
+        />
+      )}
     </Animated.View>
   );
 };
