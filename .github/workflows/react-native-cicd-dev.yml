@@ -353,6 +353,20 @@ jobs:
           sudo du -sh /tmp 2>/dev/null || true
           sudo du -sh /var/tmp 2>/dev/null || true
 
+
+          echo "===== MOBILE NODE_MODULES BREAKDOWN ====="
+          sudo du -xhd4 apps/mobile/node_modules 2>/dev/null | sort -h | tail -60
+          
+          echo "===== LLAMA.RN BREAKDOWN ====="
+          sudo du -xhd5 apps/mobile/node_modules/llama.rn 2>/dev/null | sort -h | tail -40
+          
+          echo "===== SKIA BREAKDOWN ====="
+          sudo du -xhd4 apps/mobile/node_modules/@shopify/react-native-skia 2>/dev/null | sort -h | tail -30
+          
+          echo "===== ANDROID INTERMEDIATES BREAKDOWN ====="
+          sudo du -xhd4 apps/mobile/android/app/build/intermediates 2>/dev/null | sort -h | tail -40  
+
+
       # ------------------------------------------------------------
       # Checksum
       # ------------------------------------------------------------
