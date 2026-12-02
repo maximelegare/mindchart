@@ -1,6 +1,6 @@
 import { fbs } from "fbtee";
 
-export type FolderFormMode = "create" | "rename";
+export type FolderFormMode = "create" | "edit";
 export type FolderFormKind = "folder" | "area";
 
 export function FolderFormTitle({
@@ -14,14 +14,14 @@ export function FolderFormTitle({
     if (mode === "create") {
       return <fbt desc="Folder form title: create an area">Create an Area</fbt>;
     }
-    return <fbt desc="Folder form title: rename area">Rename Area</fbt>;
+    return <fbt desc="Folder form title: edit area">Edit Area</fbt>;
   }
 
   if (mode === "create") {
     return <fbt desc="Folder form title: new folder">New folder</fbt>;
   }
 
-  return <fbt desc="Folder form title: rename folder">Rename folder</fbt>;
+  return <fbt desc="Folder form title: edit folder">Edit folder</fbt>;
 }
 
 export function folderBreadcrumbRootLabel() {
@@ -82,6 +82,6 @@ export function folderFormCreateFailedAlertTitle() {
   return fbs("Create failed", "Alert title when folder creation fails");
 }
 
-export function folderFormRenameFailedAlertTitle() {
-  return fbs("Rename failed", "Alert title when folder rename fails");
+export function folderFormEditFailedAlertTitle() {
+  return fbs("Edit failed", "Alert title when folder edit fails");
 }

@@ -471,6 +471,7 @@ export function FolderPickerBrowser({
     }
     openFolderFormSheet({
       mode: "create",
+      kind: browseFolder ? "folder" : "area",
       parentFolder: browseFolder,
       onSave: async (label, selectedParent, color) => {
         const parent = selectedParent ?? null;

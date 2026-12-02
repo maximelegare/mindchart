@@ -16,7 +16,6 @@ import { generateID } from "@/utils/genrateID";
 import { setGraphModeImmediate } from "@/features/graph/context/graphContext";
 import { graphIdFromFolderId } from "@/features/navigation/syncLinkedBreadcrumbs";
 import { useOptionsBar } from "../../../components/optionsBar/context/optionBarContext";
-import { FolderFormModalContent } from "../components/folderFormModalContent";
 import { useFolderFormSheet } from "../components/folderFormSheet";
 import {
   folderFormMaximumDepthAlertTitle,
@@ -81,6 +80,7 @@ export const useFolderActions = () => {
       const isGraphFocused = (segments as string[]).includes("graph");
       openFolderFormSheet({
         mode: "create",
+        kind: parentFolder ? "folder" : "area",
         parentFolder,
         onSave: async (label, selectedParent, color) => {
           const parent = selectedParent ?? null;
@@ -123,21 +123,23 @@ export const useFolderActions = () => {
 
   const openRenameFolderModal = useCallback(
     (folder: Folder) => {
-      openModal({
-        customContent: () => (
-          <FolderFormModalContent
-            mode="rename"
-            kind={isAreaFolderPath(folder.path) ? "area" : "folder"}
-            initialLabel={folder.label}
-            onSave={async (label) => {
-              await updateFolderLabel({ id: folder.id, label });
-              closeModal();
-            }}
-          />
-        ),
+      const isArea = isAreaFolderPath(folder.path);
+      openFolderFormSheet({
+        mode: "edit",
+        kind: isArea ? "area" : "folder",
+        initialLabel: folder.label,
+        initialColor: folder.color,
+        onSave: async (label, _parent, color) => {
+          await updateFolderLabel({
+            id: folder.id,
+            label,
+            ...(isArea ? { color: color ?? null } : {}),
+          });
+          closeFolderFormSheet();
+        },
       });
     },
-    [closeModal, openModal, updateFolderLabel]
+    [closeFolderFormSheet, openFolderFormSheet, updateFolderLabel]
   );
 
   const openDeleteFolderModal = useCallback(

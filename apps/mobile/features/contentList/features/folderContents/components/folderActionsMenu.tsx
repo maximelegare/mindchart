@@ -248,7 +248,9 @@ export const FolderActionsMenu = ({
                     size="default"
                     onPress={() => {
                       closeActions();
-                      openRenameFolderModal(target.folder);
+                      setTimeout(() => {
+                        openRenameFolderModal(target.folder);
+                      }, 200);
                     }}
                   >
                     <View className="flex-row items-center gap-2">

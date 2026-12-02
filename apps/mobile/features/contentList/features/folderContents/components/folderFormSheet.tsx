@@ -40,8 +40,10 @@ import {
 import { FolderFormModalContent } from "./folderFormModalContent";
 
 type FolderFormSheetOptions = {
-  mode: "create" | "rename";
+  mode: "create" | "edit";
+  kind?: "folder" | "area";
   initialLabel?: string;
+  initialColor?: string | null;
   /** Parent location for create — null means root. */
   parentFolder?: Folder | null;
   onSave: (
@@ -157,8 +159,9 @@ export const FolderFormSheetProvider = ({
 
   const current = options ?? optionsRef.current;
   const isCreate = current?.mode === "create";
-  const isArea = isCreate && !parentFolder;
-  const formKind = isArea ? "area" : "folder";
+  const formKind =
+    current?.kind ?? (isCreate && !parentFolder ? "area" : "folder");
+  const isArea = formKind === "area";
   const canCreateHere = canCreateChildFolder(parentFolder?.path ?? null);
 
   return (
@@ -200,6 +203,7 @@ export const FolderFormSheetProvider = ({
                 mode={current.mode}
                 kind={formKind}
                 initialLabel={current.initialLabel}
+                initialColor={current.initialColor}
                 onSave={async (label, color) => {
                   if (current.mode === "create") {
                     const parent = parentFolderRef.current;
@@ -209,7 +213,7 @@ export const FolderFormSheetProvider = ({
                     await current.onSave(label, parent, color);
                     return;
                   }
-                  await current.onSave(label);
+                  await current.onSave(label, undefined, color);
                 }}
                 onClose={closeFolderFormSheet}
                 inBottomSheet

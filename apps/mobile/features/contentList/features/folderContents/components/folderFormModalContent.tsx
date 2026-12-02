@@ -15,20 +15,22 @@ import {
   FolderFormCreateButtonLabel,
   FolderFormCreatingButtonLabel,
   FolderFormKind,
+  FolderFormMode,
   FolderFormNameLabel,
   FolderFormSaveButtonLabel,
   FolderFormSavingButtonLabel,
   FolderFormTitle,
   folderFormCreateFailedAlertTitle,
+  folderFormEditFailedAlertTitle,
   folderFormNamePlaceholder,
   folderFormNameRequiredError,
-  folderFormRenameFailedAlertTitle,
 } from "./folderFormLabels";
 
 type FolderFormModalContentProps = {
-  mode: "create" | "rename";
+  mode: FolderFormMode;
   kind?: FolderFormKind;
   initialLabel?: string;
+  initialColor?: string | null;
   onSave: (label: string, color?: string | null) => Promise<void>;
   /** Prefer this over the modal close when hosting in a bottom sheet. */
   onClose?: () => void;
@@ -45,6 +47,7 @@ export const FolderFormModalContent = ({
   mode,
   kind = "folder",
   initialLabel = "",
+  initialColor,
   onSave,
   onClose,
   inBottomSheet = false,
@@ -55,6 +58,9 @@ export const FolderFormModalContent = ({
   const [isPending, setIsPending] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const isArea = kind === "area";
+  const resolvedInitialColor = initialColor?.trim()
+    ? initialColor
+    : DEFAULT_AREA_COLOR;
 
   const {
     control,
@@ -64,7 +70,7 @@ export const FolderFormModalContent = ({
     mode: "onChange",
     defaultValues: {
       label: initialLabel,
-      color: DEFAULT_AREA_COLOR,
+      color: resolvedInitialColor,
     },
   });
 
@@ -72,7 +78,8 @@ export const FolderFormModalContent = ({
     if (disableSubmit) return;
     const trimmed = values.label.trim();
     if (!trimmed) return;
-    if (mode === "rename" && trimmed === initialLabel) return;
+    const colorUnchanged = !isArea || values.color === resolvedInitialColor;
+    if (mode === "edit" && trimmed === initialLabel && colorUnchanged) return;
 
     setErrorMessage(null);
     setIsPending(true);
@@ -84,7 +91,7 @@ export const FolderFormModalContent = ({
       Alert.alert(
         mode === "create"
           ? folderFormCreateFailedAlertTitle()
-          : folderFormRenameFailedAlertTitle(),
+          : folderFormEditFailedAlertTitle(),
         message
       );
     } finally {
@@ -142,7 +149,7 @@ export const FolderFormModalContent = ({
         )}
       />
 
-      {isArea && mode === "create" ? (
+      {isArea ? (
         <Controller
           control={control}
           name="color"
@@ -170,7 +177,7 @@ export const FolderFormModalContent = ({
             disableSubmit ||
             !isValid ||
             isPending ||
-            (mode === "rename" ? !isDirty : false)
+            (mode === "edit" ? !isDirty : false)
           }
           onPress={submit}
         >

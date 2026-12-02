@@ -13,7 +13,7 @@ export function FolderActionsNewNoteLabel() {
 }
 
 export function FolderActionsRenameLabel() {
-  return <fbt desc="Folder actions: rename folder">Rename</fbt>;
+  return <fbt desc="Folder actions: edit folder">Edit</fbt>;
 }
 
 export function FolderActionsMoveLabel() {
