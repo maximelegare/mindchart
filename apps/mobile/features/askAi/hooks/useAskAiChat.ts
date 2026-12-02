@@ -36,6 +36,8 @@ export const useAskAiChat = () => {
   const { data: messages = [] } = aiChat.useFetchAiChatMessagesQuery();
   const { mutateAsync: insertMessage } =
     aiChat.useInsertAiChatMessageMutation();
+  const { mutateAsync: deleteAllMessages } =
+    aiChat.useDeleteAllAiChatMessagesMutation();
   const { completeChat } = useLlamaChat();
   const { completeFunctionChat } = useLlamaFunction();
   const { classifyThoughtCategory } = useLlamaDecision();
@@ -288,12 +290,19 @@ export const useAskAiChat = () => {
     ]
   );
 
+  const clear = useCallback(async () => {
+    if (status !== "idle") return;
+    setDraftAssistant("");
+    await deleteAllMessages();
+  }, [deleteAllMessages, status]);
+
   return {
     messages,
     draftAssistant,
     status,
     isBusy: status !== "idle",
     send,
+    clear,
   };
 };
 

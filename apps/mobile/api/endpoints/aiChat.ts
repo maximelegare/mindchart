@@ -1,4 +1,5 @@
 import {
+  deleteAllAiChatMessagesQuery,
   getAllAiChatMessagesQuery,
   getOPDatabase,
   insertAiChatMessageQuery,
@@ -16,4 +17,9 @@ export const insertAiChatMessage = async (
 ) => {
   const db = getOPDatabase();
   return await insertAiChatMessageQuery(db, data);
+};
+
+export const deleteAllAiChatMessages = async () => {
+  const db = getOPDatabase();
+  await deleteAllAiChatMessagesQuery(db);
 };

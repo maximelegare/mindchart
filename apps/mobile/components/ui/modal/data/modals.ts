@@ -13,6 +13,7 @@ export type ModalPreset = {
 };
 
 export const MODALS_CONTENT: Record<
+  | "CLEAR_ASK_AI_CHAT"
   | "DELETE_DATABASE_FILE"
   | "DELETE_WORKSPACE"
   | "IMPORT_WORKSPACE_CHOICE"
@@ -30,6 +31,12 @@ export const MODALS_CONTENT: Record<
   | "CLEAR_SEED_DATA",
   ModalPreset
 > = {
+  CLEAR_ASK_AI_CHAT: {
+    title: "Clear chat?",
+    description: "This deletes the Ask AI conversation from this device.",
+    confirmButton: { text: "Clear Chat", variant: "destructive" },
+    cancelButton: { text: "Cancel", variant: "default" },
+  },
   CLEAR_SEED_DATA: {
     title: "Clear seed data?",
     description:

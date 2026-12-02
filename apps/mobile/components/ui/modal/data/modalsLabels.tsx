@@ -74,6 +74,24 @@ export function getDiscardUnsavedNoteModal(): ModalPreset {
   };
 }
 
+export function getClearAskAiChatModal(): ModalPreset {
+  return {
+    title: fbs("Clear chat?", "Clear Ask AI chat confirmation modal title"),
+    description: fbs(
+      "This deletes the Ask AI conversation from this device.",
+      "Clear Ask AI chat confirmation modal description"
+    ),
+    confirmButton: {
+      text: fbs("Clear Chat", "Clear Ask AI chat confirmation confirm button"),
+      variant: "destructive",
+    },
+    cancelButton: {
+      text: fbs("Cancel", "Clear Ask AI chat confirmation cancel button"),
+      variant: "default",
+    },
+  };
+}
+
 export function getDiscardAskAiRecordingModal(): ModalPreset {
   return {
     title: fbs(
@@ -315,6 +333,7 @@ const TRANSLATED_MODALS: Partial<Record<ModalContent, () => ModalPreset>> = {
   DELETE_NOTE_CONFIRMATION: getDeleteNoteConfirmationModal,
   DISCARD_UNSAVED_NOTE: getDiscardUnsavedNoteModal,
   DISCARD_NOTE_CHANGES: getDiscardNoteChangesModal,
+  CLEAR_ASK_AI_CHAT: getClearAskAiChatModal,
   DISCARD_ASK_AI_RECORDING: getDiscardAskAiRecordingModal,
   DELETE_FOLDER_CONFIRMATION: getDeleteFolderConfirmationModal,
   DELETE_WORKSPACE: getDeleteWorkspaceConfirmationModal,

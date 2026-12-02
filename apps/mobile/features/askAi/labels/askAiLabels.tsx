@@ -4,6 +4,10 @@ export function AskAiTitleLabel() {
   return <fbt desc="Ask AI overlay title">Ask AI</fbt>;
 }
 
+export function askAiClearChatLabel() {
+  return fbs("Clear Chat", "Ask AI header action to delete the conversation");
+}
+
 export function askAiCloseAccessibilityLabel() {
   return fbs("Close Ask AI", "Accessibility label to close the Ask AI overlay");
 }

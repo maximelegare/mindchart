@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { ScrollView, View } from "react-native";
 import type { AiChatMessage } from "@repo/zod-schemas";
 import { PageOptionsHeaderContainer } from "@/components/layout/page/pageOptionsHeaderContainer";
+import { Button } from "@/components/ui";
+import { Typography } from "@/components/ui/typography";
 import { OptionsSheet } from "@/features/contentList/components/optionsBar/components/optionsSheet";
 import { useLocaleContext } from "@/features/translations/context/translations";
 import {
@@ -10,6 +12,7 @@ import {
   type AskAiKindFilter,
 } from "../context/askAiChatFilterStore";
 import {
+  askAiClearChatLabel,
   askAiFilterDateAllLabel,
   askAiFilterDateSheetTitle,
   askAiFilterTypeAllLabel,
@@ -41,7 +44,15 @@ const kindLabel = (value: AskAiKindFilter) => {
   return askAiFilterTypeAllLabel();
 };
 
-export const AskAiFilterBar = ({ messages }: { messages: AiChatMessage[] }) => {
+export const AskAiFilterBar = ({
+  messages,
+  canClear = false,
+  onClear,
+}: {
+  messages: AiChatMessage[];
+  canClear?: boolean;
+  onClear?: () => void;
+}) => {
   const { locale } = useLocaleContext();
   const kindFilter = useAskAiChatFilterStore((state) => state.kindFilter);
   const dateFilter = useAskAiChatFilterStore((state) => state.dateFilter);
@@ -77,6 +88,7 @@ export const AskAiFilterBar = ({ messages }: { messages: AiChatMessage[] }) => {
           horizontal
           nestedScrollEnabled
           showsHorizontalScrollIndicator={false}
+          style={{ flex: 1 }}
           contentContainerStyle={{
             alignItems: "center",
             gap: 8,
@@ -104,6 +116,17 @@ export const AskAiFilterBar = ({ messages }: { messages: AiChatMessage[] }) => {
             selected
           />
         </ScrollView>
+        <Button
+          variant="ghost"
+          disabled={!canClear}
+          onPress={onClear}
+          accessibilityRole="button"
+          accessibilityLabel={askAiClearChatLabel()}
+        >
+          <Typography className="text-foreground">
+            {askAiClearChatLabel()}
+          </Typography>
+        </Button>
       </View>
     </PageOptionsHeaderContainer>
   );

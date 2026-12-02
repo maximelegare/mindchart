@@ -39,6 +39,7 @@ export const REACT_QUERY_KEYS = {
   fetchCategoryTranslationsByLang: "fetch_category_translations_by_lang",
   fetchAiChatMessages: "fetch_ai_chat_messages",
   insertAiChatMessage: "insert_ai_chat_message",
+  deleteAiChatMessages: "delete_ai_chat_messages",
   insertNoteAndThoughts: "insert_note_and_thoughts",
   fetchNotes: "fetch_notes",
   fetchThoughts: "fetch_thoughts",

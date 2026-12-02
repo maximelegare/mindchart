@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { REACT_QUERY_KEYS, ReactQueryOptions } from "@/api/endpoints/KEYS";
 import {
+  deleteAllAiChatMessages,
   getAllAiChatMessages,
   insertAiChatMessage,
 } from "@/api/endpoints/aiChat";
@@ -33,8 +34,23 @@ export const useAiChatController = () => {
     });
   };
 
+  const useDeleteAllAiChatMessagesMutation = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+      mutationKey: [REACT_QUERY_KEYS.deleteAiChatMessages],
+      mutationFn: deleteAllAiChatMessages,
+      onSuccess: () => {
+        queryClient.setQueryData<AiChatMessage[]>(
+          [REACT_QUERY_KEYS.fetchAiChatMessages],
+          []
+        );
+      },
+    });
+  };
+
   return {
     useFetchAiChatMessagesQuery,
     useInsertAiChatMessageMutation,
+    useDeleteAllAiChatMessagesMutation,
   };
 };
