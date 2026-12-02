@@ -20,6 +20,7 @@ export const getChildFoldersQuery = async (
           id: FolderTable.id,
           path: FolderTable.path,
           label: FolderTable.label,
+          color: FolderTable.color,
           createdAt: FolderTable.createdAt,
         })
         .from(FolderTable)
@@ -35,6 +36,7 @@ export const getChildFoldersQuery = async (
         id: FolderTable.id,
         path: FolderTable.path,
         label: FolderTable.label,
+        color: FolderTable.color,
         createdAt: FolderTable.createdAt,
       })
       .from(FolderTable)

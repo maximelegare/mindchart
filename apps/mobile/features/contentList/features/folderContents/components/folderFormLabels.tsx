@@ -1,8 +1,22 @@
 import { fbs } from "fbtee";
 
 export type FolderFormMode = "create" | "rename";
+export type FolderFormKind = "folder" | "area";
 
-export function FolderFormTitle({ mode }: { mode: FolderFormMode }) {
+export function FolderFormTitle({
+  mode,
+  kind = "folder",
+}: {
+  mode: FolderFormMode;
+  kind?: FolderFormKind;
+}) {
+  if (kind === "area") {
+    if (mode === "create") {
+      return <fbt desc="Folder form title: create an area">Create an Area</fbt>;
+    }
+    return <fbt desc="Folder form title: rename area">Rename Area</fbt>;
+  }
+
   if (mode === "create") {
     return <fbt desc="Folder form title: new folder">New folder</fbt>;
   }
@@ -29,8 +43,15 @@ export function FolderFormNameLabel() {
   return <fbt desc="Folder form field label: name">Name</fbt>;
 }
 
-export function folderFormNamePlaceholder() {
+export function folderFormNamePlaceholder(kind: FolderFormKind = "folder") {
+  if (kind === "area") {
+    return fbs("Area name", "Folder form name input placeholder for an Area");
+  }
   return fbs("Folder name", "Folder form name input placeholder");
+}
+
+export function FolderFormColorLabel() {
+  return <fbt desc="Folder form field label: color">Color</fbt>;
 }
 
 export function folderFormNameRequiredError() {

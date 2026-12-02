@@ -8,7 +8,11 @@ import React, {
   type ReactNode,
 } from "react";
 import { View } from "react-native";
-import { canCreateChildFolder, getFolderIdsFromPath } from "@repo/sqlite";
+import {
+  canCreateChildFolder,
+  getFolderIdsFromPath,
+  isAreaFolderPath,
+} from "@repo/sqlite";
 import { Folder } from "@repo/zod-schemas";
 import {
   BottomSheet,
@@ -29,6 +33,10 @@ import {
   folderBreadcrumbRootLabel,
   folderNestingLimitErrorMessage,
 } from "./folderFormLabels";
+import {
+  resolveAreaColor,
+  withHslAlpha,
+} from "@/features/contentList/data/areaColors";
 import { FolderFormModalContent } from "./folderFormModalContent";
 
 type FolderFormSheetOptions = {
@@ -36,7 +44,11 @@ type FolderFormSheetOptions = {
   initialLabel?: string;
   /** Parent location for create — null means root. */
   parentFolder?: Folder | null;
-  onSave: (label: string, parentFolder?: Folder | null) => Promise<void>;
+  onSave: (
+    label: string,
+    parentFolder?: Folder | null,
+    color?: string | null
+  ) => Promise<void>;
 };
 
 type FolderFormSheetContextType = {
@@ -71,10 +83,17 @@ function LocationBreadcrumbs({
     const ids = getFolderIdsFromPath(parentFolder.path);
     return [
       root,
-      ...ids.map((id) => ({
-        id,
-        name: foldersById.get(id)?.label ?? id,
-      })),
+      ...ids.map((id) => {
+        const folder = foldersById.get(id);
+        return {
+          id,
+          name: folder?.label ?? id,
+          tint:
+            folder && isAreaFolderPath(folder.path)
+              ? withHslAlpha(resolveAreaColor(folder.color), 0.18)
+              : undefined,
+        };
+      }),
     ];
   }, [breadcrumbRootLabel, foldersById, parentFolder]);
 
@@ -138,6 +157,8 @@ export const FolderFormSheetProvider = ({
 
   const current = options ?? optionsRef.current;
   const isCreate = current?.mode === "create";
+  const isArea = isCreate && !parentFolder;
+  const formKind = isArea ? "area" : "folder";
   const canCreateHere = canCreateChildFolder(parentFolder?.path ?? null);
 
   return (
@@ -162,9 +183,13 @@ export const FolderFormSheetProvider = ({
                 onDismiss={closeFolderFormSheet}
               >
                 <View className="flex-row items-center gap-2">
-                  <Icon name="folder" color="foreground" size={18} />
+                  <Icon
+                    name={isArea ? "scan" : "folder"}
+                    color="foreground"
+                    size={18}
+                  />
                   <Typography variant="h3">
-                    <FolderFormTitle mode={current.mode} />
+                    <FolderFormTitle mode={current.mode} kind={formKind} />
                   </Typography>
                 </View>
               </BottomSheetHeader>
@@ -173,14 +198,15 @@ export const FolderFormSheetProvider = ({
               ) : null}
               <FolderFormModalContent
                 mode={current.mode}
+                kind={formKind}
                 initialLabel={current.initialLabel}
-                onSave={async (label) => {
+                onSave={async (label, color) => {
                   if (current.mode === "create") {
                     const parent = parentFolderRef.current;
                     if (!canCreateChildFolder(parent?.path ?? null)) {
                       throw new Error(folderNestingLimitErrorMessage());
                     }
-                    await current.onSave(label, parent);
+                    await current.onSave(label, parent, color);
                     return;
                   }
                   await current.onSave(label);

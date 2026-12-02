@@ -7,10 +7,14 @@ import { BottomSheetTextInput } from "@/components/primitives/bottomSheet/bottom
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ActivityIndicator, Alert, View } from "react-native";
+import { AreaColorPicker } from "@/features/contentList/components/areaColorPicker";
+import { DEFAULT_AREA_COLOR } from "@/features/contentList/data/areaColors";
 import {
   FolderFormCancelLabel,
+  FolderFormColorLabel,
   FolderFormCreateButtonLabel,
   FolderFormCreatingButtonLabel,
+  FolderFormKind,
   FolderFormNameLabel,
   FolderFormSaveButtonLabel,
   FolderFormSavingButtonLabel,
@@ -23,8 +27,9 @@ import {
 
 type FolderFormModalContentProps = {
   mode: "create" | "rename";
+  kind?: FolderFormKind;
   initialLabel?: string;
-  onSave: (label: string) => Promise<void>;
+  onSave: (label: string, color?: string | null) => Promise<void>;
   /** Prefer this over the modal close when hosting in a bottom sheet. */
   onClose?: () => void;
   inBottomSheet?: boolean;
@@ -33,10 +38,12 @@ type FolderFormModalContentProps = {
 
 type FolderFormValues = {
   label: string;
+  color: string;
 };
 
 export const FolderFormModalContent = ({
   mode,
+  kind = "folder",
   initialLabel = "",
   onSave,
   onClose,
@@ -47,6 +54,7 @@ export const FolderFormModalContent = ({
   const close = onClose ?? modal.closeModal;
   const [isPending, setIsPending] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const isArea = kind === "area";
 
   const {
     control,
@@ -56,6 +64,7 @@ export const FolderFormModalContent = ({
     mode: "onChange",
     defaultValues: {
       label: initialLabel,
+      color: DEFAULT_AREA_COLOR,
     },
   });
 
@@ -68,7 +77,7 @@ export const FolderFormModalContent = ({
     setErrorMessage(null);
     setIsPending(true);
     try {
-      await onSave(trimmed);
+      await onSave(trimmed, isArea ? values.color : null);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       setErrorMessage(message);
@@ -86,7 +95,7 @@ export const FolderFormModalContent = ({
   return (
     <View className="flex-col gap-4">
       {!inBottomSheet ? (
-        <ModalTitle title={<FolderFormTitle mode={mode} />} />
+        <ModalTitle title={<FolderFormTitle mode={mode} kind={kind} />} />
       ) : null}
 
       {errorMessage ? (
@@ -111,7 +120,7 @@ export const FolderFormModalContent = ({
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
-                placeholder={folderFormNamePlaceholder()}
+                placeholder={folderFormNamePlaceholder(kind)}
                 autoFocus
                 autoCapitalize="words"
                 returnKeyType="done"
@@ -122,7 +131,7 @@ export const FolderFormModalContent = ({
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
-                placeholder={folderFormNamePlaceholder()}
+                placeholder={folderFormNamePlaceholder(kind)}
                 autoFocus
                 autoCapitalize="words"
                 returnKeyType="done"
@@ -132,6 +141,22 @@ export const FolderFormModalContent = ({
           </View>
         )}
       />
+
+      {isArea && mode === "create" ? (
+        <Controller
+          control={control}
+          name="color"
+          rules={{ required: true }}
+          render={({ field: { value, onChange } }) => (
+            <View className="flex-col gap-1">
+              <Label nativeID="area-color">
+                <FolderFormColorLabel />
+              </Label>
+              <AreaColorPicker value={value} onChange={onChange} />
+            </View>
+          )}
+        />
+      ) : null}
 
       <View className="flex-row justify-end gap-2 mt-2 items-center">
         <Button variant="default" onPress={close} disabled={isPending}>

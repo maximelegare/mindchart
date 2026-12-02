@@ -1,5 +1,5 @@
 // This file is required for Expo/React Native SQLite migrations - https://orm.drizzle.team/quick-sqlite/expo
-// inline-import cache bump: 13
+// inline-import cache bump: 14
 
 import journal from "./meta/_journal.json";
 import m0000 from "./0000_damp_stone_men.sql";
@@ -28,6 +28,7 @@ import m0022 from "./0022_thought_nlp_source.sql";
 import m0023 from "./0023_thought_nlp_structure_lock.sql";
 import m0024 from "./0024_ai_chat_message.sql";
 import m0025 from "./0025_ai_chat_message_type.sql";
+import m0026 from "./0026_folder_color.sql";
 
 export default {
   journal,
@@ -58,5 +59,6 @@ export default {
     m0023,
     m0024,
     m0025,
+    m0026,
   },
 };

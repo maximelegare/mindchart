@@ -3,9 +3,11 @@ import { seedFormatNote } from "./utils/seedFormatNote";
 import { useGenerateLocalEmbeddingsService } from "../features/embeddings/services/useGenerateLocalEmbeddingService";
 import {
   getOPDatabase,
+  isAreaFolderPath,
   seedDatabaseQuery,
   clearSeedDataQuery,
 } from "@repo/sqlite";
+import { AREA_COLORS } from "@/features/contentList/data/areaColors";
 import { ServiceResponse } from "@/api/utils/responseObject";
 import { seedFolders, seedNotes } from "./parsedSeedData";
 
@@ -40,10 +42,14 @@ const useSeedDatabaseService = () => {
       }
       const embeddings = embeddingsByNote.flat();
 
+      let areaColorIndex = 0;
       const folders: Folder[] = seedFolders.map((folder) => ({
         id: folder.id,
         path: folder.path,
         label: folder.label,
+        color: isAreaFolderPath(folder.path)
+          ? AREA_COLORS[areaColorIndex++ % AREA_COLORS.length]
+          : null,
         createdAt: new Date().toISOString(),
       }));
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import { getFolderIdsFromPath } from "@repo/sqlite";
+import { getFolderIdsFromPath, isAreaFolderPath } from "@repo/sqlite";
 import { Folder } from "@repo/zod-schemas";
 import { Typography } from "@/components/ui";
 import { Icon } from "@/components/ui/icons/icon";
@@ -291,6 +291,7 @@ function FolderTreeBranch({
         label={folder.label}
         depth={depth}
         kind="folder"
+        isArea={isAreaFolderPath(folder.path)}
         isCurrent={selectedFolderId === folder.id && !selectedFileId}
         showLocationPin={showLocationPin && locationPinFolderId === folder.id}
         hasChildren={hasChildren}
@@ -356,6 +357,7 @@ function FolderTreeRow({
   label,
   depth,
   kind,
+  isArea = false,
   isCurrent,
   showLocationPin = false,
   hasChildren,
@@ -373,6 +375,7 @@ function FolderTreeRow({
   label: string;
   depth: number;
   kind: "root" | "folder" | "file";
+  isArea?: boolean;
   isCurrent: boolean;
   showLocationPin?: boolean;
   hasChildren: boolean;
@@ -389,7 +392,13 @@ function FolderTreeRow({
 }) {
   const { colorScheme } = useColorScheme();
   const iconName =
-    kind === "root" ? "house" : kind === "folder" ? "folder" : "notebook-text";
+    kind === "root"
+      ? "house"
+      : kind === "file"
+        ? "notebook-text"
+        : isArea
+          ? "scan"
+          : "folder";
 
   const useFolderMenu = Boolean(enableFolderActions && actionsTarget);
   const useFileMenu = Boolean(

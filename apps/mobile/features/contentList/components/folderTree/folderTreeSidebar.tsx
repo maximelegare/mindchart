@@ -159,9 +159,13 @@ export function FolderTreeSidebar() {
               className="min-w-10 h-10 shrink-0 flex-row items-center justify-center gap-1 rounded-full border px-3"
               style={{ backgroundColor: cardBg, borderColor: cardBg }}
               accessibilityRole="button"
-              accessibilityLabel="New folder"
+              accessibilityLabel={currentFolder ? "New folder" : "New Area"}
             >
-              <Icon name="folder" color="muted-foreground" size={16} />
+              <Icon
+                name={currentFolder ? "folder" : "scan"}
+                color="muted-foreground"
+                size={16}
+              />
               <Icon name="plus" color="muted-foreground" size={14} />
             </Pressable>
           ) : null}

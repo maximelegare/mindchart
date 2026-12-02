@@ -183,6 +183,13 @@
       "when": 1789900000000,
       "tag": "0025_ai_chat_message_type",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1790000000000,
+      "tag": "0026_folder_color",
+      "breakpoints": true
     }
   ]
 }

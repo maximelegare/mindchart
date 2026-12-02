@@ -4,6 +4,7 @@ import {
   buildRootFolderPath,
   canCreateChildFolder,
   getParentFolderPath,
+  isAreaFolderPath,
   isFolderPathUnder,
 } from "@repo/sqlite";
 import { Alert } from "react-native";
@@ -81,14 +82,19 @@ export const useFolderActions = () => {
       openFolderFormSheet({
         mode: "create",
         parentFolder,
-        onSave: async (label, selectedParent) => {
+        onSave: async (label, selectedParent, color) => {
           const parent = selectedParent ?? null;
           const id = generateID();
           const path = parent
             ? buildChildFolderPath(parent.path, id)
             : buildRootFolderPath(id);
           await insertFolder({
-            data: { id, path, label },
+            data: {
+              id,
+              path,
+              label,
+              color: parent ? null : (color ?? null),
+            },
           });
           handleCurrentFolderChange(id);
           if (isGraphFocused) {
@@ -121,6 +127,7 @@ export const useFolderActions = () => {
         customContent: () => (
           <FolderFormModalContent
             mode="rename"
+            kind={isAreaFolderPath(folder.path) ? "area" : "folder"}
             initialLabel={folder.label}
             onSave={async (label) => {
               await updateFolderLabel({ id: folder.id, label });

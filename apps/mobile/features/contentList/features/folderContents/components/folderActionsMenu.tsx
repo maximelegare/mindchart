@@ -1,6 +1,10 @@
 import React, { useCallback, useEffect, useMemo } from "react";
 import { Alert, Pressable, View } from "react-native";
-import { canCreateChildFolder, canMoveFolderTo } from "@repo/sqlite";
+import {
+  canCreateChildFolder,
+  canMoveFolderTo,
+  isAreaFolderPath,
+} from "@repo/sqlite";
 import { Folder } from "@repo/zod-schemas";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons/icon";
@@ -24,6 +28,7 @@ import {
 import {
   FolderActionsDeleteLabel,
   FolderActionsMoveLabel,
+  FolderActionsNewAreaLabel,
   FolderActionsNewFolderLabel,
   FolderActionsNewNoteLabel,
   FolderActionsRenameLabel,
@@ -33,6 +38,10 @@ import {
 import { useControllers } from "@/api/controllers/useControllers";
 import { useFolderActions } from "../hooks/useFolderActions";
 import { useCreateBlankNote } from "@/features/notes/noteCreation/hooks/useCreateBlankNote";
+import {
+  resolveAreaColor,
+  withHslAlpha,
+} from "@/features/contentList/data/areaColors";
 
 export type FolderActionsTarget =
   | { kind: "root" }
@@ -68,6 +77,8 @@ export const FolderActionsMenu = ({
   const { createBlankNote } = useCreateBlankNote();
 
   const isRoot = target.kind === "root";
+  const isArea =
+    target.kind === "folder" && isAreaFolderPath(target.folder.path);
   const movingFolder = target.kind === "folder" ? target.folder : null;
   const canCreateHere = canCreateChildFolder(
     target.kind === "root" ? null : target.folder.path
@@ -174,7 +185,7 @@ export const FolderActionsMenu = ({
               >
                 <View className="flex-row items-center gap-2">
                   <Icon
-                    name={isRoot ? "house" : "folder"}
+                    name={isRoot ? "house" : isArea ? "scan" : "folder"}
                     color="foreground"
                     size={18}
                   />
@@ -196,9 +207,17 @@ export const FolderActionsMenu = ({
                   }}
                 >
                   <View className="flex-row items-center gap-2">
-                    <Icon name="folder" color="foreground" size={18} />
+                    <Icon
+                      name={isRoot ? "scan" : "folder"}
+                      color="foreground"
+                      size={18}
+                    />
                     <Typography variant="h3">
-                      <FolderActionsNewFolderLabel />
+                      {isRoot ? (
+                        <FolderActionsNewAreaLabel />
+                      ) : (
+                        <FolderActionsNewFolderLabel />
+                      )}
                     </Typography>
                   </View>
                 </Button>
@@ -314,6 +333,8 @@ export const FolderBreadcrumbCrumb = ({
   onNavigate,
 }: FolderBreadcrumbCrumbProps) => {
   const isRoot = item.id === "root" || item.id === "Root";
+  const isArea = Boolean(folder && isAreaFolderPath(folder.path));
+  const areaColor = isArea ? resolveAreaColor(folder?.color) : null;
   const target: FolderActionsTarget =
     isRoot || !folder
       ? ({ kind: "root" } as const)
@@ -332,9 +353,18 @@ export const FolderBreadcrumbCrumb = ({
           {isRoot ? (
             <Icon name="house" color="text" size={18} />
           ) : (
-            <Typography variant="h5" numberOfLines={1}>
-              {item.name}
-            </Typography>
+            <View
+              className={isArea ? "rounded-md px-1.5 py-0.5" : undefined}
+              style={
+                areaColor
+                  ? { backgroundColor: withHslAlpha(areaColor, 0.18) }
+                  : undefined
+              }
+            >
+              <Typography variant="h5" numberOfLines={1}>
+                {item.name}
+              </Typography>
+            </View>
           )}
         </View>
       </FolderActionsMenu>

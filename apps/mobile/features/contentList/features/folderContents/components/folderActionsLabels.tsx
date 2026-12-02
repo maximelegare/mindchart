@@ -4,6 +4,10 @@ export function FolderActionsNewFolderLabel() {
   return <fbt desc="Folder form title: new folder">New folder</fbt>;
 }
 
+export function FolderActionsNewAreaLabel() {
+  return <fbt desc="Folder actions: create an area">New Area</fbt>;
+}
+
 export function FolderActionsNewNoteLabel() {
   return <fbt desc="Folder actions: create note in folder">New note</fbt>;
 }

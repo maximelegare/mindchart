@@ -30,6 +30,7 @@ import { useFolderActions } from "@/features/contentList/features/folderContents
 import { useOptionsBar } from "@/features/contentList/components/optionsBar/context/optionBarContext";
 import { useControllers } from "@/api/controllers/useControllers";
 import {
+  FolderActionsNewAreaLabel,
   FolderActionsNewFolderLabel,
   FolderActionsNewNoteLabel,
 } from "@/features/contentList/features/folderContents/components/folderActionsLabels";
@@ -39,6 +40,7 @@ import {
   floatingMenuCloseAccessibilityLabel,
   floatingMenuCreateAccessibilityLabel,
   floatingMenuDismissAccessibilityLabel,
+  floatingMenuNewAreaAccessibilityLabel,
   floatingMenuNewFolderAccessibilityLabel,
   floatingMenuNewNoteAccessibilityLabel,
 } from "@/components/layout/floatingButton/components/floatingButtonLabels";
@@ -130,6 +132,8 @@ export const FloatingModal = ({
     await createBlankNote();
   }, [closeMenu, createBlankNote]);
 
+  const creatingArea = !currentFolder;
+
   const speedDialActions = useMemo<FabSpeedDialAction[]>(
     () => [
       {
@@ -144,9 +148,15 @@ export const FloatingModal = ({
       },
       {
         key: "folder",
-        label: <FolderActionsNewFolderLabel />,
-        accessibilityLabel: floatingMenuNewFolderAccessibilityLabel(),
-        icon: "folder",
+        label: creatingArea ? (
+          <FolderActionsNewAreaLabel />
+        ) : (
+          <FolderActionsNewFolderLabel />
+        ),
+        accessibilityLabel: creatingArea
+          ? floatingMenuNewAreaAccessibilityLabel()
+          : floatingMenuNewFolderAccessibilityLabel(),
+        icon: creatingArea ? "scan" : "folder",
         createAction: "folders",
         onPress: handleCreateFolder,
       },
@@ -159,7 +169,7 @@ export const FloatingModal = ({
         onPress: openAskAiTab,
       },
     ],
-    [handleCreateFolder, handleCreateNote, openAskAiTab]
+    [creatingArea, handleCreateFolder, handleCreateNote, openAskAiTab]
   );
 
   useEffect(() => {

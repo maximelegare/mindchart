@@ -8,6 +8,8 @@ import { cn } from "@/lib/cn";
 export type BreadcrumbItem = {
   id: string;
   name: string;
+  /** Optional tinted background, typically an Area color wash. */
+  tint?: string;
 };
 
 type BreadcrumbsProps = {
@@ -55,9 +57,14 @@ export function BreadcrumbCrumb({
           {isRootItem(item) ? (
             <Icon name="house" color="text" size={18} />
           ) : (
-            <Typography variant="h5" numberOfLines={1}>
-              {item.name}
-            </Typography>
+            <View
+              className={item.tint ? "rounded-md px-1.5 py-0.5" : undefined}
+              style={item.tint ? { backgroundColor: item.tint } : undefined}
+            >
+              <Typography variant="h5" numberOfLines={1}>
+                {item.name}
+              </Typography>
+            </View>
           )}
         </View>
       </Pressable>

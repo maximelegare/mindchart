@@ -377,6 +377,7 @@ export const FolderSchema = z.object({
   id: z.string(),
   path: z.string(),
   label: z.string(),
+  color: z.string().nullable().optional(),
   createdAt: z.string().optional(),
 });
 

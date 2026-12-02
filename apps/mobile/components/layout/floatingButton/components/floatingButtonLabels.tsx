@@ -39,6 +39,13 @@ export function floatingMenuNewFolderAccessibilityLabel() {
   );
 }
 
+export function floatingMenuNewAreaAccessibilityLabel() {
+  return fbs(
+    "New Area",
+    "Accessibility label for floating menu new area action"
+  );
+}
+
 export function floatingMenuAiGeneratedAccessibilityLabel() {
   return fbs("Ask AI", "Accessibility label for floating menu Ask AI action");
 }

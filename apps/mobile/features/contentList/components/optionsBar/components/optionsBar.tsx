@@ -53,7 +53,13 @@ const GROUP_OPTIONS: OptionItem<OptionsBarType["groupBy"]>[] = [
   { icon: "circle-off", value: "none" },
 ];
 
-export function NewFolderButton({ onPress }: { onPress: () => void }) {
+export function NewFolderButton({
+  onPress,
+  isArea = false,
+}: {
+  onPress: () => void;
+  isArea?: boolean;
+}) {
   const { colorScheme } = useColorScheme();
   const backgroundColor = hsl("card", colorScheme);
   const borderColor = hsl("card", colorScheme);
@@ -64,12 +70,17 @@ export function NewFolderButton({ onPress }: { onPress: () => void }) {
       className="min-w-10 shrink-0 flex-row items-center gap-1.5 rounded-full border px-3 py-2"
       style={{ backgroundColor, borderColor }}
       accessibilityRole="button"
-      accessibilityLabel={fbs(
-        "New folder",
-        "Accessibility label for new folder button"
-      )}
+      accessibilityLabel={
+        isArea
+          ? fbs("New Area", "Accessibility label for new area button")
+          : fbs("New folder", "Accessibility label for new folder button")
+      }
     >
-      <Icon name="folder" color="muted-foreground" size={16} />
+      <Icon
+        name={isArea ? "scan" : "folder"}
+        color="muted-foreground"
+        size={16}
+      />
       <Icon name="plus" color="muted-foreground" size={14} />
     </Pressable>
   );
@@ -343,7 +354,7 @@ export const OptionsBar = () => {
             />
           </BreadcrumbsSurface>
           {canCreateChildFolder(currentFolder?.path ?? null) ? (
-            <NewFolderButton onPress={onCreateFolder} />
+            <NewFolderButton onPress={onCreateFolder} isArea={!currentFolder} />
           ) : null}
           <View className="shrink-0">{folderTreeToggle}</View>
         </View>

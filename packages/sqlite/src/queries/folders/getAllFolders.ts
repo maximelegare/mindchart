@@ -11,6 +11,7 @@ export const getAllFoldersQuery = async (
         id: FolderTable.id,
         path: FolderTable.path,
         label: FolderTable.label,
+        color: FolderTable.color,
         createdAt: FolderTable.createdAt,
       })
       .from(FolderTable);
