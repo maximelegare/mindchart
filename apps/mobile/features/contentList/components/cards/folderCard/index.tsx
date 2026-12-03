@@ -7,6 +7,7 @@ import {
   resolveAreaColor,
   withHslAlpha,
 } from "@/features/contentList/data/areaColors";
+import { resolveAreaIcon } from "@/features/contentList/data/areaIcons";
 
 type FolderCardProps = {
   folder: Folder;
@@ -38,7 +39,11 @@ export const FolderCard = ({
             borderColor: withHslAlpha(color, 0.4),
           }}
         >
-          <Icon name="scan" hslColor={color} size={28} />
+          <Icon
+            name={resolveAreaIcon(folder.icon)}
+            hslColor="#FFFFFF"
+            size={28}
+          />
           <Typography variant="h4" numberOfLines={2} className="text-center">
             {folder.label}
           </Typography>

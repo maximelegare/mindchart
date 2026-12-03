@@ -8,12 +8,15 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ActivityIndicator, Alert, View } from "react-native";
 import { AreaColorPicker } from "@/features/contentList/components/areaColorPicker";
+import { AreaIconPicker } from "@/features/contentList/components/areaIconPicker";
 import { DEFAULT_AREA_COLOR } from "@/features/contentList/data/areaColors";
+import { DEFAULT_AREA_ICON } from "@/features/contentList/data/areaIcons";
 import {
   FolderFormCancelLabel,
   FolderFormColorLabel,
   FolderFormCreateButtonLabel,
   FolderFormCreatingButtonLabel,
+  FolderFormIconLabel,
   FolderFormKind,
   FolderFormMode,
   FolderFormNameLabel,
@@ -31,7 +34,12 @@ type FolderFormModalContentProps = {
   kind?: FolderFormKind;
   initialLabel?: string;
   initialColor?: string | null;
-  onSave: (label: string, color?: string | null) => Promise<void>;
+  initialIcon?: string | null;
+  onSave: (
+    label: string,
+    color?: string | null,
+    icon?: string | null
+  ) => Promise<void>;
   /** Prefer this over the modal close when hosting in a bottom sheet. */
   onClose?: () => void;
   inBottomSheet?: boolean;
@@ -41,6 +49,7 @@ type FolderFormModalContentProps = {
 type FolderFormValues = {
   label: string;
   color: string;
+  icon: string;
 };
 
 export const FolderFormModalContent = ({
@@ -48,6 +57,7 @@ export const FolderFormModalContent = ({
   kind = "folder",
   initialLabel = "",
   initialColor,
+  initialIcon,
   onSave,
   onClose,
   inBottomSheet = false,
@@ -61,6 +71,9 @@ export const FolderFormModalContent = ({
   const resolvedInitialColor = initialColor?.trim()
     ? initialColor
     : DEFAULT_AREA_COLOR;
+  const resolvedInitialIcon = initialIcon?.trim()
+    ? initialIcon
+    : DEFAULT_AREA_ICON;
 
   const {
     control,
@@ -71,6 +84,7 @@ export const FolderFormModalContent = ({
     defaultValues: {
       label: initialLabel,
       color: resolvedInitialColor,
+      icon: resolvedInitialIcon,
     },
   });
 
@@ -79,12 +93,23 @@ export const FolderFormModalContent = ({
     const trimmed = values.label.trim();
     if (!trimmed) return;
     const colorUnchanged = !isArea || values.color === resolvedInitialColor;
-    if (mode === "edit" && trimmed === initialLabel && colorUnchanged) return;
+    const iconUnchanged = !isArea || values.icon === resolvedInitialIcon;
+    if (
+      mode === "edit" &&
+      trimmed === initialLabel &&
+      colorUnchanged &&
+      iconUnchanged
+    )
+      return;
 
     setErrorMessage(null);
     setIsPending(true);
     try {
-      await onSave(trimmed, isArea ? values.color : null);
+      await onSave(
+        trimmed,
+        isArea ? values.color : null,
+        isArea ? values.icon : null
+      );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       setErrorMessage(message);
@@ -150,19 +175,34 @@ export const FolderFormModalContent = ({
       />
 
       {isArea ? (
-        <Controller
-          control={control}
-          name="color"
-          rules={{ required: true }}
-          render={({ field: { value, onChange } }) => (
-            <View className="flex-col gap-1">
-              <Label nativeID="area-color">
-                <FolderFormColorLabel />
-              </Label>
-              <AreaColorPicker value={value} onChange={onChange} />
-            </View>
-          )}
-        />
+        <>
+          <Controller
+            control={control}
+            name="color"
+            rules={{ required: true }}
+            render={({ field: { value, onChange } }) => (
+              <View className="flex-col gap-1">
+                <Label nativeID="area-color">
+                  <FolderFormColorLabel />
+                </Label>
+                <AreaColorPicker value={value} onChange={onChange} />
+              </View>
+            )}
+          />
+          <Controller
+            control={control}
+            name="icon"
+            rules={{ required: true }}
+            render={({ field: { value, onChange } }) => (
+              <View className="flex-col gap-1">
+                <Label nativeID="area-icon">
+                  <FolderFormIconLabel />
+                </Label>
+                <AreaIconPicker value={value} onChange={onChange} />
+              </View>
+            )}
+          />
+        </>
       ) : null}
 
       <View className="flex-row justify-end gap-2 mt-2 items-center">

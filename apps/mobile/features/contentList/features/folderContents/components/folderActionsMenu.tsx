@@ -41,6 +41,7 @@ import {
 import { useControllers } from "@/api/controllers/useControllers";
 import { useFolderActions } from "../hooks/useFolderActions";
 import { useCreateBlankNote } from "@/features/notes/noteCreation/hooks/useCreateBlankNote";
+import { resolveAreaIcon } from "@/features/contentList/data/areaIcons";
 
 export type FolderActionsTarget =
   | { kind: "root" }
@@ -184,7 +185,13 @@ export const FolderActionsMenu = ({
               >
                 <View className="flex-row items-center gap-2">
                   <Icon
-                    name={isRoot ? "house" : isArea ? "scan" : "folder"}
+                    name={
+                      isRoot
+                        ? "house"
+                        : isArea && target.kind === "folder"
+                          ? resolveAreaIcon(target.folder.icon)
+                          : "folder"
+                    }
                     color="foreground"
                     size={18}
                   />

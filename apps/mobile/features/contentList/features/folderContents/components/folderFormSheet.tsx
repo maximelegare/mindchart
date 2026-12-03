@@ -14,6 +14,7 @@ import {
   BottomSheet,
   BottomSheetContent,
   BottomSheetHeader,
+  BottomSheetScrollView,
   BottomSheetView,
   useBottomSheet,
 } from "@/components/primitives/bottomSheet/bottom-sheet.native";
@@ -30,6 +31,7 @@ import {
   folderNestingLimitErrorMessage,
 } from "./folderFormLabels";
 import { areaTintBackground } from "@/features/contentList/data/areaColors";
+import { resolveAreaIcon } from "@/features/contentList/data/areaIcons";
 import { FolderFormModalContent } from "./folderFormModalContent";
 
 type FolderFormSheetOptions = {
@@ -37,12 +39,14 @@ type FolderFormSheetOptions = {
   kind?: "folder" | "area";
   initialLabel?: string;
   initialColor?: string | null;
+  initialIcon?: string | null;
   /** Parent location for create — null means root. */
   parentFolder?: Folder | null;
   onSave: (
     label: string,
     parentFolder?: Folder | null,
-    color?: string | null
+    color?: string | null,
+    icon?: string | null
   ) => Promise<void>;
 };
 
@@ -180,7 +184,9 @@ export const FolderFormSheetProvider = ({
               >
                 <View className="flex-row items-center gap-2">
                   <Icon
-                    name={isArea ? "scan" : "folder"}
+                    name={
+                      isArea ? resolveAreaIcon(current.initialIcon) : "folder"
+                    }
                     color="foreground"
                     size={18}
                   />
@@ -192,26 +198,33 @@ export const FolderFormSheetProvider = ({
               {isCreate ? (
                 <LocationBreadcrumbs parentFolder={parentFolder} />
               ) : null}
-              <FolderFormModalContent
-                mode={current.mode}
-                kind={formKind}
-                initialLabel={current.initialLabel}
-                initialColor={current.initialColor}
-                onSave={async (label, color) => {
-                  if (current.mode === "create") {
-                    const parent = parentFolderRef.current;
-                    if (!canCreateChildFolder(parent?.path ?? null)) {
-                      throw new Error(folderNestingLimitErrorMessage());
+              <BottomSheetScrollView
+                className="flex-1"
+                contentContainerClassName="pb-8"
+                keyboardShouldPersistTaps="handled"
+              >
+                <FolderFormModalContent
+                  mode={current.mode}
+                  kind={formKind}
+                  initialLabel={current.initialLabel}
+                  initialColor={current.initialColor}
+                  initialIcon={current.initialIcon}
+                  onSave={async (label, color, icon) => {
+                    if (current.mode === "create") {
+                      const parent = parentFolderRef.current;
+                      if (!canCreateChildFolder(parent?.path ?? null)) {
+                        throw new Error(folderNestingLimitErrorMessage());
+                      }
+                      await current.onSave(label, parent, color, icon);
+                      return;
                     }
-                    await current.onSave(label, parent, color);
-                    return;
-                  }
-                  await current.onSave(label, undefined, color);
-                }}
-                onClose={closeFolderFormSheet}
-                inBottomSheet
-                disableSubmit={isCreate && !canCreateHere}
-              />
+                    await current.onSave(label, undefined, color, icon);
+                  }}
+                  onClose={closeFolderFormSheet}
+                  inBottomSheet
+                  disableSubmit={isCreate && !canCreateHere}
+                />
+              </BottomSheetScrollView>
             </BottomSheetView>
           ) : null}
         </BottomSheetContent>

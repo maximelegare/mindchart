@@ -8,6 +8,7 @@ import {
   clearSeedDataQuery,
 } from "@repo/sqlite";
 import { AREA_COLORS } from "@/features/contentList/data/areaColors";
+import { AREA_ICONS } from "@/features/contentList/data/areaIcons";
 import { ServiceResponse } from "@/api/utils/responseObject";
 import { seedFolders, seedNotes } from "./parsedSeedData";
 
@@ -43,12 +44,16 @@ const useSeedDatabaseService = () => {
       const embeddings = embeddingsByNote.flat();
 
       let areaColorIndex = 0;
+      let areaIconIndex = 0;
       const folders: Folder[] = seedFolders.map((folder) => ({
         id: folder.id,
         path: folder.path,
         label: folder.label,
         color: isAreaFolderPath(folder.path)
           ? AREA_COLORS[areaColorIndex++ % AREA_COLORS.length]
+          : null,
+        icon: isAreaFolderPath(folder.path)
+          ? AREA_ICONS[areaIconIndex++ % AREA_ICONS.length]
           : null,
         createdAt: new Date().toISOString(),
       }));

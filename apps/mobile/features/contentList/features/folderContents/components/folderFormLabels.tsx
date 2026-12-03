@@ -54,6 +54,10 @@ export function FolderFormColorLabel() {
   return <fbt desc="Folder form field label: color">Color</fbt>;
 }
 
+export function FolderFormIconLabel() {
+  return <fbt desc="Folder form field label: icon">Icon</fbt>;
+}
+
 export function folderFormNameRequiredError() {
   return fbs("Name is required", "Folder form validation: name required");
 }

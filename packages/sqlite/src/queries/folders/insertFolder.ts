@@ -16,6 +16,7 @@ export const insertFolderQuery = async (db: DB, data: Folder) => {
         path: data.path,
         label: data.label,
         color: data.color ?? null,
+        icon: data.icon ?? null,
         createdAt: data.createdAt ?? new Date().toISOString(),
       });
     } catch (error) {

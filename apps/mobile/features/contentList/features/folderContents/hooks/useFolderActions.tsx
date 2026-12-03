@@ -82,7 +82,7 @@ export const useFolderActions = () => {
         mode: "create",
         kind: parentFolder ? "folder" : "area",
         parentFolder,
-        onSave: async (label, selectedParent, color) => {
+        onSave: async (label, selectedParent, color, icon) => {
           const parent = selectedParent ?? null;
           const id = generateID();
           const path = parent
@@ -94,6 +94,7 @@ export const useFolderActions = () => {
               path,
               label,
               color: parent ? null : (color ?? null),
+              icon: parent ? null : (icon ?? null),
             },
           });
           handleCurrentFolderChange(id);
@@ -129,11 +130,12 @@ export const useFolderActions = () => {
         kind: isArea ? "area" : "folder",
         initialLabel: folder.label,
         initialColor: folder.color,
-        onSave: async (label, _parent, color) => {
+        initialIcon: folder.icon,
+        onSave: async (label, _parent, color, icon) => {
           await updateFolderLabel({
             id: folder.id,
             label,
-            ...(isArea ? { color: color ?? null } : {}),
+            ...(isArea ? { color: color ?? null, icon: icon ?? null } : {}),
           });
           closeFolderFormSheet();
         },

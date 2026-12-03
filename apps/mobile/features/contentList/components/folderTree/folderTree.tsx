@@ -12,6 +12,7 @@ import {
   FolderActionsTarget,
 } from "@/features/contentList/features/folderContents/components/folderActionsMenu";
 import { FileActionsMenu } from "./fileActionsMenu";
+import { resolveAreaIcon } from "@/features/contentList/data/areaIcons";
 import {
   FOLDER_TREE_ROOT_ID,
   buildChildrenByParentId,
@@ -292,6 +293,7 @@ function FolderTreeBranch({
         depth={depth}
         kind="folder"
         isArea={isAreaFolderPath(folder.path)}
+        areaIcon={folder.icon}
         isCurrent={selectedFolderId === folder.id && !selectedFileId}
         showLocationPin={showLocationPin && locationPinFolderId === folder.id}
         hasChildren={hasChildren}
@@ -358,6 +360,7 @@ function FolderTreeRow({
   depth,
   kind,
   isArea = false,
+  areaIcon,
   isCurrent,
   showLocationPin = false,
   hasChildren,
@@ -376,6 +379,7 @@ function FolderTreeRow({
   depth: number;
   kind: "root" | "folder" | "file";
   isArea?: boolean;
+  areaIcon?: string | null;
   isCurrent: boolean;
   showLocationPin?: boolean;
   hasChildren: boolean;
@@ -397,7 +401,7 @@ function FolderTreeRow({
       : kind === "file"
         ? "notebook-text"
         : isArea
-          ? "scan"
+          ? resolveAreaIcon(areaIcon)
           : "folder";
 
   const useFolderMenu = Boolean(enableFolderActions && actionsTarget);

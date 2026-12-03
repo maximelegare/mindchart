@@ -469,7 +469,7 @@ export function FolderPickerBrowser({
       mode: "create",
       kind: browseFolder ? "folder" : "area",
       parentFolder: browseFolder,
-      onSave: async (label, selectedParent, color) => {
+      onSave: async (label, selectedParent, color, icon) => {
         const parent = selectedParent ?? null;
         const id = generateID();
         const path = parent
@@ -481,6 +481,7 @@ export function FolderPickerBrowser({
             path,
             label,
             color: parent ? null : (color ?? null),
+            icon: parent ? null : (icon ?? null),
           },
         });
         setBrowseFolderId(id);
