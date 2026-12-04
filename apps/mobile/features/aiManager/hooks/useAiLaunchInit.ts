@@ -5,11 +5,18 @@ import { useLlamaEmbeddings } from "@/features/llama/hooks/useLlamaEmbeddings";
 import { useWhisper } from "@/features/whisper/hooks/useWhisperModels";
 import { useAISettingsPreferences } from "@/features/settings/context/ai";
 import { useAppLock } from "@/features/lockScreen/context/appLockProvider";
+import { getFunctionRuntime } from "@/features/llama/runtime/functionRuntime";
 import { shouldInitOnLaunch } from "../services/aiManager";
 
 export const useAiLaunchInit = () => {
-  const { whisper, llamaChat, llamaEmbeddings, llamaDecision, aiInitModes } =
-    useAISettingsPreferences();
+  const {
+    whisper,
+    llamaChat,
+    llamaEmbeddings,
+    llamaDecision,
+    llamaFunction,
+    aiInitModes,
+  } = useAISettingsPreferences();
 
   const {
     initializeModel,
@@ -20,6 +27,7 @@ export const useAiLaunchInit = () => {
 
   const {
     initializeChatModel,
+    initializeFunctionModel,
     downloadedModels: chatFiles,
     hasCheckedLocalModels,
     isReady: chatReady,
@@ -80,6 +88,16 @@ export const useAiLaunchInit = () => {
       });
     }
     if (
+      shouldInitOnLaunch("llamaFunction") &&
+      !!chatFiles[llamaFunction] &&
+      !getFunctionRuntime()
+    ) {
+      jobs.push({
+        label: `llamaFunction (${llamaFunction})`,
+        run: () => initializeFunctionModel(llamaFunction),
+      });
+    }
+    if (
       shouldInitOnLaunch("llamaDecision") &&
       !!decisionFiles[llamaDecision] &&
       !decisionReady
@@ -116,12 +134,14 @@ export const useAiLaunchInit = () => {
     initializeChatModel,
     initializeDecisionModel,
     initializeEmbeddingModel,
+    initializeFunctionModel,
     initializeModel,
     isLockReady,
     isLocked,
     llamaChat,
     llamaDecision,
     llamaEmbeddings,
+    llamaFunction,
     modelFiles,
     whisper,
     whisperReady,

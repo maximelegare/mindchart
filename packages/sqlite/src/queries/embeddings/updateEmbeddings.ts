@@ -1,3 +1,4 @@
+import { generateID } from "../../utils/generareID";
 import { EmbeddingTable } from "../../schema.root";
 import { DB } from "../../utils/initialize/getOPDatabase";
 import { Embedding } from "@repo/zod-schemas";
@@ -25,6 +26,34 @@ export const updateEmbeddingsQuery = async (db: DB, data: Embedding[]) => {
     } catch (error) {
       console.error(error);
       throw error;
+    }
+  });
+};
+
+export const upsertEmbeddingsQuery = async (db: DB, data: Embedding[]) => {
+  return db.transaction(async (tx) => {
+    for (const { id, thoughtId, embedding, createdAt } of data) {
+      if (!embedding) continue;
+
+      const floatArray = new Float32Array(embedding);
+      const updated = await tx
+        .update(EmbeddingTable)
+        .set({
+          embedding: floatArray,
+          status: "completed",
+        })
+        .where(eq(EmbeddingTable.thoughtId, thoughtId))
+        .returning({ thoughtId: EmbeddingTable.thoughtId });
+
+      if (updated.length > 0) continue;
+
+      await tx.insert(EmbeddingTable).values({
+        id: id || generateID(),
+        thoughtId,
+        embedding: floatArray,
+        status: "completed",
+        createdAt,
+      });
     }
   });
 };

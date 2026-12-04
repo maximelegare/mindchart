@@ -186,6 +186,10 @@ export {
   FeelingValueSchema,
   LocationSchema,
   EmbeddingSchema,
+  AiChatMessageRoleSchema,
+  AiChatMessageTypeSchema,
+  AiChatToolCallSchema,
+  AiChatMessageSchema,
 } from "./schemas";
 
 export type {
@@ -206,4 +210,8 @@ export type {
   Location,
   Embedding,
   Folder,
+  AiChatMessageRole,
+  AiChatMessageType,
+  AiChatToolCall,
+  AiChatMessage,
 } from "./schemas";

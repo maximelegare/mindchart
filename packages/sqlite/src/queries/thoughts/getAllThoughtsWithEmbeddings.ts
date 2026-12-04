@@ -20,6 +20,7 @@ export const getAllThoughtsWithEmbeddingsQuery = async (db: DB) => {
         title: ThoughtTable.title,
         categoryId: ThoughtTable.categoryId,
         noteId: ThoughtTable.noteId,
+        noteTitle: NoteTable.title,
         semanticLabel: ThoughtTable.semanticLabel,
         type: ThoughtTable.type,
         contentId: ThoughtTable.contentId,
@@ -79,6 +80,7 @@ export const getAllThoughtsWithEmbeddingsQuery = async (db: DB) => {
         return {
           ...thought,
           showTitles: row.showTitles,
+          noteTitle: row.noteTitle,
           embedding: null,
         };
       }
@@ -92,6 +94,7 @@ export const getAllThoughtsWithEmbeddingsQuery = async (db: DB) => {
       return {
         ...thought,
         showTitles: row.showTitles,
+        noteTitle: row.noteTitle,
         embedding: new Float32Array(buffer),
       };
     });

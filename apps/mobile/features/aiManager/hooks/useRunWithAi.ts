@@ -3,11 +3,13 @@ import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
 import { useAISettingsPreferences } from "@/features/settings/context/ai";
 import { CHAT_MODELS } from "@/features/llama/data/models/chat/chatModels";
 import { DECISION_MODELS } from "@/features/llama/data/models/decision/decisionModels";
+import { FUNCTION_MODELS } from "@/features/llama/data/models/function/functionModels";
 import { EMBEDDINGS_MODELS } from "@/features/llama/data/models/embeddings/embeddingsModels";
 import { WHISPER_MODELS } from "@/features/whisper/data/whisperModels";
 import { useWhisper } from "@/features/whisper/hooks/useWhisperModels";
 import { getChatRuntime } from "@/features/llama/runtime/chatRuntime";
 import { getDecisionRuntime } from "@/features/llama/runtime/decisionRuntime";
+import { getFunctionRuntime } from "@/features/llama/runtime/functionRuntime";
 import { getEmbeddingRuntime } from "@/features/llama/runtime/embeddingsRuntime";
 import { getWhisperRuntime } from "@/features/whisper/runtime/whisperRuntime";
 import type { AiEngineId } from "../data/aiInitMode";
@@ -21,6 +23,7 @@ import {
 
 const CHAT_MODEL_KEYS = Object.keys(CHAT_MODELS);
 const DECISION_MODEL_KEYS = Object.keys(DECISION_MODELS);
+const FUNCTION_MODEL_KEYS = Object.keys(FUNCTION_MODELS);
 const EMBEDDING_MODEL_KEYS = Object.keys(EMBEDDINGS_MODELS);
 const WHISPER_MODEL_KEYS = WHISPER_MODELS.map((model) => model.id);
 
@@ -78,7 +81,7 @@ const createHandle = ({
 });
 
 export const useRunWithAi = () => {
-  const { whisper, llamaChat, llamaEmbeddings, llamaDecision } =
+  const { whisper, llamaChat, llamaEmbeddings, llamaDecision, llamaFunction } =
     useAISettingsPreferences();
 
   const {
@@ -92,12 +95,15 @@ export const useRunWithAi = () => {
     downloadedModels,
     isInitializingChat,
     isInitializingEmbedding,
+    isInitializingFunction,
     isInitializingDecision,
     initializeChatModel,
     initializeEmbeddingModel,
+    initializeFunctionModel,
     initializeDecisionModel,
     releaseChat,
     releaseEmbedding,
+    releaseFunction,
     releaseDecision,
   } = useLlamaChat();
 
@@ -123,6 +129,16 @@ export const useRunWithAi = () => {
           isBusy: () => isInitializingChat,
           initModel: initializeChatModel,
           unload: releaseChat,
+        }),
+        llamaFunction: createHandle({
+          engine: "llamaFunction",
+          engineKeys: FUNCTION_MODEL_KEYS,
+          preferred: llamaFunction,
+          downloaded: downloadedModels,
+          isReady: () => !!getFunctionRuntime(),
+          isBusy: () => isInitializingFunction,
+          initModel: initializeFunctionModel,
+          unload: releaseFunction,
         }),
         llamaDecision: createHandle({
           engine: "llamaDecision",
@@ -150,19 +166,23 @@ export const useRunWithAi = () => {
       initializeChatModel,
       initializeDecisionModel,
       initializeEmbeddingModel,
+      initializeFunctionModel,
       initializeModel,
       isInitializingChat,
       isInitializingDecision,
       isInitializingEmbedding,
+      isInitializingFunction,
       isInitializingWhisper,
       llamaChat,
       llamaDecision,
       llamaEmbeddings,
+      llamaFunction,
       modelFiles,
       releaseAll,
       releaseChat,
       releaseDecision,
       releaseEmbedding,
+      releaseFunction,
       whisper,
     ]
   );

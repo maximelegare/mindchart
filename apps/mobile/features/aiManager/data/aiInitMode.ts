@@ -1,6 +1,7 @@
 export const AI_ENGINE_IDS = [
   "whisper",
   "llamaChat",
+  "llamaFunction",
   "llamaDecision",
   "embeddings",
 ] as const;
@@ -16,6 +17,7 @@ export type AiInitModes = Record<AiEngineId, AiInitMode>;
 export const DEFAULT_AI_INIT_MODES: AiInitModes = {
   whisper: "auto",
   llamaChat: "auto",
+  llamaFunction: "auto",
   llamaDecision: "auto",
   embeddings: "auto",
 };
@@ -36,6 +38,10 @@ export const ensureAiInitModes = (
   llamaChat: ensureAiInitMode(
     value?.llamaChat,
     DEFAULT_AI_INIT_MODES.llamaChat
+  ),
+  llamaFunction: ensureAiInitMode(
+    value?.llamaFunction,
+    DEFAULT_AI_INIT_MODES.llamaFunction
   ),
   llamaDecision: ensureAiInitMode(
     value?.llamaDecision,

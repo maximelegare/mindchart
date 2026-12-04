@@ -13,6 +13,7 @@ export type ModalPreset = {
 };
 
 export const MODALS_CONTENT: Record<
+  | "CLEAR_ASK_AI_CHAT"
   | "DELETE_DATABASE_FILE"
   | "DELETE_WORKSPACE"
   | "IMPORT_WORKSPACE_CHOICE"
@@ -22,6 +23,7 @@ export const MODALS_CONTENT: Record<
   | "DELETE_NOTE_CONFIRMATION"
   | "DISCARD_UNSAVED_NOTE"
   | "DISCARD_NOTE_CHANGES"
+  | "DISCARD_ASK_AI_RECORDING"
   | "DISABLE_RECOVERY_PASSWORD"
   | "BIOMETRICS_UNAVAILABLE"
   | "DELETE_FOLDER_CONFIRMATION"
@@ -29,6 +31,12 @@ export const MODALS_CONTENT: Record<
   | "CLEAR_SEED_DATA",
   ModalPreset
 > = {
+  CLEAR_ASK_AI_CHAT: {
+    title: "Clear chat?",
+    description: "This deletes the Ask AI conversation from this device.",
+    confirmButton: { text: "Clear Chat", variant: "destructive" },
+    cancelButton: { text: "Cancel", variant: "default" },
+  },
   CLEAR_SEED_DATA: {
     title: "Clear seed data?",
     description:
@@ -104,6 +112,12 @@ export const MODALS_CONTENT: Record<
   DISCARD_NOTE_CHANGES: {
     title: "Discard changes?",
     description: "Your unsaved edits will be lost.",
+    confirmButton: { text: "Discard", variant: "destructive" },
+    cancelButton: { text: "Cancel", variant: "default" },
+  },
+  DISCARD_ASK_AI_RECORDING: {
+    title: "Discard recording?",
+    description: "This recording will be deleted.",
     confirmButton: { text: "Discard", variant: "destructive" },
     cancelButton: { text: "Cancel", variant: "default" },
   },

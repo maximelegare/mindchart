@@ -57,6 +57,14 @@ export const CHAT_MODELS = {
   //   size: '1.93GB (model) + 845MB (mmproj)',
   // },
 
+  LFM2_5_350M_Q8: {
+    name: "LFM2.5 350M (Q8_0)",
+    repo: "LiquidAI/LFM2.5-350M-GGUF",
+    filename: "LFM2.5-350M-Q8_0.gguf",
+    mmproj: undefined,
+    size: "379MB",
+    expectedBytes: 379_217_632,
+  },
   /////////////////////////////////////////
   /////// Previously available model //////
   /////////////////////////////////////////

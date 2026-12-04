@@ -3425,12 +3425,25 @@ export const CHECKLIST_SCRIPT = `
       if (li) postCaretType(li);
     });
 
+    function postEditorFocus() {
+      window.ReactNativeWebView.postMessage(
+        JSON.stringify({ type: "EDITOR_FOCUS" })
+      );
+    }
+
     document.addEventListener("focusin", function (e) {
       if (!window.__mcEditing) return;
       if (!eventInEditor(e)) return;
+      postEditorFocus();
       var sel = window.getSelection();
       var li = closestThought(sel && sel.anchorNode);
       if (li) postCaretType(li);
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!window.__mcEditing) return;
+      if (!eventInEditor(e)) return;
+      postEditorFocus();
     });
 
     function textNodeContainsPoint(node, x, y, slop) {

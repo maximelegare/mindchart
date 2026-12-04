@@ -381,3 +381,39 @@ export const FolderSchema = z.object({
 });
 
 export type Folder = z.infer<typeof FolderSchema>;
+
+export const AiChatMessageRoleSchema = z.enum([
+  "system",
+  "user",
+  "assistant",
+  "tool",
+]);
+
+export const AiChatMessageTypeSchema = z.enum(["message", "generated-note"]);
+
+export const AiChatToolCallSchema = z.object({
+  type: z.literal("function"),
+  id: z.string().optional(),
+  function: z.object({
+    name: z.string(),
+    arguments: z.string(),
+  }),
+});
+
+export const AiChatMessageSchema = z.object({
+  id: z.string(),
+  role: AiChatMessageRoleSchema,
+  type: AiChatMessageTypeSchema.default("message"),
+  content: z.string().default(""),
+  toolCalls: z.array(AiChatToolCallSchema).nullable().optional(),
+  toolCallId: z.string().nullable().optional(),
+  toolName: z.string().nullable().optional(),
+  noteId: z.string().nullable().optional(),
+  position: z.number(),
+  createdAt: z.string().optional(),
+});
+
+export type AiChatMessageRole = z.infer<typeof AiChatMessageRoleSchema>;
+export type AiChatMessageType = z.infer<typeof AiChatMessageTypeSchema>;
+export type AiChatToolCall = z.infer<typeof AiChatToolCallSchema>;
+export type AiChatMessage = z.infer<typeof AiChatMessageSchema>;
