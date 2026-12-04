@@ -112,37 +112,54 @@ jobs:
       # Free preinstalled runner space
       # --------------------------------------------------------
 
-      - name: Free runner disk space
+      
+      - name: 🧹 Free runner disk space
         run: |
           set -eux
+
+          echo "===== BEFORE CLEANUP ====="
+          df -h /
+          df -ih /
 
           echo "===== REMOVE UNUSED SOFTWARE ====="
 
           sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/share/dotnet
           sudo rm -rf /opt/ghc
+          sudo rm -rf /usr/local/.ghcup
           sudo rm -rf /usr/local/share/powershell
           sudo rm -rf /usr/local/share/chromium
-          sudo rm -rf /usr/local/lib/android/sdk/system-images
-          sudo rm -rf /usr/local/lib/android/sdk/emulator
+          sudo rm -rf /usr/local/lib/swift
+          sudo rm -rf /usr/share/swift
+          sudo rm -rf /opt/hostedtoolcache/CodeQL
+
+          echo "===== REMOVE ANDROID EMULATOR ====="
+
+          sudo rm -rf "$ANDROID_HOME/system-images"
+          sudo rm -rf "$ANDROID_HOME/emulator"
 
           echo "===== CLEAN DOCKER ====="
+
           sudo docker system prune -af --volumes || true
 
           echo "===== CLEAN USER CACHES ====="
+
           rm -rf ~/.cache
           rm -rf ~/.npm
 
           echo "===== CLEAN GRADLE TEMPORARY STATE ====="
+
           rm -rf ~/.gradle/daemon
           rm -rf ~/.gradle/notifications
           rm -rf ~/.gradle/native
           rm -rf ~/.gradle/caches/build-cache-1
 
           echo "===== CLEAN TEMP ====="
+
           sudo find /tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + || true
           sudo find /var/tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + || true
 
-          echo "===== DISK AFTER CLEANUP ====="
+          echo "===== AFTER CLEANUP ====="
           df -h /
           df -ih /
 
