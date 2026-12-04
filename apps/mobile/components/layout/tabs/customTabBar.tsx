@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { View, type LayoutChangeEvent } from "react-native";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -14,10 +14,12 @@ import { useTabChromeStore } from "./tabChromeStore";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import { LOGO_CHART_COLOR } from "@/components/ui/logo";
+import { LAYOUT_SIZES } from "../constants";
+import { useAskAiRecording } from "@/features/askAi/context/askAiRecordingContext";
+import { useAskAiTabIndicatorStore } from "@/features/askAi/context/askAiTabIndicatorStore";
 
 /** Match `PageContainer` SIDE_GUTTER / `gutter("sm")` so the pill aligns with the page sheet. */
 const SIDE_GUTTER = 4;
-const TAB_TOP_RADIUS = 24;
 const FADE_MS = 220;
 const INDICATOR_WIDTH = 36;
 const INDICATOR_HEIGHT = 2.5;
@@ -56,6 +58,14 @@ export function CustomTabBar({ state, navigation }: BottomTabBarProps) {
     0,
     visibleRoutes.findIndex((route) => route.name === focusedName)
   );
+  const onAskAiTab = focusedName === "ask-ai";
+  const { recorderActive } = useAskAiRecording();
+  const askAiBusy = useAskAiTabIndicatorStore((s) => s.busy);
+  const askAiUnread = useAskAiTabIndicatorStore((s) => s.unread);
+  const setAskAiUnread = useAskAiTabIndicatorStore((s) => s.setUnread);
+  const wasOnAskAiTab = useRef(onAskAiTab);
+  const footerTopRadius =
+    onAskAiTab || recorderActive ? 0 : LAYOUT_SIZES.TAB_TOP_RADIUS;
 
   const rowWidth = useSharedValue(0);
   const indicatorX = useSharedValue(0);
@@ -77,6 +87,13 @@ export function CustomTabBar({ state, navigation }: BottomTabBarProps) {
   useEffect(() => {
     placeIndicator(rowWidth.value, focusedIndex, true);
   }, [focusedIndex, focusedName, visibleRoutes.length]);
+
+  useEffect(() => {
+    if (onAskAiTab && !wasOnAskAiTab.current) {
+      setAskAiUnread(false);
+    }
+    wasOnAskAiTab.current = onAskAiTab;
+  }, [onAskAiTab, setAskAiUnread]);
 
   useEffect(() => {
     if (hidden) {
@@ -114,7 +131,10 @@ export function CustomTabBar({ state, navigation }: BottomTabBarProps) {
     <Animated.View
       collapsable={false}
       pointerEvents={hidden ? "none" : "auto"}
-      style={[animatedStyle, { backgroundColor: sideChrome, zIndex: 30 }]}
+      style={[
+        animatedStyle,
+        { backgroundColor: sideChrome, zIndex: 40, elevation: 40 },
+      ]}
     >
       {/* Inset to the page sheet; page bg fills the radius cutouts ("fake corners"). */}
       <View
@@ -126,8 +146,8 @@ export function CustomTabBar({ state, navigation }: BottomTabBarProps) {
         <View
           style={{
             backgroundColor: footerColor,
-            borderTopLeftRadius: TAB_TOP_RADIUS,
-            borderTopRightRadius: TAB_TOP_RADIUS,
+            borderTopLeftRadius: footerTopRadius,
+            borderTopRightRadius: footerTopRadius,
             overflow: "hidden",
           }}
         >
@@ -135,28 +155,40 @@ export function CustomTabBar({ state, navigation }: BottomTabBarProps) {
             className="relative flex-row items-start"
             onLayout={onRowLayout}
           >
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                {
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  width: INDICATOR_WIDTH,
-                  height: INDICATOR_HEIGHT,
-                  borderRadius: INDICATOR_HEIGHT / 2,
-                  backgroundColor: indicatorColor,
-                  zIndex: 2,
-                },
-                indicatorStyle,
-              ]}
-            />
+            {onAskAiTab ? null : (
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  {
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    width: INDICATOR_WIDTH,
+                    height: INDICATOR_HEIGHT,
+                    borderRadius: INDICATOR_HEIGHT / 2,
+                    backgroundColor: indicatorColor,
+                    zIndex: 2,
+                  },
+                  indicatorStyle,
+                ]}
+              />
+            )}
             {visibleRoutes.map((route) => {
               const isFocused = route.name === focusedName;
               const label = getTabLabel(route.name);
-              const accessibilityLabel = getTabAccessibilityLabel(route.name);
+              const isAskAi = route.name === "ask-ai";
+              const typing = isAskAi && askAiBusy;
+              const unread = isAskAi && askAiUnread && !askAiBusy;
+              const accessibilityLabel = typing
+                ? `${getTabAccessibilityLabel(route.name)}, writing`
+                : unread
+                  ? `${getTabAccessibilityLabel(route.name)}, 1 new`
+                  : getTabAccessibilityLabel(route.name);
 
               const onPress = () => {
+                if (isAskAi) {
+                  setAskAiUnread(false);
+                }
                 const event = navigation.emit({
                   type: "tabPress",
                   target: route.key,
@@ -177,6 +209,8 @@ export function CustomTabBar({ state, navigation }: BottomTabBarProps) {
                   label={label}
                   accessibilityLabel={accessibilityLabel}
                   bottomInset={insets.bottom}
+                  typing={typing}
+                  unread={unread}
                 />
               );
             })}

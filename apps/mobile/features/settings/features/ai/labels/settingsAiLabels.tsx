@@ -24,6 +24,10 @@ export function settingsAiDecisionEngineLabel() {
   return fbs("Decision Engine", "Settings AI row: decision engine");
 }
 
+export function settingsAiLlamaFunctionEngineLabel() {
+  return fbs("Function Engine", "Settings AI row: function-calling engine");
+}
+
 export function settingsAiProviderLocal() {
   return fbs("Local", "AI provider option: local");
 }
@@ -100,6 +104,15 @@ export function SettingsDecisionEngineDescription() {
   );
 }
 
+export function SettingsLlamaFunctionEngineDescription() {
+  return (
+    <fbt desc="Function engine settings description">
+      Chooses which Ask AI tool to use. If it is not downloaded, you must pick a
+      tool before sending a message.
+    </fbt>
+  );
+}
+
 export function SettingsAiEngineStatusHeading() {
   return <fbt desc="AI engine settings: status heading">Engine Status</fbt>;
 }
@@ -108,6 +121,10 @@ export function SettingsAiActiveContextLabel() {
   return (
     <fbt desc="AI engine settings: active context label">Active Context</fbt>
   );
+}
+
+export function SettingsAiDefaultModelLabel() {
+  return <fbt desc="AI engine settings: default model label">Default</fbt>;
 }
 
 export function settingsAiIdleStatus() {

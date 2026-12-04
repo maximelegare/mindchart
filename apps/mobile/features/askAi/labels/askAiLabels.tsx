@@ -1,0 +1,251 @@
+import { fbs } from "fbtee";
+
+export function AskAiTitleLabel() {
+  return <fbt desc="Ask AI overlay title">Ask AI</fbt>;
+}
+
+export function askAiClearChatLabel() {
+  return fbs("Clear Chat", "Ask AI header action to delete the conversation");
+}
+
+export function askAiCloseAccessibilityLabel() {
+  return fbs("Close Ask AI", "Accessibility label to close the Ask AI overlay");
+}
+
+export function askAiExpandAccessibilityLabel() {
+  return fbs(
+    "Expand Ask AI",
+    "Accessibility label to expand the minimized Ask AI recorder"
+  );
+}
+
+export function askAiInputPlaceholder() {
+  return fbs("Ask anything…", "Placeholder for Ask AI chat input");
+}
+
+export function askAiSelectToolPlaceholder() {
+  return fbs(
+    "Select a tool first…",
+    "Ask AI input placeholder when the function model is not downloaded"
+  );
+}
+
+export function askAiSendAccessibilityLabel() {
+  return fbs("Send message", "Accessibility label for Ask AI send button");
+}
+
+export function askAiMicAccessibilityLabel() {
+  return fbs(
+    "Record audio",
+    "Accessibility label for Ask AI microphone button"
+  );
+}
+
+export function askAiStopRecordingAccessibilityLabel() {
+  return fbs(
+    "Stop recording",
+    "Accessibility label to stop Ask AI audio recording"
+  );
+}
+
+export function askAiQuitRecordingAccessibilityLabel() {
+  return fbs(
+    "Quit recording",
+    "Accessibility label to close the Ask AI recording overlay"
+  );
+}
+
+export function askAiRestartRecordingLabel() {
+  return fbs(
+    "Restart",
+    "Label next to the redo icon to restart Ask AI recording"
+  );
+}
+
+export function askAiRestartRecordingAccessibilityLabel() {
+  return fbs(
+    "Restart recording",
+    "Accessibility label to restart Ask AI audio recording"
+  );
+}
+
+export function askAiPlayRecordingAccessibilityLabel() {
+  return fbs(
+    "Play recording",
+    "Accessibility label to play the Ask AI recording"
+  );
+}
+
+export function askAiStopPlaybackAccessibilityLabel() {
+  return fbs(
+    "Stop playback",
+    "Accessibility label to stop Ask AI recording playback"
+  );
+}
+
+export function askAiLlamaRequiredMessage() {
+  return fbs(
+    "Download or enable Llama Chat in Settings to use Ask AI.",
+    "Message shown when the chat model is missing or disabled"
+  );
+}
+
+export function askAiCreatingNoteLabel() {
+  return fbs(
+    "Creating note…",
+    "Status shown while Ask AI create_note tool is running"
+  );
+}
+
+export function askAiThinkingLabel() {
+  return fbs("Thinking…", "Status shown while Ask AI is generating a reply");
+}
+
+export function askAiFilterTypeSheetTitle() {
+  return fbs("Type", "Ask AI filter sheet title for message type");
+}
+
+export function askAiFilterDateSheetTitle() {
+  return fbs("Date", "Ask AI filter sheet title for date");
+}
+
+export function askAiFilterTypeAllLabel() {
+  return fbs("All messages", "Ask AI filter: show all chat items");
+}
+
+export function askAiFilterTypeNoteLabel() {
+  return fbs("Notes", "Ask AI filter: generated notes only");
+}
+
+export function askAiFilterTypeSavedLabel() {
+  return fbs("Saved", "Ask AI filter: notes that were saved");
+}
+
+export function askAiFilterTypeDraftLabel() {
+  return fbs("Drafts", "Ask AI filter: notes still in draft");
+}
+
+export function askAiFilterDateAllLabel() {
+  return fbs("All dates", "Ask AI filter: no date filter");
+}
+
+export function askAiOpenNoteAccessibilityLabel(title: string) {
+  return fbs(
+    ["Open note ", fbs.param("title", title)],
+    "Accessibility label for a generated note title in Ask AI chat"
+  );
+}
+
+export function askAiEditNoteAccessibilityLabel() {
+  return fbs(
+    "Edit note",
+    "Accessibility label for the edit button on an Ask AI generated note"
+  );
+}
+
+export function askAiGeneratedNoteKindLabel() {
+  return fbs(
+    "Generated Note",
+    "Kind label beside the note icon on an Ask AI generated note"
+  );
+}
+
+export function askAiSaveNoteLabel() {
+  return fbs("Save", "Ask AI generated note save button");
+}
+
+export function askAiSaveNoteMissingAlertTitle() {
+  return fbs(
+    "Can't save yet",
+    "Alert title when an Ask AI note draft is missing required fields"
+  );
+}
+
+export function askAiSaveNoteMissingAlertMessage(missing: string) {
+  return fbs(
+    ["Please add ", fbs.param("missing", missing), " before saving."],
+    "Alert message when an Ask AI note draft is missing required fields"
+  );
+}
+
+export function askAiCommandRetrieveLabel() {
+  return fbs("@retrieve_content", "Ask AI keyboard chip to search saved notes");
+}
+
+export function askAiCommandCreateNoteLabel() {
+  return fbs("@create_note", "Ask AI keyboard chip to create a note");
+}
+
+export function askAiTranscribingPlaceholder() {
+  return fbs(
+    "Transcribing…",
+    "Placeholder shown while Ask AI transcribes a voice recording"
+  );
+}
+
+export function askAiCommandRetrievePlaceholder() {
+  return fbs(
+    "What should I look for…",
+    "Ask AI input placeholder after choosing retrieve content"
+  );
+}
+
+export function askAiCommandCreateNotePlaceholder() {
+  return fbs(
+    "What should I write down…",
+    "Ask AI input placeholder after choosing create note"
+  );
+}
+
+export function askAiRetrieveEmptyLabel() {
+  return fbs(
+    "No matching notes.",
+    "Ask AI retrieve_notes tool returned no matches"
+  );
+}
+
+export function askAiRetrieveResultsKindLabel() {
+  return fbs(
+    "Retrieved Content",
+    "Kind label on an Ask AI retrieve_notes result"
+  );
+}
+
+export function askAiOpenNoteFooterLabel() {
+  return fbs("Open note", "Link at the bottom of an Ask AI retrieve note card");
+}
+
+export function askAiRetrieveIntroLabel() {
+  return fbs(
+    "Here is the related content from your notes:",
+    "Intro above Ask AI retrieve_notes result cards"
+  );
+}
+
+export function askAiSuggestionRetrieveReadingLabel() {
+  return fbs(
+    "Get me the content related to reading",
+    "Ask AI empty-state suggestion to retrieve reading notes"
+  );
+}
+
+export function askAiSuggestionCreateNoteLabel() {
+  return fbs(
+    "Create a note with this content:…",
+    "Ask AI empty-state suggestion to start a create-note prompt"
+  );
+}
+
+export function askAiSuggestionWeatherMontrealLabel() {
+  return fbs(
+    "What is the weather in Montreal",
+    "Ask AI empty-state suggestion to ask about Montreal weather"
+  );
+}
+
+export function askAiSuggestionGiftIdeasLabel() {
+  return fbs(
+    "Give me a list of gifts ideas for my girlfriend",
+    "Ask AI empty-state suggestion to ask for gift ideas"
+  );
+}

@@ -99,6 +99,10 @@ type FormatCommand = "bold" | "italic" | "underline";
 type ThoughtsEditorToolbarProps = {
   /** When true, the bar sits at the page bottom and snaps onto the keyboard. */
   dockToKeyboard?: boolean;
+  /** When docked, hide the bar until the keyboard is open. */
+  keyboardOnly?: boolean;
+  /** Hide a docked bar without unmounting it. */
+  visible?: boolean | SharedValue<number>;
   mode: ThoughtsToolbarMode;
   onModeChange: (mode: ThoughtsToolbarMode) => void;
   activeFormats: Record<FormatCommand, boolean>;
@@ -1280,6 +1284,8 @@ function ToolbarContent({
 
 export function ThoughtsEditorToolbar({
   dockToKeyboard = false,
+  keyboardOnly = false,
+  visible = true,
   ...contentProps
 }: ThoughtsEditorToolbarProps) {
   const insets = useSafeAreaInsets();
@@ -1294,20 +1300,25 @@ export function ThoughtsEditorToolbar({
   const darkKeyboardFill = "#000000";
 
   React.useEffect(() => {
-    if (!dockToKeyboard || Platform.OS !== "android") return;
+    if (!dockToKeyboard || keyboardOnly || Platform.OS !== "android") return;
     KeyboardController.setInputMode(
       AndroidSoftInputModes.SOFT_INPUT_ADJUST_NOTHING
     );
     return () => {
       KeyboardController.setDefaultMode();
     };
-  }, [dockToKeyboard]);
+  }, [dockToKeyboard, keyboardOnly]);
 
   useGenericKeyboardHandler(
     {
       onStart: (event) => {
         "worklet";
         const willOpen = event.progress === 1;
+        if (keyboardOnly) {
+          isOpening.value = false;
+          keyboardHeight.value = Math.max(0, event.height);
+          return;
+        }
         if (willOpen && keyboardHeight.value <= 0) {
           isOpening.value = true;
           opacity.value = 0;
@@ -1320,7 +1331,7 @@ export function ThoughtsEditorToolbar({
       },
       onMove: (event) => {
         "worklet";
-        if (!isOpening.value) {
+        if (keyboardOnly || !isOpening.value) {
           keyboardHeight.value = Math.max(0, event.height);
         }
       },
@@ -1334,17 +1345,19 @@ export function ThoughtsEditorToolbar({
         isOpening.value = false;
         if (event.progress === 1) {
           keyboardHeight.value = Math.max(0, event.height);
-          opacity.value = withTiming(1, {
-            duration: APPEAR_OPACITY_MS,
-            easing: Easing.out(Easing.quad),
-          });
+          if (!keyboardOnly) {
+            opacity.value = withTiming(1, {
+              duration: APPEAR_OPACITY_MS,
+              easing: Easing.out(Easing.quad),
+            });
+          }
         } else {
           keyboardHeight.value = 0;
           opacity.value = 1;
         }
       },
     },
-    []
+    [keyboardOnly]
   );
 
   const contentHeight = useSharedValue(
@@ -1370,6 +1383,18 @@ export function ThoughtsEditorToolbar({
 
   const dockedStyle = useAnimatedStyle(() => {
     const keyboard = Math.max(0, keyboardHeight.value);
+    const isVisible =
+      typeof visible === "object" && visible != null && "value" in visible
+        ? visible.value > 0
+        : visible !== false;
+    if (keyboardOnly) {
+      const shown = isVisible && keyboard > 0;
+      return {
+        height: shown ? contentHeight.value + keyboard : 0,
+        opacity: shown ? 1 : 0,
+        pointerEvents: shown ? "box-none" : "none",
+      };
+    }
     const fill = Math.max(bottomInset, keyboard);
     const hidden = isOpening.value || opacity.value <= 0;
     return {
@@ -1377,7 +1402,7 @@ export function ThoughtsEditorToolbar({
       opacity: opacity.value,
       pointerEvents: hidden ? "none" : "box-none",
     };
-  }, [bottomInset]);
+  }, [bottomInset, keyboardOnly, visible]);
 
   const contentRowStyle = useAnimatedStyle(() => ({
     height: contentHeight.value,

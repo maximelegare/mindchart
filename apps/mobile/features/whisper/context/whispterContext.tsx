@@ -31,6 +31,7 @@ interface WhisperState {
 }
 
 interface WhisperActions {
+  downloadModel: (modelId: string) => Promise<void>;
   initializeModel: (modelId: string) => Promise<void>;
   releaseAll: () => Promise<void>;
   deleteModel: (modelId: string) => Promise<void>;
@@ -132,6 +133,49 @@ export const WhisperProvider: React.FC<{ children: React.ReactNode }> = ({
     [state.currentModelId, releaseAll]
   );
 
+  const downloadModel = useCallback(
+    async (modelId: string) => {
+      const model = WHISPER_MODELS.find((m) => m.id === modelId);
+      if (!model) throw new Error("Model not found");
+
+      const dirInfo = await FileSystem.getInfoAsync(MODEL_DIR);
+      if (!dirInfo.exists) {
+        await FileSystem.makeDirectoryAsync(MODEL_DIR, { intermediates: true });
+      }
+
+      const fileUri = `${MODEL_DIR}${model.filename}`;
+      const info = await FileSystem.getInfoAsync(fileUri);
+      if (info.exists) {
+        await checkDownloadedModels();
+        return;
+      }
+
+      setState((prev) => ({ ...prev, isDownloading: true }));
+      try {
+        const downloadResumable = FileSystem.createDownloadResumable(
+          model.url,
+          fileUri,
+          {},
+          (p) => {
+            const progress = p.totalBytesWritten / p.totalBytesExpectedToWrite;
+            setState((prev) => ({
+              ...prev,
+              downloadProgress: {
+                ...prev.downloadProgress,
+                [modelId]: progress,
+              },
+            }));
+          }
+        );
+        await downloadResumable.downloadAsync();
+        await checkDownloadedModels();
+      } finally {
+        setState((prev) => ({ ...prev, isDownloading: false }));
+      }
+    },
+    [checkDownloadedModels]
+  );
+
   const initializeModel = useCallback(
     async (modelId: string) => {
       const model = WHISPER_MODELS.find((m) => m.id === modelId);
@@ -197,12 +241,20 @@ export const WhisperProvider: React.FC<{ children: React.ReactNode }> = ({
   const value = useMemo(
     () => ({
       ...state,
+      downloadModel,
       initializeModel,
       releaseAll,
       deleteModel,
       checkDownloadedModels,
     }),
-    [state, initializeModel, releaseAll, deleteModel, checkDownloadedModels]
+    [
+      state,
+      downloadModel,
+      initializeModel,
+      releaseAll,
+      deleteModel,
+      checkDownloadedModels,
+    ]
   );
 
   return (

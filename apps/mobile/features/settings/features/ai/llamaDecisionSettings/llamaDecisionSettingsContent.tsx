@@ -1,5 +1,5 @@
 import React from "react";
-import { View, ActivityIndicator } from "react-native";
+import { View } from "react-native";
 import { Typography } from "@/components/ui/typography";
 import { hsl } from "@/utils/hsl";
 import { Button } from "@/components/ui";
@@ -7,11 +7,9 @@ import { AiInitModePicker } from "@/features/aiManager";
 import { DECISION_MODELS } from "@/features/llama/data/models/decision/decisionModels";
 import { useColorScheme } from "@/lib/useColorScheme";
 import {
-  SettingsAiActiveContextLabel,
   SettingsAiAvailableModelsHeading,
   SettingsAiEngineStatusHeading,
   SettingsDecisionEngineDescription,
-  settingsAiIdleStatus,
   settingsAiModelCloudDownloadLabel,
   settingsAiModelDelete,
   settingsAiModelDownload,
@@ -19,29 +17,36 @@ import {
   settingsAiModelLoad,
   settingsAiModelLoaded,
   settingsAiModelLocalLabel,
-  settingsAiUnloadFromRam,
 } from "@/features/settings/features/ai/labels/settingsAiLabels";
+import { EngineDefaultModelStatus } from "../components/engineDefaultModelStatus";
+import { EngineModelListRow } from "../components/engineModelListRow";
 
 export type LlamaDecisionSettingsContentProps = {
   currentModelId: string | null;
+  defaultModelId: string;
+  defaultModelLabel: React.ReactNode;
   isDownloading: boolean;
   activeDownloadModelId: string | null;
   isInitializingDecision: boolean;
   downloadProgress: Record<string, number>;
   downloadedModels: Record<string, unknown>;
   onInitialize: (modelKey: keyof typeof DECISION_MODELS) => void;
+  onSetDefault: (modelKey: keyof typeof DECISION_MODELS) => void;
   onRelease: () => void;
   onDelete: (modelKey: string) => void;
 };
 
 export function LlamaDecisionSettingsContent({
   currentModelId,
+  defaultModelId,
+  defaultModelLabel,
   isDownloading,
   activeDownloadModelId,
   isInitializingDecision,
   downloadProgress,
   downloadedModels,
   onInitialize,
+  onSetDefault,
   onRelease,
   onDelete,
 }: LlamaDecisionSettingsContentProps) {
@@ -71,31 +76,16 @@ export function LlamaDecisionSettingsContent({
         >
           <SettingsAiEngineStatusHeading />
         </Typography>
-        <View className="py-2 flex-row items-center">
-          <View className="flex-1">
-            <Typography
-              variant="h4"
-              style={{
-                fontSize: 12,
-                color: hsl("muted-foreground", colorScheme),
-              }}
-            >
-              <SettingsAiActiveContextLabel />
-            </Typography>
-            <Typography variant="h3" padding>
-              {currentModelId
-                ? currentModelId.replace(/_/g, " ")
-                : settingsAiIdleStatus()}
-            </Typography>
-          </View>
-          {isInitializingDecision ? (
-            <ActivityIndicator color={hsl("foreground", colorScheme)} />
-          ) : currentModelId ? (
-            <Button onPress={onRelease} variant="destructive" size="sm">
-              <Typography>{settingsAiUnloadFromRam()}</Typography>
-            </Button>
-          ) : null}
-        </View>
+        <EngineDefaultModelStatus
+          loadedLabel={
+            currentModelId
+              ? DECISION_MODELS[currentModelId as keyof typeof DECISION_MODELS]
+                  ?.name || defaultModelLabel
+              : null
+          }
+          isInitializing={isInitializingDecision}
+          onUnload={onRelease}
+        />
       </View>
 
       <View className="pt-4">
@@ -116,89 +106,83 @@ export function LlamaDecisionSettingsContent({
             const isLast = index === modelEntries.length - 1;
 
             return (
-              <View
+              <EngineModelListRow
                 key={key}
-                className="py-3 flex-row items-center"
-                style={[
-                  !isLast ? divider : null,
-                  { opacity: isActive ? 1 : 0.55 },
-                ]}
+                name={model.name}
+                sizeLabel={
+                  isDownloaded
+                    ? settingsAiModelLocalLabel(model.size)
+                    : settingsAiModelCloudDownloadLabel(model.size)
+                }
+                isDownloaded={isDownloaded}
+                isDefault={defaultModelId === key}
+                isLoaded={isActive}
+                isLast={isLast}
+                divider={divider}
+                onSelectDefault={() =>
+                  onSetDefault(key as keyof typeof DECISION_MODELS)
+                }
               >
-                <View className="flex-1">
-                  <Typography variant="h4" padding>
-                    {model.name}
-                  </Typography>
-                  <Typography variant="small" className="text-muted-foreground">
-                    {isDownloaded
-                      ? settingsAiModelLocalLabel(model.size)
-                      : settingsAiModelCloudDownloadLabel(model.size)}
-                  </Typography>
-                </View>
-
-                <View className="flex-row items-center gap-2">
-                  {isDownloaded && !isActive && !isInitializingDecision && (
-                    <Button
-                      onPress={() => onDelete(key)}
-                      variant="ghost"
-                      size="sm"
-                    >
-                      <Typography
-                        style={{ color: hsl("muted-foreground", colorScheme) }}
-                      >
-                        {settingsAiModelDelete()}
-                      </Typography>
-                    </Button>
-                  )}
-
+                {isDownloaded && !isActive && !isInitializingDecision && (
                   <Button
-                    onPress={() =>
-                      onInitialize(key as keyof typeof DECISION_MODELS)
-                    }
-                    disabled={
-                      isDownloading || isInitializingDecision || isActive
-                    }
-                    variant={isActive ? "outline" : "default"}
+                    onPress={() => onDelete(key)}
+                    variant="ghost"
                     size="sm"
-                    style={
-                      isActive
-                        ? {
-                            backgroundColor: "transparent",
-                            borderColor: hsl("border", colorScheme),
-                          }
-                        : {
-                            backgroundColor: hsl("primary", colorScheme),
-                            borderColor: hsl("primary", colorScheme),
-                          }
-                    }
                   >
-                    {downloadingThis ? (
-                      <Typography
-                        style={{
-                          color: hsl("primary-foreground", colorScheme),
-                        }}
-                      >
-                        {progress > 0 && progress < 100
-                          ? `${progress.toFixed(0)}%`
-                          : settingsAiModelDownloading()}
-                      </Typography>
-                    ) : (
-                      <Typography
-                        style={{
-                          color: isActive
-                            ? hsl("muted-foreground", colorScheme)
-                            : hsl("primary-foreground", colorScheme),
-                        }}
-                      >
-                        {isDownloaded
-                          ? isActive
-                            ? settingsAiModelLoaded()
-                            : settingsAiModelLoad()
-                          : settingsAiModelDownload()}
-                      </Typography>
-                    )}
+                    <Typography
+                      style={{ color: hsl("muted-foreground", colorScheme) }}
+                    >
+                      {settingsAiModelDelete()}
+                    </Typography>
                   </Button>
-                </View>
-              </View>
+                )}
+
+                <Button
+                  onPress={() =>
+                    onInitialize(key as keyof typeof DECISION_MODELS)
+                  }
+                  disabled={isDownloading || isInitializingDecision || isActive}
+                  variant={isActive ? "outline" : "default"}
+                  size="sm"
+                  style={
+                    isActive
+                      ? {
+                          backgroundColor: "transparent",
+                          borderColor: hsl("border", colorScheme),
+                        }
+                      : {
+                          backgroundColor: hsl("primary", colorScheme),
+                          borderColor: hsl("primary", colorScheme),
+                        }
+                  }
+                >
+                  {downloadingThis ? (
+                    <Typography
+                      style={{
+                        color: hsl("primary-foreground", colorScheme),
+                      }}
+                    >
+                      {progress > 0 && progress < 100
+                        ? `${progress.toFixed(0)}%`
+                        : settingsAiModelDownloading()}
+                    </Typography>
+                  ) : (
+                    <Typography
+                      style={{
+                        color: isActive
+                          ? hsl("muted-foreground", colorScheme)
+                          : hsl("primary-foreground", colorScheme),
+                      }}
+                    >
+                      {isDownloaded
+                        ? isActive
+                          ? settingsAiModelLoaded()
+                          : settingsAiModelLoad()
+                        : settingsAiModelDownload()}
+                    </Typography>
+                  )}
+                </Button>
+              </EngineModelListRow>
             );
           })}
         </View>

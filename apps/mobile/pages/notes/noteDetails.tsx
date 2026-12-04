@@ -48,7 +48,9 @@ export const NoteDetailsPage = () => {
     mode?: string;
   }>();
   const segments = useSegments();
-  const openedFromGraph = (segments as string[]).includes("graph");
+  const segmentList = segments as string[];
+  const openedFromGraph = segmentList.includes("graph");
+  const openedFromAskAi = segmentList.includes("ask-ai");
   const clearDraft = useNoteDraftStore((s) => s.clearDraft);
   const [open, setOpen] = useState(false);
   const [editorMode, setEditorMode] = useState<NoteEditorMode>(() =>
@@ -93,16 +95,16 @@ export const NoteDetailsPage = () => {
   const headerDenyVariant = isNewMode || isPreviewMode ? "delete" : "discard";
 
   const leaveAfterDelete = useCallback(() => {
-    if (openedFromGraph) {
+    if (openedFromGraph || openedFromAskAi) {
       if (router.canGoBack()) {
         router.back();
         return;
       }
-      router.replace("/graph");
+      router.replace(openedFromAskAi ? "/ask-ai" : "/graph");
       return;
     }
     router.replace("/notes");
-  }, [openedFromGraph]);
+  }, [openedFromAskAi, openedFromGraph]);
 
   const noteFolder = useMemo((): FolderSelection => {
     const folderId = note?.[0]?.folderId;

@@ -12,6 +12,7 @@ export type RunWithAiOptions = {
 const inFlight: Record<AiEngineId, number> = {
   whisper: 0,
   llamaChat: 0,
+  llamaFunction: 0,
   llamaDecision: 0,
   embeddings: 0,
 };

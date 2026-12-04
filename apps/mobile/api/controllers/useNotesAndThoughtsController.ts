@@ -40,8 +40,6 @@ import {
 } from "@/api/utils/invalidateNotesAndThoughtsQueries";
 import { useGraphController } from "./useGraphController";
 
-import { useGenerateNoteService } from "@/features/notes/noteCreation/features/generateNote/services/generateNoteService";
-import { GenerateNoteService } from "@/features/notes/noteCreation/features/generateNote/types";
 import { useSeedDatabaseService } from "@/seed/useSeedDatabaseService";
 
 export const useNotesAndThoughtsController = () => {
@@ -88,19 +86,6 @@ export const useNotesAndThoughtsController = () => {
           await invalidateNotesAndThoughtsQueries(queryClient);
         }
       },
-    });
-  };
-
-  const useGenerateNoteMutation = () => {
-    const { generateNoteService } = useGenerateNoteService();
-
-    return useMutation<
-      Awaited<ReturnType<typeof generateNoteService>>,
-      Error,
-      GenerateNoteService
-    >({
-      mutationKey: [REACT_QUERY_KEYS.generateNote],
-      mutationFn: generateNoteService,
     });
   };
 
@@ -414,7 +399,6 @@ export const useNotesAndThoughtsController = () => {
   };
 
   return {
-    useGenerateNoteMutation,
     useInsertNoteAndThoughtsMutation,
     useFetchAllThoughtsWithEmbeddingsQuery,
     useFetchNotesAndThoughtsQuery,
