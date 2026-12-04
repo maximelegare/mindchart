@@ -122,33 +122,27 @@ jobs:
           sudo rm -rf /opt/ghc
           sudo rm -rf /usr/local/share/powershell
           sudo rm -rf /usr/local/share/chromium
-
           sudo rm -rf /usr/local/lib/android/sdk/system-images
           sudo rm -rf /usr/local/lib/android/sdk/emulator
 
           echo "===== CLEAN DOCKER ====="
-
           sudo docker system prune -af --volumes || true
 
           echo "===== CLEAN USER CACHES ====="
-
           rm -rf ~/.cache
           rm -rf ~/.npm
 
           echo "===== CLEAN GRADLE TEMPORARY STATE ====="
-
           rm -rf ~/.gradle/daemon
           rm -rf ~/.gradle/notifications
           rm -rf ~/.gradle/native
           rm -rf ~/.gradle/caches/build-cache-1
 
           echo "===== CLEAN TEMP ====="
-
           sudo find /tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + || true
           sudo find /var/tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + || true
 
           echo "===== DISK AFTER CLEANUP ====="
-
           df -h /
           df -ih /
 
@@ -185,6 +179,14 @@ jobs:
           du -sh apps/mobile/node_modules/llama.rn 2>/dev/null || true
           du -sh apps/mobile/node_modules/@shopify/react-native-skia 2>/dev/null || true
           du -sh apps/mobile/node_modules/@op-engineering/op-sqlite 2>/dev/null || true
+          du -sh apps/mobile/node_modules/whisper.rn 2>/dev/null || true
+
+          echo "===== LLAMA VERSION ====="
+          node -e "console.log(require('./apps/mobile/node_modules/llama.rn/package.json').version)" || true
+
+          echo "===== LLAMA ANDROID CONFIGURATION ====="
+          grep -nEi 'reactNativeArchitectures|abiFilters|rnllamaVariants|variant' \
+            apps/mobile/node_modules/llama.rn/android/build.gradle || true
 
           echo "===== MEMORY ====="
           free -h
@@ -207,16 +209,8 @@ jobs:
           kotlin.compiler.execution.strategy=in-process
           EOF
 
+          echo "===== GRADLE CONFIGURATION ====="
           cat ~/.gradle/gradle.properties
-
-      # --------------------------------------------------------
-      # Android architecture
-      # --------------------------------------------------------
-
-      - name: Configure Android architecture
-        run: |
-          echo "Using ARM64 Android build"
-          echo "ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a" >> "$GITHUB_ENV"
 
       # --------------------------------------------------------
       # Android signing
@@ -226,6 +220,8 @@ jobs:
         run: |
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" |
             base64 --decode > apps/mobile/MindChart.keystore
+
+          test -s apps/mobile/MindChart.keystore
 
       - name: Create local credentials.json
         working-directory: apps/mobile
@@ -262,6 +258,28 @@ jobs:
             --no-install
 
       # --------------------------------------------------------
+      # Configure ARM64 only
+      # --------------------------------------------------------
+
+      - name: Configure Android architecture
+        run: |
+          set -eux
+
+          GRADLE_PROPERTIES="apps/mobile/android/gradle.properties"
+
+          echo "===== CONFIGURE ARM64 ====="
+
+          if grep -q '^reactNativeArchitectures=' "$GRADLE_PROPERTIES"; then
+            sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=arm64-v8a/' \
+              "$GRADLE_PROPERTIES"
+          else
+            echo "reactNativeArchitectures=arm64-v8a" >> "$GRADLE_PROPERTIES"
+          fi
+
+          echo "===== ANDROID ARCHITECTURE ====="
+          grep '^reactNativeArchitectures=' "$GRADLE_PROPERTIES"
+
+      # --------------------------------------------------------
       # Remove unused platform binaries
       # --------------------------------------------------------
 
@@ -271,9 +289,6 @@ jobs:
 
           echo "===== BEFORE PLATFORM CLEANUP ====="
           df -h /
-
-          # These artifacts are not needed for an Android build.
-          # Keep package metadata, Android source and Android libraries.
 
           rm -rf apps/mobile/node_modules/llama.rn/ios
           rm -rf apps/mobile/node_modules/@shopify/react-native-skia/libs/apple
@@ -310,6 +325,10 @@ jobs:
           echo "===== LARGEST MOBILE DIRECTORIES ====="
           sudo du -xhd3 apps/mobile 2>/dev/null | sort -h | tail -40 || true
 
+          echo "===== LLAMA ANDROID CONFIGURATION ====="
+          grep -nEi 'reactNativeArchitectures|abiFilters|rnllamaVariants|variant' \
+            apps/mobile/node_modules/llama.rn/android/build.gradle || true
+
       # --------------------------------------------------------
       # Prepare for Gradle
       # --------------------------------------------------------
@@ -327,7 +346,7 @@ jobs:
           df -h /
 
       # --------------------------------------------------------
-      # Android build
+      # Android build with disk monitoring
       # --------------------------------------------------------
 
       - name: Build Android APK
@@ -335,10 +354,32 @@ jobs:
         env:
           NODE_ENV: production
         run: |
+          set -o pipefail
+
           echo "===== DISK BEFORE GRADLE ====="
           df -h /
+          df -ih /
+
+          echo "===== BUILD ARCHITECTURE ====="
+          echo "arm64-v8a"
+
+          (
+            while true; do
+              echo "===== GRADLE DISK MONITOR ====="
+              date
+              df -h /
+              df -ih /
+              free -h
+              sleep 60
+            done
+          ) &
+
+          MONITOR_PID=$!
+
+          trap 'kill "$MONITOR_PID" 2>/dev/null || true' EXIT
 
           ./gradlew assembleRelease \
+            -PreactNativeArchitectures=arm64-v8a \
             --no-daemon \
             --no-build-cache \
             --max-workers=1 \
@@ -361,6 +402,7 @@ jobs:
 
           cp "$APK" ./MindChart-dev.apk
 
+          echo "===== APK SIZE ====="
           ls -lh ./MindChart-dev.apk
 
       # --------------------------------------------------------
