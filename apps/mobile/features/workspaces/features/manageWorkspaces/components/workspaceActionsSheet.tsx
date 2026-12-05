@@ -20,7 +20,7 @@ import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
-import type { Workspace } from "../../context/workspacesContext";
+import type { Workspace } from "@/features/workspaces/context/workspacesContext";
 import { WorkspaceAvatar } from "./workspaceAvatar";
 
 type WorkspaceActionsSheetOptions = {

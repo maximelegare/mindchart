@@ -1,5 +1,5 @@
 import { Icon } from "@/components/ui/icons/icon";
-import { useWorkSpaces } from "@/features/workspaces/hooks/useWorkSpaces";
+import { useImportWorkspace } from "@/features/workspaces/features/importWorkspace/hooks/useImportWorkspace";
 import { Button, Typography } from "@/components/ui";
 import { hsl } from "@/utils/hsl";
 import { useColorScheme } from "@/lib/useColorScheme";
@@ -11,7 +11,7 @@ type Props = {
 };
 
 export const ImportWorkspaceRow = ({ onImported }: Props) => {
-  const { importWorkspace } = useWorkSpaces();
+  const { importWorkspace } = useImportWorkspace();
 
   const { colorScheme } = useColorScheme();
   return (
