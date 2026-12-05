@@ -17,7 +17,7 @@ const isInlineThought = (thought: RetrieveThought | undefined) =>
   );
 
 export const paragraphRange = (
-  thoughts: unknown[],
+  thoughts: readonly unknown[],
   index: number
 ): [number, number] => {
   const thought = asRetrieveThought(thoughts[index]);

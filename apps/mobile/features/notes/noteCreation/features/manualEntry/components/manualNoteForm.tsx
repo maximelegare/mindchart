@@ -31,7 +31,7 @@ import { Icon } from "@/components/ui/icons/icon";
 import {
   KEYBOARD_ACTION_FOOTER_PADDING_Y,
   KeyboardActionFooter,
-} from "@/features/notes/noteCreation/features/floatingButton/components/footer/keyboardActionFooter";
+} from "@/components/layout/floatingButton/components/footer/keyboardActionFooter";
 
 type ManualNoteFormData = {
   title: string;
