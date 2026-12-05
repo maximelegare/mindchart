@@ -1,7 +1,8 @@
 import { Button, Typography } from "@/components/ui";
 import { Icon } from "@/components/ui/icons/icon";
 import { useWorkSpaces } from "@/features/workspaces/hooks/useWorkSpaces";
-import { useWorkspaceEditSheet } from "@/features/workspaces/components/manageWorkspaces/workspaceEditSheet";
+import { useImportWorkspace } from "@/features/workspaces/features/importWorkspace/hooks/useImportWorkspace";
+import { useWorkspaceEditSheet } from "@/features/workspaces/features/manageWorkspaces/components/workspaceEditSheet";
 import { hsl } from "@/utils/hsl";
 import { router } from "expo-router";
 import { Image, View } from "react-native";
@@ -14,7 +15,8 @@ const BUTTON_FG = hsl("secondary-foreground", "theme", "light");
 export const NewDatabaseScreen = () => {
   const { top, bottom } = useSafeAreaInsets();
 
-  const { createWorkspace, importWorkspace, loading } = useWorkSpaces();
+  const { createWorkspace, loading } = useWorkSpaces();
+  const { importWorkspace } = useImportWorkspace();
   const { openWorkspaceEditSheet, closeWorkspaceEditSheet } =
     useWorkspaceEditSheet();
 

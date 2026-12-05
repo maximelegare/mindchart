@@ -1,5 +1,18 @@
 import * as FileSystem from "expo-file-system/legacy";
 import { getDbLocation } from "@repo/sqlite";
+import type { Workspace } from "../context/workspacesContext";
+
+const DATABASES_DIR = `${FileSystem.documentDirectory}databases/`;
+
+export const ensureDatabasesDir = async () => {
+  const dirInfo = await FileSystem.getInfoAsync(DATABASES_DIR);
+  if (!dirInfo.exists) {
+    await FileSystem.makeDirectoryAsync(DATABASES_DIR, { intermediates: true });
+  }
+};
+
+export const dbPathFor = (workspace: Workspace) =>
+  `${getDbLocation()}/${workspace.dbFileName}`;
 
 /** Strip `file://` prefix for native SQLite / blob-util paths. */
 export const toNativePath = (uri: string): string =>

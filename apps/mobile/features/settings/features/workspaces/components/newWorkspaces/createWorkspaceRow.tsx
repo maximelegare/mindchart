@@ -1,6 +1,6 @@
 import { Icon } from "@/components/ui/icons/icon";
 import { useWorkSpaces } from "@/features/workspaces/hooks/useWorkSpaces";
-import { useWorkspaceEditSheet } from "@/features/workspaces/components/manageWorkspaces/workspaceEditSheet";
+import { useWorkspaceEditSheet } from "@/features/workspaces/features/manageWorkspaces/components/workspaceEditSheet";
 import { Button, Typography } from "@/components/ui";
 import { View } from "react-native";
 import {

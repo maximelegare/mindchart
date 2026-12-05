@@ -2,29 +2,29 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Alert, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
-import type { Workspace } from "../../context/workspacesContext";
+import type { Workspace } from "@/features/workspaces/context/workspacesContext";
 import {
   extractWorkspaceExportZip,
   type ExtractedWorkspaceExport,
-} from "../../services/workspaceExportZip";
+} from "@/features/workspaces/services/workspaceExportZip";
 import {
   decryptSqlCipherKey,
   decryptSqlCipherKeyFromRecovery,
   hasRecoveryEnvelope,
-} from "../../services/workspaceExportCrypto";
+} from "@/features/workspaces/services/workspaceExportCrypto";
 import {
   getWorkspaceImportErrorMessage,
   isWorkspaceExportDecryptError,
   isWorkspaceExportIncompatibleDatabaseError,
   isWorkspaceExportMissingMetadataError,
-} from "../../services/workspaceExportErrors";
-import { verifyImportedWorkspaceDatabase } from "../../services/verifyImportedWorkspaceDatabase";
-import { WorkspacePasswordModal } from "./workspacePasswordModal";
+} from "@/features/workspaces/services/workspaceExportErrors";
+import { verifyImportedWorkspaceDatabase } from "@/features/workspaces/services/verifyImportedWorkspaceDatabase";
+import { WorkspacePasswordModal } from "@/features/workspaces/components/modals/workspacePasswordModal";
 import { LoadingState } from "@/components/ui/modal/custom/loadingState/loadingState";
 import {
   WorkspaceEdit,
   type WorkspaceFormValues,
-} from "../manageWorkspaces/workspaceEdit";
+} from "@/features/workspaces/features/manageWorkspaces/components/workspaceEdit";
 import { ModalTitle } from "@/components/ui/modal/components/modalTitle";
 import { settingsActionCancel } from "@/features/settings/settingsLabels";
 import {
