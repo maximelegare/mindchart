@@ -24,9 +24,9 @@ import { PortalHost } from "@/components/primitives/portal";
 import { ModalProvider } from "@/components/ui/modal/modal";
 import { ToastHost } from "@/components/ui/toast";
 import { FolderFormSheetProvider } from "@/features/contentList/features/folderContents/components/folderFormSheet";
-import { WorkspaceActionsSheetProvider } from "@/features/workspaces/components/manageWorkspaces/workspaceActionsSheet";
-import { WorkspaceEditSheetProvider } from "@/features/workspaces/components/manageWorkspaces/workspaceEditSheet";
-import { WorkspaceImportSheetProvider } from "@/features/workspaces/components/manageWorkspaces/workspaceImportSheet";
+import { WorkspaceActionsSheetProvider } from "@/features/workspaces/features/manageWorkspaces/components/workspaceActionsSheet";
+import { WorkspaceEditSheetProvider } from "@/features/workspaces/features/manageWorkspaces/components/workspaceEditSheet";
+import { WorkspaceImportSheetProvider } from "@/features/workspaces/features/importWorkspace/components/workspaceImportSheet";
 import { WorkspaceExportSheetProvider } from "@/features/workspaces/features/exportOnDevice/components/workspaceExportSheet";
 
 import { WhisperProvider } from "@/features/whisper/context/whispterContext";

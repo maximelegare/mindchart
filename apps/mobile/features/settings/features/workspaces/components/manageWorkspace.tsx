@@ -3,14 +3,15 @@ import { Alert, View } from "react-native";
 import type { IconName } from "@/components/ui/icons/icon-registry";
 import { useModal } from "@/components/ui/modal/modal";
 import { useWorkSpaces } from "@/features/workspaces/hooks/useWorkSpaces";
-import { useWorkspaceActionsSheet } from "@/features/workspaces/components/manageWorkspaces/workspaceActionsSheet";
-import { useWorkspaceEditSheet } from "@/features/workspaces/components/manageWorkspaces/workspaceEditSheet";
+import { useWorkspaceActionsSheet } from "@/features/workspaces/features/manageWorkspaces/components/workspaceActionsSheet";
+import { useWorkspaceEditSheet } from "@/features/workspaces/features/manageWorkspaces/components/workspaceEditSheet";
+import { useExportWorkspace } from "@/features/workspaces/features/exportOnDevice/hooks/useExportWorkspace";
 import { useWorkspaceExportSheet } from "@/features/workspaces/features/exportOnDevice/components/workspaceExportSheet";
 import type { Workspace } from "@/features/workspaces/context/workspacesContext";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { Gutter } from "@/components/ui/gutter";
-import { WorkspaceAvatar } from "@/features/workspaces/components/manageWorkspaces/workspaceAvatar";
+import { WorkspaceAvatar } from "@/features/workspaces/features/manageWorkspaces/components/workspaceAvatar";
 import { Icon } from "@/components/ui/icons/icon";
 import { hasKeyForWorkspace } from "@/features/workspaces/services/workspaceKeyService";
 import { WorkspaceKeyMissingError } from "@/features/workspaces/services/workspaceKeyErrors";
@@ -45,9 +46,9 @@ export const ManageWorkspaceLayout = () => {
     activeWorkspace,
     switchWorkspace,
     renameWorkspace,
-    exportWorkspace,
     deleteWorkspace,
   } = useWorkSpaces();
+  const { exportWorkspace } = useExportWorkspace();
   const { openModal, closeModal } = useModal();
   const { openWorkspaceActionsSheet } = useWorkspaceActionsSheet();
   const { openWorkspaceEditSheet, closeWorkspaceEditSheet } =

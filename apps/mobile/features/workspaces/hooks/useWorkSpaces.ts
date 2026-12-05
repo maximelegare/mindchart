@@ -1,76 +1,30 @@
-import { useSettingsController } from "@/api/controllers/useSettingsController";
 import {
   closeOPDatabase,
-  getActiveDbName,
-  getDbLocation,
   removeDatabaseFile,
   runMigrations,
   setActiveWorkspace as setActiveWorkspaceDb,
   setWorkspaceEncryptionKey,
 } from "@repo/sqlite";
 import {
-  assertKeyExists,
   createKeyForWorkspace,
   deleteKeyForWorkspace,
   getKeyForWorkspace,
-  storeKeyForWorkspace,
 } from "@/features/workspaces/services/workspaceKeyService";
 import { WorkspaceKeyMissingError } from "@/features/workspaces/services/workspaceKeyErrors";
-import * as FileSystem from "expo-file-system/legacy";
 import { useCallback, useState } from "react";
-import * as DocumentPicker from "expo-document-picker";
 import { useQueryClient } from "@tanstack/react-query";
-import { useWorkspaceImportSheet } from "../components/manageWorkspaces/workspaceImportSheet";
 import {
   useWorkspacesStore,
   type Workspace,
 } from "../context/workspacesContext";
 import { generateWorkspaceId, workspaceDbFileName } from "../utils/workspaceId";
-import { buildExportMetadata } from "../services/workspaceExportCrypto";
-import { useSecuritySettingsPreferences } from "@/features/settings/context/security";
-import { getRecoveryExportMaterial } from "@/features/settings/features/recoveryPassword/services/recoveryPassphraseService";
-import {
-  buildWorkspaceExportZip,
-  writeDbBytesToUri,
-} from "../services/workspaceExportZip";
-import { getWorkspaceImportErrorMessage } from "../services/workspaceExportErrors";
-import {
-  workspaceImportActiveWorkspaceFallbackName,
-  workspaceImportDefaultName,
-} from "@/features/workspaces/workspaceModalLabels";
-import {
-  deleteWorkspaceDatabaseFiles,
-  toFileUri,
-  toNativePath,
-} from "../utils/workspaceFilePaths";
-import {
-  ensureZipExtension,
-  saveExportFile,
-  sanitizeExportFileName,
-  type ExportDestination,
-} from "../features/exportOnDevice/data/exportDestination";
+import { ensureDatabasesDir } from "../utils/workspaceFilePaths";
 
 export type { Workspace } from "../context/workspacesContext";
-
-const DATABASES_DIR = `${FileSystem.documentDirectory}databases/`;
-
-const ensureDatabasesDir = async () => {
-  const dirInfo = await FileSystem.getInfoAsync(DATABASES_DIR);
-  if (!dirInfo.exists) {
-    await FileSystem.makeDirectoryAsync(DATABASES_DIR, { intermediates: true });
-  }
-};
-
-const dbPathFor = (workspace: Workspace) =>
-  `${getDbLocation()}/${workspace.dbFileName}`;
 
 export const useWorkSpaces = () => {
   const [loading, setLoading] = useState(false);
   const queryClient = useQueryClient();
-  const { openWorkspaceImportSheet } = useWorkspaceImportSheet();
-
-  const { useExportDatabaseMutation } = useSettingsController();
-  const { mutateAsync: exportDatabaseAsync } = useExportDatabaseMutation();
 
   const workspaces = useWorkspacesStore((s) => s.workspaces);
   const activeWorkspaceId = useWorkspacesStore((s) => s.activeWorkspaceId);
@@ -88,7 +42,7 @@ export const useWorkSpaces = () => {
     // `queryClient.clear()` removes queries from the cache entirely, which
     // means a subsequent `refetchQueries({ type: "active" })` finds nothing
     // to refetch — leaving mounted observers (e.g. NotesListFeature) stuck
-    // showing stale data until something else invalidates them.
+    // showing stale data until they are invalidated some other way.
     // `resetQueries()` resets each query to its initial state AND refetches
     // active observers — exactly the workspace-switch semantics we want.
     await queryClient.resetQueries();
@@ -222,221 +176,15 @@ export const useWorkSpaces = () => {
     ]
   );
 
-  const exportWorkspace = useCallback(
-    async (
-      id: string,
-      {
-        password,
-        fileName,
-        destination,
-      }: {
-        password: string;
-        fileName: string;
-        destination: ExportDestination;
-      }
-    ) => {
-      setLoading(true);
-      let dbCacheUri: string | null = null;
-      let shareZipUri: string | null = null;
-      try {
-        const state = useWorkspacesStore.getState();
-        const target = state.workspaces.find((w) => w.id === id);
-        const isActive = state.activeWorkspaceId === target?.id;
-        if (!target) {
-          return { success: false, error: new Error("No workspace selected") };
-        }
-
-        const hexKey = await assertKeyExists(target.id);
-
-        let recoveryMaterial;
-        if (
-          useSecuritySettingsPreferences.getState().recoveryPassphraseEnabled
-        ) {
-          recoveryMaterial = await getRecoveryExportMaterial();
-          if (!recoveryMaterial) {
-            throw new Error("Re-enable recovery passphrase in settings.");
-          }
-        }
-        const metadata = await buildExportMetadata(
-          hexKey,
-          password,
-          recoveryMaterial
-        );
-
-        const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-        dbCacheUri = `${FileSystem.cacheDirectory}workspace-export-${timestamp}.db`;
-
-        if (isActive) {
-          const sqlitePath = toNativePath(dbCacheUri);
-          await exportDatabaseAsync(sqlitePath);
-          const dbInfo = await FileSystem.getInfoAsync(dbCacheUri);
-          if (!dbInfo.exists || !("size" in dbInfo) || !dbInfo.size) {
-            throw new Error("Database snapshot was not created");
-          }
-        } else {
-          const fromPath = toFileUri(dbPathFor(target));
-          await FileSystem.copyAsync({ from: fromPath, to: dbCacheUri });
-        }
-
-        const tempZipUri = await buildWorkspaceExportZip(dbCacheUri, metadata);
-        const zipFileName = ensureZipExtension(
-          sanitizeExportFileName(fileName)
-        );
-        shareZipUri = `${FileSystem.cacheDirectory}${zipFileName}`;
-        await FileSystem.copyAsync({ from: tempZipUri, to: shareZipUri });
-        await FileSystem.deleteAsync(tempZipUri, { idempotent: true });
-
-        await saveExportFile(shareZipUri, zipFileName, destination);
-        return { success: true };
-      } catch (error) {
-        console.error("Workspace export failed:", error);
-        return { success: false, error };
-      } finally {
-        if (dbCacheUri) {
-          await FileSystem.deleteAsync(dbCacheUri, { idempotent: true });
-        }
-        if (shareZipUri) {
-          await FileSystem.deleteAsync(shareZipUri, { idempotent: true });
-        }
-        setLoading(false);
-      }
-    },
-    [exportDatabaseAsync]
-  );
-
-  /**
-   * Copy decrypted DB bytes into the destination workspace slot,
-   * close/reopen the DB singleton, and refetch queries.
-   * Caller must have stored the SQLCipher key via storeKeyForWorkspace first.
-   */
-  const writeImportedDb = useCallback(
-    async (dbBytes: Uint8Array, target: Workspace) => {
-      await ensureDatabasesDir();
-
-      const state = useWorkspacesStore.getState();
-      const isActive = state.activeWorkspaceId === target.id;
-      const isOpenFile = getActiveDbName() === target.dbFileName;
-      if (isActive || isOpenFile) {
-        await closeOPDatabase();
-      }
-
-      const destUri = toFileUri(dbPathFor(target));
-      await deleteWorkspaceDatabaseFiles(target.dbFileName);
-      await writeDbBytesToUri(destUri, dbBytes);
-
-      await activateWorkspace(target);
-    },
-    [activateWorkspace]
-  );
-
-  const applyImport = useCallback(
-    async (dbBytes: Uint8Array, sqlcipherKey: string, target: Workspace) => {
-      await storeKeyForWorkspace(target.id, sqlcipherKey);
-      await writeImportedDb(dbBytes, target);
-    },
-    [writeImportedDb]
-  );
-
-  /**
-   * DocumentPicker (.zip) -> password -> decrypt key -> new vs overwrite -> apply.
-   */
-  const importWorkspace = useCallback(async () => {
-    try {
-      const result = await DocumentPicker.getDocumentAsync({
-        type: ["application/zip", "application/x-zip-compressed", "*/*"],
-        copyToCacheDirectory: true,
-      });
-
-      if (result.canceled) {
-        return { success: false, canceled: true };
-      }
-
-      const zipUri = result.assets[0].uri;
-      const importState = useWorkspacesStore.getState();
-      const hasActive = !!importState.activeWorkspaceId;
-      const activeForOverwrite = importState.workspaces.find(
-        (w) => w.id === importState.activeWorkspaceId
-      );
-      setLoading(true);
-      return await new Promise<{
-        success: boolean;
-        workspace?: Workspace;
-        canceled?: boolean;
-        error?: unknown;
-      }>((resolve) => {
-        let settled = false;
-        const finish = (importResult: {
-          success: boolean;
-          workspace?: Workspace;
-          canceled?: boolean;
-          error?: unknown;
-        }) => {
-          if (settled) return;
-          settled = true;
-          setLoading(false);
-          resolve(importResult);
-        };
-        openWorkspaceImportSheet({
-          zipUri,
-          hasActiveWorkspace: hasActive,
-          activeWorkspaceName:
-            activeForOverwrite?.name ??
-            workspaceImportActiveWorkspaceFallbackName(),
-          importErrorMessage: getWorkspaceImportErrorMessage,
-          onCancel: () => {
-            finish({ success: false, canceled: true });
-          },
-          onComplete: (importResult) => {
-            finish(importResult);
-          },
-          onApplyNew: async (
-            { dbBytes, sqlcipherKey },
-            { name, color, icon }
-          ) => {
-            const id = generateWorkspaceId();
-            const newWorkspace: Workspace = {
-              id,
-              name: name.trim() || workspaceImportDefaultName(),
-              icon,
-              color,
-              dbFileName: workspaceDbFileName(id),
-              createdAt: Date.now(),
-            };
-            addWorkspace(newWorkspace);
-            await applyImport(dbBytes, sqlcipherKey, newWorkspace);
-            return newWorkspace;
-          },
-          onApplyOverwrite: async ({ dbBytes, sqlcipherKey }) => {
-            const active = useWorkspacesStore
-              .getState()
-              .workspaces.find(
-                (w) => w.id === useWorkspacesStore.getState().activeWorkspaceId
-              );
-            if (!active) {
-              throw new Error("No active workspace");
-            }
-            await applyImport(dbBytes, sqlcipherKey, active);
-            return active;
-          },
-        });
-      });
-    } catch (error) {
-      console.error("Workspace import failed:", error);
-      setLoading(false);
-      return { success: false, error };
-    }
-  }, [addWorkspace, applyImport, openWorkspaceImportSheet]);
-
   return {
     workspaces,
     activeWorkspaceId,
     activeWorkspace,
+    activateWorkspace,
     createWorkspace,
     switchWorkspace,
     deleteWorkspace,
     renameWorkspace,
-    exportWorkspace,
-    importWorkspace,
     loading,
   };
 };

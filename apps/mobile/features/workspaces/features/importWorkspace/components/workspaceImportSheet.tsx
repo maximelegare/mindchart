@@ -23,9 +23,9 @@ import {
   ImportWorkspaceFlowModal,
   type ImportFlowStep,
   type ImportPayload,
-} from "../modals/workspaceImportFlowModal";
-import type { WorkspaceFormValues } from "./workspaceEdit";
-import type { Workspace } from "../../context/workspacesContext";
+} from "./workspaceImportFlowModal";
+import type { WorkspaceFormValues } from "@/features/workspaces/features/manageWorkspaces/components/workspaceEdit";
+import type { Workspace } from "@/features/workspaces/context/workspacesContext";
 import {
   workspaceImportModalTitle,
   workspaceImportNewWorkspaceModalTitle,
