@@ -27,6 +27,7 @@ import { FolderFormSheetProvider } from "@/features/contentList/features/folderC
 import { WorkspaceActionsSheetProvider } from "@/features/workspaces/components/manageWorkspaces/workspaceActionsSheet";
 import { WorkspaceEditSheetProvider } from "@/features/workspaces/components/manageWorkspaces/workspaceEditSheet";
 import { WorkspaceImportSheetProvider } from "@/features/workspaces/components/manageWorkspaces/workspaceImportSheet";
+import { WorkspaceExportSheetProvider } from "@/features/workspaces/features/exportOnDevice/components/workspaceExportSheet";
 
 import { WhisperProvider } from "@/features/whisper/context/whispterContext";
 import { LlamaProvider } from "@/features/llama/context/llamaContext";
@@ -263,36 +264,38 @@ export default function RootLayout() {
                           <FolderFormSheetProvider>
                             <WorkspaceEditSheetProvider>
                               <WorkspaceImportSheetProvider>
-                                <WorkspaceActionsSheetProvider>
-                                  <LlamaProvider>
-                                    <StatusBar
-                                      style={
-                                        colorScheme === "dark"
-                                          ? "light"
-                                          : "dark"
-                                      }
-                                    />
+                                <WorkspaceExportSheetProvider>
+                                  <WorkspaceActionsSheetProvider>
+                                    <LlamaProvider>
+                                      <StatusBar
+                                        style={
+                                          colorScheme === "dark"
+                                            ? "light"
+                                            : "dark"
+                                        }
+                                      />
 
-                                    <WhisperProvider>
-                                      <AiManagerService>
-                                        <Stack
-                                          screenOptions={{
-                                            headerShown: false,
-                                            contentStyle: {
-                                              backgroundColor: hsl(
-                                                "background",
-                                                colorScheme
-                                              ),
-                                            },
-                                          }}
-                                        >
-                                          <Stack.Screen name="(tabs)" />
-                                          <Stack.Screen name="(stack)" />
-                                        </Stack>
-                                      </AiManagerService>
-                                    </WhisperProvider>
-                                  </LlamaProvider>
-                                </WorkspaceActionsSheetProvider>
+                                      <WhisperProvider>
+                                        <AiManagerService>
+                                          <Stack
+                                            screenOptions={{
+                                              headerShown: false,
+                                              contentStyle: {
+                                                backgroundColor: hsl(
+                                                  "background",
+                                                  colorScheme
+                                                ),
+                                              },
+                                            }}
+                                          >
+                                            <Stack.Screen name="(tabs)" />
+                                            <Stack.Screen name="(stack)" />
+                                          </Stack>
+                                        </AiManagerService>
+                                      </WhisperProvider>
+                                    </LlamaProvider>
+                                  </WorkspaceActionsSheetProvider>
+                                </WorkspaceExportSheetProvider>
                               </WorkspaceImportSheetProvider>
                             </WorkspaceEditSheetProvider>
                           </FolderFormSheetProvider>

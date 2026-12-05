@@ -18,7 +18,6 @@ import {
 import { WorkspaceKeyMissingError } from "@/features/workspaces/services/workspaceKeyErrors";
 import * as FileSystem from "expo-file-system/legacy";
 import { useCallback, useState } from "react";
-import * as Sharing from "expo-sharing";
 import * as DocumentPicker from "expo-document-picker";
 import { useQueryClient } from "@tanstack/react-query";
 import { useWorkspaceImportSheet } from "../components/manageWorkspaces/workspaceImportSheet";
@@ -44,6 +43,12 @@ import {
   toFileUri,
   toNativePath,
 } from "../utils/workspaceFilePaths";
+import {
+  ensureZipExtension,
+  saveExportFile,
+  sanitizeExportFileName,
+  type ExportDestination,
+} from "../features/exportOnDevice/data/exportDestination";
 
 export type { Workspace } from "../context/workspacesContext";
 
@@ -218,11 +223,21 @@ export const useWorkSpaces = () => {
   );
 
   const exportWorkspace = useCallback(
-    async (id: string, password: string) => {
+    async (
+      id: string,
+      {
+        password,
+        fileName,
+        destination,
+      }: {
+        password: string;
+        fileName: string;
+        destination: ExportDestination;
+      }
+    ) => {
       setLoading(true);
       let dbCacheUri: string | null = null;
       let shareZipUri: string | null = null;
-      let exportSucceeded = false;
       try {
         const state = useWorkspacesStore.getState();
         const target = state.workspaces.find((w) => w.id === id);
@@ -264,20 +279,14 @@ export const useWorkSpaces = () => {
         }
 
         const tempZipUri = await buildWorkspaceExportZip(dbCacheUri, metadata);
-        const zipFileName = `${target.name.replace(/[^a-z0-9-_]+/gi, "_")}-${timestamp}.zip`;
+        const zipFileName = ensureZipExtension(
+          sanitizeExportFileName(fileName)
+        );
         shareZipUri = `${FileSystem.cacheDirectory}${zipFileName}`;
         await FileSystem.copyAsync({ from: tempZipUri, to: shareZipUri });
         await FileSystem.deleteAsync(tempZipUri, { idempotent: true });
 
-        const canShare = await Sharing.isAvailableAsync();
-        if (!canShare) {
-          throw new Error("Sharing is not available on this device");
-        }
-        await Sharing.shareAsync(shareZipUri, {
-          mimeType: "application/zip",
-          dialogTitle: "Export workspace",
-        });
-        exportSucceeded = true;
+        await saveExportFile(shareZipUri, zipFileName, destination);
         return { success: true };
       } catch (error) {
         console.error("Workspace export failed:", error);
@@ -286,8 +295,7 @@ export const useWorkSpaces = () => {
         if (dbCacheUri) {
           await FileSystem.deleteAsync(dbCacheUri, { idempotent: true });
         }
-        // Keep the shared zip on success — deleting it in finally broke the share sheet.
-        if (shareZipUri && !exportSucceeded) {
+        if (shareZipUri) {
           await FileSystem.deleteAsync(shareZipUri, { idempotent: true });
         }
         setLoading(false);
