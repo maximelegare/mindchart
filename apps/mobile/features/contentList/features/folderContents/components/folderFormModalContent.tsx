@@ -8,7 +8,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ActivityIndicator, Alert, View } from "react-native";
 import { AreaColorPicker } from "@/features/contentList/components/areaColorPicker";
-import { AreaIconPicker } from "@/features/contentList/components/areaIconPicker";
+import { IconPicker } from "@/components/ui/iconPicker";
 import { DEFAULT_AREA_COLOR } from "@/features/contentList/data/areaColors";
 import { DEFAULT_AREA_ICON } from "@/features/contentList/data/areaIcons";
 import {
@@ -198,7 +198,7 @@ export const FolderFormModalContent = ({
                 <Label nativeID="area-icon">
                   <FolderFormIconLabel />
                 </Label>
-                <AreaIconPicker value={value} onChange={onChange} />
+                <IconPicker value={value} onChange={onChange} />
               </View>
             )}
           />
