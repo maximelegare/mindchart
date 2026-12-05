@@ -1,6 +1,5 @@
 import { useCallback } from "react";
 import { useLlamaDecision } from "@/features/llama/hooks/useLlamaDecision";
-import { formatNote } from "@/features/notes/noteCreation/features/generateNote/utils/formatNote";
 import { ServiceResponse } from "@/api/utils/responseObject";
 import { Note, Thought } from "@repo/zod-schemas";
 import { useRunWithAi } from "@/features/aiManager/hooks/useRunWithAi";
