@@ -31,7 +31,6 @@ import {
   folderNestingLimitErrorMessage,
 } from "./folderFormLabels";
 import { areaTintBackground } from "@/features/contentList/data/areaColors";
-import { resolveAreaIcon } from "@/features/contentList/data/areaIcons";
 import { FolderFormModalContent } from "./folderFormModalContent";
 
 type FolderFormSheetOptions = {
@@ -184,9 +183,7 @@ export const FolderFormSheetProvider = ({
               >
                 <View className="flex-row items-center gap-2">
                   <Icon
-                    name={
-                      isArea ? resolveAreaIcon(current.initialIcon) : "folder"
-                    }
+                    name={isArea ? "area" : "folder"}
                     color="foreground"
                     size={18}
                   />

@@ -172,7 +172,7 @@ export function FolderTreeSidebar() {
               accessibilityLabel={currentFolder ? "New folder" : "New Area"}
             >
               <Icon
-                name={currentFolder ? "folder" : "scan"}
+                name={currentFolder ? "folder" : "area"}
                 color="muted-foreground"
                 size={16}
               />

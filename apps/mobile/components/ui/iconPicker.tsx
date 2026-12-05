@@ -19,6 +19,7 @@ const EASE = Easing.out(Easing.cubic);
 type IconPickerProps = {
   value?: string | null;
   onChange: (icon: string | undefined) => void;
+  options?: readonly IconName[];
   /** When true, tapping the selected icon clears it. */
   allowClear?: boolean;
 };
@@ -68,6 +69,7 @@ function IconCell({
 export function IconPicker({
   value,
   onChange,
+  options = ICON_OPTIONS,
   allowClear = false,
 }: IconPickerProps) {
   const [expanded, setExpanded] = useState(false);
@@ -155,7 +157,7 @@ export function IconPicker({
     };
   });
 
-  const selectedName = ICON_OPTIONS.find((name) => name === value);
+  const selectedName = options.find((name) => name === value);
 
   const setMeasuredCellSize = ({
     width,
@@ -226,7 +228,7 @@ export function IconPicker({
                 setGridHeight((prev) => (prev === next ? prev : next));
             }}
           >
-            <View style={wrapStyle}>{renderCells(ICON_OPTIONS)}</View>
+            <View style={wrapStyle}>{renderCells(options)}</View>
           </View>
 
           {fitCount > 0 ? (
@@ -235,7 +237,7 @@ export function IconPicker({
               style={{ paddingTop: rowHeight }}
             >
               <View style={wrapStyle}>
-                {renderCells(ICON_OPTIONS.slice(fitCount))}
+                {renderCells(options.slice(fitCount))}
               </View>
             </View>
           ) : null}
@@ -283,7 +285,7 @@ export function IconPicker({
                 }
               }}
             >
-              {renderCells(ICON_OPTIONS, true)}
+              {renderCells(options, true)}
             </ScrollView>
           </Animated.View>
         </Animated.View>

@@ -156,7 +156,7 @@ export const FloatingModal = ({
         accessibilityLabel: creatingArea
           ? floatingMenuNewAreaAccessibilityLabel()
           : floatingMenuNewFolderAccessibilityLabel(),
-        icon: creatingArea ? "scan" : "folder",
+        icon: creatingArea ? "area" : "folder",
         createAction: "folders",
         onPress: handleCreateFolder,
       },

@@ -214,7 +214,7 @@ export const FolderActionsMenu = ({
                 >
                   <View className="flex-row items-center gap-2">
                     <Icon
-                      name={isRoot ? "scan" : "folder"}
+                      name={isRoot ? "area" : "folder"}
                       color="foreground"
                       size={18}
                     />

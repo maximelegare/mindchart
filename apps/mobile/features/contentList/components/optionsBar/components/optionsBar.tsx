@@ -78,7 +78,7 @@ export function NewFolderButton({
       }
     >
       <Icon
-        name={isArea ? "scan" : "folder"}
+        name={isArea ? "area" : "folder"}
         color="muted-foreground"
         size={16}
       />
