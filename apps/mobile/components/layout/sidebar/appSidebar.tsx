@@ -1,8 +1,8 @@
 import { useCallback, useMemo, type ReactNode } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { usePathname, useRouter, type Href } from "expo-router";
 import Constants from "expo-constants";
-import { Sidebar } from "@/components/ui/sidebar/sidebar";
+import { Sidebar } from "@/components/ui/sidebar";
 import { Typography } from "@/components/ui/typography";
 import { WorkspaceAvatar } from "@/features/workspaces/features/manageWorkspaces/components/workspaceAvatar";
 import { useWorkSpaces } from "@/features/workspaces/hooks/useWorkSpaces";
@@ -70,9 +70,7 @@ export function AppSidebar() {
   const { openCreateFolderModal } = useFolderActions();
   const currentFolderId = useOptionsBar((state) => state.currentFolderId);
   const { folders } = useControllers();
-  const { data: allFolders } = folders.useFetchAllFoldersQuery({
-    enabled: open,
-  });
+  const { data: allFolders } = folders.useFetchAllFoldersQuery();
 
   const currentFolder = useMemo(
     () => allFolders?.find((folder) => folder.id === currentFolderId) ?? null,
@@ -205,65 +203,63 @@ export function AppSidebar() {
   );
 
   return (
-    <Sidebar open={open} onClose={close} side="left">
-      <ScrollView
-        className="flex-1"
-        nestedScrollEnabled
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          paddingHorizontal: 12,
-          paddingTop: 8,
-          paddingBottom: 16,
-          flexGrow: 1,
-        }}
-      >
-        {activeWorkspace ? (
-          <Pressable
-            onPress={() => go("/settings")}
-            accessibilityRole="button"
-            accessibilityLabel={activeWorkspace.name}
-            className="items-center gap-3 px-3 pb-8 pt-4 active:opacity-80"
+    <Sidebar
+      open={open}
+      onClose={close}
+      side="left"
+      contentContainerStyle={{
+        paddingHorizontal: 12,
+        paddingTop: 8,
+        paddingBottom: 16,
+        flexGrow: 1,
+      }}
+    >
+      {activeWorkspace ? (
+        <Pressable
+          onPress={() => go("/settings")}
+          accessibilityRole="button"
+          accessibilityLabel={activeWorkspace.name}
+          className="items-center gap-3 px-3 pb-8 pt-4 active:opacity-80"
+        >
+          <WorkspaceAvatar size="lg" />
+          <Typography
+            variant="h3"
+            padding={false}
+            numberOfLines={2}
+            className="text-center"
           >
-            <WorkspaceAvatar size="lg" />
-            <Typography
-              variant="h3"
-              padding={false}
-              numberOfLines={2}
-              className="text-center"
-            >
-              {activeWorkspace.name}
-            </Typography>
-          </Pressable>
-        ) : null}
+            {activeWorkspace.name}
+          </Typography>
+        </Pressable>
+      ) : null}
 
-        {sections.map((section, index) => (
-          <View
-            key={section.id}
-            className={index === sections.length - 1 ? "mt-auto pt-8" : "mb-6"}
-          >
-            {section.title ? (
-              <Typography
-                variant="muted"
-                padding={false}
-                className="px-3 pb-2 text-xs uppercase"
-              >
-                {section.title}
-              </Typography>
-            ) : null}
-            {section.items.map((item) => (
-              <AppSidebarItem
-                key={item.id}
-                icon={item.icon}
-                label={item.label}
-                accessibilityLabel={item.accessibilityLabel}
-                selected={item.selected}
-                trailing={item.trailing}
-                onPress={item.onPress}
-              />
-            ))}
-          </View>
-        ))}
-      </ScrollView>
+      {sections.map((section, index) => (
+        <View
+          key={section.id}
+          className={index === sections.length - 1 ? "mt-auto pt-8" : "mb-6"}
+        >
+          {section.title ? (
+            <Typography
+              variant="muted"
+              padding={false}
+              className="px-3 pb-2 text-xs uppercase"
+            >
+              {section.title}
+            </Typography>
+          ) : null}
+          {section.items.map((item) => (
+            <AppSidebarItem
+              key={item.id}
+              icon={item.icon}
+              label={item.label}
+              accessibilityLabel={item.accessibilityLabel}
+              selected={item.selected}
+              trailing={item.trailing}
+              onPress={item.onPress}
+            />
+          ))}
+        </View>
+      ))}
     </Sidebar>
   );
 }
