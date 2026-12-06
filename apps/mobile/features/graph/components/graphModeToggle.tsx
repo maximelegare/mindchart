@@ -98,7 +98,7 @@ export const GraphModeToggle = memo(function GraphModeToggle() {
         </View>
         <GraphBreadcrumbs />
         {showFolderTools && canCreateHere ? (
-          <NewFolderButton onPress={onCreateFolder} />
+          <NewFolderButton onPress={onCreateFolder} isArea={!currentFolder} />
         ) : null}
         {showFolderTools ? (
           <View className="shrink-0">

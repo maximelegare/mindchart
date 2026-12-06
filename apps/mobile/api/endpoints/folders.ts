@@ -40,6 +40,8 @@ export const insertFolder = async (data: Folder) => {
 export const updateFolderLabel = async (data: {
   id: string;
   label: string;
+  color?: string | null;
+  icon?: string | null;
 }) => {
   const db = getOPDatabase();
   return await updateFolderLabelQuery(db, data);

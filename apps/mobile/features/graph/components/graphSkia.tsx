@@ -34,15 +34,17 @@ import { resolveNodeCategoryKey } from "@/features/graph/utils/resolveNodeCatego
 import { GraphLoadingPlaceholder } from "./graphLoadingPlaceholder";
 import { GraphModeTabs } from "./graphModeTabs";
 import { CategoryFolderDepthMenu } from "./categoryFolderDepthChip";
-import { folderLayerColor, GRAPH_CANVAS_SIZE } from "../constants";
+import { GRAPH_CANVAS_SIZE } from "../constants";
 import { onGraphBreadcrumbNavigate } from "@/features/navigation/syncLinkedBreadcrumbs";
-import { isEmptyFolderNode } from "@/features/graph/utils/buildGraphByFolder";
+import {
+  isEmptyFolderNode,
+  isRealFolderNode,
+} from "@/features/graph/utils/buildGraphByFolder";
+import { resolveAreaColor } from "@/features/contentList/data/areaColors";
+import { isAreaFolderPath } from "@repo/sqlite";
 import { isNoteLeafId } from "@/features/graph/utils/mapNoteToLeaf";
 import { isSyntheticRoot } from "@/features/graph/utils/filterGraphHierarchy";
 import { useGraphStore } from "../context/graphContext";
-
-/** Folder-mode note leaf fill. */
-const NOTE_LEAF_FILL = "#E3F0FC";
 
 const parseHslChannels = (hslColor: string) => {
   const inside = hslColor.replace(/^hsla?\(|\)$/g, "").trim();
@@ -240,10 +242,29 @@ const findCategoryPackAncestor = (
   return null;
 };
 
+const isAreaPackNode = (node: NodeInfo) =>
+  isRealFolderNode(node.rawData) &&
+  !!node.rawData.folderPath &&
+  isAreaFolderPath(node.rawData.folderPath);
+
+const findAreaPackAncestor = (
+  node: NodeInfo,
+  nodeMap: Map<string, NodeInfo>,
+  rootNode: NodeInfo
+): NodeInfo | null => {
+  let current: NodeInfo | undefined = node;
+  while (current) {
+    if (isAreaPackNode(current)) return current;
+    current = current.parentId ? nodeMap.get(current.parentId) : undefined;
+  }
+  if (isAreaPackNode(rootNode)) return rootNode;
+  return null;
+};
+
 /**
- * Pack-layer counts for category shade ladders (and unused folder bookkeeping).
+ * Pack-layer counts for shade ladders.
  * Category mode: keyed by category internalId.
- * Folder mode: keyed by root internalId.
+ * Folder mode: keyed by Area internalId (or root for unfiled).
  */
 const computePackLayerCounts = (
   allNodes: NodeInfo[],
@@ -259,12 +280,18 @@ const computePackLayerCounts = (
     if (!node.hasChildren) continue;
 
     if (graphMode === "folder") {
-      // Graph root shell stays neutral — ladder starts at first real folders.
       if (skipSyntheticRoot && node.depth === 0) continue;
-      const layerIndex = skipSyntheticRoot ? node.depth - 1 : node.depth;
-      const layers = layerIndex + 1;
-      const prev = counts.get(rootNode.internalId) ?? 1;
-      if (layers > prev) counts.set(rootNode.internalId, layers);
+      const area = findAreaPackAncestor(node, nodeMap, rootNode);
+      if (!area) {
+        const layerIndex = skipSyntheticRoot ? node.depth - 1 : node.depth;
+        const layers = layerIndex + 1;
+        const prev = counts.get(rootNode.internalId) ?? 1;
+        if (layers > prev) counts.set(rootNode.internalId, layers);
+        continue;
+      }
+      const layers = node.depth - area.depth + 1;
+      const prev = counts.get(area.internalId) ?? 1;
+      if (layers > prev) counts.set(area.internalId, layers);
       continue;
     }
 
@@ -296,6 +323,7 @@ const computeSignature = (root: NodeDatum): string => {
       n.folderId ?? "",
       n.categoryId ?? "",
       n.folderPath ?? "",
+      n.areaColor ?? "",
       n.name ?? "",
       n.title ?? "",
       n.summary ?? ""
@@ -447,9 +475,6 @@ const emptyLabelColor = (
 ) => (colorScheme === "dark" ? "#D0D0D0" : "#8A8A8A");
 
 const EMPTY_LABEL_FONT_SIZE = 12;
-
-const isFolderModeNoteLeaf = (node: NodeInfo) =>
-  !node.hasChildren && isNoteLeafId(node.dbId);
 
 const formatLabel = (name: string) => {
   if (!name) return "";
@@ -704,24 +729,29 @@ function CirclePackSkiaRenderer({
       return emptyFolderFill(colorScheme);
     }
 
-    if (graphMode === "folder" && isFolderModeNoteLeaf(node)) {
-      return colorScheme === "dark"
-        ? softenPackForTheme(NOTE_LEAF_FILL)
-        : NOTE_LEAF_FILL;
+    // Synthetic graph root stays neutral — not the same tint as first real nodes.
+    if (node.depth === 0 && isSyntheticRoot(data)) {
+      return neutralMixTarget(colorScheme);
     }
 
     if (!node.hasChildren) {
       return colorScheme === "dark" ? softenPackForTheme("#FFFFFF") : "white";
     }
 
-    // Synthetic graph root stays neutral — not the same tint as first real nodes.
-    if (node.depth === 0 && isSyntheticRoot(data)) {
-      return neutralMixTarget(colorScheme);
-    }
-
     if (graphMode === "folder") {
-      const layerIndex = isSyntheticRoot(data) ? node.depth - 1 : node.depth;
-      return softenPackForTheme(folderLayerColor(Math.max(0, layerIndex)));
+      const area = findAreaPackAncestor(node, nodeMap, rootNode);
+      const layerIndex = area
+        ? Math.max(0, node.depth - area.depth)
+        : isSyntheticRoot(data)
+          ? Math.max(0, node.depth - 1)
+          : node.depth;
+      const layerCount = area
+        ? (packLayerCounts.get(area.internalId) ?? 1)
+        : (packLayerCounts.get(rootNode.internalId) ?? 1);
+      const areaColor = resolveAreaColor(area?.rawData.areaColor);
+      return softenPackForTheme(
+        shadeCategoryLayer(hslColor(areaColor), layerIndex, layerCount)
+      );
     }
 
     const category = findCategoryPackAncestor(node, nodeMap, rootNode);
@@ -818,8 +848,6 @@ function CirclePackSkiaRenderer({
           <GestureDetector gesture={tap}>
             <Canvas style={styles.canvas}>
               {allNodes.map((node) => {
-                const isNoteLeaf =
-                  graphMode === "folder" && isFolderModeNoteLeaf(node);
                 const isEmpty = isEmptyPackNode(node);
                 return (
                   <SkCircle
@@ -829,10 +857,8 @@ function CirclePackSkiaRenderer({
                     viewY={viewY}
                     viewR={viewR}
                     color={getNodeColor(node)}
-                    showBorder={isNoteLeaf || isEmpty}
-                    borderColor={
-                      isEmpty ? emptyFolderStroke(colorScheme) : "#FFFFFF"
-                    }
+                    showBorder={isEmpty}
+                    borderColor={emptyFolderStroke(colorScheme)}
                   />
                 );
               })}

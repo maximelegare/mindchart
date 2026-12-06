@@ -17,6 +17,7 @@ import { useGraphStore } from "../../context/graphContext";
 import { isRealFolderNode } from "../../utils/buildGraphByFolder";
 import { resolveNodeCategoryKey } from "../../utils/resolveNodeCategoryKey";
 import { useCategoryLabelsMap } from "@/features/categories/hooks/useCategoryLabels";
+import { resolveAreaIcon } from "@/features/contentList/data/areaIcons";
 import type { NodeDatum } from "../../types/types";
 
 const MAX_LABEL_LENGTH = 22;
@@ -70,17 +71,27 @@ export const RootLayerCards: React.FC<RootLayerCardsProps> = ({ nodes }) => {
         const categoryKey = resolveNodeCategoryKey(node);
         const showCategoryStripe =
           graphMode === "category" && (isCategoryNode(node) || !!categoryKey);
-        const stripeColor = categoryKey
+        const showAreaStripe =
+          graphMode === "folder" && isRealFolderNode(node) && !!node.areaColor;
+        const stripeColor = showCategoryStripe
           ? hslColor(
-              categoryColorMap.get(categoryKey) ?? DEFAULT_CATEGORY_COLOR
+              categoryColorMap.get(categoryKey ?? "") ?? DEFAULT_CATEGORY_COLOR
             )
-          : hsl("border", colorScheme);
+          : showAreaStripe && node.areaColor
+            ? hslColor(node.areaColor)
+            : hsl("border", colorScheme);
+        const folder =
+          graphMode === "folder" && isRealFolderNode(node) && node.folderId
+            ? (foldersById.get(node.folderId) ?? null)
+            : null;
         const iconName =
           graphMode === "category" || isCategoryNode(node)
             ? ("shapes" as const)
-            : isFolderNode(node) || graphMode === "folder"
-              ? ("folder" as const)
-              : ("shapes" as const);
+            : folder
+              ? resolveAreaIcon(folder.icon)
+              : isFolderNode(node) || graphMode === "folder"
+                ? ("folder" as const)
+                : ("shapes" as const);
 
         const navigate = () => {
           navigateGraphSelection(node.id, setParams);
@@ -95,7 +106,7 @@ export const RootLayerCards: React.FC<RootLayerCardsProps> = ({ nodes }) => {
               className="flex-row items-stretch overflow-hidden"
               style={{ borderRadius: CARD_RADIUS, overflow: "hidden" }}
             >
-              {showCategoryStripe ? (
+              {showCategoryStripe || showAreaStripe ? (
                 <View
                   className="self-stretch"
                   style={{
@@ -111,23 +122,10 @@ export const RootLayerCards: React.FC<RootLayerCardsProps> = ({ nodes }) => {
                 <Typography variant="h4" numberOfLines={1} className="max-w-40">
                   {formatLabel(resolveNodeLabel(node, categoryLabels))}
                 </Typography>
-                {node.children?.length ? (
-                  <Typography
-                    variant="p"
-                    className="text-muted-foreground text-xs"
-                  >
-                    {node.children.length}
-                  </Typography>
-                ) : null}
               </View>
             </View>
           </View>
         );
-
-        const folder =
-          graphMode === "folder" && isRealFolderNode(node) && node.folderId
-            ? (foldersById.get(node.folderId) ?? null)
-            : null;
 
         if (folder) {
           return (

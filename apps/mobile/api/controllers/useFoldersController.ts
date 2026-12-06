@@ -105,7 +105,7 @@ export const useFoldersController = () => {
     return useMutation<
       Awaited<ReturnType<typeof updateFolderLabel>>,
       Error,
-      { id: string; label: string }
+      { id: string; label: string; color?: string | null; icon?: string | null }
     >({
       mutationKey: [REACT_QUERY_KEYS.updateFolderLabel],
       mutationFn: (data) => updateFolderLabel(data),

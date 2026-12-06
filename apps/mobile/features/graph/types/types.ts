@@ -23,6 +23,8 @@ export type NodeDatum = {
   folderId?: string;
   folderPath?: string | null;
   folderLabel?: string | null;
+  /** Resolved Area color for folder-mode pack fills. */
+  areaColor?: string;
   /** Folder pack with no notes/thoughts — kept for navigation, rendered muted. */
   isEmptyFolder?: boolean;
   /**

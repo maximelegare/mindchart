@@ -1,11 +1,18 @@
 import React, { useCallback, useEffect, useMemo } from "react";
 import { Alert, Pressable, View } from "react-native";
-import { canCreateChildFolder, canMoveFolderTo } from "@repo/sqlite";
+import {
+  canCreateChildFolder,
+  canMoveFolderTo,
+  isAreaFolderPath,
+} from "@repo/sqlite";
 import { Folder } from "@repo/zod-schemas";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
+import { BreadcrumbChevronSegment } from "@/components/ui/breadcrumbs";
 import { cn } from "@/lib/cn";
+import { useColorScheme } from "@/lib/useColorScheme";
+import { hsl } from "@/utils/hsl";
 import {
   BottomSheet,
   BottomSheetContent,
@@ -24,6 +31,7 @@ import {
 import {
   FolderActionsDeleteLabel,
   FolderActionsMoveLabel,
+  FolderActionsNewAreaLabel,
   FolderActionsNewFolderLabel,
   FolderActionsNewNoteLabel,
   FolderActionsRenameLabel,
@@ -33,6 +41,7 @@ import {
 import { useControllers } from "@/api/controllers/useControllers";
 import { useFolderActions } from "../hooks/useFolderActions";
 import { useCreateBlankNote } from "@/features/notes/noteCreation/hooks/useCreateBlankNote";
+import { resolveAreaIcon } from "@/features/contentList/data/areaIcons";
 
 export type FolderActionsTarget =
   | { kind: "root" }
@@ -68,6 +77,8 @@ export const FolderActionsMenu = ({
   const { createBlankNote } = useCreateBlankNote();
 
   const isRoot = target.kind === "root";
+  const isArea =
+    target.kind === "folder" && isAreaFolderPath(target.folder.path);
   const movingFolder = target.kind === "folder" ? target.folder : null;
   const canCreateHere = canCreateChildFolder(
     target.kind === "root" ? null : target.folder.path
@@ -174,7 +185,13 @@ export const FolderActionsMenu = ({
               >
                 <View className="flex-row items-center gap-2">
                   <Icon
-                    name={isRoot ? "house" : "folder"}
+                    name={
+                      isRoot
+                        ? "house"
+                        : isArea && target.kind === "folder"
+                          ? resolveAreaIcon(target.folder.icon)
+                          : "folder"
+                    }
                     color="foreground"
                     size={18}
                   />
@@ -196,9 +213,17 @@ export const FolderActionsMenu = ({
                   }}
                 >
                   <View className="flex-row items-center gap-2">
-                    <Icon name="folder" color="foreground" size={18} />
+                    <Icon
+                      name={isRoot ? "area" : "folder"}
+                      color="foreground"
+                      size={18}
+                    />
                     <Typography variant="h3">
-                      <FolderActionsNewFolderLabel />
+                      {isRoot ? (
+                        <FolderActionsNewAreaLabel />
+                      ) : (
+                        <FolderActionsNewFolderLabel />
+                      )}
                     </Typography>
                   </View>
                 </Button>
@@ -229,7 +254,9 @@ export const FolderActionsMenu = ({
                     size="default"
                     onPress={() => {
                       closeActions();
-                      openRenameFolderModal(target.folder);
+                      setTimeout(() => {
+                        openRenameFolderModal(target.folder);
+                      }, 200);
                     }}
                   >
                     <View className="flex-row items-center gap-2">
@@ -305,6 +332,9 @@ type FolderBreadcrumbCrumbProps = {
   isLast: boolean;
   folder: Folder | null;
   onNavigate: (id: string) => void;
+  /** Area color wash for every crumb after the house. */
+  tint?: string;
+  index?: number;
 };
 
 export const FolderBreadcrumbCrumb = ({
@@ -312,41 +342,41 @@ export const FolderBreadcrumbCrumb = ({
   isLast,
   folder,
   onNavigate,
+  tint,
+  index = 0,
 }: FolderBreadcrumbCrumbProps) => {
   const isRoot = item.id === "root" || item.id === "Root";
+  const { colorScheme } = useColorScheme();
+  const grey = hsl("input", colorScheme);
+  const color = isRoot ? grey : (tint ?? grey);
   const target: FolderActionsTarget =
     isRoot || !folder
       ? ({ kind: "root" } as const)
       : ({ kind: "folder", folder } as const);
 
   return (
-    <View className="flex-row items-center shrink-0" collapsable={false}>
+    <View
+      className="flex-row items-center shrink-0"
+      collapsable={false}
+      style={{ opacity: isLast ? 1 : 0.5 }}
+    >
       <FolderActionsMenu target={target} onNavigate={() => onNavigate(item.id)}>
-        <View
-          pointerEvents="box-only"
-          className={cn(
-            "h-10 justify-center opacity-50 px-1",
-            isLast ? "opacity-100" : ""
-          )}
-        >
-          {isRoot ? (
-            <Icon name="house" color="text" size={18} />
-          ) : (
-            <Typography variant="h5" numberOfLines={1}>
-              {item.name}
-            </Typography>
-          )}
+        <View pointerEvents="box-only">
+          <BreadcrumbChevronSegment
+            color={color}
+            nested={!isRoot}
+            zIndex={30 - index}
+          >
+            {isRoot ? (
+              <Icon name="house" color="text" size={16} />
+            ) : (
+              <Typography variant="h5" numberOfLines={1}>
+                {item.name}
+              </Typography>
+            )}
+          </BreadcrumbChevronSegment>
         </View>
       </FolderActionsMenu>
-      {!isLast && (
-        <Typography
-          variant="p"
-          className="opacity-50"
-          style={{ marginHorizontal: 2 }}
-        >
-          /
-        </Typography>
-      )}
     </View>
   );
 };
