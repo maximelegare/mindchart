@@ -5,6 +5,7 @@ import {
 } from "@repo/sqlite";
 import { Folder, Note } from "@repo/zod-schemas";
 
+import { resolveAreaColor } from "@/features/contentList/data/areaColors";
 import { NodeDatum } from "../types/types";
 import { mapThoughtToLeaf, type ThoughtGraphRow } from "./mapThoughtToLeaf";
 import { isNoteLeafId, mapNoteToLeaf } from "./mapNoteToLeaf";
@@ -70,12 +71,15 @@ function buildFolderHierarchy(
       : folders;
 
   for (const folder of foldersToShow) {
+    const areaId = getFolderIdsFromPath(folder.path)[0];
+    const area = areaId ? foldersById.get(areaId) : undefined;
     folderNodes.set(folder.id, {
       id: folderNodeId(folder.id, folderIdScope),
       name: folder.label || "Untitled",
       folderId: folder.id,
       folderPath: folder.path,
       folderLabel: folder.label,
+      areaColor: resolveAreaColor(area?.color),
       children: [],
     });
   }

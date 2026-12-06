@@ -40,6 +40,9 @@ import {
   resolveDirectoryNode,
 } from "../../utils/collectNoteIdsFromNode";
 import { useCategoryLabelsMap } from "@/features/categories/hooks/useCategoryLabels";
+import { areaTintBackground } from "@/features/contentList/data/areaColors";
+import { resolveAreaIcon } from "@/features/contentList/data/areaIcons";
+import { getFolderIdsFromPath } from "@repo/sqlite";
 import type { GraphMode, NodeDatum } from "../../types/types";
 import type { Folder } from "@repo/zod-schemas";
 import { GraphInfosViewToggle } from "./graphInfosViewToggle";
@@ -60,8 +63,12 @@ const FIRST_LINE_CENTER = 4 + TITLE_LINE_HEIGHT / 2;
 const EST_SUMMARY_LINE = 18;
 /** Horizontal inset shared by the layer header and its child tree rail. */
 const HEADER_INSET = 6;
+/** Pill ends on selected rows (header and nested). */
+const HIGHLIGHT_RADIUS = 999;
 /** Short horizontal run from the rail into the row — keep tight to free content width. */
 const ELBOW_WIDTH = 4;
+/** Space between the tree rail and icons on rows with no collapse chevron. */
+const LEAF_ICON_INSET = 10;
 const LINE_WIDTH = Math.max(StyleSheet.hairlineWidth * 2, 1);
 const HAIRLINE = StyleSheet.hairlineWidth;
 /** Space between separate thoughts (not between a title and its summary). */
@@ -432,7 +439,7 @@ function NoteTitleRow({
     <View
       style={{
         paddingBottom: 0,
-        borderRadius: 8,
+        borderRadius: HIGHLIGHT_RADIUS,
         borderWidth: HAIRLINE,
         borderColor: emphasized ? highlightColor : "transparent",
         backgroundColor: emphasized ? highlightColor : "transparent",
@@ -448,6 +455,7 @@ function NoteTitleRow({
           paddingTop: 4,
           paddingBottom: 4,
           paddingRight: 4,
+          paddingLeft: LEAF_ICON_INSET,
         }}
       >
         <View
@@ -534,6 +542,7 @@ function ThoughtFirstLine({
         paddingTop: 4,
         paddingBottom: compactBottom ? 0 : 4,
         paddingRight: 4,
+        paddingLeft: LEAF_ICON_INSET,
       }}
     >
       <View
@@ -614,7 +623,7 @@ function ThoughtTitleRow({
   const block = (
     <View
       style={{
-        borderRadius: 8,
+        borderRadius: HIGHLIGHT_RADIUS,
         borderWidth: HAIRLINE,
         borderColor: emphasized ? highlightColor : "transparent",
         backgroundColor: emphasized ? highlightColor : "transparent",
@@ -634,7 +643,7 @@ function ThoughtTitleRow({
               padding={false}
               className="opacity-80"
               style={{
-                marginLeft: ICON_SLOT + ROW_GAP,
+                marginLeft: LEAF_ICON_INSET + ICON_SLOT + ROW_GAP,
                 marginRight: 4,
                 paddingBottom: 4,
                 includeFontPadding: false,
@@ -911,7 +920,8 @@ const FolderBranch = React.memo(function FolderBranch({
               gap: ROW_GAP,
               paddingVertical: 6,
               paddingRight: 4,
-              borderRadius: 8,
+              paddingLeft: canCollapse ? 0 : LEAF_ICON_INSET,
+              borderRadius: HIGHLIGHT_RADIUS,
               borderWidth: HAIRLINE,
               borderColor: isCurrent ? ctx.highlightColor : "transparent",
               backgroundColor: isCurrent ? ctx.highlightColor : "transparent",
@@ -964,11 +974,6 @@ const FolderBranch = React.memo(function FolderBranch({
                       35
                     )}
                   </Typography>
-                  {children.length > 0 ? (
-                    <Typography variant="p" className="text-xs opacity-60">
-                      {children.length}
-                    </Typography>
-                  ) : null}
                   {isCurrent ? (
                     <View style={{ opacity: 0.45 }}>
                       <Icon name="map-pin-simple" color="text" size={12} />
@@ -1086,6 +1091,24 @@ export const SelectedLayerCard = React.memo(function SelectedLayerCard({
     [allFolders]
   );
 
+  const areaFolder = useMemo(() => {
+    if (graphMode !== "folder") return null;
+    const folderId =
+      layerRoot.folderId && layerRoot.folderId !== "unfiled"
+        ? layerRoot.folderId
+        : undefined;
+    const folder = folderId ? foldersById.get(folderId) : undefined;
+    const path = layerRoot.folderPath ?? folder?.path;
+    if (!path) return folder ?? null;
+    const areaId = getFolderIdsFromPath(path)[0];
+    return (areaId ? foldersById.get(areaId) : folder) ?? folder ?? null;
+  }, [foldersById, graphMode, layerRoot.folderId, layerRoot.folderPath]);
+
+  const areaTint =
+    graphMode === "folder" && (areaFolder || layerRoot.areaColor)
+      ? areaTintBackground(areaFolder?.color ?? layerRoot.areaColor)
+      : undefined;
+
   const categoryKey = resolveNodeCategoryKey(layerRoot);
   const showMainStripe = graphMode === "category";
   const stripeColor = categoryKey
@@ -1182,10 +1205,12 @@ export const SelectedLayerCard = React.memo(function SelectedLayerCard({
     [push]
   );
 
+  const selectionColor = areaTint ?? highlightColor;
+
   const treeCtx = useMemo<TreeCtx>(
     () => ({
       toggleExpanded,
-      highlightColor,
+      highlightColor: selectionColor,
       lineColor,
       graphMode,
       foldersById,
@@ -1197,10 +1222,10 @@ export const SelectedLayerCard = React.memo(function SelectedLayerCard({
       categoryLabels,
       foldersById,
       graphMode,
-      highlightColor,
       lineColor,
       navigateToNode,
       navigateToNote,
+      selectionColor,
       toggleExpanded,
     ]
   );
@@ -1284,7 +1309,7 @@ export const SelectedLayerCard = React.memo(function SelectedLayerCard({
               contentFocusId === layerRoot.noteId ||
               contentFocusId === layerRoot.id
             }
-            highlightColor={highlightColor}
+            highlightColor={selectionColor}
             onOpenNote={navigateToNote}
           />
         </View>
@@ -1302,7 +1327,7 @@ export const SelectedLayerCard = React.memo(function SelectedLayerCard({
             node={layerRoot}
             isCurrent={false}
             isFocused={contentFocusId === layerRoot.thoughtId}
-            highlightColor={highlightColor}
+            highlightColor={selectionColor}
             onOpenNote={navigateToNote}
           />
         </View>
@@ -1323,9 +1348,9 @@ export const SelectedLayerCard = React.memo(function SelectedLayerCard({
   }, [
     children,
     contentFocusId,
-    highlightColor,
     layerRoot,
     navigateToNote,
+    selectionColor,
     treeCtx,
   ]);
 
@@ -1390,14 +1415,11 @@ export const SelectedLayerCard = React.memo(function SelectedLayerCard({
                 gap: ROW_GAP,
                 paddingHorizontal: HEADER_INSET,
                 paddingVertical: 4,
-                borderRadius: cardRadius,
-                // Keep borderWidth stable — toggling it collapses flex text on RN.
+                borderRadius: HIGHLIGHT_RADIUS,
                 borderWidth: HAIRLINE,
-                borderColor: isLayerCurrent
-                  ? hsl("border", colorScheme)
-                  : "transparent",
+                borderColor: "transparent",
                 backgroundColor: isLayerCurrent
-                  ? highlightColor
+                  ? (areaTint ?? highlightColor)
                   : "transparent",
               }}
             >
@@ -1412,7 +1434,15 @@ export const SelectedLayerCard = React.memo(function SelectedLayerCard({
                 const layerRow = (
                   <>
                     <IconColumn>
-                      <NodeKindIcon node={layerRoot} graphMode={graphMode} />
+                      {graphMode === "folder" && isRealFolderNode(layerRoot) ? (
+                        <Icon
+                          name={resolveAreaIcon(areaFolder?.icon)}
+                          color="muted-foreground"
+                          size={ICON_SLOT}
+                        />
+                      ) : (
+                        <NodeKindIcon node={layerRoot} graphMode={graphMode} />
+                      )}
                     </IconColumn>
                     <Typography
                       variant="h4"
@@ -1426,9 +1456,6 @@ export const SelectedLayerCard = React.memo(function SelectedLayerCard({
                           ""
                       )}
                     </Typography>
-                    {children.length ? (
-                      <Typography variant="p">({children.length})</Typography>
-                    ) : null}
                     {isLayerCurrent ? (
                       <View style={{ opacity: 0.45 }}>
                         <Icon name="map-pin-simple" color="text" size={12} />
