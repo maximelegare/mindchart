@@ -66,6 +66,7 @@ export type IconName =
   | "lock-keyhole"
   | "map-pin-simple"
   | "map-pin"
+  | "menu"
   | "message-circle-question-mark"
   | "message-circle-text"
   | "mic"
@@ -372,6 +373,10 @@ export const ICON_METADATA: Record<
   "map-pin": {
     viewBox: "0 0 24 24",
     content: `<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></g>`,
+  },
+  menu: {
+    viewBox: "0 0 24 24",
+    content: `<path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16M4 12h16M4 19h16"></path>`,
   },
   "message-circle-question-mark": {
     viewBox: "0 0 24 24",

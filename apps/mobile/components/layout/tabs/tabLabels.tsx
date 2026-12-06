@@ -42,3 +42,24 @@ export function getTabAccessibilityLabel(routeName: string): string {
 export function tabPageFallbackTitle() {
   return fbs("Page", "Tab header fallback title");
 }
+
+export function getTabHeaderTitle(routeName: string): string {
+  switch (routeName) {
+    case "notes":
+      return fbs("Notes", "Main header title: notes");
+    case "ask-ai":
+      return fbs("Ask AI", "Main header title: Ask AI");
+    case "graph":
+      return fbs("Graph", "Main header title: graph");
+    default:
+      return routeName;
+  }
+}
+
+export function tabNameFromPathname(pathname: string): string {
+  if (pathname === "/ask-ai" || pathname.startsWith("/ask-ai/"))
+    return "ask-ai";
+  if (pathname === "/graph" || pathname.startsWith("/graph/")) return "graph";
+  if (pathname === "/notes" || pathname.startsWith("/notes/")) return "notes";
+  return "";
+}

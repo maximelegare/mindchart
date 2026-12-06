@@ -41,7 +41,7 @@ const AskAiPageContent = () => {
       style={{ overflow: "visible" }}
     >
       <PageContainer
-        showLogo={true}
+        showMenu={true}
         headerVariant="stack"
         noScrollView
         buttons={[<SearchFeature />]}

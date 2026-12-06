@@ -51,7 +51,7 @@ export const GraphThoughIdPage = () => {
   return (
     <PageContainer
       headerVariant="stack"
-      showLogo={true}
+      showMenu={true}
       buttons={[<SearchFeature />]}
       optionsHeader={<GraphModeToggle />}
       moreOptionsMenu={{

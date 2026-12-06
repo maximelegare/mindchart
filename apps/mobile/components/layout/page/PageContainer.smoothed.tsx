@@ -46,7 +46,7 @@ type PageContainerProps = {
     text: string;
     icon?: IconName;
   };
-  showLogo?: boolean;
+  showMenu?: boolean;
   headerVariant?: HeaderVariant;
   buttons?: React.ReactNode[];
   children: React.ReactNode;
@@ -63,7 +63,7 @@ type PageContainerProps = {
 export const PageContainer = ({
   title,
   subtitle,
-  showLogo = false,
+  showMenu = false,
   headerVariant = "stack",
   buttons,
   children,
@@ -189,7 +189,7 @@ export const PageContainer = ({
           <HeaderContent
             title={displayTitle}
             subtitle={subtitle}
-            showLogo={showLogo}
+            showMenu={showMenu}
             hideBackButton={headerVariant === "stack" || !canGoBack}
             buttons={buttons}
             moreOptionsMenu={moreOptionsMenu}

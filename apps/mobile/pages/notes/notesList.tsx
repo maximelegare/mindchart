@@ -15,7 +15,7 @@ export const NotesListPage = () => {
 
   return (
     <PageContainer
-      showLogo={true}
+      showMenu={true}
       optionsHeader={<OptionsBar />}
       headerVariant="stack"
       collapsingHeader
