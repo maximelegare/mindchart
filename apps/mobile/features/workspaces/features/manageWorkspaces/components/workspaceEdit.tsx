@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Typography } from "@/components/ui/typography";
-import { Icon } from "@/components/ui/icons/icon";
 import type { IconName } from "@/components/ui/icons/icon-registry";
+import { IconPicker } from "@/components/ui/iconPicker";
 import { BottomSheetTextInput } from "@/components/primitives/bottomSheet/bottom-sheet.native";
 import { cn } from "@/lib/cn";
 
@@ -17,26 +17,6 @@ const PROFILE_COLOR_OPTIONS: { key: string; value: [string, string] }[] =
     key,
     value: value as [string, string],
   }));
-
-// Curated subset of the icon registry that makes sense for a workspace.
-const ICON_OPTIONS: IconName[] = [
-  "activity",
-  "book",
-  "briefcase-business",
-  "calendar",
-  "headset",
-  "house",
-  "lock-keyhole",
-  "mic",
-  "palette",
-  "piggy-bank",
-  "plane",
-  "rocket",
-  "shopping-cart",
-  "sparkles",
-  "sprout",
-  "target",
-];
 
 export type WorkspaceFormValues = {
   name: string;
@@ -198,35 +178,11 @@ export const WorkspaceEdit = ({
                 </Pressable>
               )}
             </View>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 8, paddingVertical: 4 }}
-            >
-              {ICON_OPTIONS.map((iconName) => {
-                const selected = value === iconName;
-                return (
-                  <Pressable
-                    key={iconName}
-                    onPress={() => onChange(selected ? undefined : iconName)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Icon ${iconName}`}
-                    className={cn(
-                      "w-10 h-10 rounded-md items-center justify-center border",
-                      selected
-                        ? "border-primary bg-primary/10"
-                        : "border-input bg-background"
-                    )}
-                  >
-                    <Icon
-                      name={iconName}
-                      color={selected ? "primary" : "foreground"}
-                      size={20}
-                    />
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
+            <IconPicker
+              value={value}
+              onChange={(icon) => onChange(icon as IconName | undefined)}
+              allowClear
+            />
           </View>
         )}
       />

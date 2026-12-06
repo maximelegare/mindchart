@@ -26,6 +26,7 @@ import { OptionChip } from "./options/optionChip";
 import { Gutter } from "@/components/ui/gutter";
 import { BreadcrumbLinkToggle } from "@/features/navigation/breadcrumbLinkToggle";
 import { folderBreadcrumbRootLabel } from "@/features/notes/shared/ui/folderPickerLabels";
+import { areaTintBackground } from "@/features/contentList/data/areaColors";
 import { NotesFilterSheet } from "@/features/contentList/features/notesFilters/components/notesFilterSheet";
 import { hasActiveAttributeFilters } from "@/features/contentList/utils/filterNotesByAttributes";
 import { PageSizeChip } from "@/features/contentList/features/pagination/components/pageSizeChip";
@@ -53,7 +54,13 @@ const GROUP_OPTIONS: OptionItem<OptionsBarType["groupBy"]>[] = [
   { icon: "circle-off", value: "none" },
 ];
 
-export function NewFolderButton({ onPress }: { onPress: () => void }) {
+export function NewFolderButton({
+  onPress,
+  isArea = false,
+}: {
+  onPress: () => void;
+  isArea?: boolean;
+}) {
   const { colorScheme } = useColorScheme();
   const backgroundColor = hsl("card", colorScheme);
   const borderColor = hsl("card", colorScheme);
@@ -64,12 +71,17 @@ export function NewFolderButton({ onPress }: { onPress: () => void }) {
       className="min-w-10 shrink-0 flex-row items-center gap-1.5 rounded-full border px-3 py-2"
       style={{ backgroundColor, borderColor }}
       accessibilityRole="button"
-      accessibilityLabel={fbs(
-        "New folder",
-        "Accessibility label for new folder button"
-      )}
+      accessibilityLabel={
+        isArea
+          ? fbs("New Area", "Accessibility label for new area button")
+          : fbs("New folder", "Accessibility label for new folder button")
+      }
     >
-      <Icon name="folder" color="muted-foreground" size={16} />
+      <Icon
+        name={isArea ? "area" : "folder"}
+        color="muted-foreground"
+        size={16}
+      />
       <Icon name="plus" color="muted-foreground" size={14} />
     </Pressable>
   );
@@ -178,6 +190,13 @@ export const OptionsBar = () => {
     () => new Map((allFolders ?? []).map((f) => [f.id, f])),
     [allFolders]
   );
+
+  const areaTint = useMemo(() => {
+    if (!currentFolder) return undefined;
+    const areaId = getFolderIdsFromPath(currentFolder.path)[0];
+    const area = areaId ? foldersById.get(areaId) : undefined;
+    return area ? areaTintBackground(area.color) : undefined;
+  }, [currentFolder, foldersById]);
 
   const onNavigateFolder = (id: string) => {
     handleCurrentFolderChange(id === "root" ? null : id);
@@ -328,9 +347,10 @@ export const OptionsBar = () => {
             <Breadcrumbs
               items={breadcrumbItems}
               onNavigate={onNavigateFolder}
-              renderItem={({ item, isLast }) => (
+              renderItem={({ item, index, isLast }) => (
                 <FolderBreadcrumbCrumb
                   item={item}
+                  index={index}
                   isLast={isLast}
                   folder={
                     item.id === "root"
@@ -338,12 +358,13 @@ export const OptionsBar = () => {
                       : (foldersById.get(item.id) ?? null)
                   }
                   onNavigate={onNavigateFolder}
+                  tint={areaTint}
                 />
               )}
             />
           </BreadcrumbsSurface>
           {canCreateChildFolder(currentFolder?.path ?? null) ? (
-            <NewFolderButton onPress={onCreateFolder} />
+            <NewFolderButton onPress={onCreateFolder} isArea={!currentFolder} />
           ) : null}
           <View className="shrink-0">{folderTreeToggle}</View>
         </View>

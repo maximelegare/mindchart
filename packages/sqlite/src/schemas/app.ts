@@ -12,6 +12,8 @@ export const FolderTable = sqliteTable("folder", {
   id: text("id").notNull().primaryKey(),
   path: text("path").notNull().unique(),
   label: text("label").notNull(),
+  color: text("color"),
+  icon: text("icon"),
   createdAt: text("created_at")
     .default(sql`CURRENT_TIMESTAMP`)
     .notNull(),

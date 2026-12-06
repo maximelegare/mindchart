@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import { getFolderIdsFromPath } from "@repo/sqlite";
+import { getFolderIdsFromPath, isAreaFolderPath } from "@repo/sqlite";
 import { Folder } from "@repo/zod-schemas";
 import { Typography } from "@/components/ui";
 import { Icon } from "@/components/ui/icons/icon";
@@ -12,6 +12,7 @@ import {
   FolderActionsTarget,
 } from "@/features/contentList/features/folderContents/components/folderActionsMenu";
 import { FileActionsMenu } from "./fileActionsMenu";
+import { resolveAreaIcon } from "@/features/contentList/data/areaIcons";
 import {
   FOLDER_TREE_ROOT_ID,
   buildChildrenByParentId,
@@ -291,6 +292,8 @@ function FolderTreeBranch({
         label={folder.label}
         depth={depth}
         kind="folder"
+        isArea={isAreaFolderPath(folder.path)}
+        areaIcon={folder.icon}
         isCurrent={selectedFolderId === folder.id && !selectedFileId}
         showLocationPin={showLocationPin && locationPinFolderId === folder.id}
         hasChildren={hasChildren}
@@ -356,6 +359,8 @@ function FolderTreeRow({
   label,
   depth,
   kind,
+  isArea = false,
+  areaIcon,
   isCurrent,
   showLocationPin = false,
   hasChildren,
@@ -373,6 +378,8 @@ function FolderTreeRow({
   label: string;
   depth: number;
   kind: "root" | "folder" | "file";
+  isArea?: boolean;
+  areaIcon?: string | null;
   isCurrent: boolean;
   showLocationPin?: boolean;
   hasChildren: boolean;
@@ -389,7 +396,13 @@ function FolderTreeRow({
 }) {
   const { colorScheme } = useColorScheme();
   const iconName =
-    kind === "root" ? "house" : kind === "folder" ? "folder" : "notebook-text";
+    kind === "root"
+      ? "house"
+      : kind === "file"
+        ? "notebook-text"
+        : isArea
+          ? resolveAreaIcon(areaIcon)
+          : "folder";
 
   const useFolderMenu = Boolean(enableFolderActions && actionsTarget);
   const useFileMenu = Boolean(

@@ -1,13 +1,27 @@
 import { fbs } from "fbtee";
 
-export type FolderFormMode = "create" | "rename";
+export type FolderFormMode = "create" | "edit";
+export type FolderFormKind = "folder" | "area";
 
-export function FolderFormTitle({ mode }: { mode: FolderFormMode }) {
+export function FolderFormTitle({
+  mode,
+  kind = "folder",
+}: {
+  mode: FolderFormMode;
+  kind?: FolderFormKind;
+}) {
+  if (kind === "area") {
+    if (mode === "create") {
+      return <fbt desc="Folder form title: create an area">Create an Area</fbt>;
+    }
+    return <fbt desc="Folder form title: edit area">Edit Area</fbt>;
+  }
+
   if (mode === "create") {
     return <fbt desc="Folder form title: new folder">New folder</fbt>;
   }
 
-  return <fbt desc="Folder form title: rename folder">Rename folder</fbt>;
+  return <fbt desc="Folder form title: edit folder">Edit folder</fbt>;
 }
 
 export function folderBreadcrumbRootLabel() {
@@ -29,8 +43,19 @@ export function FolderFormNameLabel() {
   return <fbt desc="Folder form field label: name">Name</fbt>;
 }
 
-export function folderFormNamePlaceholder() {
+export function folderFormNamePlaceholder(kind: FolderFormKind = "folder") {
+  if (kind === "area") {
+    return fbs("Area name", "Folder form name input placeholder for an Area");
+  }
   return fbs("Folder name", "Folder form name input placeholder");
+}
+
+export function FolderFormColorLabel() {
+  return <fbt desc="Folder form field label: color">Color</fbt>;
+}
+
+export function FolderFormIconLabel() {
+  return <fbt desc="Folder form field label: icon">Icon</fbt>;
 }
 
 export function folderFormNameRequiredError() {
@@ -61,6 +86,6 @@ export function folderFormCreateFailedAlertTitle() {
   return fbs("Create failed", "Alert title when folder creation fails");
 }
 
-export function folderFormRenameFailedAlertTitle() {
-  return fbs("Rename failed", "Alert title when folder rename fails");
+export function folderFormEditFailedAlertTitle() {
+  return fbs("Edit failed", "Alert title when folder edit fails");
 }

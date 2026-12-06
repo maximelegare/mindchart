@@ -44,6 +44,7 @@ import {
   folderNestingLimitErrorMessage,
 } from "@/features/contentList/features/folderContents/components/folderFormLabels";
 import { generateID } from "@/utils/genrateID";
+import { areaTintBackground } from "@/features/contentList/data/areaColors";
 import {
   FOLDER_TREE_ROOT_ID,
   FolderSelection,
@@ -412,12 +413,19 @@ export function FolderPickerBrowser({
       if (!folder || !excludePathPrefix) return true;
       return !isFolderPathUnder(excludePathPrefix, folder.path);
     });
+    const areaId = ids[0];
+    const area = areaId ? foldersById.get(areaId) : undefined;
+    const tint = area ? areaTintBackground(area.color) : undefined;
     return [
       root,
-      ...ids.map((id) => ({
-        id,
-        name: foldersById.get(id)?.label ?? id,
-      })),
+      ...ids.map((id) => {
+        const folder = foldersById.get(id);
+        return {
+          id,
+          name: folder?.label ?? id,
+          tint,
+        };
+      }),
     ];
   }, [browseFolder, excludePathPrefix, foldersById]);
 
@@ -459,14 +467,23 @@ export function FolderPickerBrowser({
     }
     openFolderFormSheet({
       mode: "create",
+      kind: browseFolder ? "folder" : "area",
       parentFolder: browseFolder,
-      onSave: async (label, selectedParent) => {
+      onSave: async (label, selectedParent, color, icon) => {
         const parent = selectedParent ?? null;
         const id = generateID();
         const path = parent
           ? buildChildFolderPath(parent.path, id)
           : buildRootFolderPath(id);
-        await insertFolder({ data: { id, path, label } });
+        await insertFolder({
+          data: {
+            id,
+            path,
+            label,
+            color: parent ? null : (color ?? null),
+            icon: parent ? null : (icon ?? null),
+          },
+        });
         setBrowseFolderId(id);
         closeFolderFormSheet();
       },
@@ -488,7 +505,10 @@ export function FolderPickerBrowser({
           />
         </View>
         {canCreateHere ? (
-          <NewFolderButton onPress={handleCreateFolder} />
+          <NewFolderButton
+            onPress={handleCreateFolder}
+            isArea={!browseFolder}
+          />
         ) : null}
       </View>
 

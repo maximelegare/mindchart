@@ -13,6 +13,8 @@ export const getFolderByIdQuery = async (
         id: FolderTable.id,
         path: FolderTable.path,
         label: FolderTable.label,
+        color: FolderTable.color,
+        icon: FolderTable.icon,
         createdAt: FolderTable.createdAt,
       })
       .from(FolderTable)
