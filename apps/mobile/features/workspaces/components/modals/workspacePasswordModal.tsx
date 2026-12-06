@@ -30,7 +30,7 @@ import {
   workspaceRecoveryPassphraseRequiredError,
 } from "@/features/workspaces/workspaceModalLabels";
 
-const MIN_PASSWORD_LENGTH = 8;
+export const MIN_PASSWORD_LENGTH = 8;
 
 type ExportFormValues = {
   password: string;
@@ -96,7 +96,7 @@ const passwordFromDisplay = (
   return displayed.replaceAll(MASK_CHAR, "");
 };
 
-const PasswordField = ({
+export const PasswordField = ({
   value,
   onChangeText,
   inBottomSheet,

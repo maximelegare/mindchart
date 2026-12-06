@@ -5,14 +5,14 @@ import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import {
   parseAskAiCommand,
-  type AskAiCommandToken,
+  type AskAiCommandToken as AskAiCommandTokenValue,
 } from "../data/askAiCommands";
 import {
   askAiCommandCreateNoteLabel,
   askAiCommandRetrieveLabel,
 } from "../labels/askAiLabels";
 
-export const commandTokenLabel = (token: AskAiCommandToken) =>
+export const commandTokenLabel = (token: AskAiCommandTokenValue) =>
   token === "@retrieve_content"
     ? askAiCommandRetrieveLabel()
     : askAiCommandCreateNoteLabel();
@@ -21,7 +21,7 @@ export const AskAiCommandToken = ({
   token,
   onPress,
 }: {
-  token: AskAiCommandToken;
+  token: AskAiCommandTokenValue;
   onPress?: () => void;
 }) => {
   const { colorScheme } = useColorScheme();

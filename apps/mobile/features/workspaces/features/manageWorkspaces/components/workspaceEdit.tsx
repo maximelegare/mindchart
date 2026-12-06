@@ -10,7 +10,7 @@ import { IconPicker } from "@/components/ui/iconPicker";
 import { BottomSheetTextInput } from "@/components/primitives/bottomSheet/bottom-sheet.native";
 import { cn } from "@/lib/cn";
 
-import { PROFILE_COLORS } from "../../data/profileColors";
+import { PROFILE_COLORS } from "@/features/workspaces/data/profileColors";
 
 const PROFILE_COLOR_OPTIONS: { key: string; value: [string, string] }[] =
   Object.entries(PROFILE_COLORS).map(([key, value]) => ({

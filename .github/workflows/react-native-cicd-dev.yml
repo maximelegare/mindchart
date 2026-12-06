@@ -1,3 +1,4 @@
+
 name: React Native CI/CD
 
 permissions:
@@ -24,6 +25,10 @@ env:
   NODE_OPTIONS: --openssl-legacy-provider
 
 jobs:
+  # ------------------------------------------------------------
+  # Skip CI
+  # ------------------------------------------------------------
+
   check-skip:
     runs-on: ubuntu-latest
     if: "!contains(github.event.head_commit.message, '[skip ci]')"
@@ -32,28 +37,36 @@ jobs:
       - name: Skip CI check
         run: echo "Proceeding with workflow"
 
+  # ------------------------------------------------------------
+  # Tests
+  # ------------------------------------------------------------
+
   test:
     needs: check-skip
     runs-on: ubuntu-latest
 
     steps:
-      - name: 🏗 Checkout repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: 🏗 Setup Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: yarn
 
-      - name: 📦 Install dependencies
+      - name: Install dependencies
         run: yarn install --immutable
 
-      - name: 🧪 Run TypeScript check
+      - name: Run TypeScript check
         run: yarn check-types
 
-      - name: 🧹 Run ESLint
+      - name: Run ESLint
         run: yarn lint
+
+  # ------------------------------------------------------------
+  # Android build
+  # ------------------------------------------------------------
 
   build:
     needs: test
@@ -63,19 +76,43 @@ jobs:
       github.event_name == 'workflow_dispatch'
 
     runs-on: ubuntu-latest
+    timeout-minutes: 120
 
     steps:
-      # ------------------------------------------------------------
-      # Checkout
-      # ------------------------------------------------------------
+      # --------------------------------------------------------
+      # Checkout and Java
+      # --------------------------------------------------------
 
-      - name: 🏗 Checkout repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      # ------------------------------------------------------------
-      # Free as much runner disk as possible
-      # ------------------------------------------------------------
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
 
+      # --------------------------------------------------------
+      # Initial diagnostics
+      # --------------------------------------------------------
+
+      - name: Initial disk diagnostics
+        run: |
+          echo "===== INITIAL DISK ====="
+          df -h /
+          df -ih /
+
+          echo "===== ROOT DIRECTORIES ====="
+          sudo du -xhd1 / 2>/dev/null | sort -h | tail -20 || true
+
+          echo "===== MEMORY ====="
+          free -h
+
+      # --------------------------------------------------------
+      # Free preinstalled runner space
+      # --------------------------------------------------------
+
+      
       - name: 🧹 Free runner disk space
         run: |
           set -eux
@@ -84,17 +121,22 @@ jobs:
           df -h /
           df -ih /
 
-          echo "===== LARGE RUNNER DIRECTORIES ====="
-          sudo du -xhd1 / 2>/dev/null | sort -h | tail -20 || true
-
           echo "===== REMOVE UNUSED SOFTWARE ====="
 
           sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/share/dotnet
           sudo rm -rf /opt/ghc
+          sudo rm -rf /usr/local/.ghcup
           sudo rm -rf /usr/local/share/powershell
           sudo rm -rf /usr/local/share/chromium
-          sudo rm -rf /usr/local/lib/android/sdk/system-images
-          sudo rm -rf /usr/local/lib/android/sdk/emulator
+          sudo rm -rf /usr/local/lib/swift
+          sudo rm -rf /usr/share/swift
+          sudo rm -rf /opt/hostedtoolcache/CodeQL
+
+          echo "===== REMOVE ANDROID EMULATOR ====="
+
+          sudo rm -rf "$ANDROID_HOME/system-images"
+          sudo rm -rf "$ANDROID_HOME/emulator"
 
           echo "===== CLEAN DOCKER ====="
 
@@ -102,14 +144,15 @@ jobs:
 
           echo "===== CLEAN USER CACHES ====="
 
-          rm -rf ~/.cache || true
-          rm -rf ~/.npm || true
+          rm -rf ~/.cache
+          rm -rf ~/.npm
 
           echo "===== CLEAN GRADLE TEMPORARY STATE ====="
 
-          rm -rf ~/.gradle/daemon || true
-          rm -rf ~/.gradle/notifications || true
-          rm -rf ~/.gradle/native || true
+          rm -rf ~/.gradle/daemon
+          rm -rf ~/.gradle/notifications
+          rm -rf ~/.gradle/native
+          rm -rf ~/.gradle/caches/build-cache-1
 
           echo "===== CLEAN TEMP ====="
 
@@ -117,65 +160,87 @@ jobs:
           sudo find /var/tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + || true
 
           echo "===== AFTER CLEANUP ====="
-
           df -h /
           df -ih /
 
-      # ------------------------------------------------------------
-      # Node
-      # ------------------------------------------------------------
+      # --------------------------------------------------------
+      # Node and dependencies
+      # --------------------------------------------------------
 
-      - name: 🏗 Setup Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: yarn
 
-      - name: 📦 Install dependencies
+      - name: Install dependencies
         run: yarn install --immutable
 
-      # ------------------------------------------------------------
-      # Android / Gradle
-      # ------------------------------------------------------------
+      # --------------------------------------------------------
+      # Disk diagnostics after installation
+      # --------------------------------------------------------
 
-      - name: 🧹 Configure Gradle
+      - name: Diagnose dependency installation
+        run: |
+          echo "===== DISK AFTER YARN ====="
+          df -h /
+
+          echo "===== WORKSPACE ====="
+          du -sh ./* 2>/dev/null | sort -h || true
+
+          echo "===== NODE MODULES ====="
+          du -sh node_modules 2>/dev/null || true
+          du -sh apps/mobile/node_modules 2>/dev/null || true
+
+          echo "===== LARGE MOBILE DEPENDENCIES ====="
+          du -sh apps/mobile/node_modules/llama.rn 2>/dev/null || true
+          du -sh apps/mobile/node_modules/@shopify/react-native-skia 2>/dev/null || true
+          du -sh apps/mobile/node_modules/@op-engineering/op-sqlite 2>/dev/null || true
+          du -sh apps/mobile/node_modules/whisper.rn 2>/dev/null || true
+
+          echo "===== LLAMA VERSION ====="
+          node -e "console.log(require('./apps/mobile/node_modules/llama.rn/package.json').version)" || true
+
+          echo "===== LLAMA ANDROID CONFIGURATION ====="
+          grep -nEi 'reactNativeArchitectures|abiFilters|rnllamaVariants|variant' \
+            apps/mobile/node_modules/llama.rn/android/build.gradle || true
+
+          echo "===== MEMORY ====="
+          free -h
+
+      # --------------------------------------------------------
+      # Gradle configuration
+      # --------------------------------------------------------
+
+      - name: Configure Gradle
         run: |
           mkdir -p ~/.gradle
 
           cat > ~/.gradle/gradle.properties <<'EOF'
           org.gradle.daemon=false
-          org.gradle.caching=true
+          org.gradle.caching=false
           org.gradle.parallel=false
           org.gradle.configureondemand=false
-          org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m
+          org.gradle.workers.max=1
+          org.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8
+          kotlin.compiler.execution.strategy=in-process
           EOF
 
+          echo "===== GRADLE CONFIGURATION ====="
           cat ~/.gradle/gradle.properties
 
-      # ------------------------------------------------------------
-      # Restrict Android native builds to ARM64
-      # ------------------------------------------------------------
+      # --------------------------------------------------------
+      # Android signing
+      # --------------------------------------------------------
 
-      - name: 📱 Configure Android architecture
-        run: |
-          echo "Using ARM64 Android build"
-
-          echo "ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a" >> "$GITHUB_ENV"
-
-      # ------------------------------------------------------------
-      # Restore signing key
-      # ------------------------------------------------------------
-
-      - name: 🔑 Restore Android Keystore
+      - name: Restore Android Keystore
         run: |
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" |
             base64 --decode > apps/mobile/MindChart.keystore
 
-      # ------------------------------------------------------------
-      # Generate credentials
-      # ------------------------------------------------------------
+          test -s apps/mobile/MindChart.keystore
 
-      - name: 📝 Create local credentials.json
+      - name: Create local credentials.json
         working-directory: apps/mobile
         env:
           EAS_BUILD_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -195,11 +260,11 @@ jobs:
           }
           EOF
 
-      # ------------------------------------------------------------
+      # --------------------------------------------------------
       # Expo prebuild
-      # ------------------------------------------------------------
+      # --------------------------------------------------------
 
-      - name: ⚙️ Generate Android project
+      - name: Generate Android project
         working-directory: apps/mobile
         env:
           NODE_ENV: production
@@ -209,53 +274,139 @@ jobs:
             --non-interactive \
             --no-install
 
-      # ------------------------------------------------------------
-      # Check disk before Gradle
-      # ------------------------------------------------------------
+      # --------------------------------------------------------
+      # Configure ARM64 only
+      # --------------------------------------------------------
 
-      - name: 💾 Check disk before Gradle
+      - name: Configure Android architecture
         run: |
-          echo "===== DISK ====="
+          set -eux
+
+          GRADLE_PROPERTIES="apps/mobile/android/gradle.properties"
+
+          echo "===== CONFIGURE ARM64 ====="
+
+          if grep -q '^reactNativeArchitectures=' "$GRADLE_PROPERTIES"; then
+            sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=arm64-v8a/' \
+              "$GRADLE_PROPERTIES"
+          else
+            echo "reactNativeArchitectures=arm64-v8a" >> "$GRADLE_PROPERTIES"
+          fi
+
+          echo "===== ANDROID ARCHITECTURE ====="
+          grep '^reactNativeArchitectures=' "$GRADLE_PROPERTIES"
+
+      # --------------------------------------------------------
+      # Remove unused platform binaries
+      # --------------------------------------------------------
+
+      - name: Remove unused iOS binaries
+        run: |
+          set -eux
+
+          echo "===== BEFORE PLATFORM CLEANUP ====="
+          df -h /
+
+          rm -rf apps/mobile/node_modules/llama.rn/ios
+          rm -rf apps/mobile/node_modules/@shopify/react-native-skia/libs/apple
+
+          echo "===== AFTER PLATFORM CLEANUP ====="
+          df -h /
+
+          echo "===== REMAINING DEPENDENCIES ====="
+          du -sh apps/mobile/node_modules/llama.rn 2>/dev/null || true
+          du -sh apps/mobile/node_modules/@shopify/react-native-skia 2>/dev/null || true
+
+      # --------------------------------------------------------
+      # Diagnostics after prebuild
+      # --------------------------------------------------------
+
+      - name: Diagnose Android prebuild
+        run: |
+          echo "===== DISK AFTER PREBUILD ====="
           df -h /
           df -ih /
 
+          echo "===== MEMORY ====="
+          free -h
+
           echo "===== GRADLE ====="
-          du -sh ~/.gradle 2>/dev/null || true
+          du -sh ~/.gradle/* 2>/dev/null | sort -h || true
 
-          echo "===== NODE MODULES ====="
-          du -sh node_modules 2>/dev/null || true
-          du -sh apps/mobile/node_modules 2>/dev/null || true
+          echo "===== ANDROID PROJECT ====="
+          du -sh apps/mobile/android/* 2>/dev/null | sort -h || true
 
-          echo "===== ANDROID ====="
-          du -sh apps/mobile/android 2>/dev/null || true
+          echo "===== ANDROID SDK ====="
+          du -sh "$ANDROID_HOME"/* 2>/dev/null | sort -h || true
 
-      # ------------------------------------------------------------
-      # Build directly with Gradle
-      # ------------------------------------------------------------
+          echo "===== LARGEST MOBILE DIRECTORIES ====="
+          sudo du -xhd3 apps/mobile 2>/dev/null | sort -h | tail -40 || true
 
-      - name: 📱 Build Android APK
+          echo "===== LLAMA ANDROID CONFIGURATION ====="
+          grep -nEi 'reactNativeArchitectures|abiFilters|rnllamaVariants|variant' \
+            apps/mobile/node_modules/llama.rn/android/build.gradle || true
+
+      # --------------------------------------------------------
+      # Prepare for Gradle
+      # --------------------------------------------------------
+
+      - name: Prepare disk for Gradle
+        run: |
+          set -eux
+
+          echo "===== BEFORE CLEANUP ====="
+          df -h /
+
+          sudo find /tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + || true
+
+          echo "===== AFTER CLEANUP ====="
+          df -h /
+
+      # --------------------------------------------------------
+      # Android build with disk monitoring
+      # --------------------------------------------------------
+
+      - name: Build Android APK
         working-directory: apps/mobile/android
         env:
           NODE_ENV: production
-
-          GRADLE_OPTS: >-
-            -Dorg.gradle.jvmargs=-Xmx4096m
-            -XX:MaxMetaspaceSize=1024m
-            -Dorg.gradle.daemon=false
-            -Dorg.gradle.caching=true
-            -Dorg.gradle.parallel=false
-
         run: |
+          set -o pipefail
+
+          echo "===== DISK BEFORE GRADLE ====="
+          df -h /
+          df -ih /
+
+          echo "===== BUILD ARCHITECTURE ====="
+          echo "arm64-v8a"
+
+          (
+            while true; do
+              echo "===== GRADLE DISK MONITOR ====="
+              date
+              df -h /
+              df -ih /
+              free -h
+              sleep 60
+            done
+          ) &
+
+          MONITOR_PID=$!
+
+          trap 'kill "$MONITOR_PID" 2>/dev/null || true' EXIT
+
           ./gradlew assembleRelease \
+            -PreactNativeArchitectures=arm64-v8a \
             --no-daemon \
-            --build-cache \
-            --max-workers=2
+            --no-build-cache \
+            --max-workers=1 \
+            --stacktrace
 
-      # ------------------------------------------------------------
-      # Locate APK
-      # ------------------------------------------------------------
+      # --------------------------------------------------------
+      # Copy APK
+      # --------------------------------------------------------
 
-      - name: 📦 Copy APK
+      - name: Copy APK
         run: |
           set -eux
 
@@ -268,45 +419,77 @@ jobs:
 
           cp "$APK" ./MindChart-dev.apk
 
+          echo "===== APK SIZE ====="
           ls -lh ./MindChart-dev.apk
 
-      # ------------------------------------------------------------
-      # Disk diagnostics if anything goes wrong
-      # ------------------------------------------------------------
+      # --------------------------------------------------------
+      # Final diagnostics (always)
+      # --------------------------------------------------------
 
-      - name: 💾 Final disk check
+      - name: Final resource diagnostics
         if: always()
         run: |
           echo "===== FILESYSTEM ====="
           df -h /
           df -ih /
 
+          echo "===== MEMORY ====="
+          free -h
+
           echo "===== GRADLE ====="
           du -sh ~/.gradle 2>/dev/null || true
 
+          echo "===== GRADLE BREAKDOWN ====="
+          sudo du -xhd3 ~/.gradle 2>/dev/null | sort -h | tail -40 || true
+
           echo "===== WORKSPACE ====="
-          du -xhd2 "$GITHUB_WORKSPACE" 2>/dev/null |
+          du -xhd3 "$GITHUB_WORKSPACE" 2>/dev/null |
             sort -h |
-            tail -30 || true
+            tail -40 || true
+
+          echo "===== ANDROID BUILD ====="
+          sudo du -xhd3 apps/mobile/android 2>/dev/null |
+            sort -h |
+            tail -40 || true
 
           echo "===== TEMP ====="
           sudo du -sh /tmp 2>/dev/null || true
           sudo du -sh /var/tmp 2>/dev/null || true
 
-      # ------------------------------------------------------------
-      # Checksum
-      # ------------------------------------------------------------
+          echo "===== MOBILE NODE MODULES ====="
+          sudo du -xhd4 apps/mobile/node_modules 2>/dev/null |
+            sort -h |
+            tail -60 || true
 
-      - name: 🔑 Generate SHA256
+          echo "===== LLAMA.RN ====="
+          sudo du -xhd5 apps/mobile/node_modules/llama.rn 2>/dev/null |
+            sort -h |
+            tail -40 || true
+
+          echo "===== SKIA ====="
+          sudo du -xhd4 apps/mobile/node_modules/@shopify/react-native-skia 2>/dev/null |
+            sort -h |
+            tail -30 || true
+
+          echo "===== ANDROID INTERMEDIATES ====="
+          sudo du -xhd4 apps/mobile/android/app/build/intermediates 2>/dev/null |
+            sort -h |
+            tail -40 || true
+
+      # --------------------------------------------------------
+      # SHA256
+      # --------------------------------------------------------
+
+      - name: Generate SHA256
         if: success()
         run: |
           sha256sum ./MindChart-dev.apk > MindChart-dev.apk.sha256
 
-      # ------------------------------------------------------------
+      # --------------------------------------------------------
       # Upload
-      # ------------------------------------------------------------
+      # --------------------------------------------------------
 
-      - name: 📦 Upload build artifacts
+      - name: Upload build artifacts
         if: success()
         uses: actions/upload-artifact@v4
         with:

@@ -3,14 +3,15 @@ import { Alert, View } from "react-native";
 import type { IconName } from "@/components/ui/icons/icon-registry";
 import { useModal } from "@/components/ui/modal/modal";
 import { useWorkSpaces } from "@/features/workspaces/hooks/useWorkSpaces";
-import { useWorkspaceActionsSheet } from "@/features/workspaces/components/manageWorkspaces/workspaceActionsSheet";
-import { useWorkspaceEditSheet } from "@/features/workspaces/components/manageWorkspaces/workspaceEditSheet";
-import { WorkspacePasswordModal } from "@/features/workspaces/components/modals/workspacePasswordModal";
+import { useWorkspaceActionsSheet } from "@/features/workspaces/features/manageWorkspaces/components/workspaceActionsSheet";
+import { useWorkspaceEditSheet } from "@/features/workspaces/features/manageWorkspaces/components/workspaceEditSheet";
+import { useExportWorkspace } from "@/features/workspaces/features/exportOnDevice/hooks/useExportWorkspace";
+import { useWorkspaceExportSheet } from "@/features/workspaces/features/exportOnDevice/components/workspaceExportSheet";
 import type { Workspace } from "@/features/workspaces/context/workspacesContext";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { Gutter } from "@/components/ui/gutter";
-import { WorkspaceAvatar } from "@/features/workspaces/components/manageWorkspaces/workspaceAvatar";
+import { WorkspaceAvatar } from "@/features/workspaces/features/manageWorkspaces/components/workspaceAvatar";
 import { Icon } from "@/components/ui/icons/icon";
 import { hasKeyForWorkspace } from "@/features/workspaces/services/workspaceKeyService";
 import { WorkspaceKeyMissingError } from "@/features/workspaces/services/workspaceKeyErrors";
@@ -23,7 +24,6 @@ import {
   SettingsManageWorkspacesTitle,
   settingsExportFailedAlertMessage,
   settingsExportFailedAlertTitle,
-  settingsExportWorkspaceModalTitle,
   settingsWorkspaceActionSwitch,
   settingsWorkspaceActionUnavailable,
   settingsWorkspaceEditDescription,
@@ -46,13 +46,15 @@ export const ManageWorkspaceLayout = () => {
     activeWorkspace,
     switchWorkspace,
     renameWorkspace,
-    exportWorkspace,
     deleteWorkspace,
   } = useWorkSpaces();
+  const { exportWorkspace } = useExportWorkspace();
   const { openModal, closeModal } = useModal();
   const { openWorkspaceActionsSheet } = useWorkspaceActionsSheet();
   const { openWorkspaceEditSheet, closeWorkspaceEditSheet } =
     useWorkspaceEditSheet();
+  const { openWorkspaceExportSheet, closeWorkspaceExportSheet } =
+    useWorkspaceExportSheet();
   const { colorScheme } = useColorScheme();
 
   const [hasKeyByWorkspaceId, setHasKeyByWorkspaceId] = useState<
@@ -109,39 +111,6 @@ export const ManageWorkspaceLayout = () => {
     });
   };
 
-  const openExportPasswordModal = (workspace: Workspace) => {
-    openModal({
-      title: settingsExportWorkspaceModalTitle(),
-      aboveBottomSheet: true,
-      customContent: () => (
-        <WorkspacePasswordModal
-          mode="export"
-          onCancel={closeModal}
-          onConfirm={async (password) => {
-            try {
-              const result = await exportWorkspace(workspace.id, password);
-              if (!result.success) {
-                const detail =
-                  result.error instanceof Error
-                    ? result.error.message
-                    : settingsExportFailedAlertMessage();
-                Alert.alert(settingsExportFailedAlertTitle(), detail);
-                return;
-              }
-              closeModal();
-            } catch (error) {
-              const err = error as Error;
-              Alert.alert(
-                settingsExportFailedAlertTitle(),
-                err?.message || settingsExportFailedAlertMessage()
-              );
-            }
-          }}
-        />
-      ),
-    });
-  };
-
   const openDeleteModal = (workspace: Workspace) => {
     openModal({
       modalName: "DELETE_WORKSPACE",
@@ -162,7 +131,34 @@ export const ManageWorkspaceLayout = () => {
       isActive,
       canDelete,
       onRename: () => openRenameSheet(workspace),
-      onExport: () => openExportPasswordModal(workspace),
+      onExport: () =>
+        openWorkspaceExportSheet({
+          workspace,
+          onExport: async ({ fileName, password, destination }) => {
+            try {
+              const result = await exportWorkspace(workspace.id, {
+                password,
+                fileName,
+                destination,
+              });
+              if (!result.success) {
+                const detail =
+                  result.error instanceof Error
+                    ? result.error.message
+                    : settingsExportFailedAlertMessage();
+                Alert.alert(settingsExportFailedAlertTitle(), detail);
+                return;
+              }
+              closeWorkspaceExportSheet();
+            } catch (error) {
+              const err = error as Error;
+              Alert.alert(
+                settingsExportFailedAlertTitle(),
+                err?.message || settingsExportFailedAlertMessage()
+              );
+            }
+          },
+        }),
       onDelete: () => openDeleteModal(workspace),
     });
   };
