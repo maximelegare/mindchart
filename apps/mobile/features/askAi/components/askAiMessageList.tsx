@@ -1,5 +1,6 @@
-import React, { useMemo } from "react";
-import { ScrollView, View } from "react-native";
+import React, { useCallback, useMemo } from "react";
+import { View } from "react-native";
+import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import type { AiChatMessage, Thought } from "@repo/zod-schemas";
 import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
@@ -154,11 +155,25 @@ const MessageRow = ({
   );
 };
 
-const invertStyle = {
-  transform: [{ scaleY: -1 as const }],
-  alignSelf: "stretch" as const,
-  width: "100%" as const,
+type AskAiListItem =
+  | { kind: "message"; id: string; message: AiChatMessage }
+  | { kind: "thinking"; id: "thinking" }
+  | { kind: "draft"; id: "draft"; content: string }
+  | { kind: "creating"; id: "creating" };
+
+const getItemType = (item: AskAiListItem) => {
+  if (item.kind !== "message") return item.kind;
+  const message = item.message;
+  if (parseAskAiRetrieveNotes(message)) return "retrieve";
+  const generated = parseAskAiGeneratedNote(message);
+  if (generated?.isDraft) return "draft-card";
+  if (generated || message.noteId || message.type === "generated-note") {
+    return "note-chip";
+  }
+  return message.role === "user" ? "user" : "assistant";
 };
+
+const ItemSeparator = () => <View style={{ height: 12 }} />;
 
 export const AskAiMessageList = ({
   messages,
@@ -209,9 +224,9 @@ export const AskAiMessageList = ({
   }, [data]);
   const savedNoteIds = useMemo(() => new Set(savedById.keys()), [savedById]);
   const needsSavedLookup = kindFilter === "saved" || kindFilter === "draft";
-  const visible = useMemo(
-    () =>
-      messages.filter(
+  const listData = useMemo<AskAiListItem[]>(() => {
+    const items: AskAiListItem[] = messages
+      .filter(
         (message) =>
           isVisibleAskAiMessage(message) &&
           matchesAskAiFilters(
@@ -222,30 +237,46 @@ export const AskAiMessageList = ({
             dateFilter,
             savedNoteIds
           )
-      ),
-    [
-      dateFilter,
-      generatedIds.length,
-      isFetched,
-      kindFilter,
-      messages,
-      needsSavedLookup,
-      savedNoteIds,
-    ]
+      )
+      .map((message) => ({
+        kind: "message",
+        id: message.id,
+        message,
+      }));
+
+    if (showThinking && draftAssistant) {
+      items.push({ kind: "draft", id: "draft", content: draftAssistant });
+    } else if (showThinking) {
+      items.push({ kind: "thinking", id: "thinking" });
+    }
+    if (showCreating) {
+      items.push({ kind: "creating", id: "creating" });
+    }
+
+    return items;
+  }, [
+    dateFilter,
+    draftAssistant,
+    generatedIds.length,
+    isFetched,
+    kindFilter,
+    messages,
+    needsSavedLookup,
+    savedNoteIds,
+    showCreating,
+    showThinking,
+  ]);
+
+  const extraData = useMemo(
+    () => ({ colorScheme, locale, savedById }),
+    [colorScheme, locale, savedById]
   );
 
-  return (
-    <ScrollView
-      className="flex-1"
-      keyboardShouldPersistTaps="always"
-      keyboardDismissMode="none"
-      automaticallyAdjustKeyboardInsets={false}
-      automaticallyAdjustContentInsets={false}
-      style={invertStyle}
-    >
-      <View className="gap-3 px-3 py-3">
-        {showThinking && !draftAssistant ? (
-          <View style={invertStyle} collapsable={false}>
+  const renderItem = useCallback<ListRenderItem<AskAiListItem>>(
+    ({ item }) => {
+      if (item.kind === "thinking") {
+        return (
+          <View>
             <Typography
               variant="muted"
               className="self-start px-1"
@@ -254,36 +285,62 @@ export const AskAiMessageList = ({
               {askAiThinkingLabel()}
             </Typography>
           </View>
-        ) : null}
-
-        {showThinking && draftAssistant ? (
-          <View style={invertStyle} collapsable={false}>
-            <Bubble align="left">
-              <Typography className="text-foreground">
-                {stripThinkTags(draftAssistant)}
-              </Typography>
-            </Bubble>
-          </View>
-        ) : null}
-
-        {showCreating ? (
-          <View style={invertStyle} collapsable={false}>
+        );
+      }
+      if (item.kind === "draft") {
+        return (
+          <Bubble align="left">
+            <Typography className="text-foreground">
+              {stripThinkTags(item.content)}
+            </Typography>
+          </Bubble>
+        );
+      }
+      if (item.kind === "creating") {
+        return (
+          <View>
             <Typography variant="muted" className="self-start px-1">
               {askAiCreatingNoteLabel()}
             </Typography>
           </View>
-        ) : null}
-
-        {[...visible].reverse().map((message) => (
-          <View key={message.id} style={invertStyle} collapsable={false}>
-            <MessageRow
-              message={message}
-              locale={locale}
-              savedById={savedById}
-            />
-          </View>
-        ))}
-      </View>
-    </ScrollView>
+        );
+      }
+      return (
+        <MessageRow
+          message={item.message}
+          locale={locale}
+          savedById={savedById}
+        />
+      );
+    },
+    [colorScheme, locale, savedById]
   );
+
+  return (
+    <FlashList
+      data={listData}
+      renderItem={renderItem}
+      keyExtractor={(item) => item.id}
+      getItemType={getItemType}
+      extraData={extraData}
+      ItemSeparatorComponent={ItemSeparator}
+      keyboardShouldPersistTaps="always"
+      keyboardDismissMode="none"
+      automaticallyAdjustKeyboardInsets={false}
+      automaticallyAdjustContentInsets={false}
+      style={{ flex: 1 }}
+      contentContainerStyle={styles.content}
+      maintainVisibleContentPosition={{
+        autoscrollToBottomThreshold: 0.2,
+        startRenderingFromBottom: true,
+      }}
+    />
+  );
+};
+
+const styles = {
+  content: {
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+  },
 };
