@@ -6,6 +6,7 @@ import { FloatingModal } from "@/components/layout/floatingButton/views";
 import { NoteCreationProvider } from "@/features/notes/noteCreation/context/noteCreationContext";
 import { AskAiRecordingProvider } from "@/features/askAi/context/askAiRecordingContext";
 import { FolderTreeSidebar } from "@/features/contentList/components/folderTree/folderTreeSidebar";
+import { AppSidebar } from "@/components/layout/sidebar/appSidebar";
 import { PellEditorWarmup } from "@/components/ui/thoughtsEditor";
 
 export const unstable_settings = {
@@ -54,6 +55,7 @@ export default function TabLayout() {
           <View style={styles.floatingLayer} pointerEvents="box-none">
             <FloatingModal />
             <FolderTreeSidebar />
+            <AppSidebar />
           </View>
         </View>
       </AskAiRecordingProvider>

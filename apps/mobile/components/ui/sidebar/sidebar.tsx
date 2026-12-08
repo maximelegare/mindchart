@@ -1,5 +1,13 @@
-import React, { useEffect } from "react";
-import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import React, { useLayoutEffect } from "react";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -12,7 +20,7 @@ import { hsl } from "@/utils/hsl";
 import { cn } from "@/lib/cn";
 
 const DEFAULT_WIDTH = 320;
-const ANIMATION = { duration: 240, easing: Easing.out(Easing.cubic) };
+const ANIMATION = { duration: 220, easing: Easing.out(Easing.cubic) };
 
 export type SidebarProps = {
   open: boolean;
@@ -20,16 +28,24 @@ export type SidebarProps = {
   side?: "right" | "left";
   width?: number;
   children: React.ReactNode;
-  /** Fixed header above the scrollable body. */
+  /** Fixed header above the body. */
   header?: React.ReactNode;
+  /** Fixed footer below the body. */
+  footer?: React.ReactNode;
+  /**
+   * Wrap the body in a ScrollView. Keep this on so callers share one shell.
+   * Default true.
+   */
+  scroll?: boolean;
+  contentContainerStyle?: StyleProp<ViewStyle>;
   className?: string;
   /** Dimmed pressable overlay behind the panel. Defaults to true. */
   showBackdrop?: boolean;
 };
 
 /**
- * Absolute side panel that slides in over its parent.
- * Mount above chrome (e.g. tab bar) via a high-z overlay layer.
+ * Shared side panel used by the app menu and the folder tree.
+ * Keep it mounted; opening only animates — do not unmount children.
  */
 export function Sidebar({
   open,
@@ -38,6 +54,9 @@ export function Sidebar({
   width = DEFAULT_WIDTH,
   children,
   header,
+  footer,
+  scroll = true,
+  contentContainerStyle,
   className,
   showBackdrop = true,
 }: SidebarProps) {
@@ -45,10 +64,9 @@ export function Sidebar({
   const { width: windowWidth } = useWindowDimensions();
   const { colorScheme } = useColorScheme();
   const panelWidth = Math.min(width, Math.round(windowWidth * 0.85));
-
   const progress = useSharedValue(open ? 1 : 0);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     progress.value = withTiming(open ? 1 : 0, ANIMATION);
   }, [open, progress]);
 
@@ -65,6 +83,23 @@ export function Sidebar({
 
   const backgroundColor = hsl("background", colorScheme);
   const borderColor = hsl("border", colorScheme);
+
+  const body = (
+    <View className="flex-1 min-h-0">
+      {scroll ? (
+        <ScrollView
+          className="flex-1"
+          nestedScrollEnabled
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={contentContainerStyle}
+        >
+          {children}
+        </ScrollView>
+      ) : (
+        children
+      )}
+    </View>
+  );
 
   return (
     <View
@@ -102,7 +137,8 @@ export function Sidebar({
             {header}
           </View>
         ) : null}
-        <View className="flex-1 min-h-0">{children}</View>
+        {body}
+        {footer ? <View className="shrink-0">{footer}</View> : null}
       </Animated.View>
     </View>
   );

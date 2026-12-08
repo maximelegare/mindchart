@@ -32,6 +32,11 @@ import { hsl } from "@/utils/hsl";
 import { MoreOptionsMenuProps } from "../header/moreOptions/moreOptionsMenu";
 import { IconName } from "@/components/ui/icons/icon-registry";
 import { useTabChromeStore } from "../tabs/tabChromeStore";
+import { usePathname } from "expo-router";
+import {
+  getTabHeaderTitle,
+  tabNameFromPathname,
+} from "@/components/layout/tabs/tabLabels";
 
 const { HEADER_HEIGHT, HEADER_OVERLAP, OPTIONS_HEADER_HEIGHT } = LAYOUT_SIZES;
 
@@ -67,7 +72,8 @@ type PageContainerProps = {
   };
   /** Replaces the default subtitle row when provided. */
   subtitleContent?: React.ReactNode;
-  showLogo?: boolean;
+  /** Menu button + tab title in the main header. */
+  showMenu?: boolean;
   headerVariant?: HeaderVariant;
   /** Force-hide the back button (also hidden for stack headers / when nothing to pop). */
   hideBackButton?: boolean;
@@ -110,7 +116,7 @@ export const PageContainer = ({
   title,
   subtitle,
   subtitleContent,
-  showLogo = false,
+  showMenu = false,
   headerVariant = "stack",
   hideBackButton = false,
   leftButtons,
@@ -131,6 +137,7 @@ export const PageContainer = ({
   const staticScrollRef = React.useRef<ScrollView>(null);
   const staticScrollOffsetRef = React.useRef(0);
   const { width: windowWidth } = useWindowDimensions();
+  const pathname = usePathname();
 
   useScrollToTop(collapsingHeader ? animatedScrollRef : staticScrollRef);
 
@@ -155,7 +162,8 @@ export const PageContainer = ({
   );
   const pageBackground = hsl("background", colorScheme);
   const canGoBack = navigation.canGoBack();
-  const resolvedTitle = title ?? "";
+  const resolvedTitle =
+    title ?? (showMenu ? getTabHeaderTitle(tabNameFromPathname(pathname)) : "");
   const displayTitle =
     resolvedTitle.length > 25
       ? `${resolvedTitle.slice(0, 25)}...`
@@ -478,7 +486,7 @@ export const PageContainer = ({
       title={displayTitle}
       subtitle={subtitle}
       subtitleContent={subtitleContent}
-      showLogo={showLogo}
+      showMenu={showMenu}
       hideBackButton={hideBackButton || headerVariant === "stack" || !canGoBack}
       leftButtons={cloneHeaderActions(leftButtons, `${slot}-left`)}
       buttons={cloneHeaderActions(buttons, `${slot}-right`)}
