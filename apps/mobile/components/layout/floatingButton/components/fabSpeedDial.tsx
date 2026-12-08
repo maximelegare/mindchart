@@ -1,5 +1,6 @@
 import React, { useEffect, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+import { Button } from "@/components/ui/button";
 import Animated, {
   Easing,
   Extrapolation,
@@ -140,25 +141,39 @@ const FabSpeedDialItem = ({
       ]}
       pointerEvents={open ? "auto" : "none"}
     >
-      <Pressable
-        onPress={action.onPress}
-        style={styles.row}
-        accessibilityRole="button"
-        accessibilityLabel={action.accessibilityLabel}
-      >
-        <View
+      <View style={styles.row}>
+        <Pressable
+          onPress={action.onPress}
           style={[
             styles.labelChip,
             {
               backgroundColor: labelBackground,
             },
           ]}
+          android_ripple={{
+            color:
+              colorScheme === "dark"
+                ? "rgba(255, 255, 255, 0.22)"
+                : "rgba(0, 0, 0, 0.12)",
+            foreground: true,
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={action.accessibilityLabel}
         >
-          <Typography variant="h4" style={{ color: labelColor }}>
+          <Typography
+            variant="h4"
+            pointerEvents="none"
+            style={{ color: labelColor }}
+          >
             {action.label}
           </Typography>
-        </View>
-        <View
+        </Pressable>
+        <Button
+          variant="ghost"
+          size="icon"
+          cornerRadius="full"
+          onPress={action.onPress}
+          className="h-[48px] w-[48px] active:opacity-100"
           style={[
             styles.actionButton,
             {
@@ -166,10 +181,12 @@ const FabSpeedDialItem = ({
               borderColor,
             },
           ]}
+          accessibilityRole="button"
+          accessibilityLabel={action.accessibilityLabel}
         >
           <Icon name={action.icon} size={20} hslColor={iconHslColor} />
-        </View>
-      </Pressable>
+        </Button>
+      </View>
     </Animated.View>
   );
 };
@@ -214,11 +231,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 12,
+    overflow: "hidden",
   },
   actionButton: {
     width: ACTION_SIZE,
     height: ACTION_SIZE,
     borderRadius: ACTION_SIZE / 2,
+    overflow: "hidden",
     borderWidth: 2,
     alignItems: "center",
     justifyContent: "center",

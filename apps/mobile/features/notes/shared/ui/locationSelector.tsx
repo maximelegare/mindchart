@@ -1,11 +1,5 @@
 import React, { useMemo, useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, TextInput, View } from "react-native";
 import {
   BottomSheet,
   BottomSheetContent,
@@ -128,7 +122,11 @@ export const LocationSelector = ({
   return (
     <BottomSheet>
       <BottomSheetOpenTrigger asChild className="self-start">
-        <TouchableOpacity className="flex-row items-center gap-1.5 self-start rounded-full bg-card px-2.5 py-1.5">
+        <Button
+          variant="ghost"
+          size="xs"
+          className="flex-row items-center gap-1.5 self-start rounded-full bg-card px-2.5 py-1.5"
+        >
           <Icon name="map-pin" color="foreground" size={16} />
           {selectedLocationId ? (
             <Typography
@@ -141,7 +139,7 @@ export const LocationSelector = ({
           ) : (
             <Icon name="plus" color="foreground" size={16} />
           )}
-        </TouchableOpacity>
+        </Button>
       </BottomSheetOpenTrigger>
       <BottomSheetContent
         style={{ zIndex: 100 }}

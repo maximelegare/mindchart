@@ -1,10 +1,9 @@
 import React from "react";
-import { TouchableOpacity } from "react-native";
 import {
   BottomSheet,
   BottomSheetContent,
-  BottomSheetOpenTrigger,
   BottomSheetView,
+  useBottomSheetContext,
 } from "@/components/primitives/bottomSheet/bottom-sheet.native";
 import { Button, Typography } from "@/components/ui";
 import { Icon } from "@/components/ui/icons/icon";
@@ -15,6 +14,22 @@ import { View } from "react-native";
 
 type CategoryBottomSheetProps = {
   category: CategoryWithThoughtsInfos;
+};
+
+const CategoryCardMoreOptionsTrigger = () => {
+  const { sheetRef } = useBottomSheetContext();
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      hitSlop={8}
+      accessibilityRole="button"
+      onPress={() => sheetRef.current?.present()}
+    >
+      <Icon name="ellipsis-vertical" color="text" size={20} />
+    </Button>
+  );
 };
 
 export const CategoryBottomSheet = ({ category }: CategoryBottomSheetProps) => {
@@ -35,11 +50,7 @@ export const CategoryBottomSheet = ({ category }: CategoryBottomSheetProps) => {
 
   return (
     <BottomSheet>
-      <BottomSheetOpenTrigger asChild className="w-fit">
-        <TouchableOpacity className="rounded-full flex-row items-center gap-2 w-fit">
-          <Icon name="ellipsis-vertical" color="text" size={20} />
-        </TouchableOpacity>
-      </BottomSheetOpenTrigger>
+      <CategoryCardMoreOptionsTrigger />
       <BottomSheetContent
         style={{ zIndex: 100 }}
         enablePanDownToClose={true}

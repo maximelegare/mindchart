@@ -1,5 +1,5 @@
 import React from "react";
-import { Pressable, ScrollView, TouchableOpacity, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import {
   BottomSheet,
   BottomSheetContent,
@@ -8,6 +8,7 @@ import {
   BottomSheetView,
 } from "@/components/primitives/bottomSheet/bottom-sheet.native";
 import { Typography } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 import { Check } from "@/lib/icons/Check";
 import { useBottomSheetModal } from "@gorhom/bottom-sheet";
 import { Category } from "@repo/zod-schemas";
@@ -41,7 +42,9 @@ export const CategorySelector = ({
     <>
       <BottomSheet>
         <BottomSheetOpenTrigger asChild className="w-fit">
-          <TouchableOpacity
+          <Button
+            variant="ghost"
+            size="xs"
             className={
               variant === "subtle"
                 ? "rounded-full px-1.5 py-0.5 flex-row items-center gap-1.5 w-fit opacity-60"
@@ -71,7 +74,7 @@ export const CategorySelector = ({
                   selectedCategory.name)
                 : ""}
             </Typography>
-          </TouchableOpacity>
+          </Button>
         </BottomSheetOpenTrigger>
         <BottomSheetContent
           style={{ zIndex: 100 }}

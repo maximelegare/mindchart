@@ -5,13 +5,7 @@ import React, {
   useState,
   type ReactNode,
 } from "react";
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Alert, Pressable, ScrollView, View } from "react-native";
 import {
   buildChildFolderPath,
   buildRootFolderPath,
@@ -147,7 +141,9 @@ export const FolderSelector = ({
   return (
     <BottomSheet>
       <BottomSheetOpenTrigger asChild className="self-start">
-        <TouchableOpacity
+        <Button
+          variant="ghost"
+          size="xs"
           className="flex-row items-center gap-1.5 px-2 self-start rounded-full bg-card py-1.5"
           style={
             error
@@ -172,7 +168,7 @@ export const FolderSelector = ({
           >
             {displayName}
           </Typography>
-        </TouchableOpacity>
+        </Button>
       </BottomSheetOpenTrigger>
       <BottomSheetContent
         style={{ zIndex: 100 }}
@@ -517,7 +513,9 @@ export function FolderPickerBrowser({
           <Typography variant="h5" className="flex-1 opacity-60">
             <FolderPickerLocationLabel />
           </Typography>
-          <TouchableOpacity
+          <Button
+            variant="ghost"
+            size="xs"
             onPress={() => setShowContentPanel((prev) => !prev)}
             className="flex-row items-center gap-1.5"
             hitSlop={8}
@@ -538,7 +536,7 @@ export function FolderPickerBrowser({
               color="foreground"
               size={16}
             />
-          </TouchableOpacity>
+          </Button>
         </View>
 
         <View className="flex-1 flex-row">

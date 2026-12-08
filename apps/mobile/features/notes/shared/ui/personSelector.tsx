@@ -1,11 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, TextInput, View } from "react-native";
 import {
   BottomSheet,
   BottomSheetCloseTrigger,
@@ -124,7 +118,11 @@ export const PersonSelector = ({
           void syncOnOpen();
         }}
       >
-        <TouchableOpacity className="flex-row items-center gap-1.5 self-start rounded-full bg-card px-2.5 py-1.5">
+        <Button
+          variant="ghost"
+          size="xs"
+          className="flex-row items-center gap-1.5 self-start rounded-full bg-card px-2.5 py-1.5"
+        >
           <Icon name="user-round" color="foreground" size={16} />
           {selectedPersons.length === 0 ? (
             <Icon name="plus" color="foreground" size={16} />
@@ -136,7 +134,7 @@ export const PersonSelector = ({
           >
             {label}
           </Typography>
-        </TouchableOpacity>
+        </Button>
       </BottomSheetOpenTrigger>
       <BottomSheetContent
         style={{ zIndex: 100 }}

@@ -3,7 +3,7 @@ import { Typography } from "@/components/ui/typography";
 import type { Router } from "expo-router";
 import { ReactNode } from "react";
 
-export const CARD_MENU_SLOT_WIDTH = 20;
+export const CARD_MENU_SLOT_WIDTH = 40;
 
 /** Push after the current press so Android screens aren't torn down mid-touch. */
 export function pushNoteDetails(
@@ -49,9 +49,9 @@ export const CardTitleRow = ({
       {trailingActions}
       {menu ? (
         <View
-          className="relative items-center justify-center pt-1"
+          className="relative items-center justify-center"
           pointerEvents="auto"
-          style={{ width: CARD_MENU_SLOT_WIDTH }}
+          style={{ width: CARD_MENU_SLOT_WIDTH, height: CARD_MENU_SLOT_WIDTH }}
         >
           {menu}
         </View>

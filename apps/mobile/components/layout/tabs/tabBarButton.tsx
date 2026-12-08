@@ -39,75 +39,107 @@ export const TabBarButton = ({
     : hsl("muted-foreground", colorScheme);
 
   return (
-    <Pressable
-      onPress={onPress}
-      android_ripple={null}
+    <View
       style={[
-        styles.pressable,
+        styles.tab,
         { height: LAYOUT_SIZES.TAB_BAR_HEIGHT + bottomInset },
       ]}
-      accessibilityRole="tab"
-      accessibilityState={{ selected: isFocused }}
-      accessibilityLabel={accessibilityLabel}
     >
       <View style={[styles.content, { height: LAYOUT_SIZES.TAB_BAR_HEIGHT }]}>
-        <View style={styles.iconSlot}>
-          <Icon
-            name={tabIconMap[routeName]}
-            color={isFocused ? "primary" : "muted-foreground"}
-            hslColor={isFocused ? LOGO_CHART_COLOR : undefined}
-            opacity={isFocused ? 100 : 62}
+        <View style={styles.cluster}>
+          <View pointerEvents="none" style={styles.iconSlot}>
+            <Icon
+              name={tabIconMap[routeName]}
+              color={isFocused ? "primary" : "muted-foreground"}
+              hslColor={isFocused ? LOGO_CHART_COLOR : undefined}
+              opacity={isFocused ? 100 : 62}
+            />
+            {typing ? (
+              <View
+                pointerEvents="none"
+                style={[
+                  styles.typingBadge,
+                  { backgroundColor: hsl("footer", colorScheme) },
+                ]}
+              >
+                <TabTypingDots color={iconColor} />
+              </View>
+            ) : null}
+            {unread && !typing ? (
+              <View
+                pointerEvents="none"
+                style={[
+                  styles.badge,
+                  { borderColor: hsl("footer", colorScheme) },
+                ]}
+              >
+                <Typography variant="span" style={styles.badgeText}>
+                  +1
+                </Typography>
+              </View>
+            ) : null}
+          </View>
+          <Typography
+            variant="p"
+            className="text-xs"
+            pointerEvents="none"
+            style={{
+              color: labelColor,
+              fontFamily: "QuicksandRegular",
+              opacity: isFocused ? 1 : 0.72,
+            }}
+          >
+            {label}
+          </Typography>
+          <Pressable
+            onPress={onPress}
+            hitSlop={{
+              top: 8,
+              bottom: 12 + bottomInset,
+              left: 20,
+              right: 20,
+            }}
+            android_ripple={{
+              color:
+                colorScheme === "dark"
+                  ? "rgba(255, 255, 255, 0.1)"
+                  : "rgba(0, 0, 0, 0.06)",
+              foreground: true,
+            }}
+            style={styles.clusterRipple}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isFocused }}
+            accessibilityLabel={accessibilityLabel}
           />
-          {typing ? (
-            <View
-              pointerEvents="none"
-              style={[
-                styles.typingBadge,
-                { backgroundColor: hsl("footer", colorScheme) },
-              ]}
-            >
-              <TabTypingDots color={iconColor} />
-            </View>
-          ) : null}
-          {unread && !typing ? (
-            <View
-              pointerEvents="none"
-              style={[
-                styles.badge,
-                { borderColor: hsl("footer", colorScheme) },
-              ]}
-            >
-              <Typography variant="span" style={styles.badgeText}>
-                +1
-              </Typography>
-            </View>
-          ) : null}
         </View>
-        <Typography
-          variant="p"
-          className="text-xs"
-          style={{
-            color: labelColor,
-            fontFamily: "QuicksandRegular",
-            opacity: isFocused ? 1 : 0.72,
-          }}
-        >
-          {label}
-        </Typography>
       </View>
-    </Pressable>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  pressable: {
+  tab: {
     flex: 1,
+    alignItems: "center",
   },
   content: {
     alignItems: "center",
     justifyContent: "center",
+  },
+  cluster: {
+    alignItems: "center",
+    justifyContent: "center",
     gap: 2,
-    transform: [{ translateY: 3 }],
+  },
+  clusterRipple: {
+    position: "absolute",
+    alignSelf: "center",
+    top: -5,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    overflow: "hidden",
+    backgroundColor: "transparent",
   },
   iconSlot: {
     width: 28,
