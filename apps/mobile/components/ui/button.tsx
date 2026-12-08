@@ -135,11 +135,11 @@ const Button = React.forwardRef<View, ButtonProps>(
           {...props}
           ref={ref}
           style={[
+            style,
             {
               overflow: "hidden",
               borderRadius: radius,
             },
-            style,
           ]}
         >
           {children}

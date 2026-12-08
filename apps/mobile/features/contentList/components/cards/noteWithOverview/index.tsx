@@ -328,6 +328,7 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
           onPress={openDetails}
           accessibilityRole="button"
           accessibilityLabel={title}
+          android_ripple={{ color: "transparent" }}
           style={StyleSheet.absoluteFillObject}
         />
 
@@ -345,7 +346,10 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
               <View
                 className="relative items-center justify-center"
                 pointerEvents="auto"
-                style={{ width: CARD_MENU_SLOT_WIDTH }}
+                style={{
+                  width: CARD_MENU_SLOT_WIDTH,
+                  height: CARD_MENU_SLOT_WIDTH,
+                }}
               >
                 <NoteBottomSheet noteId={id} />
               </View>

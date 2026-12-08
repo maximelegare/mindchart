@@ -20,6 +20,7 @@ export const NoteWithoutOverview: React.FC<Note> = memo(
           onPress={() => pushNoteDetails(push, id)}
           accessibilityRole="button"
           accessibilityLabel={title}
+          android_ripple={{ color: "transparent" }}
           style={StyleSheet.absoluteFillObject}
         />
         <View pointerEvents="box-none">

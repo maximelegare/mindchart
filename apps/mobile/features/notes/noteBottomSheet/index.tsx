@@ -3,9 +3,9 @@ import { Alert } from "react-native";
 import {
   BottomSheet,
   BottomSheetContent,
-  BottomSheetOpenTrigger,
   BottomSheetView,
   useBottomSheet,
+  useBottomSheetContext,
 } from "@/components/primitives/bottomSheet/bottom-sheet.native";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons/icon";
@@ -27,6 +27,22 @@ import { useRouter } from "expo-router";
 
 type NoteBottomSheetProps = {
   noteId: string;
+};
+
+const NoteCardMoreOptionsTrigger = () => {
+  const { sheetRef } = useBottomSheetContext();
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      hitSlop={8}
+      accessibilityRole="button"
+      onPress={() => sheetRef.current?.present()}
+    >
+      <Icon name="ellipsis-vertical" color="text" size={20} />
+    </Button>
+  );
 };
 
 export const NoteBottomSheet = ({ noteId }: NoteBottomSheetProps) => {
@@ -89,15 +105,7 @@ export const NoteBottomSheet = ({ noteId }: NoteBottomSheetProps) => {
   return (
     <>
       <BottomSheet>
-        <BottomSheetOpenTrigger asChild className="w-fit">
-          <Button
-            variant="ghost"
-            size="xs"
-            className="rounded-full flex-row items-center gap-2 w-fit"
-          >
-            <Icon name="ellipsis-vertical" color="text" size={20} />
-          </Button>
-        </BottomSheetOpenTrigger>
+        <NoteCardMoreOptionsTrigger />
         <BottomSheetContent
           style={{ zIndex: 100 }}
           enablePanDownToClose={true}
