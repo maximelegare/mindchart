@@ -102,8 +102,8 @@ export const TabBarButton = ({
             android_ripple={{
               color:
                 colorScheme === "dark"
-                  ? "rgba(255, 255, 255, 0.22)"
-                  : "rgba(0, 0, 0, 0.12)",
+                  ? "rgba(255, 255, 255, 0.1)"
+                  : "rgba(0, 0, 0, 0.06)",
               foreground: true,
             }}
             style={styles.clusterRipple}
