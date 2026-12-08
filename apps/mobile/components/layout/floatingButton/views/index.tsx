@@ -6,6 +6,7 @@ import React, {
   useState,
 } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+import { Button } from "@/components/ui/button";
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -263,8 +264,12 @@ export const FloatingModal = ({
         >
           <View style={styles.fabStack} pointerEvents="box-none">
             <FabSpeedDial open={menuOpen} actions={speedDialActions} />
-            <Pressable
+            <Button
+              variant="ghost"
+              size="icon"
+              cornerRadius="full"
               onPress={toggleMenu}
+              className="h-[72px] w-[72px] active:opacity-100"
               style={[
                 styles.fab,
                 {
@@ -278,7 +283,7 @@ export const FloatingModal = ({
                   : floatingMenuCreateAccessibilityLabel()
               }
             >
-              <View style={styles.iconLayer}>
+              <View pointerEvents="none" style={styles.iconLayer}>
                 <Animated.View style={[styles.iconAbsolute, plusIconStyle]}>
                   <Icon name="plus" size={32} color="popover-foreground" />
                 </Animated.View>
@@ -286,7 +291,7 @@ export const FloatingModal = ({
                   <Icon name="plus" size={32} color="popover-foreground" />
                 </Animated.View>
               </View>
-            </Pressable>
+            </Button>
           </View>
         </View>
       ) : null}
@@ -310,6 +315,7 @@ const styles = StyleSheet.create({
     width: BUTTON_SIZE,
     height: BUTTON_SIZE,
     borderRadius: BORDER_RADIUS,
+    overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
   },

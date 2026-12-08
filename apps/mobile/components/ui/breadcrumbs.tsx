@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { Pressable, TouchableOpacity, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import Svg, { Path } from "react-native-svg";
+import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { Icon } from "@/components/ui/icons/icon";
 import { cn } from "@/lib/cn";
@@ -210,7 +211,10 @@ export const Breadcrumbs = ({
       )}
       pointerEvents={disabled ? "none" : "auto"}
     >
-      <TouchableOpacity
+      <Button
+        variant="ghost"
+        size="xs"
+        cornerRadius="sm"
         disabled={backDisabled}
         onPress={handleGoBack}
         className={cn(
@@ -223,7 +227,7 @@ export const Breadcrumbs = ({
           color="text"
           opacity={backDisabled ? 50 : 100}
         />
-      </TouchableOpacity>
+      </Button>
 
       <ScrollView
         horizontal

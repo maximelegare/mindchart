@@ -16455,6 +16455,7 @@ __metadata:
     nativewind: "npm:^4.1.23"
     next-themes: "npm:^0.4.6"
     node-html-parser: "npm:^7.0.2"
+    pressto: "npm:^0.8.2"
     prettier: "npm:^3.6.2"
     react: "npm:19.1.0"
     react-dom: "npm:19.1.0"
@@ -17740,6 +17741,19 @@ __metadata:
   version: 1.2.1
   resolution: "prelude-ls@npm:1.2.1"
   checksum: 10c0/b00d617431e7886c520a6f498a2e14c75ec58f6d93ba48c3b639cf241b54232d90daa05d83a9e9b9fef6baa63cb7e1e4602c2372fea5bc169668401eb127d0cd
+  languageName: node
+  linkType: hard
+
+"pressto@npm:^0.8.2":
+  version: 0.8.2
+  resolution: "pressto@npm:0.8.2"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+    react-native-gesture-handler: ^2.0.0 || ^3.0.0
+    react-native-reanimated: "*"
+    react-native-worklets: "*"
+  checksum: 10c0/20634ce2f52f3bf95d405ac8601af20f2416539c53c4939fd9fbd6e55e175422f7b70c92e782c856bcaad2a4e2abe1fb03bd56f24ccc585c9aced21b6ca5e74b
   languageName: node
   linkType: hard
 
