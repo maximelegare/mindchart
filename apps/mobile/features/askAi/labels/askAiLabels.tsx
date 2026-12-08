@@ -41,6 +41,14 @@ export function askAiMicAccessibilityLabel() {
   );
 }
 
+export function askAiShowToolsAccessibilityLabel() {
+  return fbs("Show tools", "Accessibility label to show Ask AI composer tools");
+}
+
+export function askAiHideToolsAccessibilityLabel() {
+  return fbs("Hide tools", "Accessibility label to hide Ask AI composer tools");
+}
+
 export function askAiStopRecordingAccessibilityLabel() {
   return fbs(
     "Stop recording",

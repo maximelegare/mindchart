@@ -46,7 +46,8 @@ export const AskAiPanel = ({ chat }: { chat: AskAiChat }) => {
   const { messages, draftAssistant, status, isBusy, send } = chat;
   const showSuggestions =
     messages.length === 0 && status === "idle" && !draftAssistant;
-  const { composerExtraHeight, noteEditorActive } = useAskAiEditorChrome();
+  const { composerExtraHeight, noteEditorActive, toolsProgress } =
+    useAskAiEditorChrome();
   const { height: keyboardHeight, progress } = useReanimatedKeyboardAnimation();
   // `height` is negative while the keyboard is open (KeyboardStickyView uses
   // `height + offset`). Treating it as a positive padding kept the thread still.
@@ -59,7 +60,7 @@ export const AskAiPanel = ({ chat }: { chat: AskAiChat }) => {
     const chips =
       noteEditorActive.value > 0
         ? 0
-        : interpolate(progress.value, [0, 1], [0, ASK_AI_CHIP_BAR_HEIGHT]);
+        : interpolate(toolsProgress.value, [0, 1], [0, ASK_AI_CHIP_BAR_HEIGHT]);
     return {
       marginBottom:
         ASK_AI_COMPOSER_REST_HEIGHT + composerExtraHeight.value + chips,

@@ -1,5 +1,5 @@
 import React from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -45,53 +45,71 @@ export const AskAiComposerChips = ({
   onSelect: (command: AskAiCommand) => void;
 }) => {
   const { colorScheme } = useColorScheme();
-  const { noteEditorActive } = useAskAiEditorChrome();
-  const { progress } = useReanimatedKeyboardAnimation();
+  const { noteEditorActive, toolsProgress } = useAskAiEditorChrome();
+  const { progress: keyboardProgress } = useReanimatedKeyboardAnimation();
   const enabledSv = useSharedValue(enabled ? 1 : 0);
   enabledSv.value = enabled ? 1 : 0;
+  const inputBackground = hsl("footer", colorScheme);
+
+  const keyboardFillStyle = useAnimatedStyle(() => ({
+    opacity: keyboardProgress.value,
+  }));
 
   const barStyle = useAnimatedStyle(() => {
     const shown =
-      enabledSv.value > 0 && noteEditorActive.value === 0 ? progress.value : 0;
+      enabledSv.value > 0 && noteEditorActive.value === 0
+        ? toolsProgress.value
+        : 0;
     return {
       height: interpolate(shown, [0, 1], [0, ASK_AI_CHIP_BAR_HEIGHT]),
-      opacity: shown,
       pointerEvents: shown > 0.5 ? "auto" : "none",
+    };
+  });
+
+  const slideStyle = useAnimatedStyle(() => {
+    const shown =
+      enabledSv.value > 0 && noteEditorActive.value === 0
+        ? toolsProgress.value
+        : 0;
+    return {
+      transform: [
+        {
+          translateY: interpolate(shown, [0, 1], [ASK_AI_CHIP_BAR_HEIGHT, 0]),
+        },
+      ],
     };
   });
 
   return (
     <Animated.View style={[{ overflow: "hidden" }, barStyle]}>
-      <View
-        style={{
-          height: ASK_AI_CHIP_BAR_HEIGHT,
-          justifyContent: "center",
-        }}
+      <Animated.View
+        style={[
+          {
+            height: ASK_AI_CHIP_BAR_HEIGHT,
+            justifyContent: "center",
+          },
+          slideStyle,
+        ]}
       >
-        {colorScheme === "dark" ? (
-          <View
-            pointerEvents="none"
-            style={{
-              position: "absolute",
-              top: 0,
-              right: 0,
-              bottom: 0,
-              left: 0,
-              backgroundColor: "#000000",
-            }}
-          />
-        ) : (
-          <KeyboardBackgroundView
-            pointerEvents="none"
-            style={{
-              position: "absolute",
-              top: 0,
-              right: 0,
-              bottom: 0,
-              left: 0,
-            }}
-          />
-        )}
+        <View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: inputBackground },
+          ]}
+        />
+        <Animated.View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, keyboardFillStyle]}
+        >
+          {colorScheme === "dark" ? (
+            <View
+              style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }]}
+            />
+          ) : (
+            <KeyboardBackgroundView style={StyleSheet.absoluteFill} />
+          )}
+        </Animated.View>
         <ScrollView
           horizontal
           keyboardShouldPersistTaps="always"
@@ -137,7 +155,7 @@ export const AskAiComposerChips = ({
             );
           })}
         </ScrollView>
-      </View>
+      </Animated.View>
     </Animated.View>
   );
 };

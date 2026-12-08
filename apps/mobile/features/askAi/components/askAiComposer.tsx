@@ -16,6 +16,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
 import { LAYOUT_SIZES } from "@/components/layout/constants";
@@ -32,8 +33,10 @@ import {
   askAiCommandRetrievePlaceholder,
   askAiInputPlaceholder,
   askAiSelectToolPlaceholder,
+  askAiHideToolsAccessibilityLabel,
   askAiMicAccessibilityLabel,
   askAiSendAccessibilityLabel,
+  askAiShowToolsAccessibilityLabel,
   askAiTranscribingPlaceholder,
 } from "../labels/askAiLabels";
 import type { AskAiSendOptions } from "../hooks/useAskAiChat";
@@ -45,6 +48,7 @@ import {
 import { AskAiCommandToken, commandTokenLabel } from "./askAiCommandToken";
 import { AskAiComposerChips } from "./askAiComposerChips";
 import { AskAiRecorderBar } from "./askAiRecorderBar";
+import { AskAiToolsIcon } from "./askAiToolsIcon";
 
 const ACTION_SIZE = 44;
 /** Match tab bar side inset so the composer tucks behind the footer. */
@@ -65,6 +69,7 @@ const COMMAND_TOKEN_HEIGHT = 28;
 const ENTER_DISTANCE = ASK_AI_COMPOSER_REST_HEIGHT + FOOTER_TAIL;
 const ENTER_MS = 320;
 const ENTER_EASING = Easing.out(Easing.cubic);
+const TOOLS_MS = 220;
 
 export const AskAiComposer = ({
   disabled,
@@ -108,7 +113,9 @@ export const AskAiComposer = ({
   const actionColor = hsl("primary", colorScheme);
   const footerColor = hsl("footer", colorScheme);
   const bottomInset = 8;
-  const { noteEditorActive, composerExtraHeight } = useAskAiEditorChrome();
+  const { noteEditorActive, composerExtraHeight, toolsProgress } =
+    useAskAiEditorChrome();
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [inputHeight, setInputHeight] = useState(INPUT_MIN_HEIGHT);
   const enterProgress = useSharedValue(0);
   const enterStyle = useAnimatedStyle(() => {
@@ -152,6 +159,27 @@ export const AskAiComposer = ({
   }, []);
 
   const chipsEnabled = !recorderActive && !isTranscribing;
+
+  const setToolsVisible = useCallback(
+    (open: boolean) => {
+      setToolsOpen(open);
+      toolsProgress.value = withTiming(open ? 1 : 0, {
+        duration: TOOLS_MS,
+        easing: ENTER_EASING,
+      });
+    },
+    [toolsProgress]
+  );
+
+  const toggleTools = useCallback(() => {
+    if (!chipsEnabled) return;
+    setToolsVisible(!toolsOpen);
+  }, [chipsEnabled, setToolsVisible, toolsOpen]);
+
+  useEffect(() => {
+    if (chipsEnabled) return;
+    setToolsVisible(false);
+  }, [chipsEnabled, setToolsVisible]);
   const hasText = value.trim().length > 0;
   const requiresTool = !canUseFunctionModel;
   const showInput =
@@ -297,8 +325,9 @@ export const AskAiComposer = ({
   useEffect(() => {
     return () => {
       composerExtraHeight.value = 0;
+      toolsProgress.value = 0;
     };
-  }, [composerExtraHeight]);
+  }, [composerExtraHeight, toolsProgress]);
 
   return (
     <KeyboardStickyView
@@ -421,6 +450,28 @@ export const AskAiComposer = ({
                 ))}
               </View>
             )}
+            {!requiresTool ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                cornerRadius="full"
+                onPress={toggleTools}
+                disabled={!chipsEnabled}
+                className="h-11 w-11 active:opacity-100"
+                accessibilityRole="button"
+                accessibilityLabel={
+                  toolsOpen
+                    ? askAiHideToolsAccessibilityLabel()
+                    : askAiShowToolsAccessibilityLabel()
+                }
+                accessibilityState={{
+                  disabled: !chipsEnabled,
+                  expanded: toolsOpen,
+                }}
+              >
+                <AskAiToolsIcon color="foreground" size={26} open={toolsOpen} />
+              </Button>
+            ) : null}
             {showSend ? (
               <Pressable
                 onPress={() => {
