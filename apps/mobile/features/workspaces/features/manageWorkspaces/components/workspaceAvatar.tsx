@@ -17,7 +17,7 @@ export const WorkspaceAvatar = ({
   size = "md",
   workspace,
 }: {
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   workspace?: Workspace;
 }) => {
   const activeWorkspaceId = useWorkspacesStore((s) => s.activeWorkspaceId);
@@ -28,7 +28,7 @@ export const WorkspaceAvatar = ({
 
   if (!ws) return null;
 
-  const sizePx = size === "sm" ? 28 : 36;
+  const sizePx = size === "sm" ? 28 : size === "lg" ? 72 : 36;
   const radius = sizePx / 2;
   const gradientColors =
     parseWorkspaceColor(ws.color) ?? DEFAULT_WORKSPACE_COLOR;
@@ -57,13 +57,13 @@ export const WorkspaceAvatar = ({
         <Icon
           hslColor="hsl(0, 0%, 100%)"
           name={ws.icon as IconName}
-          size={size === "sm" ? 14 : 18}
+          size={size === "sm" ? 14 : size === "lg" ? 32 : 18}
         />
       ) : (
         <Typography
           variant={size === "sm" ? "lead" : "h3"}
           className="text-white"
-          style={{ fontSize: size === "sm" ? 12 : 16 }}
+          style={{ fontSize: size === "sm" ? 12 : size === "lg" ? 24 : 16 }}
         >
           {ws.name.slice(0, 2).toUpperCase()}
         </Typography>

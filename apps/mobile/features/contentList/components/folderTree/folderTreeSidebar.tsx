@@ -1,11 +1,11 @@
 import React, { useMemo } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useRouter, useSegments } from "expo-router";
 import { canCreateChildFolder, getFolderIdsFromPath } from "@repo/sqlite";
 import { Button } from "@/components/ui";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Icon } from "@/components/ui/icons/icon";
-import { Sidebar } from "@/components/ui/sidebar/sidebar";
+import { Sidebar } from "@/components/ui/sidebar";
 import { useControllers } from "@/api/controllers/useControllers";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
@@ -40,12 +40,8 @@ export function FolderTreeSidebar() {
   const { openCreateFolderModal } = useFolderActions();
 
   const { folders, notesAndThoughts } = useControllers();
-  const { data: allFolders = [] } = folders.useFetchAllFoldersQuery({
-    enabled: open,
-  });
-  const { data: allNotes = [] } = notesAndThoughts.useFetchAllNotesQuery({
-    enabled: open,
-  });
+  const { data: allFolders = [] } = folders.useFetchAllFoldersQuery();
+  const { data: allNotes = [] } = notesAndThoughts.useFetchAllNotesQuery();
 
   const currentFolder = useMemo(
     () => allFolders.find((folder) => folder.id === currentFolderId) ?? null,
@@ -181,31 +177,25 @@ export function FolderTreeSidebar() {
           ) : null}
         </View>
       }
+      contentContainerStyle={{
+        paddingHorizontal: 8,
+        paddingTop: 8,
+        paddingBottom: 16,
+        flexGrow: 1,
+      }}
     >
-      <ScrollView
-        className="flex-1"
-        nestedScrollEnabled
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          paddingHorizontal: 8,
-          paddingTop: 8,
-          paddingBottom: 16,
-          flexGrow: 1,
-        }}
-      >
-        <FolderTree
-          folders={allFolders}
-          selectedFolderId={currentFolderId}
-          onSelect={onSelect}
-          showFiles
-          files={files}
-          onFileSelect={onFileSelect}
-          enableFolderActions
-          enableFileActions
-          onFileActionNavigate={onClose}
-          scrollable={false}
-        />
-      </ScrollView>
+      <FolderTree
+        folders={allFolders}
+        selectedFolderId={currentFolderId}
+        onSelect={onSelect}
+        showFiles
+        files={files}
+        onFileSelect={onFileSelect}
+        enableFolderActions
+        enableFileActions
+        onFileActionNavigate={onClose}
+        scrollable={false}
+      />
     </Sidebar>
   );
 }
