@@ -7,9 +7,8 @@ import { useOptionsBar } from "@/features/contentList/components/optionsBar/cont
 import { areBreadcrumbsLinked } from "@/features/navigation/breadcrumbLinkStore";
 import { graphIdFromFolderId } from "@/features/navigation/syncLinkedBreadcrumbs";
 import { SearchFeature } from "@/features/search/views";
-import { settingsPageTitleString } from "@/features/settings/settingsLabels";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 export const GraphThoughIdPage = () => {
   const { id, _t, graph } = useLocalSearchParams<{
@@ -20,8 +19,6 @@ export const GraphThoughIdPage = () => {
   const { setParams } = useRouter();
   const idRef = useRef(id);
   idRef.current = id;
-
-  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (graph !== undefined) {
@@ -54,16 +51,6 @@ export const GraphThoughIdPage = () => {
       showMenu={true}
       buttons={[<SearchFeature />]}
       optionsHeader={<GraphModeToggle />}
-      moreOptionsMenu={{
-        links: [
-          {
-            label: settingsPageTitleString(),
-            icon: "settings",
-            href: "/settings",
-          },
-        ],
-        state: { open, setOpen },
-      }}
     >
       <GraphFeature focusedThoughtId={id} trigger={_t} />
     </PageContainer>

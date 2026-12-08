@@ -11,6 +11,7 @@ import {
 import { IconName } from "@/components/ui/icons/icon-registry";
 import { useAppSidebarStore } from "@/components/layout/sidebar/appSidebarStore";
 import { appSidebarMenuAccessibilityLabel } from "@/components/layout/sidebar/appSidebarLabels";
+import { settingsPageTitleString } from "@/features/settings/settingsLabels";
 
 type HeaderContentProps = {
   title?: string;
@@ -46,7 +47,7 @@ export const HeaderContent = ({
   subtitleContent,
 }: HeaderContentProps) => {
   const { links, state, trigger, currentWorkspace } = moreOptionsMenu ?? {};
-  const { back } = useRouter();
+  const { back, push } = useRouter();
   const setSidebarOpen = useAppSidebarStore((s) => s.setOpen);
 
   return (
@@ -126,14 +127,23 @@ export const HeaderContent = ({
             <React.Fragment key={index}>{button}</React.Fragment>
           ))}
         </View>
-        {links && state && (
+        {showMenu ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            onPress={() => push("/settings")}
+            accessibilityLabel={settingsPageTitleString()}
+          >
+            <Icon color="popover-foreground" name="settings" />
+          </Button>
+        ) : links && state ? (
           <MoreOptionsMenu
             links={links}
             state={state}
             trigger={trigger}
             currentWorkspace={currentWorkspace}
           />
-        )}
+        ) : null}
       </View>
     </View>
   );
