@@ -1,8 +1,16 @@
 import { type VariantProps, cva } from "class-variance-authority";
+import { cssInterop } from "nativewind";
 import * as React from "react";
-import { TouchableOpacity } from "react-native";
+import type { TouchableOpacityProps, View } from "react-native";
+import { PressableScale } from "pressto";
 import { TextClassContext } from "@/components/ui/typography";
 import { cn } from "@/lib/cn";
+
+cssInterop(PressableScale, {
+  className: {
+    target: "style",
+  },
+});
 
 const buttonVariants = cva(
   "group flex items-center justify-center rounded-md web:ring-offset-background web:transition-colors web:focus-visible:outline-none web:focus-visible:ring-2 web:focus-visible:ring-ring web:focus-visible:ring-offset-2",
@@ -76,35 +84,41 @@ const buttonTextVariants = cva(
   }
 );
 
-type ButtonProps = React.ComponentPropsWithoutRef<typeof TouchableOpacity> &
-  VariantProps<typeof buttonVariants>;
+type ButtonProps = TouchableOpacityProps & VariantProps<typeof buttonVariants>;
 
-const Button = React.forwardRef<
-  React.ElementRef<typeof TouchableOpacity>,
-  ButtonProps
->(({ className, cornerRadius, variant, size, ...props }, ref) => {
-  return (
-    <TextClassContext.Provider
-      value={cn(
-        props.disabled && "web:pointer-events-none",
-        buttonTextVariants({ variant, size, cornerRadius })
-      )}
-    >
-      <TouchableOpacity
-        className={cn(
-          buttonVariants({ variant, size, cornerRadius, className }),
-          props.disabled && "opacity-50 web:pointer-events-none",
-          props.disabled && variant === "outline" && "bg-muted/50"
+const ScalePressable = PressableScale as React.ComponentType<
+  ButtonProps & { ref?: React.Ref<View> }
+>;
+
+const Button = React.forwardRef<View, ButtonProps>(
+  (
+    { className, cornerRadius, variant, size, disabled, children, ...props },
+    ref
+  ) => {
+    return (
+      <TextClassContext.Provider
+        value={cn(
+          disabled && "web:pointer-events-none",
+          buttonTextVariants({ variant, size, cornerRadius })
         )}
-        ref={ref}
-        role="button"
-        {...props}
       >
-        {props.children}
-      </TouchableOpacity>
-    </TextClassContext.Provider>
-  );
-});
+        <ScalePressable
+          accessibilityRole="button"
+          disabled={disabled}
+          className={cn(
+            buttonVariants({ variant, size, cornerRadius, className }),
+            disabled && "opacity-50 web:pointer-events-none",
+            disabled && variant === "outline" && "bg-muted/50"
+          )}
+          {...props}
+          ref={ref}
+        >
+          {children}
+        </ScalePressable>
+      </TextClassContext.Provider>
+    );
+  }
+);
 Button.displayName = "Button";
 
 export { Button, buttonTextVariants, buttonVariants };
