@@ -1,7 +1,7 @@
 import { type VariantProps, cva } from "class-variance-authority";
 import { cssInterop } from "nativewind";
 import * as React from "react";
-import type { TouchableOpacityProps, View } from "react-native";
+import { View, type TouchableOpacityProps } from "react-native";
 import { PressableScale } from "pressto";
 import { TextClassContext } from "@/components/ui/typography";
 import { cn } from "@/lib/cn";
@@ -13,7 +13,7 @@ cssInterop(PressableScale, {
 });
 
 const buttonVariants = cva(
-  "group flex items-center justify-center rounded-md web:ring-offset-background web:transition-colors web:focus-visible:outline-none web:focus-visible:ring-2 web:focus-visible:ring-ring web:focus-visible:ring-offset-2",
+  "group flex items-center justify-center overflow-hidden rounded-md web:ring-offset-background web:transition-colors web:focus-visible:outline-none web:focus-visible:ring-2 web:focus-visible:ring-ring web:focus-visible:ring-offset-2",
   {
     variants: {
       variant: {
@@ -84,17 +84,38 @@ const buttonTextVariants = cva(
   }
 );
 
+const CORNER_RADIUS_PX = {
+  sm: 2,
+  md: 6,
+  lg: 8,
+  full: 9999,
+} as const;
+
 type ButtonProps = TouchableOpacityProps & VariantProps<typeof buttonVariants>;
 
 const ScalePressable = PressableScale as React.ComponentType<
-  ButtonProps & { ref?: React.Ref<View> }
+  ButtonProps & {
+    ref?: React.Ref<View>;
+    shouldCancelWhenOutside?: boolean;
+  }
 >;
 
 const Button = React.forwardRef<View, ButtonProps>(
   (
-    { className, cornerRadius, variant, size, disabled, children, ...props },
+    {
+      className,
+      cornerRadius,
+      variant,
+      size,
+      disabled,
+      children,
+      style,
+      ...props
+    },
     ref
   ) => {
+    const radius = CORNER_RADIUS_PX[cornerRadius ?? "full"];
+
     return (
       <TextClassContext.Provider
         value={cn(
@@ -105,6 +126,7 @@ const Button = React.forwardRef<View, ButtonProps>(
         <ScalePressable
           accessibilityRole="button"
           disabled={disabled}
+          shouldCancelWhenOutside={false}
           className={cn(
             buttonVariants({ variant, size, cornerRadius, className }),
             disabled && "opacity-50 web:pointer-events-none",
@@ -112,6 +134,13 @@ const Button = React.forwardRef<View, ButtonProps>(
           )}
           {...props}
           ref={ref}
+          style={[
+            {
+              overflow: "hidden",
+              borderRadius: radius,
+            },
+            style,
+          ]}
         >
           {children}
         </ScalePressable>

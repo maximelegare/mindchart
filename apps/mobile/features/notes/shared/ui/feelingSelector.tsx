@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Pressable, TouchableOpacity, View } from "react-native";
+import { Pressable, View } from "react-native";
 import {
   BottomSheet,
   BottomSheetContent,
@@ -8,6 +8,7 @@ import {
   BottomSheetView,
 } from "@/components/primitives/bottomSheet/bottom-sheet.native";
 import { Typography } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 import { Check } from "@/lib/icons/Check";
 import { useBottomSheetModal } from "@gorhom/bottom-sheet";
 import { Icon } from "@/components/ui/icons/icon";
@@ -33,7 +34,11 @@ export const FeelingSelector = ({
   return (
     <BottomSheet>
       <BottomSheetOpenTrigger asChild className="self-start">
-        <TouchableOpacity className="flex-row items-center gap-1.5 self-start rounded-full bg-card px-2.5 py-1.5">
+        <Button
+          variant="ghost"
+          size="xs"
+          className="flex-row items-center gap-1.5 self-start rounded-full bg-card px-2.5 py-1.5"
+        >
           {selectedFeeling == null ? (
             <>
               <Icon name="heart" color="foreground" size={16} />
@@ -48,7 +53,7 @@ export const FeelingSelector = ({
               {selectedEmoji}
             </Typography>
           )}
-        </TouchableOpacity>
+        </Button>
       </BottomSheetOpenTrigger>
       <BottomSheetContent
         style={{ zIndex: 100 }}

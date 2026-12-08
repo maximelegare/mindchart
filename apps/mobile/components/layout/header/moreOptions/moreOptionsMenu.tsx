@@ -1,5 +1,5 @@
 import React from "react";
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
 import { useRouter, Href } from "expo-router";
 
 // Reanimated
@@ -212,7 +212,9 @@ export function MoreOptionsMenu({
                         asChild
                         className="relative flex flex-row web:cursor-default gap-2 items-center rounded-sm px-3 py-1.5 native:py-2 web:outline-none web:focus:bg-accent active:bg-accent web:hover:bg-accent group"
                       >
-                        <TouchableOpacity
+                        <Button
+                          variant="ghost"
+                          size="xs"
                           className="flex-row flex-1 items-center gap-3 w-full"
                           onPress={() => {
                             // Fade out the menu as the sheet slides up
@@ -232,7 +234,7 @@ export function MoreOptionsMenu({
                           >
                             {link.label}
                           </Typography>
-                        </TouchableOpacity>
+                        </Button>
                       </BottomSheetOpenTrigger>
 
                       <BottomSheetContent
