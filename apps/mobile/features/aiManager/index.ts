@@ -26,4 +26,12 @@ export {
   settingsAiDownloadRequired,
   settingsAiInitializationLabel,
   settingsAiInitModeLabel,
+  settingsAiSetupRequired,
 } from "./labels/aiInitModeLabels";
+export {
+  hasDownloadedEngineModel,
+  settingsAiEngineRowStatus,
+  settingsAiEngineStatusColor,
+  settingsAiInitModeColor,
+} from "./utils/aiEngineStatus";
+export type { AiEngineStatusTone } from "./utils/aiEngineStatus";

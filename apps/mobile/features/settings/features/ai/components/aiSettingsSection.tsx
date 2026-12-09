@@ -21,9 +21,8 @@ import { DECISION_MODELS } from "@/features/llama/data/models/decision/decisionM
 import { FUNCTION_MODELS } from "@/features/llama/data/models/function/functionModels";
 import { WHISPER_MODELS } from "@/features/whisper/data/whisperModels";
 import {
-  settingsAiDownloadRequired,
-  settingsAiInitModeLabel,
-  type AiInitMode,
+  hasDownloadedEngineModel,
+  settingsAiEngineRowStatus,
 } from "@/features/aiManager";
 import {
   SettingsAiSectionTitle,
@@ -32,42 +31,12 @@ import {
   settingsAiLlamaChatEngineLabel,
   settingsAiLlamaFunctionEngineLabel,
   settingsAiNoModel,
-  settingsAiOptional,
   settingsAiProviderCloud,
   settingsAiProviderLocal,
   settingsAiProviderMixed,
   settingsAiProvidersLabel,
   settingsAiWhisperEngineLabel,
 } from "@/features/settings/features/ai/labels/settingsAiLabels";
-
-function hasDownloadedModel(files: Record<string, unknown>) {
-  return Object.values(files).some(Boolean);
-}
-
-function engineRowStatus(
-  downloaded: boolean,
-  mode: AiInitMode,
-  optional = false
-) {
-  if (!downloaded) {
-    if (optional) {
-      return {
-        status: settingsAiOptional(),
-        statusTone: "default" as const,
-      };
-    }
-    return {
-      status: settingsAiDownloadRequired(),
-      statusTone: "warning" as const,
-    };
-  }
-  return {
-    status: settingsAiInitModeLabel(mode),
-    statusTone: (mode === "disabled" ? "warning" : "success") as
-      | "warning"
-      | "success",
-  };
-}
 
 function formatModelLabel(modelId: string | null | undefined) {
   if (!modelId) return settingsAiNoModel();
@@ -336,29 +305,45 @@ export function AiSettingsSection() {
     [llamaDecision, openModal, closeModal]
   );
 
-  const whisperDownloaded = hasDownloadedModel(whisper.modelFiles);
-  const chatDownloaded = hasDownloadedModel(llamaChat.downloadedModels);
-  const decisionDownloaded = hasDownloadedModel(llamaDecision.downloadedModels);
-  const functionDownloaded = hasDownloadedModel(
-    llamaFunctionEngine.downloadedModels
+  const whisperDownloaded = hasDownloadedEngineModel(
+    whisper.modelFiles,
+    WHISPER_MODEL_IDS
   );
-  const embeddingsDownloaded = hasDownloadedModel(
-    llamaEmbeddings.downloadedModels
+  const chatDownloaded = hasDownloadedEngineModel(
+    llamaChat.downloadedModels,
+    CHAT_MODEL_IDS
   );
-  const whisperStatus = engineRowStatus(whisperDownloaded, aiInitModes.whisper);
-  const chatStatus = engineRowStatus(chatDownloaded, aiInitModes.llamaChat);
-  const functionStatus = engineRowStatus(
+  const decisionDownloaded = hasDownloadedEngineModel(
+    llamaDecision.downloadedModels,
+    DECISION_MODEL_IDS
+  );
+  const functionDownloaded = hasDownloadedEngineModel(
+    llamaFunctionEngine.downloadedModels,
+    FUNCTION_MODEL_IDS
+  );
+  const embeddingsDownloaded = hasDownloadedEngineModel(
+    llamaEmbeddings.downloadedModels,
+    EMBEDDINGS_MODEL_IDS
+  );
+  const whisperStatus = settingsAiEngineRowStatus(
+    whisperDownloaded,
+    aiInitModes.whisper
+  );
+  const chatStatus = settingsAiEngineRowStatus(
+    chatDownloaded,
+    aiInitModes.llamaChat
+  );
+  const functionStatus = settingsAiEngineRowStatus(
     functionDownloaded,
     aiInitModes.llamaFunction
   );
-  const decisionStatus = engineRowStatus(
+  const decisionStatus = settingsAiEngineRowStatus(
     decisionDownloaded,
     aiInitModes.llamaDecision
   );
-  const embeddingsStatus = engineRowStatus(
+  const embeddingsStatus = settingsAiEngineRowStatus(
     embeddingsDownloaded,
-    aiInitModes.embeddings,
-    true
+    aiInitModes.embeddings
   );
 
   return (

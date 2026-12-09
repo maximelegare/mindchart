@@ -25,6 +25,7 @@ import {
   settingsAiInitModeDescription,
   settingsAiInitModeLabel,
 } from "../labels/aiInitModeLabels";
+import { settingsAiInitModeColor } from "../utils/aiEngineStatus";
 
 function InitModeOption({
   mode,
@@ -35,11 +36,14 @@ function InitModeOption({
   selected: boolean;
   onPress: () => void;
 }) {
+  const { colorScheme } = useColorScheme();
   return (
     <Pressable className="py-4" onPress={onPress}>
       <View className="flex-row items-center justify-between">
         <View className="flex-1 pr-3">
-          <H4>{settingsAiInitModeLabel(mode)}</H4>
+          <H4 style={{ color: settingsAiInitModeColor(mode, colorScheme) }}>
+            {settingsAiInitModeLabel(mode)}
+          </H4>
           <Typography className="text-sm text-muted-foreground">
             {settingsAiInitModeDescription(mode)}
           </Typography>
@@ -117,7 +121,11 @@ export function AiInitModePicker({
             </Typography>
             <View className="py-2 flex-row items-center">
               <View className="flex-1">
-                <Typography variant="h3" padding>
+                <Typography
+                  variant="h3"
+                  padding
+                  style={{ color: settingsAiInitModeColor(mode, colorScheme) }}
+                >
                   {settingsAiInitModeLabel(mode)}
                 </Typography>
               </View>

@@ -136,6 +136,7 @@ export function SettingsSheetRow({
         />
       </BottomSheetOpenTrigger>
       <BottomSheetContent
+        stackBehavior="push"
         enableDynamicSizing={false}
         snapPoints={snapPoints}
         backgroundStyle={{ backgroundColor: hsl("background", colorScheme) }}

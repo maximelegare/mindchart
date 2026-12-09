@@ -5,22 +5,19 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
 } from "react-native-reanimated";
-import {
-  KeyboardBackgroundView,
-  useReanimatedKeyboardAnimation,
-} from "react-native-keyboard-controller";
 import { Typography } from "@/components/ui/typography";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import { ASK_AI_COMMANDS, type AskAiCommand } from "../data/askAiCommands";
 import { useAskAiEditorChrome } from "../context/askAiEditorChromeContext";
+import { AskAiChatModelSelect } from "./askAiChatModelSelect";
 import {
   askAiCommandCreateNoteLabel,
   askAiCommandRetrieveLabel,
   askAiToolsSectionLabel,
 } from "../labels/askAiLabels";
 
-export const ASK_AI_CHIP_BAR_HEIGHT = 66;
+export const ASK_AI_CHIP_BAR_HEIGHT = 124;
 
 const commandLabel = (command: AskAiCommand) =>
   command.toolName === "retrieve_notes"
@@ -47,15 +44,10 @@ export const AskAiComposerChips = ({
 }) => {
   const { colorScheme } = useColorScheme();
   const { noteEditorActive, toolsProgress } = useAskAiEditorChrome();
-  const { progress: keyboardProgress } = useReanimatedKeyboardAnimation();
   const enabledSv = useSharedValue(enabled ? 1 : 0);
   enabledSv.value = enabled ? 1 : 0;
   const inputBackground = hsl("footer", colorScheme);
   const labelColor = hsl("muted-foreground", colorScheme);
-
-  const keyboardFillStyle = useAnimatedStyle(() => ({
-    opacity: keyboardProgress.value,
-  }));
 
   const barStyle = useAnimatedStyle(() => {
     const shown =
@@ -89,6 +81,7 @@ export const AskAiComposerChips = ({
           {
             height: ASK_AI_CHIP_BAR_HEIGHT,
             justifyContent: "flex-end",
+            paddingTop: 12,
             paddingBottom: 6,
           },
           slideStyle,
@@ -101,18 +94,9 @@ export const AskAiComposerChips = ({
             { backgroundColor: inputBackground },
           ]}
         />
-        <Animated.View
-          pointerEvents="none"
-          style={[StyleSheet.absoluteFill, keyboardFillStyle]}
-        >
-          {colorScheme === "dark" ? (
-            <View
-              style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }]}
-            />
-          ) : (
-            <KeyboardBackgroundView style={StyleSheet.absoluteFill} />
-          )}
-        </Animated.View>
+        <View style={{ paddingHorizontal: 8, paddingBottom: 10 }}>
+          <AskAiChatModelSelect />
+        </View>
         <Typography
           variant="span"
           pointerEvents="none"

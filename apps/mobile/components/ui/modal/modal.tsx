@@ -76,11 +76,18 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
   const slideAnim = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
   const backdropOpacity = useRef(new Animated.Value(0)).current;
 
-  const openModal = useCallback((options: ModalOptions) => {
-    setContentKey((k) => k + 1);
-    setModalOptions(options);
-    setIsVisible(true);
-  }, []);
+  const openModal = useCallback(
+    (options: ModalOptions) => {
+      slideAnim.stopAnimation();
+      backdropOpacity.stopAnimation();
+      slideAnim.setValue(SCREEN_HEIGHT / 2 + 200);
+      backdropOpacity.setValue(0);
+      setContentKey((k) => k + 1);
+      setModalOptions(options);
+      setIsVisible(true);
+    },
+    [slideAnim, backdropOpacity]
+  );
 
   const closeModal = useCallback(() => {
     // Unmount immediately. Waiting for the close animation left an invisible
@@ -267,6 +274,8 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
           transparent
           animationType="none"
           statusBarTranslucent
+          presentationStyle="overFullScreen"
+          hardwareAccelerated
           onRequestClose={
             dismissOnBackgroundPress ? onCancel || closeModal : undefined
           }

@@ -56,7 +56,9 @@ export function LlamaEmbeddingsSettingsContent({
     borderBottomColor: hsl("border", colorScheme),
   };
   const modelEntries = Object.entries(EMBEDDINGS_MODELS);
-  const hasDownloadedModel = Object.values(downloadedModels).some(Boolean);
+  const hasDownloadedModel = Object.keys(EMBEDDINGS_MODELS).some((key) =>
+    Boolean(downloadedModels[key])
+  );
 
   return (
     <View className="py-2">
@@ -86,6 +88,7 @@ export function LlamaEmbeddingsSettingsContent({
           }
           isInitializing={isInitializingEmbedding}
           onUnload={onRelease}
+          setupRequired={!hasDownloadedModel}
         />
       </View>
 

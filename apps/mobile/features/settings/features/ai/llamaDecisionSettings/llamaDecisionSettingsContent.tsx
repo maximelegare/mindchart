@@ -56,7 +56,9 @@ export function LlamaDecisionSettingsContent({
     borderBottomColor: hsl("border", colorScheme),
   };
   const modelEntries = Object.entries(DECISION_MODELS);
-  const hasDownloadedModel = Object.values(downloadedModels).some(Boolean);
+  const hasDownloadedModel = Object.keys(DECISION_MODELS).some((key) =>
+    Boolean(downloadedModels[key])
+  );
 
   return (
     <View className="py-2">
@@ -85,6 +87,7 @@ export function LlamaDecisionSettingsContent({
           }
           isInitializing={isInitializingDecision}
           onUnload={onRelease}
+          setupRequired={!hasDownloadedModel}
         />
       </View>
 
