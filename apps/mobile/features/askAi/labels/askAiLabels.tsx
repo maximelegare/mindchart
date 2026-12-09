@@ -176,12 +176,16 @@ export function askAiSaveNoteMissingAlertMessage(missing: string) {
   );
 }
 
+export function askAiToolsSectionLabel() {
+  return fbs("Tools", "Ask AI composer tools section heading");
+}
+
 export function askAiCommandRetrieveLabel() {
-  return fbs("@retrieve_content", "Ask AI keyboard chip to search saved notes");
+  return fbs("/retrieve_content", "Ask AI keyboard chip to search saved notes");
 }
 
 export function askAiCommandCreateNoteLabel() {
-  return fbs("@create_note", "Ask AI keyboard chip to create a note");
+  return fbs("/create_note", "Ask AI keyboard chip to create a note");
 }
 
 export function askAiTranscribingPlaceholder() {

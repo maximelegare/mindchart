@@ -193,7 +193,7 @@ export const AskAiComposer = ({
   const placeholder = isTranscribing
     ? askAiTranscribingPlaceholder()
     : command
-      ? command.token === "@retrieve_content"
+      ? command.toolName === "retrieve_notes"
         ? askAiCommandRetrievePlaceholder()
         : askAiCommandCreateNotePlaceholder()
       : askAiInputPlaceholder();

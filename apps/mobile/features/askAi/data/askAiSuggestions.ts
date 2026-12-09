@@ -29,7 +29,7 @@ export const ASK_AI_SUGGESTIONS: AskAiSuggestion[] = [
     action: "compose",
     text: "",
     label: askAiSuggestionCreateNoteLabel,
-    command: getAskAiCommandByToken("@create_note"),
+    command: getAskAiCommandByToken("/create_note"),
   },
   {
     id: "weather-montreal",

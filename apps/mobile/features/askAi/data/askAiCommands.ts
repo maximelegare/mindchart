@@ -1,10 +1,10 @@
 export const ASK_AI_COMMANDS = [
   {
-    token: "@retrieve_content",
+    token: "/retrieve_content",
     toolName: "retrieve_notes",
   },
   {
-    token: "@create_note",
+    token: "/create_note",
     toolName: "create_note",
   },
 ] as const;
@@ -13,8 +13,16 @@ export type AskAiCommand = (typeof ASK_AI_COMMANDS)[number];
 export type AskAiCommandToken = AskAiCommand["token"];
 export type AskAiDirectToolName = AskAiCommand["toolName"];
 
+const tokenAliases = (token: string) => {
+  if (token.startsWith("/")) return [token, `@${token.slice(1)}`];
+  if (token.startsWith("@")) return [token, `/${token.slice(1)}`];
+  return [token];
+};
+
 export const getAskAiCommandByToken = (token: string) =>
-  ASK_AI_COMMANDS.find((command) => command.token === token);
+  ASK_AI_COMMANDS.find((command) =>
+    tokenAliases(command.token).includes(token)
+  );
 
 export const getAskAiCommandByTool = (toolName: string) =>
   ASK_AI_COMMANDS.find((command) => command.toolName === toolName);
@@ -22,14 +30,13 @@ export const getAskAiCommandByTool = (toolName: string) =>
 export const parseAskAiCommand = (text: string) => {
   const trimmed = text.trim();
   for (const command of ASK_AI_COMMANDS) {
-    if (trimmed === command.token) {
-      return { command, content: "" };
-    }
-    if (
-      trimmed.startsWith(`${command.token} `) ||
-      trimmed.startsWith(`${command.token}\n`)
-    ) {
-      return { command, content: trimmed.slice(command.token.length).trim() };
+    for (const token of tokenAliases(command.token)) {
+      if (trimmed === token) {
+        return { command, content: "" };
+      }
+      if (trimmed.startsWith(`${token} `) || trimmed.startsWith(`${token}\n`)) {
+        return { command, content: trimmed.slice(token.length).trim() };
+      }
     }
   }
   return { command: null, content: trimmed };

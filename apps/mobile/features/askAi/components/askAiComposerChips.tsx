@@ -17,12 +17,13 @@ import { useAskAiEditorChrome } from "../context/askAiEditorChromeContext";
 import {
   askAiCommandCreateNoteLabel,
   askAiCommandRetrieveLabel,
+  askAiToolsSectionLabel,
 } from "../labels/askAiLabels";
 
-export const ASK_AI_CHIP_BAR_HEIGHT = 44;
+export const ASK_AI_CHIP_BAR_HEIGHT = 66;
 
 const commandLabel = (command: AskAiCommand) =>
-  command.token === "@retrieve_content"
+  command.toolName === "retrieve_notes"
     ? askAiCommandRetrieveLabel()
     : askAiCommandCreateNoteLabel();
 
@@ -50,6 +51,7 @@ export const AskAiComposerChips = ({
   const enabledSv = useSharedValue(enabled ? 1 : 0);
   enabledSv.value = enabled ? 1 : 0;
   const inputBackground = hsl("footer", colorScheme);
+  const labelColor = hsl("muted-foreground", colorScheme);
 
   const keyboardFillStyle = useAnimatedStyle(() => ({
     opacity: keyboardProgress.value,
@@ -86,7 +88,8 @@ export const AskAiComposerChips = ({
         style={[
           {
             height: ASK_AI_CHIP_BAR_HEIGHT,
-            justifyContent: "center",
+            justifyContent: "flex-end",
+            paddingBottom: 6,
           },
           slideStyle,
         ]}
@@ -110,6 +113,22 @@ export const AskAiComposerChips = ({
             <KeyboardBackgroundView style={StyleSheet.absoluteFill} />
           )}
         </Animated.View>
+        <Typography
+          variant="span"
+          pointerEvents="none"
+          style={{
+            paddingHorizontal: 12,
+            paddingBottom: 4,
+            color: labelColor,
+            fontSize: 11,
+            lineHeight: 14,
+            includeFontPadding: false,
+            fontFamily: "QuicksandBold",
+            opacity: 0.85,
+          }}
+        >
+          {askAiToolsSectionLabel()}
+        </Typography>
         <ScrollView
           horizontal
           keyboardShouldPersistTaps="always"
@@ -119,7 +138,7 @@ export const AskAiComposerChips = ({
             alignItems: "center",
             gap: 8,
             paddingHorizontal: 12,
-            height: ASK_AI_CHIP_BAR_HEIGHT,
+            height: 36,
           }}
         >
           {ASK_AI_COMMANDS.map((command) => {
