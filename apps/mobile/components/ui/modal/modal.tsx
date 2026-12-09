@@ -59,9 +59,12 @@ type ModalContextType = {
 const ModalContext = createContext<ModalContextType | null>(null);
 const modalFunctionsRef = React.createRef<ModalContextType>();
 
+const SLIDE_OFFSCREEN = SCREEN_HEIGHT / 2 + 200;
+
 export const ModalProvider = ({ children }: { children: ReactNode }) => {
   const paperTheme = useTheme();
   const [isVisible, setIsVisible] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
   const [modalOptions, setModalOptions] = useState<ModalOptions>({});
   const [contentKey, setContentKey] = useState(0);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
@@ -75,19 +78,49 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
 
   const slideAnim = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
   const backdropOpacity = useRef(new Animated.Value(0)).current;
+  const visibleRef = useRef(false);
+  const closingRef = useRef(false);
 
-  const openModal = useCallback((options: ModalOptions) => {
-    setContentKey((k) => k + 1);
-    setModalOptions(options);
-    setIsVisible(true);
-  }, []);
+  const openModal = useCallback(
+    (options: ModalOptions) => {
+      closingRef.current = false;
+      slideAnim.stopAnimation();
+      backdropOpacity.stopAnimation();
+      slideAnim.setValue(SLIDE_OFFSCREEN);
+      backdropOpacity.setValue(0);
+      setContentKey((k) => k + 1);
+      setModalOptions(options);
+      setIsClosing(false);
+      visibleRef.current = true;
+      setIsVisible(true);
+    },
+    [slideAnim, backdropOpacity]
+  );
 
   const closeModal = useCallback(() => {
-    // Unmount immediately. Waiting for the close animation left an invisible
-    // full-screen backdrop that swallowed every tap after import/export.
+    if (!visibleRef.current || closingRef.current) return;
+    closingRef.current = true;
+    setIsClosing(true);
     slideAnim.stopAnimation();
     backdropOpacity.stopAnimation();
-    setIsVisible(false);
+    Animated.parallel([
+      Animated.timing(slideAnim, {
+        toValue: SLIDE_OFFSCREEN,
+        duration: 220,
+        useNativeDriver: true,
+      }),
+      Animated.timing(backdropOpacity, {
+        toValue: 0,
+        duration: 180,
+        useNativeDriver: true,
+      }),
+    ]).start(({ finished }) => {
+      if (!finished || !closingRef.current) return;
+      visibleRef.current = false;
+      closingRef.current = false;
+      setIsVisible(false);
+      setIsClosing(false);
+    });
   }, [slideAnim, backdropOpacity]);
 
   const setModalContent = useCallback((newOptions: Partial<ModalOptions>) => {
@@ -102,26 +135,24 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    if (isVisible) {
-      slideAnim.setValue(SCREEN_HEIGHT / 2 + 200);
-      backdropOpacity.setValue(0);
-
-      Animated.parallel([
-        Animated.spring(slideAnim, {
-          toValue: 0,
-          velocity: 15,
-          bounciness: 8,
-          speed: 10,
-          useNativeDriver: true,
-        }),
-        Animated.timing(backdropOpacity, {
-          toValue: 1,
-          duration: 150,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    }
-  }, [isVisible, slideAnim, backdropOpacity]);
+    if (!isVisible || isClosing) return;
+    slideAnim.setValue(SLIDE_OFFSCREEN);
+    backdropOpacity.setValue(0);
+    Animated.parallel([
+      Animated.spring(slideAnim, {
+        toValue: 0,
+        velocity: 15,
+        bounciness: 8,
+        speed: 10,
+        useNativeDriver: true,
+      }),
+      Animated.timing(backdropOpacity, {
+        toValue: 1,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [isVisible, isClosing, slideAnim, backdropOpacity]);
 
   useEffect(() => {
     const showSub = Keyboard.addListener("keyboardDidShow", (e) =>
@@ -248,7 +279,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
 
   const backdrop = (
     <Animated.View
-      pointerEvents={isVisible ? "auto" : "none"}
+      pointerEvents={isVisible && !isClosing ? "auto" : "none"}
       style={[
         StyleSheet.absoluteFill,
         { backgroundColor: "rgba(0,0,0,0.6)", opacity: backdropOpacity },
