@@ -17,6 +17,7 @@ import {
   Modal as RNModal,
 } from "react-native";
 import { Modal, Portal, useTheme } from "react-native-paper";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Typography } from "../typography";
 import { Button } from "../button";
 import {
@@ -280,7 +281,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
             dismissOnBackgroundPress ? onCancel || closeModal : undefined
           }
         >
-          <View style={StyleSheet.absoluteFill}>
+          <GestureHandlerRootView style={StyleSheet.absoluteFill}>
             {backdrop}
             <View
               pointerEvents="box-none"
@@ -295,7 +296,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
             >
               {card}
             </View>
-          </View>
+          </GestureHandlerRootView>
         </RNModal>
       ) : null}
       {isVisible && !aboveBottomSheet ? (
