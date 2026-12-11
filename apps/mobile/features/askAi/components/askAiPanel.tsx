@@ -1,10 +1,6 @@
 import React from "react";
 import { View } from "react-native";
-import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
-import Animated, {
-  interpolate,
-  useAnimatedStyle,
-} from "react-native-reanimated";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { useRouter } from "expo-router";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
@@ -14,10 +10,7 @@ import { AskAiMessageList } from "./askAiMessageList";
 import type { AskAiChat } from "../hooks/useAskAiChat";
 import { ASK_AI_COMPOSER_REST_HEIGHT } from "./askAiComposer";
 import { useAskAiEditorChrome } from "../context/askAiEditorChromeContext";
-import {
-  ASK_AI_KEYBOARD_OFFSET,
-  useAskAiKeyboardOverlap,
-} from "../hooks/useAskAiKeyboardOverlap";
+import { ASK_AI_TOOLBAR_GAP } from "../hooks/useAskAiKeyboardOverlap";
 import { askAiLlamaRequiredMessage } from "../labels/askAiLabels";
 
 const AskAiRequired = () => {
@@ -48,23 +41,12 @@ export const AskAiPanel = ({ chat }: { chat: AskAiChat }) => {
   const { messages, draftAssistant, status, isBusy, send } = chat;
   const showSuggestions =
     messages.length === 0 && status === "idle" && !draftAssistant;
-  const { noteEditorActive } = useAskAiEditorChrome();
-  const keyboardOverlap = useAskAiKeyboardOverlap();
-  const { height: keyboardHeight, progress } = useReanimatedKeyboardAnimation();
+  const { noteEditorActive, keyboardOverlap } = useAskAiEditorChrome();
   const conversationStyle = useAnimatedStyle(() => {
-    const editing = noteEditorActive.value > 0;
-    const offset = interpolate(
-      progress.value,
-      [0, 1],
-      [0, ASK_AI_KEYBOARD_OFFSET]
-    );
+    const extra = noteEditorActive.value > 0 ? 0 : keyboardOverlap.value;
     return {
-      marginBottom: ASK_AI_COMPOSER_REST_HEIGHT,
-      transform: [
-        {
-          translateY: editing ? keyboardHeight.value + offset : 0,
-        },
-      ],
+      marginBottom: ASK_AI_COMPOSER_REST_HEIGHT + ASK_AI_TOOLBAR_GAP,
+      transform: [{ translateY: -extra }],
     };
   });
 
@@ -75,11 +57,7 @@ export const AskAiPanel = ({ chat }: { chat: AskAiChat }) => {
   return (
     <Animated.View className="min-h-0 flex-1" style={conversationStyle}>
       {showSuggestions ? (
-        <AskAiEmptySuggestions
-          disabled={isBusy}
-          onSend={send}
-          keyboardOverlap={keyboardOverlap}
-        />
+        <AskAiEmptySuggestions disabled={isBusy} onSend={send} />
       ) : (
         <AskAiMessageList
           messages={messages}

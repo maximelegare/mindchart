@@ -298,6 +298,8 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
           transparent
           animationType="none"
           statusBarTranslucent
+          presentationStyle="overFullScreen"
+          hardwareAccelerated
           onRequestClose={
             dismissOnBackgroundPress ? onCancel || closeModal : undefined
           }

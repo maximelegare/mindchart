@@ -7,7 +7,6 @@ import {
   View,
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { KeyboardStickyView } from "react-native-keyboard-controller";
 import Animated, {
   Easing,
   cancelAnimation,
@@ -16,10 +15,14 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
 import { LAYOUT_SIZES } from "@/components/layout/constants";
-import { ASK_AI_KEYBOARD_OFFSET } from "../hooks/useAskAiKeyboardOverlap";
+import {
+  ASK_AI_KEYBOARD_GAP,
+  ASK_AI_TOOLBAR_GAP,
+} from "../hooks/useAskAiKeyboardOverlap";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import { useFileSystem } from "@/hooks/useFileSystem";
@@ -33,28 +36,33 @@ import {
   askAiCommandRetrievePlaceholder,
   askAiInputPlaceholder,
   askAiSelectToolPlaceholder,
+  askAiHideToolsAccessibilityLabel,
   askAiMicAccessibilityLabel,
   askAiSendAccessibilityLabel,
+  askAiShowToolsAccessibilityLabel,
   askAiTranscribingPlaceholder,
 } from "../labels/askAiLabels";
 import type { AskAiSendOptions } from "../hooks/useAskAiChat";
 import {
   ASK_AI_COMMANDS,
   formatAskAiCommandMessage,
+  getAskAiSlashMatches,
   type AskAiCommand,
 } from "../data/askAiCommands";
+import { AskAiChatModelSelect } from "./askAiChatModelSelect";
 import { AskAiCommandToken, commandTokenLabel } from "./askAiCommandToken";
-import { AskAiComposerChips } from "./askAiComposerChips";
 import { AskAiRecorderBar } from "./askAiRecorderBar";
+import { AskAiSlashMenu } from "./askAiSlashMenu";
+import { AskAiToolsIcon } from "./askAiToolsIcon";
 
 const ACTION_SIZE = 44;
 /** Match tab bar side inset so the composer tucks behind the footer. */
 const SIDE_GUTTER = 4;
-const FOOTER_RADIUS = LAYOUT_SIZES.TAB_TOP_RADIUS;
-/** Extra footer-colored fill kept behind the tab bar so a seam cannot flash
- * while the keyboard is finishing its hide animation. */
-const FOOTER_TAIL = ASK_AI_KEYBOARD_OFFSET;
-export const ASK_AI_COMPOSER_REST_HEIGHT = 56;
+const CARD_INSET = 10;
+const CARD_RADIUS = 16;
+export const ASK_AI_COMPOSER_REST_HEIGHT = 96;
+/** Extra space between the last chat message and the text input. */
+export const ASK_AI_CHAT_COMPOSER_GAP = 24;
 const INPUT_FONT_SIZE = 16;
 const INPUT_LINE_HEIGHT = 22;
 const INPUT_PADDING_V = 8;
@@ -62,7 +70,8 @@ const INPUT_MAX_LINES = 3;
 const INPUT_MIN_HEIGHT = 40;
 const INPUT_MAX_HEIGHT =
   INPUT_MIN_HEIGHT + INPUT_LINE_HEIGHT * (INPUT_MAX_LINES - 1);
-const ENTER_DISTANCE = ASK_AI_COMPOSER_REST_HEIGHT + FOOTER_TAIL;
+const ENTER_DISTANCE =
+  ASK_AI_COMPOSER_REST_HEIGHT + LAYOUT_SIZES.TAB_BAR_HEIGHT;
 const ENTER_MS = 320;
 const ENTER_EASING = Easing.out(Easing.cubic);
 
@@ -106,9 +115,12 @@ export const AskAiComposer = ({
   const { transcribeLocal } = useWhisperService();
   const [recorderVisible, setRecorderVisible] = useState(recorderActive);
   const actionColor = hsl("primary", colorScheme);
-  const footerColor = hsl("footer", colorScheme);
+  const cardColor = hsl("footer", colorScheme);
+  const cardBorder = hsl("border", colorScheme);
+  const pageBackground = hsl("background", colorScheme);
   const bottomInset = 8;
-  const { noteEditorActive } = useAskAiEditorChrome();
+  const { noteEditorActive, keyboardOverlap } = useAskAiEditorChrome();
+  const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
   const [inputHeight, setInputHeight] = useState(INPUT_MIN_HEIGHT);
   const enterProgress = useSharedValue(0);
   const enterStyle = useAnimatedStyle(() => {
@@ -127,6 +139,13 @@ export const AskAiComposer = ({
       ],
     };
   });
+  const keyboardLiftStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY: noteEditorActive.value > 0 ? 0 : -keyboardOverlap.value,
+      },
+    ],
+  }));
 
   useFocusEffect(
     useCallback(() => {
@@ -165,14 +184,41 @@ export const AskAiComposer = ({
   const placeholder = isTranscribing
     ? askAiTranscribingPlaceholder()
     : command
-      ? command.token === "@retrieve_content"
+      ? command.toolName === "retrieve_notes"
         ? askAiCommandRetrievePlaceholder()
         : askAiCommandCreateNotePlaceholder()
       : askAiInputPlaceholder();
 
-  const handleSelectCommand = useCallback((next: AskAiCommand) => {
-    setCommand((current) => (current?.token === next.token ? null : next));
+  const handleSelectSlashCommand = useCallback((next: AskAiCommand) => {
+    setCommand(next);
+    setValue("");
+    setToolsMenuOpen(false);
   }, []);
+
+  const dismissToolsMenu = useCallback(() => {
+    setToolsMenuOpen(false);
+    setValue((current) =>
+      getAskAiSlashMatches(current).length > 0 ? "" : current
+    );
+  }, []);
+
+  const toggleToolsMenu = useCallback(() => {
+    if (!chipsEnabled) return;
+    setToolsMenuOpen((open) => !open);
+    inputRef.current?.focus();
+  }, [chipsEnabled]);
+
+  useEffect(() => {
+    if (chipsEnabled) return;
+    setToolsMenuOpen(false);
+  }, [chipsEnabled]);
+
+  useEffect(() => {
+    if (!toolsMenuOpen) return;
+    if (value.length > 0 && !value.startsWith("/")) {
+      setToolsMenuOpen(false);
+    }
+  }, [toolsMenuOpen, value]);
 
   const prefillNonce = useAskAiComposerPrefillStore((state) => state.nonce);
 
@@ -285,213 +331,292 @@ export const AskAiComposer = ({
     void handleSendRecordingRef.current();
   }, [sendNonce]);
 
+  const slashMatches =
+    !command && chipsEnabled && showInput ? getAskAiSlashMatches(value) : [];
+  const menuCommands: AskAiCommand[] =
+    slashMatches.length > 0
+      ? slashMatches
+      : toolsMenuOpen && !command && chipsEnabled && showInput
+        ? [...ASK_AI_COMMANDS]
+        : [];
+  const toolsPopupOpen = menuCommands.length > 0;
+
   return (
-    <KeyboardStickyView
-      offset={{
-        closed: 0,
-        opened: ASK_AI_KEYBOARD_OFFSET,
-      }}
-      pointerEvents="box-none"
-      style={{
-        position: "absolute",
-        left: 0,
-        right: 0,
-        bottom: -FOOTER_TAIL,
-        zIndex: 15,
-        elevation: 0,
-        overflow: "visible",
-      }}
-    >
-      <Animated.View style={[{ overflow: "visible" }, enterStyle]}>
-        <View
+    <>
+      {toolsPopupOpen ? (
+        <Pressable
+          onPress={dismissToolsMenu}
+          accessibilityRole="button"
+          accessibilityLabel={askAiHideToolsAccessibilityLabel()}
           style={{
-            backgroundColor: footerColor,
-            borderTopLeftRadius: recorderVisible ? 0 : FOOTER_RADIUS,
-            borderTopRightRadius: recorderVisible ? 0 : FOOTER_RADIUS,
+            position: "absolute",
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            zIndex: 14,
           }}
-        >
+        />
+      ) : null}
+      <Animated.View
+        pointerEvents="box-none"
+        style={[
+          {
+            position: "absolute",
+            left: CARD_INSET,
+            right: CARD_INSET,
+            bottom: ASK_AI_TOOLBAR_GAP,
+            zIndex: 15,
+            elevation: 0,
+            overflow: "visible",
+          },
+          keyboardLiftStyle,
+        ]}
+      >
+        <Animated.View style={[{ overflow: "visible" }, enterStyle]}>
           <View
-            className="flex-row items-end gap-2 pt-2"
             style={{
-              paddingHorizontal: 12 + SIDE_GUTTER,
-              paddingBottom: bottomInset,
+              overflow: "visible",
+              backgroundColor: cardColor,
+              borderColor: cardBorder,
+              borderWidth: 1,
+              borderRadius: CARD_RADIUS,
             }}
           >
-            {showInput ? (
-              <View className="flex-1 min-w-0 px-3 py-1">
-                {command ? (
-                  <AskAiCommandToken
-                    token={command.token}
-                    onPress={() => {
-                      setCommand(null);
-                    }}
-                  />
-                ) : null}
-                <TextInput
-                  ref={inputRef}
-                  value={value}
-                  onChangeText={setValue}
-                  placeholder={placeholder}
-                  placeholderTextColor={hsl("muted-foreground", colorScheme)}
-                  editable={!disabled && !recorderActive && !isTranscribing}
-                  multiline
-                  scrollEnabled={inputHeight >= INPUT_MAX_HEIGHT}
-                  textAlignVertical="top"
-                  onKeyPress={({ nativeEvent }) => {
-                    if (
-                      nativeEvent.key === "Backspace" &&
-                      value.length === 0 &&
-                      command
-                    ) {
-                      setCommand(null);
-                    }
-                  }}
-                  onContentSizeChange={(event) => {
-                    const next = Math.min(
-                      INPUT_MAX_HEIGHT,
-                      Math.max(
-                        INPUT_MIN_HEIGHT,
-                        event.nativeEvent.contentSize.height
-                      )
-                    );
-                    setInputHeight(next);
-                  }}
-                  onSubmitEditing={() => {
-                    void handleSend();
-                  }}
-                  style={{
-                    width: "100%",
-                    height: inputHeight,
-                    maxHeight: INPUT_MAX_HEIGHT,
-                    minHeight: INPUT_MIN_HEIGHT,
-                    color: hsl("foreground", colorScheme),
-                    paddingVertical: INPUT_PADDING_V,
-                    fontSize: INPUT_FONT_SIZE,
-                    lineHeight: INPUT_LINE_HEIGHT,
-                  }}
+            <View style={{ overflow: "visible" }}>
+              {toolsPopupOpen ? (
+                <AskAiSlashMenu
+                  commands={menuCommands}
+                  onSelect={handleSelectSlashCommand}
                 />
-              </View>
-            ) : (
-              <View className="min-h-10 flex-1 min-w-0 flex-row flex-wrap items-center gap-2 px-1">
-                {ASK_AI_COMMANDS.map((item) => (
-                  <Pressable
-                    key={item.token}
-                    onPress={() => {
-                      setCommand(item);
-                    }}
+              ) : null}
+              <View
+                className="flex-row items-end gap-2 pt-2"
+                style={{
+                  paddingHorizontal: 12 + SIDE_GUTTER,
+                  paddingBottom: 2,
+                }}
+              >
+                {showInput ? (
+                  <View className="flex-1 min-w-0 px-3 py-1">
+                    {command ? (
+                      <AskAiCommandToken
+                        token={command.token}
+                        onPress={() => {
+                          setCommand(null);
+                        }}
+                      />
+                    ) : null}
+                    <TextInput
+                      ref={inputRef}
+                      value={value}
+                      onChangeText={setValue}
+                      placeholder={placeholder}
+                      placeholderTextColor={hsl(
+                        "muted-foreground",
+                        colorScheme
+                      )}
+                      editable={!disabled && !recorderActive && !isTranscribing}
+                      multiline
+                      scrollEnabled={inputHeight >= INPUT_MAX_HEIGHT}
+                      textAlignVertical="top"
+                      onKeyPress={({ nativeEvent }) => {
+                        if (
+                          nativeEvent.key === "Backspace" &&
+                          value.length === 0 &&
+                          command
+                        ) {
+                          setCommand(null);
+                        }
+                      }}
+                      onContentSizeChange={(event) => {
+                        const next = Math.min(
+                          INPUT_MAX_HEIGHT,
+                          Math.max(
+                            INPUT_MIN_HEIGHT,
+                            event.nativeEvent.contentSize.height
+                          )
+                        );
+                        setInputHeight(next);
+                      }}
+                      onSubmitEditing={() => {
+                        void handleSend();
+                      }}
+                      style={{
+                        width: "100%",
+                        height: inputHeight,
+                        maxHeight: INPUT_MAX_HEIGHT,
+                        minHeight: INPUT_MIN_HEIGHT,
+                        color: hsl("foreground", colorScheme),
+                        paddingVertical: INPUT_PADDING_V,
+                        fontSize: INPUT_FONT_SIZE,
+                        lineHeight: INPUT_LINE_HEIGHT,
+                      }}
+                    />
+                  </View>
+                ) : (
+                  <View className="min-h-10 flex-1 min-w-0 flex-row flex-wrap items-center gap-2 px-1">
+                    {ASK_AI_COMMANDS.map((item) => (
+                      <Pressable
+                        key={item.token}
+                        onPress={() => {
+                          setCommand(item);
+                        }}
+                        accessibilityRole="button"
+                        accessibilityLabel={commandTokenLabel(item.token)}
+                        className="h-9 items-center justify-center px-3"
+                        style={{
+                          backgroundColor: hsl("muted", colorScheme).replace(
+                            /^hsl\((.+)\)$/,
+                            "hsla($1, 0.35)"
+                          ),
+                          borderRadius: 8,
+                        }}
+                      >
+                        <Typography
+                          variant="span"
+                          style={{
+                            color: hsl("foreground", colorScheme),
+                            fontSize: 14,
+                            lineHeight: 18,
+                            includeFontPadding: false,
+                            fontFamily: "QuicksandBold",
+                          }}
+                        >
+                          {commandTokenLabel(item.token)}
+                        </Typography>
+                      </Pressable>
+                    ))}
+                  </View>
+                )}
+                {!requiresTool ? (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    cornerRadius="full"
+                    onPress={toggleToolsMenu}
+                    disabled={!chipsEnabled}
+                    className="h-11 w-11 active:opacity-100"
                     accessibilityRole="button"
-                    accessibilityLabel={commandTokenLabel(item.token)}
-                    className="h-9 items-center justify-center px-3"
-                    style={{
-                      backgroundColor: hsl("muted", colorScheme).replace(
-                        /^hsl\((.+)\)$/,
-                        "hsla($1, 0.35)"
-                      ),
-                      borderRadius: 8,
+                    accessibilityLabel={
+                      toolsPopupOpen
+                        ? askAiHideToolsAccessibilityLabel()
+                        : askAiShowToolsAccessibilityLabel()
+                    }
+                    accessibilityState={{
+                      disabled: !chipsEnabled,
+                      expanded: toolsPopupOpen,
                     }}
                   >
-                    <Typography
-                      variant="span"
-                      style={{
-                        color: hsl("foreground", colorScheme),
-                        fontSize: 14,
-                        lineHeight: 18,
-                        includeFontPadding: false,
-                        fontFamily: "QuicksandBold",
-                      }}
-                    >
-                      {commandTokenLabel(item.token)}
-                    </Typography>
+                    <AskAiToolsIcon
+                      color="foreground"
+                      size={26}
+                      open={toolsPopupOpen}
+                    />
+                  </Button>
+                ) : null}
+                {showSend ? (
+                  <Pressable
+                    onPress={() => {
+                      void handleSend();
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={askAiSendAccessibilityLabel()}
+                    className="items-center justify-center"
+                    style={{
+                      width: ACTION_SIZE,
+                      height: ACTION_SIZE,
+                      borderRadius: ACTION_SIZE / 2,
+                      backgroundColor: actionColor,
+                    }}
+                  >
+                    <Icon name="send" size={18} color="primary-foreground" />
                   </Pressable>
-                ))}
+                ) : (
+                  <Pressable
+                    onPress={() => {
+                      void handleMic();
+                    }}
+                    disabled={micDisabled}
+                    accessibilityRole="button"
+                    accessibilityLabel={askAiMicAccessibilityLabel()}
+                    accessibilityHint={
+                      requiresTool && command === null
+                        ? askAiSelectToolPlaceholder()
+                        : undefined
+                    }
+                    accessibilityState={{ disabled: micDisabled }}
+                    className="items-center justify-center"
+                    style={{
+                      width: ACTION_SIZE,
+                      height: ACTION_SIZE,
+                      borderRadius: ACTION_SIZE / 2,
+                      backgroundColor: actionColor,
+                      opacity: micDisabled ? 0.45 : 1,
+                    }}
+                  >
+                    <Icon name="mic" size={18} color="primary-foreground" />
+                  </Pressable>
+                )}
               </View>
-            )}
-            {showSend ? (
-              <Pressable
-                onPress={() => {
-                  void handleSend();
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={askAiSendAccessibilityLabel()}
-                className="items-center justify-center"
-                style={{
-                  width: ACTION_SIZE,
-                  height: ACTION_SIZE,
-                  borderRadius: ACTION_SIZE / 2,
-                  backgroundColor: actionColor,
-                }}
-              >
-                <Icon name="send" size={18} color="primary-foreground" />
-              </Pressable>
-            ) : (
-              <Pressable
-                onPress={() => {
-                  void handleMic();
-                }}
-                disabled={micDisabled}
-                accessibilityRole="button"
-                accessibilityLabel={askAiMicAccessibilityLabel()}
-                accessibilityHint={
-                  requiresTool && command === null
-                    ? askAiSelectToolPlaceholder()
-                    : undefined
-                }
-                accessibilityState={{ disabled: micDisabled }}
-                className="items-center justify-center"
-                style={{
-                  width: ACTION_SIZE,
-                  height: ACTION_SIZE,
-                  borderRadius: ACTION_SIZE / 2,
-                  backgroundColor: actionColor,
-                  opacity: micDisabled ? 0.45 : 1,
-                }}
-              >
-                <Icon name="mic" size={18} color="primary-foreground" />
-              </Pressable>
-            )}
+              {showInput && !recorderVisible ? (
+                <View
+                  style={{
+                    paddingHorizontal: 12 + SIDE_GUTTER + 12,
+                    paddingBottom: bottomInset,
+                    paddingTop: 10,
+                  }}
+                >
+                  <AskAiChatModelSelect />
+                </View>
+              ) : null}
+            </View>
           </View>
-          {!requiresTool ? (
-            <AskAiComposerChips
-              enabled={chipsEnabled}
-              selected={command}
-              onSelect={handleSelectCommand}
-            />
-          ) : null}
-          <View style={{ height: FOOTER_TAIL, backgroundColor: footerColor }} />
-        </View>
-        {recorderVisible ? (
-          <AskAiRecorderBar
-            open={recorderActive}
-            fileURI={fileURI}
-            isRecording={isRecording}
-            isPlaying={isPlaying}
-            isTransitioning={isRecorderBusy}
-            disabled={isTranscribing}
-            bottomInset={bottomInset}
-            anchorBottom={FOOTER_TAIL}
-            positionSeconds={positionSeconds}
-            durationMillis={Math.max(
-              durationMillis === 1 ? 0 : durationMillis,
-              clipSeconds
-            )}
-            timerSeconds={isPlaying ? positionSeconds : clipSeconds}
-            onHidden={hideRecorder}
-            onStartRecording={restartRecording}
-            onStopRecording={async () => {
-              await stopRecording();
-            }}
-            onPlay={play}
-            onStopPlaying={stopPlaying}
-            onSeek={seekTo}
-            onDelete={() => {
-              void discardRecording();
-            }}
-            onSend={() => {
-              void handleSendRecording();
+          <View
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              top: "100%",
+              left: 0,
+              right: 0,
+              height: ASK_AI_KEYBOARD_GAP + 16,
+              backgroundColor: pageBackground,
             }}
           />
-        ) : null}
+          {recorderVisible ? (
+            <AskAiRecorderBar
+              open={recorderActive}
+              fileURI={fileURI}
+              isRecording={isRecording}
+              isPlaying={isPlaying}
+              isTransitioning={isRecorderBusy}
+              disabled={isTranscribing}
+              bottomInset={bottomInset}
+              anchorBottom={0}
+              positionSeconds={positionSeconds}
+              durationMillis={Math.max(
+                durationMillis === 1 ? 0 : durationMillis,
+                clipSeconds
+              )}
+              timerSeconds={isPlaying ? positionSeconds : clipSeconds}
+              onHidden={hideRecorder}
+              onStartRecording={restartRecording}
+              onStopRecording={async () => {
+                await stopRecording();
+              }}
+              onPlay={play}
+              onStopPlaying={stopPlaying}
+              onSeek={seekTo}
+              onDelete={() => {
+                void discardRecording();
+              }}
+              onSend={() => {
+                void handleSendRecording();
+              }}
+            />
+          ) : null}
+        </Animated.View>
       </Animated.View>
-    </KeyboardStickyView>
+    </>
   );
 };

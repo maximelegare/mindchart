@@ -64,8 +64,7 @@ export function CustomTabBar({ state, navigation }: BottomTabBarProps) {
   const askAiUnread = useAskAiTabIndicatorStore((s) => s.unread);
   const setAskAiUnread = useAskAiTabIndicatorStore((s) => s.setUnread);
   const wasOnAskAiTab = useRef(onAskAiTab);
-  const footerTopRadius =
-    onAskAiTab || recorderActive ? 0 : LAYOUT_SIZES.TAB_TOP_RADIUS;
+  const footerTopRadius = recorderActive ? 0 : LAYOUT_SIZES.TAB_TOP_RADIUS;
 
   const rowWidth = useSharedValue(0);
   const indicatorX = useSharedValue(0);
@@ -155,24 +154,22 @@ export function CustomTabBar({ state, navigation }: BottomTabBarProps) {
             className="relative flex-row items-start"
             onLayout={onRowLayout}
           >
-            {onAskAiTab ? null : (
-              <Animated.View
-                pointerEvents="none"
-                style={[
-                  {
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    width: INDICATOR_WIDTH,
-                    height: INDICATOR_HEIGHT,
-                    borderRadius: INDICATOR_HEIGHT / 2,
-                    backgroundColor: indicatorColor,
-                    zIndex: 2,
-                  },
-                  indicatorStyle,
-                ]}
-              />
-            )}
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                {
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  width: INDICATOR_WIDTH,
+                  height: INDICATOR_HEIGHT,
+                  borderRadius: INDICATOR_HEIGHT / 2,
+                  backgroundColor: indicatorColor,
+                  zIndex: 2,
+                },
+                indicatorStyle,
+              ]}
+            />
             {visibleRoutes.map((route) => {
               const isFocused = route.name === focusedName;
               const label = getTabLabel(route.name);

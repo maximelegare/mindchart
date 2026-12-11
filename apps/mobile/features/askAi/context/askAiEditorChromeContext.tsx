@@ -1,13 +1,16 @@
 import React, { useCallback, useEffect, useMemo } from "react";
 import { Platform } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   AndroidSoftInputModes,
   KeyboardController,
 } from "react-native-keyboard-controller";
 import { useSharedValue, type SharedValue } from "react-native-reanimated";
+import { useAskAiKeyboardOverlap } from "../hooks/useAskAiKeyboardOverlap";
 
 type AskAiEditorChrome = {
   noteEditorActive: SharedValue<number>;
+  keyboardOverlap: SharedValue<number>;
   setNoteEditorActive: (active: boolean) => void;
 };
 
@@ -31,7 +34,12 @@ export const AskAiEditorChromeProvider = ({
 }: {
   children: React.ReactNode;
 }) => {
+  const insets = useSafeAreaInsets();
   const noteEditorActive = useSharedValue(0);
+  const keyboardOverlap = useAskAiKeyboardOverlap(
+    insets.bottom,
+    noteEditorActive
+  );
   const setNoteEditorActive = useCallback(
     (active: boolean) => {
       noteEditorActive.value = active ? 1 : 0;
@@ -40,8 +48,12 @@ export const AskAiEditorChromeProvider = ({
     [noteEditorActive]
   );
   const value = useMemo(
-    () => ({ noteEditorActive, setNoteEditorActive }),
-    [noteEditorActive, setNoteEditorActive]
+    () => ({
+      noteEditorActive,
+      keyboardOverlap,
+      setNoteEditorActive,
+    }),
+    [keyboardOverlap, noteEditorActive, setNoteEditorActive]
   );
 
   useEffect(() => {

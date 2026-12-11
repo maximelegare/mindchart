@@ -9,17 +9,34 @@ import {
   settingsAiIdleStatus,
   settingsAiUnloadFromRam,
 } from "@/features/settings/features/ai/labels/settingsAiLabels";
+import { settingsAiDownloadRequired } from "@/features/aiManager";
 
 export function EngineDefaultModelStatus({
   loadedLabel,
   isInitializing,
   onUnload,
+  setupRequired = false,
 }: {
   loadedLabel: React.ReactNode | null;
   isInitializing: boolean;
   onUnload: () => void;
+  setupRequired?: boolean;
 }) {
   const { colorScheme } = useColorScheme();
+
+  if (setupRequired) {
+    return (
+      <View className="py-2">
+        <Typography
+          variant="h3"
+          padding
+          style={{ color: hsl("foreground-errors", colorScheme) }}
+        >
+          {settingsAiDownloadRequired()}
+        </Typography>
+      </View>
+    );
+  }
 
   return (
     <View className="py-2 flex-row items-center">

@@ -81,6 +81,7 @@ export function WhisperSettingsContent({
           }
           isInitializing={isInitializing}
           onUnload={onRelease}
+          setupRequired={!hasDownloadedModel}
         />
       </View>
 

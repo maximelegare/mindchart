@@ -20,7 +20,10 @@ export function askAiExpandAccessibilityLabel() {
 }
 
 export function askAiInputPlaceholder() {
-  return fbs("Ask anything…", "Placeholder for Ask AI chat input");
+  return fbs(
+    "Create, Retrieve, / for tools",
+    "Placeholder for Ask AI chat input, including the slash shortcut for tools"
+  );
 }
 
 export function askAiSelectToolPlaceholder() {
@@ -39,6 +42,14 @@ export function askAiMicAccessibilityLabel() {
     "Record audio",
     "Accessibility label for Ask AI microphone button"
   );
+}
+
+export function askAiShowToolsAccessibilityLabel() {
+  return fbs("Show tools", "Accessibility label to show Ask AI composer tools");
+}
+
+export function askAiHideToolsAccessibilityLabel() {
+  return fbs("Hide tools", "Accessibility label to hide Ask AI composer tools");
 }
 
 export function askAiStopRecordingAccessibilityLabel() {
@@ -168,12 +179,75 @@ export function askAiSaveNoteMissingAlertMessage(missing: string) {
   );
 }
 
+export function askAiToolsSectionLabel() {
+  return fbs("Tools", "Ask AI composer tools section heading");
+}
+
+export function askAiChatModelSheetTitle() {
+  return fbs("AI models", "Ask AI bottom sheet title for AI models");
+}
+
+export function askAiChatModelsSectionLabel() {
+  return fbs("Chat models", "Ask AI models sheet: chat models heading");
+}
+
+export function askAiChatModelsSettingsAccessibilityLabel() {
+  return fbs(
+    "Chat model settings",
+    "Accessibility label to open chat model settings from the Ask AI models sheet"
+  );
+}
+
+export function askAiChatModelSelectAccessibilityLabel(modelName: string) {
+  return fbs(
+    ["Chat model: ", fbs.param("modelName", modelName)],
+    "Accessibility label for the Ask AI chat model selector"
+  );
+}
+
+export function askAiOtherModelsSectionLabel() {
+  return fbs("Other models", "Ask AI chat model sheet: other engines heading");
+}
+
+export function askAiOtherModelDecisionLabel() {
+  return fbs("Decision", "Ask AI other models row: decision engine");
+}
+
+export function askAiOtherModelToolsDispatcherLabel() {
+  return fbs(
+    "Tools dispatcher",
+    "Ask AI other models row: function / tools dispatcher"
+  );
+}
+
+export function askAiOtherModelSpeechToTextLabel() {
+  return fbs("Speech-to-text", "Ask AI other models row: whisper engine");
+}
+
+export function askAiOtherModelEmbeddingsLabel() {
+  return fbs("Embeddings", "Ask AI other models row: embeddings engine");
+}
+
 export function askAiCommandRetrieveLabel() {
-  return fbs("@retrieve_content", "Ask AI keyboard chip to search saved notes");
+  return fbs("/retrieve_content", "Ask AI keyboard chip to search saved notes");
 }
 
 export function askAiCommandCreateNoteLabel() {
-  return fbs("@create_note", "Ask AI keyboard chip to create a note");
+  return fbs("/create_note", "Ask AI keyboard chip to create a note");
+}
+
+export function askAiCommandRetrieveDescription() {
+  return fbs(
+    "Search your notes for related content",
+    "Ask AI slash menu description for retrieve content"
+  );
+}
+
+export function askAiCommandCreateNoteDescription() {
+  return fbs(
+    "Draft a new note from this message",
+    "Ask AI slash menu description for create note"
+  );
 }
 
 export function askAiTranscribingPlaceholder() {
