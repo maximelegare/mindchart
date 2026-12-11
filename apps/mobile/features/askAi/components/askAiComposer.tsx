@@ -333,11 +333,11 @@ export const AskAiComposer = ({
 
   const slashMatches =
     !command && chipsEnabled && showInput ? getAskAiSlashMatches(value) : [];
-  const menuCommands =
+  const menuCommands: AskAiCommand[] =
     slashMatches.length > 0
       ? slashMatches
       : toolsMenuOpen && !command && chipsEnabled && showInput
-        ? ASK_AI_COMMANDS
+        ? [...ASK_AI_COMMANDS]
         : [];
   const toolsPopupOpen = menuCommands.length > 0;
 
