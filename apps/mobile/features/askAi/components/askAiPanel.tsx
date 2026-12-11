@@ -13,7 +13,6 @@ import { AskAiEmptySuggestions } from "./askAiEmptySuggestions";
 import { AskAiMessageList } from "./askAiMessageList";
 import type { AskAiChat } from "../hooks/useAskAiChat";
 import { ASK_AI_COMPOSER_REST_HEIGHT } from "./askAiComposer";
-import { ASK_AI_CHIP_BAR_HEIGHT } from "./askAiComposerChips";
 import { useAskAiEditorChrome } from "../context/askAiEditorChromeContext";
 import {
   ASK_AI_KEYBOARD_OFFSET,
@@ -49,7 +48,7 @@ export const AskAiPanel = ({ chat }: { chat: AskAiChat }) => {
   const { messages, draftAssistant, status, isBusy, send } = chat;
   const showSuggestions =
     messages.length === 0 && status === "idle" && !draftAssistant;
-  const { noteEditorActive, toolsProgress } = useAskAiEditorChrome();
+  const { noteEditorActive } = useAskAiEditorChrome();
   const keyboardOverlap = useAskAiKeyboardOverlap();
   const { height: keyboardHeight, progress } = useReanimatedKeyboardAnimation();
   const conversationStyle = useAnimatedStyle(() => {
@@ -59,11 +58,8 @@ export const AskAiPanel = ({ chat }: { chat: AskAiChat }) => {
       [0, 1],
       [0, ASK_AI_KEYBOARD_OFFSET]
     );
-    const tools = editing
-      ? 0
-      : interpolate(toolsProgress.value, [0, 1], [0, ASK_AI_CHIP_BAR_HEIGHT]);
     return {
-      marginBottom: ASK_AI_COMPOSER_REST_HEIGHT + tools,
+      marginBottom: ASK_AI_COMPOSER_REST_HEIGHT,
       transform: [
         {
           translateY: editing ? keyboardHeight.value + offset : 0,

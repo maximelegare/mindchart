@@ -60,32 +60,15 @@ export const AskAiComposerChips = ({
     };
   });
 
-  const slideStyle = useAnimatedStyle(() => {
-    const shown =
-      enabledSv.value > 0 && noteEditorActive.value === 0
-        ? toolsProgress.value
-        : 0;
-    return {
-      transform: [
-        {
-          translateY: interpolate(shown, [0, 1], [ASK_AI_CHIP_BAR_HEIGHT, 0]),
-        },
-      ],
-    };
-  });
-
   return (
     <Animated.View style={[{ overflow: "hidden" }, barStyle]}>
-      <Animated.View
-        style={[
-          {
-            height: ASK_AI_CHIP_BAR_HEIGHT,
-            justifyContent: "flex-end",
-            paddingTop: 12,
-            paddingBottom: 6,
-          },
-          slideStyle,
-        ]}
+      <View
+        style={{
+          height: ASK_AI_CHIP_BAR_HEIGHT,
+          justifyContent: "flex-start",
+          paddingTop: 8,
+          paddingBottom: 6,
+        }}
       >
         <View
           pointerEvents="none"
@@ -158,7 +141,7 @@ export const AskAiComposerChips = ({
             );
           })}
         </ScrollView>
-      </Animated.View>
+      </View>
     </Animated.View>
   );
 };

@@ -69,7 +69,7 @@ const INPUT_MAX_HEIGHT =
 const ENTER_DISTANCE = ASK_AI_COMPOSER_REST_HEIGHT + FOOTER_TAIL;
 const ENTER_MS = 320;
 const ENTER_EASING = Easing.out(Easing.cubic);
-const TOOLS_MS = 220;
+const TOOLS_MS = 120;
 
 export const AskAiComposer = ({
   disabled,
@@ -338,6 +338,7 @@ export const AskAiComposer = ({
       <Animated.View style={[{ overflow: "visible" }, enterStyle]}>
         <View
           style={{
+            overflow: "hidden",
             backgroundColor: footerColor,
             borderTopLeftRadius: recorderVisible ? 0 : FOOTER_RADIUS,
             borderTopRightRadius: recorderVisible ? 0 : FOOTER_RADIUS,
