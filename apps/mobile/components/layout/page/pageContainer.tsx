@@ -1,10 +1,10 @@
 import React from "react";
+import { View, StyleSheet, useWindowDimensions } from "react-native";
 import {
-  View,
-  StyleSheet,
-  useWindowDimensions,
-  ScrollView,
-} from "react-native";
+  FlashList,
+  type FlashListRef,
+  type ListRenderItem,
+} from "@shopify/flash-list";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   useScrollToTop,
@@ -42,6 +42,29 @@ const { HEADER_HEIGHT, HEADER_OVERLAP, OPTIONS_HEADER_HEIGHT } = LAYOUT_SIZES;
 
 const SIDE_GUTTER = 4;
 const PAGE_TOP_RADIUS = 24;
+const PAGE_LIST_DATA = [{ id: "page" }] as const;
+type PageListItem = (typeof PAGE_LIST_DATA)[number];
+
+const AnimatedFlashList = Animated.createAnimatedComponent(
+  FlashList<PageListItem>
+);
+
+const scrollPageListTo = (
+  list: FlashListRef<PageListItem> | null,
+  y: number,
+  animated: boolean
+) => {
+  if (!list) return;
+  if (y <= 0) {
+    list.scrollToTop({ animated });
+    return;
+  }
+  list.scrollToOffset({
+    offset: y,
+    animated,
+    skipFirstItemOffset: false,
+  });
+};
 
 export type ScrollToTopOptions = {
   animated?: boolean;
@@ -133,8 +156,8 @@ export const PageContainer = ({
 }: PageContainerProps) => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const animatedScrollRef = React.useRef<Animated.ScrollView>(null);
-  const staticScrollRef = React.useRef<ScrollView>(null);
+  const animatedScrollRef = React.useRef<FlashListRef<PageListItem>>(null);
+  const staticScrollRef = React.useRef<FlashListRef<PageListItem>>(null);
   const staticScrollOffsetRef = React.useRef(0);
   const { width: windowWidth } = useWindowDimensions();
   const pathname = usePathname();
@@ -216,8 +239,8 @@ export const PageContainer = ({
       previousScrollY.value = 0;
       filteredScroll.value = 0;
       staticScrollOffsetRef.current = 0;
-      animatedScrollRef.current?.scrollTo({ y: 0, animated });
-      staticScrollRef.current?.scrollTo({ y: 0, animated });
+      scrollPageListTo(animatedScrollRef.current, 0, animated);
+      scrollPageListTo(staticScrollRef.current, 0, animated);
       return wasScrolled;
     },
     [filteredScroll, previousScrollY, scrollY]
@@ -227,8 +250,8 @@ export const PageContainer = ({
     (y: number, options?: ScrollToTopOptions) => {
       const animated = options?.animated ?? false;
       const next = Math.max(0, y);
-      animatedScrollRef.current?.scrollTo({ y: next, animated });
-      staticScrollRef.current?.scrollTo({ y: next, animated });
+      scrollPageListTo(animatedScrollRef.current, next, animated);
+      scrollPageListTo(staticScrollRef.current, next, animated);
     },
     []
   );
@@ -276,8 +299,8 @@ export const PageContainer = ({
     isRestoringScroll.value = true;
     const collapsed = Math.min(y, chromeHeight);
     const apply = () => {
-      animatedScrollRef.current?.scrollTo({ y, animated: false });
-      staticScrollRef.current?.scrollTo({ y, animated: false });
+      scrollPageListTo(animatedScrollRef.current, y, false);
+      scrollPageListTo(staticScrollRef.current, y, false);
       scrollY.value = y;
       previousScrollY.value = y;
       filteredScroll.value = collapsed;
@@ -496,6 +519,11 @@ export const PageContainer = ({
     />
   );
 
+  const renderPageItem = React.useCallback<ListRenderItem<PageListItem>>(
+    () => <Gutter size="md">{children}</Gutter>,
+    [children]
+  );
+
   const headerBlock = (
     <Gradient
       type="linear"
@@ -577,9 +605,12 @@ export const PageContainer = ({
                 </Gutter>
               </View>
             ) : (
-              <ScrollView
+              <FlashList
                 ref={staticScrollRef}
-                className="flex-1"
+                data={PAGE_LIST_DATA}
+                renderItem={renderPageItem}
+                extraData={children}
+                keyExtractor={(item) => item.id}
                 showsVerticalScrollIndicator={false}
                 showsHorizontalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
@@ -590,13 +621,12 @@ export const PageContainer = ({
                   staticScrollOffsetRef.current =
                     event.nativeEvent.contentOffset.y;
                 }}
+                style={styles.pageList}
                 contentContainerStyle={[
                   styles.scrollContent,
                   !optionsHeader && { paddingTop: 24 },
                 ]}
-              >
-                <Gutter size="md">{children}</Gutter>
-              </ScrollView>
+              />
             )}
           </View>
         </View>
@@ -617,22 +647,23 @@ export const PageContainer = ({
             { backgroundColor: pageBackground },
           ]}
         >
-          <Animated.ScrollView
-            className="flex-1"
+          <AnimatedFlashList
             ref={animatedScrollRef}
+            data={PAGE_LIST_DATA}
+            renderItem={renderPageItem}
+            extraData={children}
+            keyExtractor={(item) => item.id}
             onScroll={scrollHandler}
-            scrollEventThrottle={16} // Guarantees 60fps/120fps tracking updates
+            scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             automaticallyAdjustKeyboardInsets={false}
             automaticallyAdjustContentInsets={false}
+            style={styles.pageList}
             contentContainerStyle={styles.scrollContent}
-          >
-            {/* Reserve space for headers to sit over */}
-            <View style={{ height: chromeHeight }} />
-            <Gutter size="md">{children}</Gutter>
-          </Animated.ScrollView>
+            ListHeaderComponent={<View style={{ height: chromeHeight }} />}
+          />
         </View>
 
         {/* Split layout layers: Rendered above the pageContainer to avoid overlap issues */}
@@ -761,6 +792,9 @@ const styles = StyleSheet.create({
     flex: 1,
     zIndex: 10,
     overflow: "hidden",
+  },
+  pageList: {
+    flex: 1,
   },
   scrollContent: {
     paddingBottom: 24,

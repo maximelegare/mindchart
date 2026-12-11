@@ -8,7 +8,6 @@ import { useSharedValue, type SharedValue } from "react-native-reanimated";
 
 type AskAiEditorChrome = {
   noteEditorActive: SharedValue<number>;
-  composerExtraHeight: SharedValue<number>;
   toolsProgress: SharedValue<number>;
   setNoteEditorActive: (active: boolean) => void;
 };
@@ -34,7 +33,6 @@ export const AskAiEditorChromeProvider = ({
   children: React.ReactNode;
 }) => {
   const noteEditorActive = useSharedValue(0);
-  const composerExtraHeight = useSharedValue(0);
   const toolsProgress = useSharedValue(0);
   const setNoteEditorActive = useCallback(
     (active: boolean) => {
@@ -46,11 +44,10 @@ export const AskAiEditorChromeProvider = ({
   const value = useMemo(
     () => ({
       noteEditorActive,
-      composerExtraHeight,
       toolsProgress,
       setNoteEditorActive,
     }),
-    [composerExtraHeight, noteEditorActive, setNoteEditorActive, toolsProgress]
+    [noteEditorActive, setNoteEditorActive, toolsProgress]
   );
 
   useEffect(() => {
