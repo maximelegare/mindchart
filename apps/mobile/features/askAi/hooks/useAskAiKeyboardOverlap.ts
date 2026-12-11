@@ -1,7 +1,6 @@
-import { useSharedValue } from "react-native-reanimated";
+import { useSharedValue, type SharedValue } from "react-native-reanimated";
 import { useKeyboardHandler } from "react-native-keyboard-controller";
 import { LAYOUT_SIZES } from "@/components/layout/constants";
-import { useAskAiEditorChrome } from "../context/askAiEditorChromeContext";
 
 /** Gap between the composer card and the tab bar. */
 export const ASK_AI_TOOLBAR_GAP = 10;
@@ -11,49 +10,56 @@ export const ASK_AI_KEYBOARD_GAP = 8;
 export const ASK_AI_KEYBOARD_OFFSET =
   LAYOUT_SIZES.TAB_BAR_HEIGHT + ASK_AI_TOOLBAR_GAP;
 
-const closedOverlap = (height: number, editing: boolean) => {
+const openedLift = (height: number, safeBottom: number, editing: boolean) => {
   "worklet";
   if (editing || height <= 0) return 0;
-  return Math.max(0, height - ASK_AI_KEYBOARD_OFFSET);
+  const openedOffset =
+    ASK_AI_KEYBOARD_OFFSET - ASK_AI_KEYBOARD_GAP + safeBottom;
+  return Math.max(0, height - openedOffset);
 };
 
-/** Keyboard inset. Set once when the keyboard starts opening; cleared as soon as it starts hiding. */
-export const useAskAiKeyboardOverlap = () => {
-  const { noteEditorActive } = useAskAiEditorChrome();
+/** Keyboard inset. Snaps on when the keyboard starts opening; clears as soon as it starts hiding. */
+export const useAskAiKeyboardOverlap = (
+  safeBottom: number,
+  noteEditorActive: SharedValue<number>
+) => {
   const overlap = useSharedValue(0);
 
   const openTo = (height: number) => {
     "worklet";
-    overlap.value = closedOverlap(height, noteEditorActive.value > 0);
+    overlap.value = openedLift(height, safeBottom, noteEditorActive.value > 0);
   };
 
   useKeyboardHandler(
     {
       onStart: (event) => {
         "worklet";
-        if (noteEditorActive.value > 0 || event.progress === 0) {
+        // Destination values: progress 1 = appearing, 0 = hiding.
+        if (noteEditorActive.value > 0 || event.progress !== 1) {
+          overlap.value = 0;
+          return;
+        }
+        openTo(event.height);
+      },
+      onMove: (event) => {
+        "worklet";
+        if (noteEditorActive.value > 0 || event.progress <= 0) {
           overlap.value = 0;
           return;
         }
         if (overlap.value > 0) return;
-        if (event.height > 0) openTo(event.height);
-      },
-      onMove: (event) => {
-        "worklet";
-        if (noteEditorActive.value > 0 || overlap.value > 0) return;
-        if (event.progress <= 0 || event.height <= 0) return;
         openTo(event.height / event.progress);
       },
       onEnd: (event) => {
         "worklet";
-        if (noteEditorActive.value > 0 || event.height <= 0) {
+        if (noteEditorActive.value > 0 || event.progress !== 1) {
           overlap.value = 0;
           return;
         }
-        if (overlap.value <= 0) openTo(event.height);
+        openTo(event.height);
       },
     },
-    []
+    [safeBottom]
   );
 
   return overlap;

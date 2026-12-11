@@ -7,8 +7,6 @@ import {
   View,
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { KeyboardStickyView } from "react-native-keyboard-controller";
 import Animated, {
   Easing,
   cancelAnimation,
@@ -23,7 +21,6 @@ import { Typography } from "@/components/ui/typography";
 import { LAYOUT_SIZES } from "@/components/layout/constants";
 import {
   ASK_AI_KEYBOARD_GAP,
-  ASK_AI_KEYBOARD_OFFSET,
   ASK_AI_TOOLBAR_GAP,
 } from "../hooks/useAskAiKeyboardOverlap";
 import { useColorScheme } from "@/lib/useColorScheme";
@@ -86,7 +83,6 @@ export const AskAiComposer = ({
   onSend: (text: string, options?: AskAiSendOptions) => Promise<void> | void;
 }) => {
   const { colorScheme } = useColorScheme();
-  const insets = useSafeAreaInsets();
   const { deleteFile } = useFileSystem();
   const [value, setValue] = useState("");
   const [command, setCommand] = useState<AskAiCommand | null>(null);
@@ -122,10 +118,8 @@ export const AskAiComposer = ({
   const cardColor = hsl("footer", colorScheme);
   const cardBorder = hsl("border", colorScheme);
   const pageBackground = hsl("background", colorScheme);
-  const keyboardOpenedOffset =
-    ASK_AI_KEYBOARD_OFFSET - ASK_AI_KEYBOARD_GAP + insets.bottom;
   const bottomInset = 8;
-  const { noteEditorActive } = useAskAiEditorChrome();
+  const { noteEditorActive, keyboardOverlap } = useAskAiEditorChrome();
   const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
   const [inputHeight, setInputHeight] = useState(INPUT_MIN_HEIGHT);
   const enterProgress = useSharedValue(0);
@@ -145,6 +139,13 @@ export const AskAiComposer = ({
       ],
     };
   });
+  const keyboardLiftStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY: noteEditorActive.value > 0 ? 0 : -keyboardOverlap.value,
+      },
+    ],
+  }));
 
   useFocusEffect(
     useCallback(() => {
@@ -357,21 +358,20 @@ export const AskAiComposer = ({
           }}
         />
       ) : null}
-      <KeyboardStickyView
-        offset={{
-          closed: 0,
-          opened: keyboardOpenedOffset,
-        }}
+      <Animated.View
         pointerEvents="box-none"
-        style={{
-          position: "absolute",
-          left: CARD_INSET,
-          right: CARD_INSET,
-          bottom: ASK_AI_TOOLBAR_GAP,
-          zIndex: 15,
-          elevation: 0,
-          overflow: "visible",
-        }}
+        style={[
+          {
+            position: "absolute",
+            left: CARD_INSET,
+            right: CARD_INSET,
+            bottom: ASK_AI_TOOLBAR_GAP,
+            zIndex: 15,
+            elevation: 0,
+            overflow: "visible",
+          },
+          keyboardLiftStyle,
+        ]}
       >
         <Animated.View style={[{ overflow: "visible" }, enterStyle]}>
           <View
@@ -616,7 +616,7 @@ export const AskAiComposer = ({
             />
           ) : null}
         </Animated.View>
-      </KeyboardStickyView>
+      </Animated.View>
     </>
   );
 };
