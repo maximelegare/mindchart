@@ -31,6 +31,7 @@ import { stripThinkTags } from "@/features/llama/utils/sanitizeLlamaMessages";
 import { useControllers } from "@/api/controllers/useControllers";
 import { parseNoteAndThoughts } from "@/features/notes/shared/utils/parseNoteAndThoughts";
 import { ASK_AI_VOICE_SOURCE } from "../hooks/useAskAiChat";
+import { ASK_AI_CHAT_COMPOSER_GAP } from "./askAiComposer";
 import { formatAskAiMessageTime } from "../utils/formatMessageTime";
 import { parseAskAiGeneratedNote } from "../utils/parseAskAiGeneratedNote";
 import { parseAskAiRetrieveNotes } from "../utils/parseAskAiRetrieveNotes";
@@ -389,7 +390,10 @@ export const AskAiMessageList = ({
       contentContainerStyle={[
         styles.content,
         {
-          paddingBottom: styles.content.paddingVertical + bottomInset,
+          paddingBottom:
+            styles.content.paddingVertical +
+            ASK_AI_CHAT_COMPOSER_GAP +
+            bottomInset,
         },
       ]}
       maintainVisibleContentPosition={{

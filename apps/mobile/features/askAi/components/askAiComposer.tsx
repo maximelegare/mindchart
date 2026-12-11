@@ -61,6 +61,8 @@ const FOOTER_RADIUS = LAYOUT_SIZES.TAB_TOP_RADIUS;
  * while the keyboard is finishing its hide animation. */
 const FOOTER_TAIL = ASK_AI_KEYBOARD_OFFSET;
 export const ASK_AI_COMPOSER_REST_HEIGHT = 86;
+/** Extra space between the last chat message and the text input. */
+export const ASK_AI_CHAT_COMPOSER_GAP = 24;
 const INPUT_FONT_SIZE = 16;
 const INPUT_LINE_HEIGHT = 22;
 const INPUT_PADDING_V = 8;
