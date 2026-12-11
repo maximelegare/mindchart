@@ -3,9 +3,13 @@ import { useKeyboardHandler } from "react-native-keyboard-controller";
 import { LAYOUT_SIZES } from "@/components/layout/constants";
 import { useAskAiEditorChrome } from "../context/askAiEditorChromeContext";
 
-/** Distance the composer already sits above the screen bottom (tab bar + radius). */
+/** Gap between the composer card and the tab bar. */
+export const ASK_AI_TOOLBAR_GAP = 10;
+/** Gap between the composer card and the keyboard. */
+export const ASK_AI_KEYBOARD_GAP = 8;
+/** Distance the composer already sits above the screen bottom. */
 export const ASK_AI_KEYBOARD_OFFSET =
-  LAYOUT_SIZES.TAB_BAR_HEIGHT + LAYOUT_SIZES.TAB_TOP_RADIUS;
+  LAYOUT_SIZES.TAB_BAR_HEIGHT + ASK_AI_TOOLBAR_GAP;
 
 const closedOverlap = (height: number, editing: boolean) => {
   "worklet";

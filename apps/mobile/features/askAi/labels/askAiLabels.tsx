@@ -21,7 +21,7 @@ export function askAiExpandAccessibilityLabel() {
 
 export function askAiInputPlaceholder() {
   return fbs(
-    "Ask anything, / for tools",
+    "Create, Retrieve, / for tools",
     "Placeholder for Ask AI chat input, including the slash shortcut for tools"
   );
 }

@@ -391,9 +391,7 @@ export const AskAiMessageList = ({
         styles.content,
         {
           paddingBottom:
-            styles.content.paddingVertical +
-            ASK_AI_CHAT_COMPOSER_GAP +
-            bottomInset,
+            styles.content.paddingVertical + ASK_AI_CHAT_COMPOSER_GAP,
         },
       ]}
       maintainVisibleContentPosition={{

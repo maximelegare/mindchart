@@ -29,6 +29,7 @@ export const AskAiMiniRecorder = ({ onExpand }: { onExpand: () => void }) => {
     stopPlaying,
   } = useAskAiRecording();
   const cardColor = hsl("footer", colorScheme);
+  const cardBorder = hsl("border", colorScheme);
   const iconColor = "#FFFFFF";
   const bottom = chromeHidden
     ? insets.bottom
@@ -50,8 +51,9 @@ export const AskAiMiniRecorder = ({ onExpand }: { onExpand: () => void }) => {
           height: LAYOUT_SIZES.TAB_BAR_HEIGHT,
           paddingHorizontal: 12,
           backgroundColor: cardColor,
-          borderTopLeftRadius: LAYOUT_SIZES.TAB_TOP_RADIUS,
-          borderTopRightRadius: LAYOUT_SIZES.TAB_TOP_RADIUS,
+          borderColor: cardBorder,
+          borderWidth: 1,
+          borderRadius: 16,
         }}
       >
         {isRecording || !fileURI ? (

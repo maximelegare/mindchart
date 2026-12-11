@@ -7,6 +7,7 @@ import {
   View,
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardStickyView } from "react-native-keyboard-controller";
 import Animated, {
   Easing,
@@ -20,7 +21,11 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
 import { LAYOUT_SIZES } from "@/components/layout/constants";
-import { ASK_AI_KEYBOARD_OFFSET } from "../hooks/useAskAiKeyboardOverlap";
+import {
+  ASK_AI_KEYBOARD_GAP,
+  ASK_AI_KEYBOARD_OFFSET,
+  ASK_AI_TOOLBAR_GAP,
+} from "../hooks/useAskAiKeyboardOverlap";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import { useFileSystem } from "@/hooks/useFileSystem";
@@ -56,11 +61,9 @@ import { AskAiToolsIcon } from "./askAiToolsIcon";
 const ACTION_SIZE = 44;
 /** Match tab bar side inset so the composer tucks behind the footer. */
 const SIDE_GUTTER = 4;
-const FOOTER_RADIUS = LAYOUT_SIZES.TAB_TOP_RADIUS;
-/** Extra footer-colored fill kept behind the tab bar so a seam cannot flash
- * while the keyboard is finishing its hide animation. */
-const FOOTER_TAIL = ASK_AI_KEYBOARD_OFFSET;
-export const ASK_AI_COMPOSER_REST_HEIGHT = 86;
+const CARD_INSET = 10;
+const CARD_RADIUS = 16;
+export const ASK_AI_COMPOSER_REST_HEIGHT = 96;
 /** Extra space between the last chat message and the text input. */
 export const ASK_AI_CHAT_COMPOSER_GAP = 24;
 const INPUT_FONT_SIZE = 16;
@@ -70,7 +73,8 @@ const INPUT_MAX_LINES = 3;
 const INPUT_MIN_HEIGHT = 40;
 const INPUT_MAX_HEIGHT =
   INPUT_MIN_HEIGHT + INPUT_LINE_HEIGHT * (INPUT_MAX_LINES - 1);
-const ENTER_DISTANCE = ASK_AI_COMPOSER_REST_HEIGHT + FOOTER_TAIL;
+const ENTER_DISTANCE =
+  ASK_AI_COMPOSER_REST_HEIGHT + LAYOUT_SIZES.TAB_BAR_HEIGHT;
 const ENTER_MS = 320;
 const ENTER_EASING = Easing.out(Easing.cubic);
 
@@ -82,6 +86,7 @@ export const AskAiComposer = ({
   onSend: (text: string, options?: AskAiSendOptions) => Promise<void> | void;
 }) => {
   const { colorScheme } = useColorScheme();
+  const insets = useSafeAreaInsets();
   const { deleteFile } = useFileSystem();
   const [value, setValue] = useState("");
   const [command, setCommand] = useState<AskAiCommand | null>(null);
@@ -114,7 +119,11 @@ export const AskAiComposer = ({
   const { transcribeLocal } = useWhisperService();
   const [recorderVisible, setRecorderVisible] = useState(recorderActive);
   const actionColor = hsl("primary", colorScheme);
-  const footerColor = hsl("footer", colorScheme);
+  const cardColor = hsl("footer", colorScheme);
+  const cardBorder = hsl("border", colorScheme);
+  const pageBackground = hsl("background", colorScheme);
+  const keyboardOpenedOffset =
+    ASK_AI_KEYBOARD_OFFSET - ASK_AI_KEYBOARD_GAP + insets.bottom;
   const bottomInset = 8;
   const { noteEditorActive } = useAskAiEditorChrome();
   const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
@@ -351,14 +360,14 @@ export const AskAiComposer = ({
       <KeyboardStickyView
         offset={{
           closed: 0,
-          opened: ASK_AI_KEYBOARD_OFFSET,
+          opened: keyboardOpenedOffset,
         }}
         pointerEvents="box-none"
         style={{
           position: "absolute",
-          left: 0,
-          right: 0,
-          bottom: -FOOTER_TAIL,
+          left: CARD_INSET,
+          right: CARD_INSET,
+          bottom: ASK_AI_TOOLBAR_GAP,
           zIndex: 15,
           elevation: 0,
           overflow: "visible",
@@ -368,9 +377,10 @@ export const AskAiComposer = ({
           <View
             style={{
               overflow: "visible",
-              backgroundColor: footerColor,
-              borderTopLeftRadius: recorderVisible ? 0 : FOOTER_RADIUS,
-              borderTopRightRadius: recorderVisible ? 0 : FOOTER_RADIUS,
+              backgroundColor: cardColor,
+              borderColor: cardBorder,
+              borderWidth: 1,
+              borderRadius: CARD_RADIUS,
             }}
           >
             <View style={{ overflow: "visible" }}>
@@ -561,10 +571,18 @@ export const AskAiComposer = ({
                 </View>
               ) : null}
             </View>
-            <View
-              style={{ height: FOOTER_TAIL, backgroundColor: footerColor }}
-            />
           </View>
+          <View
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              top: "100%",
+              left: 0,
+              right: 0,
+              height: ASK_AI_KEYBOARD_GAP + 16,
+              backgroundColor: pageBackground,
+            }}
+          />
           {recorderVisible ? (
             <AskAiRecorderBar
               open={recorderActive}
@@ -574,7 +592,7 @@ export const AskAiComposer = ({
               isTransitioning={isRecorderBusy}
               disabled={isTranscribing}
               bottomInset={bottomInset}
-              anchorBottom={FOOTER_TAIL}
+              anchorBottom={0}
               positionSeconds={positionSeconds}
               durationMillis={Math.max(
                 durationMillis === 1 ? 0 : durationMillis,

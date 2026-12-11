@@ -1,5 +1,6 @@
 import React from "react";
 import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import Animated, {
   interpolate,
@@ -15,7 +16,9 @@ import type { AskAiChat } from "../hooks/useAskAiChat";
 import { ASK_AI_COMPOSER_REST_HEIGHT } from "./askAiComposer";
 import { useAskAiEditorChrome } from "../context/askAiEditorChromeContext";
 import {
+  ASK_AI_KEYBOARD_GAP,
   ASK_AI_KEYBOARD_OFFSET,
+  ASK_AI_TOOLBAR_GAP,
   useAskAiKeyboardOverlap,
 } from "../hooks/useAskAiKeyboardOverlap";
 import { askAiLlamaRequiredMessage } from "../labels/askAiLabels";
@@ -49,17 +52,20 @@ export const AskAiPanel = ({ chat }: { chat: AskAiChat }) => {
   const showSuggestions =
     messages.length === 0 && status === "idle" && !draftAssistant;
   const { noteEditorActive } = useAskAiEditorChrome();
+  const insets = useSafeAreaInsets();
   const keyboardOverlap = useAskAiKeyboardOverlap();
   const { height: keyboardHeight, progress } = useReanimatedKeyboardAnimation();
+  const openedOffset =
+    ASK_AI_KEYBOARD_OFFSET - ASK_AI_KEYBOARD_GAP + insets.bottom;
   const conversationStyle = useAnimatedStyle(() => {
     const editing = noteEditorActive.value > 0;
-    const offset = interpolate(
-      progress.value,
-      [0, 1],
-      [0, ASK_AI_KEYBOARD_OFFSET]
-    );
+    const offset = interpolate(progress.value, [0, 1], [0, openedOffset]);
+    const keyboardExtra = editing
+      ? 0
+      : Math.max(0, -keyboardHeight.value - offset);
     return {
-      marginBottom: ASK_AI_COMPOSER_REST_HEIGHT,
+      marginBottom:
+        ASK_AI_COMPOSER_REST_HEIGHT + ASK_AI_TOOLBAR_GAP + keyboardExtra,
       transform: [
         {
           translateY: editing ? keyboardHeight.value + offset : 0,
@@ -75,11 +81,7 @@ export const AskAiPanel = ({ chat }: { chat: AskAiChat }) => {
   return (
     <Animated.View className="min-h-0 flex-1" style={conversationStyle}>
       {showSuggestions ? (
-        <AskAiEmptySuggestions
-          disabled={isBusy}
-          onSend={send}
-          keyboardOverlap={keyboardOverlap}
-        />
+        <AskAiEmptySuggestions disabled={isBusy} onSend={send} />
       ) : (
         <AskAiMessageList
           messages={messages}
