@@ -20,7 +20,10 @@ export function askAiExpandAccessibilityLabel() {
 }
 
 export function askAiInputPlaceholder() {
-  return fbs("Ask anything…", "Placeholder for Ask AI chat input");
+  return fbs(
+    "Ask anything, / for tools",
+    "Placeholder for Ask AI chat input, including the slash shortcut for tools"
+  );
 }
 
 export function askAiSelectToolPlaceholder() {
@@ -231,6 +234,20 @@ export function askAiCommandRetrieveLabel() {
 
 export function askAiCommandCreateNoteLabel() {
   return fbs("/create_note", "Ask AI keyboard chip to create a note");
+}
+
+export function askAiCommandRetrieveDescription() {
+  return fbs(
+    "Search your notes for related content",
+    "Ask AI slash menu description for retrieve content"
+  );
+}
+
+export function askAiCommandCreateNoteDescription() {
+  return fbs(
+    "Draft a new note from this message",
+    "Ask AI slash menu description for create note"
+  );
 }
 
 export function askAiTranscribingPlaceholder() {

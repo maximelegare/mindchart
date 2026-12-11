@@ -116,40 +116,36 @@ export const AskAiChatModelSelect = () => {
 
   return (
     <BottomSheet>
-      <BottomSheetOpenTrigger asChild>
-        <Button
-          variant="ghost"
-          size="xs"
-          cornerRadius="full"
-          className="flex-row items-center gap-1.5 self-start active:opacity-100"
+      <BottomSheetOpenTrigger
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={askAiChatModelSelectAccessibilityLabel(currentName)}
+        style={{
+          alignSelf: "flex-start",
+          flexDirection: "row",
+          alignItems: "flex-end",
+          gap: 3,
+          borderWidth: 1,
+          borderColor: hsl("border", colorScheme),
+          borderRadius: 8,
+          paddingHorizontal: 8,
+          paddingVertical: 3,
+        }}
+      >
+        <Typography
+          variant="span"
+          numberOfLines={1}
           style={{
-            backgroundColor: hsl("muted", colorScheme),
-            borderWidth: 1,
-            borderColor: hsl("border", colorScheme),
-            paddingHorizontal: 12,
-            paddingVertical: 7,
+            color: hsl("muted-foreground", colorScheme),
+            fontSize: 11,
+            lineHeight: 14,
+            includeFontPadding: false,
+            maxWidth: 220,
           }}
-          accessibilityRole="button"
-          accessibilityLabel={askAiChatModelSelectAccessibilityLabel(
-            currentName
-          )}
         >
-          <Typography
-            variant="span"
-            numberOfLines={1}
-            style={{
-              color: hsl("foreground", colorScheme),
-              fontSize: 13,
-              lineHeight: 16,
-              includeFontPadding: false,
-              fontFamily: "QuicksandBold",
-              maxWidth: 180,
-            }}
-          >
-            {currentName}
-          </Typography>
-          <Icon name="chevron-down" size={14} color="muted-foreground" />
-        </Button>
+          {currentName}
+        </Typography>
+        <Icon name="chevron-up" size={11} color="muted-foreground" />
       </BottomSheetOpenTrigger>
       <BottomSheetContent
         style={{ zIndex: 100 }}

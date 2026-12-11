@@ -24,6 +24,17 @@ export const getAskAiCommandByToken = (token: string) =>
     tokenAliases(command.token).includes(token)
   );
 
+/** Tools whose token is a prefix of the in-progress slash query (`/` … no space). */
+export const getAskAiSlashMatches = (value: string): AskAiCommand[] => {
+  if (!value.startsWith("/") || /[\s\n]/.test(value)) return [];
+  const query = value.toLowerCase();
+  return ASK_AI_COMMANDS.filter((command) =>
+    tokenAliases(command.token).some((token) =>
+      token.toLowerCase().startsWith(query)
+    )
+  );
+};
+
 export const getAskAiCommandByTool = (toolName: string) =>
   ASK_AI_COMMANDS.find((command) => command.toolName === toolName);
 
