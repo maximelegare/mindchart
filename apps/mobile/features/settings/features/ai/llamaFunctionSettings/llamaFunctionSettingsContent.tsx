@@ -56,7 +56,9 @@ export function LlamaFunctionSettingsContent({
     borderBottomColor: hsl("border", colorScheme),
   };
   const modelEntries = Object.entries(FUNCTION_MODELS);
-  const hasDownloadedModel = Object.values(downloadedModels).some(Boolean);
+  const hasDownloadedModel = Object.keys(FUNCTION_MODELS).some((key) =>
+    Boolean(downloadedModels[key])
+  );
 
   return (
     <View className="py-2">
@@ -85,6 +87,7 @@ export function LlamaFunctionSettingsContent({
           }
           isInitializing={isInitializingFunction}
           onUnload={onRelease}
+          setupRequired={!hasDownloadedModel}
         />
       </View>
 

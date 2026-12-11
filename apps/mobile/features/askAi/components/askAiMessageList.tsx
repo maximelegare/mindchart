@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useMemo, useRef } from "react";
 import {
   View,
   type NativeScrollEvent,
@@ -31,6 +25,7 @@ import { stripThinkTags } from "@/features/llama/utils/sanitizeLlamaMessages";
 import { useControllers } from "@/api/controllers/useControllers";
 import { parseNoteAndThoughts } from "@/features/notes/shared/utils/parseNoteAndThoughts";
 import { ASK_AI_VOICE_SOURCE } from "../hooks/useAskAiChat";
+import { ASK_AI_CHAT_COMPOSER_GAP } from "./askAiComposer";
 import { formatAskAiMessageTime } from "../utils/formatMessageTime";
 import { parseAskAiGeneratedNote } from "../utils/parseAskAiGeneratedNote";
 import { parseAskAiRetrieveNotes } from "../utils/parseAskAiRetrieveNotes";
@@ -296,26 +291,19 @@ export const AskAiMessageList = ({
   const listRef = useRef<FlashListRef<AskAiListItem>>(null);
   const pinnedToBottom = useSharedValue(1);
   const shiftOnOpen = useSharedValue(1);
-  const [bottomInset, setBottomInset] = useState(0);
-  const applyInset = useCallback((value: number, shouldShift: boolean) => {
-    setBottomInset(value);
-    if (value > 0 && shouldShift) {
-      listRef.current?.scrollToEnd({ animated: false });
-    }
+  const scrollToEndIfPinned = useCallback((shouldShift: boolean) => {
+    if (!shouldShift) return;
+    listRef.current?.scrollToEnd({ animated: false });
   }, []);
   useAnimatedReaction(
     () => keyboardOverlap.value,
     (value, previous) => {
       if ((previous ?? 0) <= 0 && value > 0) {
         shiftOnOpen.value = pinnedToBottom.value;
+        runOnJS(scrollToEndIfPinned)(shiftOnOpen.value === 1);
       }
-      runOnJS(applyInset)(value, shiftOnOpen.value === 1);
     }
   );
-  useLayoutEffect(() => {
-    if (bottomInset <= 0 || shiftOnOpen.value !== 1) return;
-    listRef.current?.scrollToEnd({ animated: false });
-  }, [bottomInset]);
   const onScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       const { contentOffset, contentSize, layoutMeasurement } =
@@ -389,7 +377,8 @@ export const AskAiMessageList = ({
       contentContainerStyle={[
         styles.content,
         {
-          paddingBottom: styles.content.paddingVertical + bottomInset,
+          paddingBottom:
+            styles.content.paddingVertical + ASK_AI_CHAT_COMPOSER_GAP,
         },
       ]}
       maintainVisibleContentPosition={{

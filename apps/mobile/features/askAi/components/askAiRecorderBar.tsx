@@ -11,7 +11,6 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { Icon } from "@/components/ui/icons/icon";
-import { LAYOUT_SIZES } from "@/components/layout/constants";
 import { useModal } from "@/components/ui/modal/modal";
 import { Typography } from "@/components/ui/typography";
 import { useColorScheme } from "@/lib/useColorScheme";
@@ -129,6 +128,7 @@ export const AskAiRecorderBar = ({
   const { colorScheme } = useColorScheme();
   const { openModal, closeModal } = useModal();
   const recorderBg = hsl("footer", colorScheme);
+  const recorderBorder = hsl("border", colorScheme);
   const accentGreen = hsl("primary", colorScheme);
   const pauseColor = hsl("muted", colorScheme);
   const glyphColor = "#FFFFFF";
@@ -198,8 +198,9 @@ export const AskAiRecorderBar = ({
     elevation: 12,
     height: ASK_AI_RECORDER_BODY_HEIGHT + bottomInset,
     backgroundColor: recorderBg,
-    borderTopLeftRadius: LAYOUT_SIZES.TAB_TOP_RADIUS,
-    borderTopRightRadius: LAYOUT_SIZES.TAB_TOP_RADIUS,
+    borderColor: recorderBorder,
+    borderWidth: 1,
+    borderRadius: 16,
     overflow: "hidden" as const,
     paddingHorizontal: 16,
     paddingTop: 8,

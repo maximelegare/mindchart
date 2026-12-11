@@ -13,7 +13,7 @@ import {
 } from "../labels/askAiLabels";
 
 export const commandTokenLabel = (token: AskAiCommandTokenValue) =>
-  token === "@retrieve_content"
+  token === "/retrieve_content"
     ? askAiCommandRetrieveLabel()
     : askAiCommandCreateNoteLabel();
 

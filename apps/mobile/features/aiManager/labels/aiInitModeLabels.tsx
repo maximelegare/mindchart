@@ -5,6 +5,10 @@ export function settingsAiDownloadRequired() {
   return fbs("Download required", "AI engine status: download required");
 }
 
+export function settingsAiSetupRequired() {
+  return settingsAiDownloadRequired();
+}
+
 export function settingsAiConnectingTitle() {
   return fbs("Connecting to AI Models", "AI manager loading overlay title");
 }

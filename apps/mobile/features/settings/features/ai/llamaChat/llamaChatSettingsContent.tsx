@@ -56,7 +56,9 @@ export function LlamaChatSettingsContent({
     borderBottomColor: hsl("border", colorScheme),
   };
   const modelEntries = Object.entries(CHAT_MODELS);
-  const hasDownloadedModel = Object.values(downloadedModels).some(Boolean);
+  const hasDownloadedModel = Object.keys(CHAT_MODELS).some((key) =>
+    Boolean(downloadedModels[key])
+  );
 
   return (
     <View className="py-2">
@@ -85,6 +87,7 @@ export function LlamaChatSettingsContent({
           }
           isInitializing={isInitializingChat}
           onUnload={onRelease}
+          setupRequired={!hasDownloadedModel}
         />
       </View>
 

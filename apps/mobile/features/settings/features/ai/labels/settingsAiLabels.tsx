@@ -32,6 +32,13 @@ export function settingsAiProviderLocal() {
   return fbs("Local", "AI provider option: local");
 }
 
+export function settingsAiProviderLocalDownloadRequired() {
+  return fbs(
+    "Local — download required",
+    "AI model storage: local model that is not downloaded yet"
+  );
+}
+
 export function settingsAiProviderCloud() {
   return fbs("Cloud", "AI provider option: cloud");
 }

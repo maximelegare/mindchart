@@ -1,8 +1,4 @@
 import { Pressable, View } from "react-native";
-import Animated, {
-  type SharedValue,
-  useAnimatedStyle,
-} from "react-native-reanimated";
 import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
 import { useColorScheme } from "@/lib/useColorScheme";
@@ -18,17 +14,12 @@ import { AskAiTitleLabel } from "../labels/askAiLabels";
 export const AskAiEmptySuggestions = ({
   disabled,
   onSend,
-  keyboardOverlap,
 }: {
   disabled: boolean;
   onSend: (text: string, options?: AskAiSendOptions) => Promise<void> | void;
-  keyboardOverlap: SharedValue<number>;
 }) => {
   const { colorScheme } = useColorScheme();
   const backgroundColor = hsl("muted", colorScheme);
-  const overlapStyle = useAnimatedStyle(() => ({
-    paddingBottom: keyboardOverlap.value,
-  }));
 
   const handlePress = (suggestion: AskAiSuggestion) => {
     if (disabled) return;
@@ -46,10 +37,7 @@ export const AskAiEmptySuggestions = ({
   };
 
   return (
-    <Animated.View
-      className="flex-1 items-center justify-center px-6"
-      style={overlapStyle}
-    >
+    <View className="flex-1 items-center justify-center px-6">
       <View className="mb-5 flex-row items-center justify-center gap-2">
         <Icon name="sparkles" size={22} color="foreground" />
         <Typography variant="h3" className="text-foreground">
@@ -80,6 +68,6 @@ export const AskAiEmptySuggestions = ({
           </Pressable>
         ))}
       </View>
-    </Animated.View>
+    </View>
   );
 };
