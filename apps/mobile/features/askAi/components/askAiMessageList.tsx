@@ -1,6 +1,26 @@
-import React, { useCallback, useMemo } from "react";
-import { View } from "react-native";
-import { FlashList, type ListRenderItem } from "@shopify/flash-list";
+import React, {
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from "react-native";
+import {
+  FlashList,
+  type FlashListRef,
+  type ListRenderItem,
+} from "@shopify/flash-list";
+import {
+  runOnJS,
+  type SharedValue,
+  useAnimatedReaction,
+  useSharedValue,
+} from "react-native-reanimated";
 import type { AiChatMessage, Thought } from "@repo/zod-schemas";
 import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
@@ -179,10 +199,12 @@ export const AskAiMessageList = ({
   messages,
   draftAssistant,
   status,
+  keyboardOverlap,
 }: {
   messages: AiChatMessage[];
   draftAssistant: string;
   status: "idle" | "thinking" | "creating_note";
+  keyboardOverlap: SharedValue<number>;
 }) => {
   const kindFilter = useAskAiChatFilterStore((state) => state.kindFilter);
   const dateFilter = useAskAiChatFilterStore((state) => state.dateFilter);
@@ -271,7 +293,39 @@ export const AskAiMessageList = ({
     () => ({ colorScheme, locale, savedById }),
     [colorScheme, locale, savedById]
   );
-
+  const listRef = useRef<FlashListRef<AskAiListItem>>(null);
+  const pinnedToBottom = useSharedValue(1);
+  const shiftOnOpen = useSharedValue(1);
+  const [bottomInset, setBottomInset] = useState(0);
+  const applyInset = useCallback((value: number, shouldShift: boolean) => {
+    setBottomInset(value);
+    if (value > 0 && shouldShift) {
+      listRef.current?.scrollToEnd({ animated: false });
+    }
+  }, []);
+  useAnimatedReaction(
+    () => keyboardOverlap.value,
+    (value, previous) => {
+      if ((previous ?? 0) <= 0 && value > 0) {
+        shiftOnOpen.value = pinnedToBottom.value;
+      }
+      runOnJS(applyInset)(value, shiftOnOpen.value === 1);
+    }
+  );
+  useLayoutEffect(() => {
+    if (bottomInset <= 0 || shiftOnOpen.value !== 1) return;
+    listRef.current?.scrollToEnd({ animated: false });
+  }, [bottomInset]);
+  const onScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const { contentOffset, contentSize, layoutMeasurement } =
+        event.nativeEvent;
+      const distanceFromEnd =
+        contentSize.height - layoutMeasurement.height - contentOffset.y;
+      pinnedToBottom.value = distanceFromEnd <= 80 ? 1 : 0;
+    },
+    [pinnedToBottom]
+  );
   const renderItem = useCallback<ListRenderItem<AskAiListItem>>(
     ({ item }) => {
       if (item.kind === "thinking") {
@@ -318,6 +372,7 @@ export const AskAiMessageList = ({
 
   return (
     <FlashList
+      ref={listRef}
       data={listData}
       renderItem={renderItem}
       keyExtractor={(item) => item.id}
@@ -328,10 +383,18 @@ export const AskAiMessageList = ({
       keyboardDismissMode="none"
       automaticallyAdjustKeyboardInsets={false}
       automaticallyAdjustContentInsets={false}
+      onScroll={onScroll}
+      scrollEventThrottle={16}
       style={{ flex: 1 }}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[
+        styles.content,
+        {
+          paddingBottom: styles.content.paddingVertical + bottomInset,
+        },
+      ]}
       maintainVisibleContentPosition={{
         autoscrollToBottomThreshold: 0.2,
+        animateAutoScrollToBottom: false,
         startRenderingFromBottom: true,
       }}
     />
