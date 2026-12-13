@@ -24,8 +24,28 @@ import {
   askAiRetrieveEmptyLabel,
   askAiRetrieveFoldersKindLabel,
   askAiRetrieveIntroLabel,
+  askAiRetrieveResultsKindLabel,
 } from "../labels/askAiLabels";
 import { AskAiMatchChip, ASK_AI_MATCH_CHIP_COLORS } from "./askAiMatchChip";
+
+const RetrieveSectionLabel = ({
+  icon,
+  label,
+}: {
+  icon: "folder" | "notebook-text";
+  label: ReturnType<typeof askAiRetrieveFoldersKindLabel>;
+}) => (
+  <View className="flex-row items-center gap-1.5" style={{ opacity: 0.45 }}>
+    <Icon name={icon} size={13} color="foreground" />
+    <Typography
+      variant="span"
+      className="text-xs text-foreground"
+      style={{ includeFontPadding: false }}
+    >
+      {label}
+    </Typography>
+  </View>
+);
 
 const folderFromMatch = (folder: AskAiRetrieveFolder): Folder => ({
   id: folder.folderId,
@@ -135,56 +155,20 @@ export const AskAiRetrieveResults = ({
       <Typography className="text-foreground">
         {askAiRetrieveIntroLabel()}
       </Typography>
-      {hasNotes ? (
-        <View className="mt-3 gap-3">
-          {notes.map((note) => (
-            <NoteWithThoughts
-              key={note.id}
-              id={note.id}
-              title={note.title}
-              date={note.createdAt}
-              overviewItems={note.overviewItems}
-              showAllContent
-              hideMenu
-              variant="outline"
-              headerTrailing={
-                <AskAiMatchChip
-                  level={note.matchLevel}
-                  percent={note.matchPercent}
-                />
-              }
-              footerLabel={askAiOpenNoteFooterLabel()}
-              highlightColor={
-                ASK_AI_MATCH_CHIP_COLORS[note.matchLevel].highlight
-              }
-              onPress={openNote}
-            />
-          ))}
-        </View>
-      ) : null}
       {hasFolders ? (
-        <>
-          <View
-            className="mt-4 flex-row items-center gap-1.5"
-            style={{ opacity: 0.45 }}
-          >
-            <Icon name="folder" size={13} color="foreground" />
-            <Typography
-              variant="span"
-              className="text-xs text-foreground"
-              style={{ includeFontPadding: false }}
-            >
-              {askAiRetrieveFoldersKindLabel()}
-            </Typography>
-          </View>
-          <View className="mt-2 gap-2">
+        <View className="mt-3">
+          <RetrieveSectionLabel
+            icon="folder"
+            label={askAiRetrieveFoldersKindLabel()}
+          />
+          <View className="mt-2 flex-row flex-wrap gap-2">
             {folders.map((folder) => {
               const item = folderFromMatch(folder);
               return (
                 <Pressable
                   key={folder.folderId}
                   onPress={() => openFolder(folder.folderId)}
-                  className="flex-row items-center gap-2 rounded-2xl border border-border px-3 py-2.5"
+                  className="max-w-[48%] flex-row items-center gap-2 rounded-2xl border border-border px-3 py-2.5"
                 >
                   <Icon
                     name={
@@ -198,7 +182,7 @@ export const AskAiRetrieveResults = ({
                   <Typography
                     variant="h4"
                     numberOfLines={1}
-                    className="min-w-0 flex-1"
+                    className="min-w-0 shrink"
                   >
                     {folder.label}
                   </Typography>
@@ -210,7 +194,40 @@ export const AskAiRetrieveResults = ({
               );
             })}
           </View>
-        </>
+        </View>
+      ) : null}
+      {hasNotes ? (
+        <View className={hasFolders ? "mt-4" : "mt-3"}>
+          <RetrieveSectionLabel
+            icon="notebook-text"
+            label={askAiRetrieveResultsKindLabel()}
+          />
+          <View className="mt-2 gap-3">
+            {notes.map((note) => (
+              <NoteWithThoughts
+                key={note.id}
+                id={note.id}
+                title={note.title}
+                date={note.createdAt}
+                overviewItems={note.overviewItems}
+                showAllContent
+                hideMenu
+                variant="outline"
+                headerTrailing={
+                  <AskAiMatchChip
+                    level={note.matchLevel}
+                    percent={note.matchPercent}
+                  />
+                }
+                footerLabel={askAiOpenNoteFooterLabel()}
+                highlightColor={
+                  ASK_AI_MATCH_CHIP_COLORS[note.matchLevel].highlight
+                }
+                onPress={openNote}
+              />
+            ))}
+          </View>
+        </View>
       ) : null}
       {timestamp ? (
         <Typography

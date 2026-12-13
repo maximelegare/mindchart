@@ -280,8 +280,8 @@ export function askAiRetrieveEmptyLabel() {
 
 export function askAiRetrieveResultsKindLabel() {
   return fbs(
-    "Retrieved Content",
-    "Kind label on an Ask AI retrieve_notes result"
+    "Notes",
+    "Kind label on Ask AI retrieve results for matching notes"
   );
 }
 

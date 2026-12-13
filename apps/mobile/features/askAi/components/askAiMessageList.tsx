@@ -218,7 +218,22 @@ const getItemType = (item: AskAiListItem) => {
   return message.role === "user" ? "user" : "assistant";
 };
 
-const ItemSeparator = () => <View style={{ height: 12 }} />;
+const isUserSide = (item?: AskAiListItem | null) =>
+  Boolean(item && item.kind === "message" && item.message.role === "user");
+
+const ItemSeparator = ({
+  leadingItem,
+  trailingItem,
+}: {
+  leadingItem?: AskAiListItem | null;
+  trailingItem?: AskAiListItem | null;
+}) => (
+  <View
+    style={{
+      height: isUserSide(leadingItem) !== isUserSide(trailingItem) ? 32 : 12,
+    }}
+  />
+);
 
 export const AskAiMessageList = ({
   messages,
