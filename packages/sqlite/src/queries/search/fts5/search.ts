@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { NoteTable } from "../../../schema.root";
+import { NoteTable, TitleContentTable } from "../../../schema.root";
 import { NoteTitleContentTable } from "../../titleContent/titleContentTables";
 import { DB } from "../../../utils/initialize/getOPDatabase";
 import {
@@ -145,7 +145,7 @@ export const searchThoughtsInFTSQuery = async (
         COALESCE(${NoteTable.rawText}, '') as rawText,
         COUNT(*) OVER() as totalCount
       FROM ${NoteTable}
-      LEFT JOIN ${NoteTitleContentTable}
+      LEFT JOIN ${TitleContentTable} AS note_title_content
         ON ${NoteTitleContentTable.id} = ${NoteTable.titleContentId}
       WHERE
         (

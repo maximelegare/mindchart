@@ -3,11 +3,17 @@ import {
   getAllThoughtsWithEmbeddingsQuery,
   getFoldersWithEmbeddingsQuery,
   getOPDatabase,
+  lookupRetrieveSearchHitsQuery,
 } from "@repo/sqlite";
 import { runWithAi } from "@/features/aiManager";
 import { cosineSimilarity } from "@/lib/nlp/embeddingSimilarity";
 import { embedText } from "@/features/llama/utils/embedText";
-import { rankRetrieveMatches } from "../utils/rankRetrieveMatches";
+import {
+  lexicalOverlap,
+  phraseMatch,
+  rankRetrieveMatches,
+  retrieveQueryTokens,
+} from "../utils/rankRetrieveMatches";
 import type { AiTool, AiToolResult } from "./types";
 
 const DEFAULT_LIMIT = 4;
@@ -28,9 +34,10 @@ const clip = (value: string) => {
 };
 
 const bestCosine = (
-  queryVector: Float32Array,
+  queryVector: Float32Array | null,
   vectors: Array<Float32Array | null | undefined>
 ) => {
+  if (!queryVector) return 0;
   let best = 0;
   for (const vector of vectors) {
     if (!vector) continue;
@@ -40,11 +47,15 @@ const bestCosine = (
   return best;
 };
 
+const hasWordMatch = (haystack: string, query: string, tokens: string[]) =>
+  phraseMatch(haystack, query) === 1 || lexicalOverlap(haystack, tokens) > 0;
+
 type ThoughtHit = {
   thoughtId: string;
   text: string;
   cosine: number;
   haystack: string;
+  searchHit?: boolean;
 };
 
 type NoteCandidate = {
@@ -52,13 +63,14 @@ type NoteCandidate = {
   noteTitle: string;
   cosine: number;
   haystack: string;
+  searchHit?: boolean;
   thoughtHits: ThoughtHit[];
 };
 
 export const retrieveNotesTool: AiTool = {
   name: "retrieve_notes",
   description:
-    "Find existing saved notes and folders by meaning. Use this when the user wants to get, show, search, or see notes or folders related to a topic. Example: 'get me notes related to reading'. Do not use this to create a new note.",
+    "Find existing saved notes and folders by meaning and by matching words. Use this when the user wants to get, show, search, or see notes or folders related to a topic. Example: 'get me notes related to reading'. Do not use this to create a new note.",
   parameters: {
     type: "object",
     properties: {
@@ -87,150 +99,177 @@ export const retrieveNotesTool: AiTool = {
         ? Math.floor(record.limit)
         : DEFAULT_LIMIT;
     const limit = Math.min(MAX_LIMIT, Math.max(1, requested));
+    const tokens = retrieveQueryTokens(query);
 
-    const result = await runWithAi("embeddings", async (state) => {
-      if (!state.ready) {
-        return {
-          ok: false as const,
-          error:
-            "Embeddings are not available. Enable EmbeddingGemma 2 in Settings.",
-        };
-      }
+    const result = await runWithAi(
+      "embeddings",
+      async (state) => {
+        const queryVector = state.ready
+          ? await embedText(query, "query")
+          : null;
+        const canEmbed = Boolean(queryVector && queryVector.length > 0);
 
-      const queryVector = await embedText(query, "query");
-      if (queryVector.length === 0) {
-        return { ok: false as const, error: "Could not embed the query." };
-      }
-
-      const db = getOPDatabase();
-      const [thoughts, folders] = await Promise.all([
-        getAllThoughtsWithEmbeddingsQuery(db),
-        getFoldersWithEmbeddingsQuery(db),
-      ]);
-
-      const notesById = new Map<string, NoteCandidate>();
-      for (const thought of thoughts) {
-        const text =
-          getThoughtPlainText(thought).trim() ||
-          thought.semanticLabel.trim() ||
-          thought.title.trim();
-        const thoughtCosine = bestCosine(queryVector, [
-          thought.embedding,
-          thought.titleEmbedding,
+        const db = getOPDatabase();
+        const [thoughts, folders, searchHits] = await Promise.all([
+          getAllThoughtsWithEmbeddingsQuery(db),
+          getFoldersWithEmbeddingsQuery(db),
+          lookupRetrieveSearchHitsQuery(db, query),
         ]);
-        const noteTitleCosine = bestCosine(queryVector, [
-          thought.noteTitleEmbedding,
-        ]);
-        const haystack = [
-          text,
-          thought.title,
-          thought.semanticLabel,
-          thought.noteTitle,
-        ]
-          .filter(Boolean)
-          .join("\n");
 
-        const existing = notesById.get(thought.noteId);
-        const thoughtHit: ThoughtHit | null =
-          thoughtCosine > 0 && text
-            ? {
-                thoughtId: thought.id,
-                text,
-                cosine: thoughtCosine,
-                haystack,
-              }
-            : null;
+        const notesById = new Map<string, NoteCandidate>();
+        for (const thought of thoughts) {
+          const text =
+            getThoughtPlainText(thought).trim() ||
+            thought.semanticLabel.trim() ||
+            thought.title.trim();
+          const thoughtCosine = canEmbed
+            ? bestCosine(queryVector, [
+                thought.embedding,
+                thought.titleEmbedding,
+              ])
+            : 0;
+          const noteTitleCosine = canEmbed
+            ? bestCosine(queryVector, [thought.noteTitleEmbedding])
+            : 0;
+          const haystack = [
+            text,
+            thought.title,
+            thought.semanticLabel,
+            thought.noteTitle,
+          ]
+            .filter(Boolean)
+            .join("\n");
+          const thoughtSearchHit = searchHits.thoughtIds.has(thought.id);
+          const noteSearchHit = searchHits.noteIds.has(thought.noteId);
+          const thoughtWordHit =
+            thoughtSearchHit || hasWordMatch(haystack, query, tokens);
 
-        if (existing) {
-          existing.cosine = Math.max(
-            existing.cosine,
-            thoughtCosine,
-            noteTitleCosine
-          );
-          existing.haystack = `${existing.haystack}\n${haystack}`;
-          if (thoughtHit) existing.thoughtHits.push(thoughtHit);
-          continue;
+          const existing = notesById.get(thought.noteId);
+          const thoughtHit: ThoughtHit | null =
+            text && (thoughtWordHit || thoughtCosine >= 0.82)
+              ? {
+                  thoughtId: thought.id,
+                  text,
+                  cosine: thoughtCosine,
+                  haystack,
+                  searchHit: thoughtSearchHit,
+                }
+              : null;
+
+          if (existing) {
+            existing.cosine = Math.max(
+              existing.cosine,
+              thoughtCosine,
+              noteTitleCosine
+            );
+            existing.haystack = `${existing.haystack}\n${haystack}`;
+            existing.searchHit = Boolean(
+              existing.searchHit || thoughtSearchHit || noteSearchHit
+            );
+            if (thoughtHit) existing.thoughtHits.push(thoughtHit);
+            continue;
+          }
+
+          notesById.set(thought.noteId, {
+            noteId: thought.noteId,
+            noteTitle: thought.noteTitle?.trim() || "Untitled",
+            cosine: Math.max(thoughtCosine, noteTitleCosine),
+            haystack,
+            searchHit: thoughtSearchHit || noteSearchHit,
+            thoughtHits: thoughtHit ? [thoughtHit] : [],
+          });
         }
 
-        notesById.set(thought.noteId, {
-          noteId: thought.noteId,
-          noteTitle: thought.noteTitle?.trim() || "Untitled",
-          cosine: Math.max(thoughtCosine, noteTitleCosine),
-          haystack,
-          thoughtHits: thoughtHit ? [thoughtHit] : [],
+        const rankedNotes = rankRetrieveMatches(
+          [...notesById.values()].filter(
+            (note) =>
+              note.cosine > 0 ||
+              note.searchHit ||
+              hasWordMatch(note.haystack, query, tokens)
+          ),
+          query,
+          limit
+        );
+
+        const matches = rankedNotes.flatMap((note) => {
+          const hits = rankRetrieveMatches(note.thoughtHits, query, limit);
+          if (hits.length === 0) {
+            return [
+              {
+                thoughtId: "",
+                noteId: note.noteId,
+                noteTitle: note.noteTitle,
+                text: clip(note.noteTitle),
+                score: Number(note.score.toFixed(4)),
+                matchLevel: note.matchLevel,
+                matchPercent: note.matchPercent,
+              },
+            ];
+          }
+          return hits.map((hit) => ({
+            thoughtId: hit.thoughtId,
+            noteId: note.noteId,
+            noteTitle: note.noteTitle,
+            text: clip(hit.text),
+            score: Number(Math.max(hit.score, note.score).toFixed(4)),
+            matchLevel: note.matchLevel,
+            matchPercent: note.matchPercent,
+          }));
         });
-      }
 
-      const rankedNotes = rankRetrieveMatches(
-        [...notesById.values()].filter((note) => note.cosine > 0),
-        query,
-        limit
-      );
-
-      const matches = rankedNotes.flatMap((note) => {
-        const hits = rankRetrieveMatches(note.thoughtHits, query, limit);
-        if (hits.length === 0) {
+        const folderCandidates = folders.flatMap((folder) => {
+          const label = folder.label.trim();
+          if (!label) return [];
+          const cosine =
+            canEmbed && folder.embedding
+              ? cosineSimilarity(queryVector as Float32Array, folder.embedding)
+              : 0;
+          const searchHit = searchHits.folderIds.has(folder.id);
+          if (
+            cosine <= 0 &&
+            !searchHit &&
+            !hasWordMatch(label, query, tokens)
+          ) {
+            return [];
+          }
           return [
             {
-              thoughtId: "",
-              noteId: note.noteId,
-              noteTitle: note.noteTitle,
-              text: clip(note.noteTitle),
-              score: Number(note.score.toFixed(4)),
-              matchLevel: note.matchLevel,
-              matchPercent: note.matchPercent,
+              folderId: folder.id,
+              label,
+              path: folder.path,
+              color: folder.color,
+              icon: folder.icon,
+              cosine,
+              haystack: label,
+              searchHit,
             },
           ];
-        }
-        return hits.map((hit) => ({
-          thoughtId: hit.thoughtId,
-          noteId: note.noteId,
-          noteTitle: note.noteTitle,
-          text: clip(hit.text),
-          score: Number(Math.max(hit.score, note.score).toFixed(4)),
-          matchLevel: note.matchLevel,
-          matchPercent: note.matchPercent,
+        });
+
+        const folderMatches = rankRetrieveMatches(
+          folderCandidates,
+          query,
+          limit
+        ).map((folder) => ({
+          folderId: folder.folderId,
+          label: folder.label,
+          path: folder.path,
+          color: folder.color,
+          icon: folder.icon,
+          score: Number(folder.score.toFixed(4)),
+          matchLevel: folder.matchLevel,
+          matchPercent: folder.matchPercent,
         }));
-      });
 
-      const folderCandidates = folders.flatMap((folder) => {
-        const label = folder.label.trim();
-        if (!label || !folder.embedding) return [];
-        const cosine = cosineSimilarity(queryVector, folder.embedding);
-        if (cosine <= 0) return [];
-        return [
-          {
-            folderId: folder.id,
-            label,
-            path: folder.path,
-            color: folder.color,
-            icon: folder.icon,
-            cosine,
-            haystack: label,
-          },
-        ];
-      });
-
-      const folderMatches = rankRetrieveMatches(
-        folderCandidates,
-        query,
-        limit
-      ).map((folder) => ({
-        folderId: folder.folderId,
-        label: folder.label,
-        path: folder.path,
-        color: folder.color,
-        icon: folder.icon,
-        score: Number(folder.score.toFixed(4)),
-        matchLevel: folder.matchLevel,
-        matchPercent: folder.matchPercent,
-      }));
-
-      return { ok: true as const, query, matches, folders: folderMatches };
-    });
+        return { ok: true as const, query, matches, folders: folderMatches };
+      },
+      { optional: true }
+    );
 
     return {
-      content: JSON.stringify(result),
+      content: JSON.stringify(
+        result ?? { ok: false, error: "Could not search notes." }
+      ),
     };
   },
 };
