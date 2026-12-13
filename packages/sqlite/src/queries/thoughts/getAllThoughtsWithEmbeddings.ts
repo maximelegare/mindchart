@@ -9,6 +9,10 @@ import {
   TextContentTable,
   ThoughtTable,
 } from "../../schema.root";
+import {
+  NoteTitleContentTable,
+  ThoughtTitleContentTable,
+} from "../titleContent/titleContentTables";
 import { type DB } from "../../utils/initialize/getOPDatabase";
 
 export const getAllThoughtsWithEmbeddingsQuery = async (db: DB) => {
@@ -17,10 +21,11 @@ export const getAllThoughtsWithEmbeddingsQuery = async (db: DB) => {
       .select({
         embeddingId: EmbeddingTable.id,
         thoughtId: ThoughtTable.id,
-        title: ThoughtTable.title,
+        titleContentId: ThoughtTable.titleContentId,
+        title: ThoughtTitleContentTable.text,
         categoryId: ThoughtTable.categoryId,
         noteId: ThoughtTable.noteId,
-        noteTitle: NoteTable.title,
+        noteTitle: NoteTitleContentTable.text,
         semanticLabel: ThoughtTable.semanticLabel,
         type: ThoughtTable.type,
         contentId: ThoughtTable.contentId,
@@ -52,14 +57,23 @@ export const getAllThoughtsWithEmbeddingsQuery = async (db: DB) => {
         CheckboxContentTable,
         eq(CheckboxContentTable.id, ThoughtTable.contentId)
       )
+      .leftJoin(
+        ThoughtTitleContentTable,
+        eq(ThoughtTitleContentTable.id, ThoughtTable.titleContentId)
+      )
       .leftJoin(EmbeddingTable, eq(EmbeddingTable.thoughtId, ThoughtTable.id))
       .innerJoin(NoteTable, eq(ThoughtTable.noteId, NoteTable.id))
+      .leftJoin(
+        NoteTitleContentTable,
+        eq(NoteTitleContentTable.id, NoteTable.titleContentId)
+      )
       .leftJoin(FolderTable, eq(NoteTable.folderId, FolderTable.id));
 
     return rows.map((row) => {
       const thought = assembleThought({
         id: row.thoughtId,
         thoughtId: row.thoughtId,
+        titleContentId: row.titleContentId,
         title: row.title,
         categoryId: row.categoryId,
         noteId: row.noteId,

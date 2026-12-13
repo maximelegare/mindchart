@@ -16,6 +16,10 @@ import {
   type NoteListQueryParams,
 } from "../notes/noteListQuery";
 import { thoughtsJsonGroupArraySql } from "../thoughtContent/thoughtJson";
+import {
+  NoteTitleContentTable,
+  ThoughtTitleContentTable,
+} from "../titleContent/titleContentTables";
 
 export const getPaginatedNotesWithAssociatedThoughtsQuery = async (
   db: DB,
@@ -26,6 +30,10 @@ export const getPaginatedNotesWithAssociatedThoughtsQuery = async (
   const idRows = await db
     .select({ id: NoteTable.id })
     .from(NoteTable)
+    .leftJoin(
+      NoteTitleContentTable,
+      eq(NoteTitleContentTable.id, NoteTable.titleContentId)
+    )
     .where(where)
     .orderBy(noteListOrderBy(params.sortField, params.sortDirection))
     .limit(params.limit)
@@ -37,7 +45,8 @@ export const getPaginatedNotesWithAssociatedThoughtsQuery = async (
   const rows = await db
     .select({
       note_id: NoteTable.id,
-      note_title: NoteTable.title,
+      note_title: NoteTitleContentTable.text,
+      note_title_content_id: NoteTable.titleContentId,
       note_summary: NoteTable.summary,
       note_raw_text: NoteTable.rawText,
       note_created_at: NoteTable.createdAt,
@@ -61,6 +70,14 @@ export const getPaginatedNotesWithAssociatedThoughtsQuery = async (
     .leftJoin(
       CheckboxContentTable,
       eq(CheckboxContentTable.id, ThoughtTable.contentId)
+    )
+    .leftJoin(
+      ThoughtTitleContentTable,
+      eq(ThoughtTitleContentTable.id, ThoughtTable.titleContentId)
+    )
+    .leftJoin(
+      NoteTitleContentTable,
+      eq(NoteTitleContentTable.id, NoteTable.titleContentId)
     )
     .leftJoin(FolderTable, eq(NoteTable.folderId, FolderTable.id))
     .leftJoin(LocationTable, eq(NoteTable.locationId, LocationTable.id))

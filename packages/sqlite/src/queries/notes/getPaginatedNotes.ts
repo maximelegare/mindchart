@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { FolderTable, NoteTable } from "../../schema.root";
+import { NoteTitleContentTable } from "../titleContent/titleContentTables";
 import { type DB } from "../../utils/initialize/getOPDatabase";
 import {
   buildNoteListWhere,
@@ -16,7 +17,8 @@ export const getPaginatedNotesQuery = async (
   return db
     .select({
       id: NoteTable.id,
-      title: NoteTable.title,
+      titleContentId: NoteTable.titleContentId,
+      title: NoteTitleContentTable.text,
       summary: NoteTable.summary,
       rawText: NoteTable.rawText,
       folder_id: NoteTable.folderId,
@@ -26,6 +28,10 @@ export const getPaginatedNotesQuery = async (
       lastViewedAt: NoteTable.lastViewedAt,
     })
     .from(NoteTable)
+    .leftJoin(
+      NoteTitleContentTable,
+      eq(NoteTitleContentTable.id, NoteTable.titleContentId)
+    )
     .leftJoin(FolderTable, eq(NoteTable.folderId, FolderTable.id))
     .where(where)
     .orderBy(noteListOrderBy(params.sortField, params.sortDirection))

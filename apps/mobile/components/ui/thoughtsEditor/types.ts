@@ -25,6 +25,7 @@ export const createEmptyThought = (
     thoughtId,
     noteId,
     contentId: generateID(),
+    titleContentId: generateID(),
     title: "",
     semanticLabel: "",
     categoryId: "uncategorized",

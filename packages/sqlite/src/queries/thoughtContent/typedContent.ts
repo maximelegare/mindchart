@@ -105,6 +105,12 @@ export const deleteThoughtFts = async (tx: DB, ids: string[]) => {
 export const deleteOrphanedContent = async (tx: DB) => {
   await tx.run(sql`
     DELETE FROM content
-    WHERE id NOT IN (SELECT content_id FROM thought)
+    WHERE id NOT IN (
+      SELECT content_id FROM thought
+      UNION
+      SELECT title_content_id FROM thought
+      UNION
+      SELECT title_content_id FROM note
+    )
   `);
 };

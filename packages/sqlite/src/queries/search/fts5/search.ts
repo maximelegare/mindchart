@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { NoteTable } from "../../../schema.root";
+import { NoteTitleContentTable } from "../../titleContent/titleContentTables";
 import { DB } from "../../../utils/initialize/getOPDatabase";
 import {
   PaginatedSearchResultsSchema,
@@ -139,14 +140,16 @@ export const searchThoughtsInFTSQuery = async (
     const pageResult = await db.run(sql`
       SELECT
         ${NoteTable.id} as noteId,
-        COALESCE(${NoteTable.title}, '') as noteTitle,
+        COALESCE(${NoteTitleContentTable.text}, '') as noteTitle,
         ${NoteTable.createdAt} as createdAt,
         COALESCE(${NoteTable.rawText}, '') as rawText,
         COUNT(*) OVER() as totalCount
       FROM ${NoteTable}
+      LEFT JOIN ${NoteTitleContentTable}
+        ON ${NoteTitleContentTable.id} = ${NoteTable.titleContentId}
       WHERE
         (
-          instr(lower(COALESCE(${NoteTable.title}, '')), ${normalized}) > 0
+          instr(lower(COALESCE(${NoteTitleContentTable.text}, '')), ${normalized}) > 0
           OR (
             ${includeTranscript ? 1 : 0}
             AND instr(lower(COALESCE(${NoteTable.rawText}, '')), ${normalized}) > 0
@@ -211,13 +214,15 @@ export const searchThoughtsInFTSQuery = async (
             t.id as id,
             t.note_id as noteId,
             t.category_id as categoryId,
-            COALESCE(n.title, '') as noteTitle,
-            COALESCE(t.title, '') as thoughtTitle,
+            COALESCE(ntc.text, '') as noteTitle,
+            COALESCE(ttc.text, thought_fts.title, '') as thoughtTitle,
             COALESCE(thought_fts.body, '') as thoughtSummary,
             t.created_at as createdAt
           FROM thought_fts
           JOIN thought t ON t.id = thought_fts.id
           LEFT JOIN note n ON n.id = t.note_id
+          LEFT JOIN title_content ntc ON ntc.id = n.title_content_id
+          LEFT JOIN title_content ttc ON ttc.id = t.title_content_id
           WHERE thought_fts MATCH ${scopedMatchQuery}
             AND t.note_id IN (${inList(thoughtPageIds)})
           ORDER BY bm25(thought_fts)
@@ -260,8 +265,8 @@ export const searchThoughtsInFTSQuery = async (
           t.id as id,
           t.note_id as noteId,
           t.category_id as categoryId,
-          COALESCE(n.title, '') as noteTitle,
-          COALESCE(t.title, '') as thoughtTitle,
+          COALESCE(ntc.text, '') as noteTitle,
+          COALESCE(ttc.text, '') as thoughtTitle,
           COALESCE(
             (SELECT text FROM list_item_content WHERE id = t.content_id),
             (SELECT text FROM checkbox_content WHERE id = t.content_id),
@@ -271,6 +276,8 @@ export const searchThoughtsInFTSQuery = async (
           t.created_at as createdAt
         FROM thought t
         LEFT JOIN note n ON n.id = t.note_id
+        LEFT JOIN title_content ntc ON ntc.id = n.title_content_id
+        LEFT JOIN title_content ttc ON ttc.id = t.title_content_id
         WHERE t.note_id IN (${inList(notesMissingThoughts)})
         ORDER BY t.created_at ASC
       `);

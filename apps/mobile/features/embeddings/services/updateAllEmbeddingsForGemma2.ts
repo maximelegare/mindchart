@@ -1,6 +1,8 @@
 import {
   getAllThoughtsWithEmbeddingsQuery,
   getOPDatabase,
+  getTitleEmbeddingSourcesQuery,
+  updateTitleContentEmbeddingsQuery,
   upsertEmbeddingsQuery,
 } from "@repo/sqlite";
 import { Embedding, Thought } from "@repo/zod-schemas";
@@ -10,7 +12,8 @@ import { logAiEvent } from "@/features/aiManager/services/aiLog";
 import { embedText } from "@/features/llama/utils/embedText";
 import { generateID } from "@/utils/genrateID";
 
-import { embeddingSourceText } from "./useGenerateLocalEmbeddingService";
+import { generateThoughtEmbeddings } from "./generateThoughtEmbeddings";
+import { generateTitleEmbeddings } from "./generateTitleEmbeddings";
 
 export type UpdateAllEmbeddingsForGemma2Result = {
   updated: number;
@@ -28,19 +31,12 @@ const uniqueThoughts = (thoughts: Thought[]) => {
   return unique;
 };
 
-const toStoredEmbedding = (
-  thoughtId: string,
-  vector: Float32Array
-): Embedding => {
-  const floatArray =
-    vector instanceof Float32Array ? vector.slice() : new Float32Array(vector);
-  return {
-    id: generateID(),
-    thoughtId,
-    embedding: floatArray.buffer as unknown as Embedding["embedding"],
-    createdAt: new Date().toISOString(),
-  };
-};
+const withCreatedAt = (embeddings: Embedding[]): Embedding[] =>
+  embeddings.map((embedding) => ({
+    ...embedding,
+    id: embedding.id || generateID(),
+    createdAt: embedding.createdAt || new Date().toISOString(),
+  }));
 
 export const updateAllEmbeddingsForGemma2 = async (): Promise<
   UpdateAllEmbeddingsForGemma2Result | undefined
@@ -56,30 +52,28 @@ export const updateAllEmbeddingsForGemma2 = async (): Promise<
     const thoughts = uniqueThoughts(
       (await getAllThoughtsWithEmbeddingsQuery(db)) ?? []
     );
+    const titles = await getTitleEmbeddingSourcesQuery(db);
 
-    const embeddings: Embedding[] = [];
-    let skipped = 0;
+    const thoughtEmbeddings = withCreatedAt(
+      await generateThoughtEmbeddings(thoughts, embedText)
+    );
+    const titleEmbeddings = await generateTitleEmbeddings(titles, embedText);
 
-    for (const thought of thoughts) {
-      const textToEmbed = embeddingSourceText(thought);
-      if (!textToEmbed) {
-        skipped += 1;
-        continue;
-      }
+    const skipped =
+      thoughts.length -
+      thoughtEmbeddings.length +
+      (titles.length - titleEmbeddings.length);
 
-      const vector = await embedText(textToEmbed, "document");
-      if (vector.length === 0) {
-        skipped += 1;
-        continue;
-      }
-
-      embeddings.push(toStoredEmbedding(thought.id, vector));
+    if (thoughtEmbeddings.length > 0) {
+      await upsertEmbeddingsQuery(db, thoughtEmbeddings);
+    }
+    if (titleEmbeddings.length > 0) {
+      await updateTitleContentEmbeddingsQuery(db, titleEmbeddings);
     }
 
-    if (embeddings.length > 0) {
-      await upsertEmbeddingsQuery(db, embeddings);
-    }
-
-    return { updated: embeddings.length, skipped };
+    return {
+      updated: thoughtEmbeddings.length + titleEmbeddings.length,
+      skipped,
+    };
   });
 };

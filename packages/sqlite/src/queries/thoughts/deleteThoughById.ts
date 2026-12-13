@@ -11,7 +11,10 @@ export const deleteThoughByIdQuery = async (db: DB, id: string) => {
     const dbTx = tx as unknown as DB;
     try {
       const [row] = await tx
-        .select({ contentId: ThoughtTable.contentId })
+        .select({
+          contentId: ThoughtTable.contentId,
+          titleContentId: ThoughtTable.titleContentId,
+        })
         .from(ThoughtTable)
         .where(eq(ThoughtTable.id, id))
         .limit(1);
@@ -19,9 +22,12 @@ export const deleteThoughByIdQuery = async (db: DB, id: string) => {
       await tx.delete(ThoughtTable).where(eq(ThoughtTable.id, id));
       await tx.delete(EmbeddingTable).where(eq(EmbeddingTable.thoughtId, id));
       await deleteThoughtFts(dbTx, [id]);
-      if (row?.contentId) {
-        await deleteContentByIds(dbTx, [row.contentId]);
-      }
+      await deleteContentByIds(
+        dbTx,
+        [row?.contentId, row?.titleContentId].filter(
+          (contentId): contentId is string => Boolean(contentId)
+        )
+      );
     } catch (error) {
       console.error(error);
       throw error;

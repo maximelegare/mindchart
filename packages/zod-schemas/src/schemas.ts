@@ -134,6 +134,7 @@ export const ThoughtBaseSchema = z
     thoughtId: z.string(),
     noteId: z.string(),
     contentId: z.string(),
+    titleContentId: z.string().optional(),
     title: z.string(),
     categoryId: z.string(),
     semanticLabel: z.string(),
@@ -293,6 +294,7 @@ export const assembleThought = (raw: LooseThoughtRecord): Thought => {
     thoughtId: asString(raw.thoughtId ?? id),
     noteId: asString(raw.noteId),
     contentId: asString(raw.contentId ?? ""),
+    titleContentId: asString(raw.titleContentId) || undefined,
     title: asString(raw.title),
     categoryId: asString(raw.categoryId, "uncategorized") || "uncategorized",
     semanticLabel: asString(raw.semanticLabel),
@@ -350,8 +352,16 @@ export const EmbeddingSchema = z.object({
     .nullable(),
 });
 
+export const TitleContentEmbeddingSchema = z.object({
+  titleContentId: z.string(),
+  embedding: z.custom<Float32Array>().nullable(),
+});
+
+export type TitleContentEmbedding = z.infer<typeof TitleContentEmbeddingSchema>;
+
 export const NoteSchema = z.object({
   id: z.string(),
+  titleContentId: z.string().optional(),
   title: z.string(),
   summary: z.string(),
   rawText: z.string().default(""),
