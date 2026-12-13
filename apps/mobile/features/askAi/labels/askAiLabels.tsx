@@ -298,8 +298,8 @@ export function askAiOpenNoteFooterLabel() {
 
 export function askAiRetrieveIntroLabel() {
   return fbs(
-    "Here is the related content from your notes:",
-    "Intro above Ask AI retrieve_notes result cards"
+    "Here's all I could find:",
+    "Intro above Ask AI retrieve_notes results"
   );
 }
 

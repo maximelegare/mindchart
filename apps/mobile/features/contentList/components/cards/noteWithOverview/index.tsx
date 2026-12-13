@@ -197,8 +197,11 @@ type ListItemProps = {
   /** When true, render every thought instead of the truncated overview. */
   showAllContent?: boolean;
 
-  /** Hide the overflow menu. Used by Ask AI retrieve cards. */
+  /** Hide the overflow menu. Used by Ask AI retrieve results. */
   hideMenu?: boolean;
+
+  /** Filled note card, or outline used in Ask AI retrieve. */
+  variant?: "filled" | "outline";
 
   /** Replaces the overflow menu in the date row when provided. */
   headerTrailing?: ReactNode;
@@ -290,6 +293,7 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
     overviewItems,
     showAllContent = false,
     hideMenu = false,
+    variant = "filled",
     headerTrailing,
     footerLabel,
     highlightColor = "hsla(142, 52%, 42%, 0.09)",
@@ -321,7 +325,11 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
 
     return (
       <View
-        className="bg-card w-full rounded-2xl p-3.5 pb-4"
+        className={
+          variant === "outline"
+            ? "w-full rounded-2xl border border-border p-3.5 pb-4"
+            : "bg-card w-full rounded-2xl p-3.5 pb-4"
+        }
         collapsable={false}
       >
         <Pressable

@@ -4,6 +4,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from "react-native";
+import Svg, { Path } from "react-native-svg";
 import {
   FlashList,
   type FlashListRef,
@@ -55,6 +56,11 @@ const titleFromToolContent = (content: string) => {
 export { isAskAiNoteMessage } from "../utils/parseAskAiGeneratedNote";
 export { isVisibleAskAiMessage };
 
+const USER_BUBBLE_COLOR = "hsl(0, 0%, 18%)";
+const USER_BUBBLE_TAIL_WIDTH = 12;
+const USER_BUBBLE_TAIL_HEIGHT = 14;
+const USER_BUBBLE_TAIL_OVERLAP = 6;
+
 const Bubble = ({
   align,
   isVoice,
@@ -66,40 +72,64 @@ const Bubble = ({
   timestamp?: string;
   children: React.ReactNode;
 }) => {
-  const { colorScheme } = useColorScheme();
   const isUser = align === "right";
-  const backgroundColor = isUser
-    ? colorScheme === "dark"
-      ? hsl("primary", colorScheme, 30)
-      : hsl("secondary", colorScheme, 40)
-    : hsl("muted", colorScheme);
 
   return (
-    <View className={`max-w-[85%] ${isUser ? "self-end" : "self-start"}`}>
-      <View
-        className="rounded-2xl px-3 pt-2 pb-1.5"
-        style={{ backgroundColor }}
-      >
-        {isVoice ? (
-          <View className="absolute top-1.5 right-1.5">
-            <Icon name="mic" size={12} color="primary-foreground" />
-          </View>
-        ) : null}
-        <View className={isVoice ? "pr-4" : undefined}>{children}</View>
-        {timestamp ? (
-          <Typography
-            variant="span"
-            className={`mt-1 text-xs ${
-              isUser ? "text-primary-foreground" : "text-foreground"
-            }`}
+    <View
+      className={`max-w-[90%] ${isUser ? "self-end" : "self-start"}`}
+      style={isUser ? { paddingRight: USER_BUBBLE_TAIL_WIDTH } : undefined}
+    >
+      <View>
+        <View
+          className={isUser ? "rounded-2xl px-3 pt-2 pb-1.5" : undefined}
+          style={
+            isUser
+              ? {
+                  backgroundColor: USER_BUBBLE_COLOR,
+                  borderTopRightRadius: 0,
+                }
+              : undefined
+          }
+        >
+          {isVoice ? (
+            <View className="flex-row items-start gap-1.5">
+              <View className="min-w-0 flex-1">{children}</View>
+              <Icon name="mic" size={12} color="primary-foreground" />
+            </View>
+          ) : (
+            children
+          )}
+          {timestamp ? (
+            <Typography
+              variant="span"
+              className={`mt-1 text-xs ${
+                isUser ? "text-primary-foreground" : "text-foreground"
+              }`}
+              style={{
+                opacity: 0.55,
+                textAlign: isUser ? "right" : "left",
+                alignSelf: isUser ? "flex-end" : "flex-start",
+              }}
+            >
+              {timestamp}
+            </Typography>
+          ) : null}
+        </View>
+        {isUser ? (
+          <Svg
+            width={USER_BUBBLE_TAIL_WIDTH + USER_BUBBLE_TAIL_OVERLAP}
+            height={USER_BUBBLE_TAIL_HEIGHT}
             style={{
-              opacity: 0.55,
-              textAlign: isUser ? "right" : "left",
-              alignSelf: isUser ? "flex-end" : "flex-start",
+              position: "absolute",
+              top: 0,
+              right: -USER_BUBBLE_TAIL_WIDTH,
             }}
           >
-            {timestamp}
-          </Typography>
+            <Path
+              d={`M0 0 L${USER_BUBBLE_TAIL_OVERLAP + USER_BUBBLE_TAIL_WIDTH - 3} 0 Q${USER_BUBBLE_TAIL_OVERLAP + USER_BUBBLE_TAIL_WIDTH} 0 ${USER_BUBBLE_TAIL_OVERLAP + USER_BUBBLE_TAIL_WIDTH - 1.5} 3 L${USER_BUBBLE_TAIL_OVERLAP} ${USER_BUBBLE_TAIL_HEIGHT} L0 ${USER_BUBBLE_TAIL_HEIGHT} Z`}
+              fill={USER_BUBBLE_COLOR}
+            />
+          </Svg>
         ) : null}
       </View>
     </View>
