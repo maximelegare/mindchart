@@ -1,6 +1,7 @@
 import {
   Embedding,
   Folder,
+  FolderEmbedding,
   Note,
   Thought,
   TitleContentEmbedding,
@@ -64,12 +65,15 @@ const useSeedDatabaseService = () => {
           : null,
         createdAt: new Date().toISOString(),
       }));
+      const folderGenerated = await generateEmbeddings({ folders });
+      const folderEmbeddings: FolderEmbedding[] = folderGenerated.folders;
 
       await seedDatabaseQuery(db, {
         notes: formatedStructuredData.notes,
         thoughts: formatedStructuredData.thoughts,
         embeddings: thoughtEmbeddings,
         titleEmbeddings,
+        folderEmbeddings,
         folders,
       });
 

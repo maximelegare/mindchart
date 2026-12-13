@@ -34,6 +34,7 @@ export const REACT_QUERY_KEYS = {
   generateLocalEmbeddings: "generate_local_embeddings",
   insertEmbeddings: "insert_embeddings",
   upsertTitleContentEmbeddings: "upsert_title_content_embeddings",
+  upsertFolderEmbeddings: "upsert_folder_embeddings",
   exportDatabase: "export_database",
   importDatabase: "import_database",
   fetchAllCategories: "fetch_all_categories",

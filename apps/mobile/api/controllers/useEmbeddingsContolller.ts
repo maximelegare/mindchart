@@ -2,6 +2,8 @@ import { getOPDatabase, insertPendingEmbeddingsQuery } from "@repo/sqlite";
 
 import {
   Embedding,
+  Folder,
+  FolderEmbedding,
   Note,
   Thought,
   TitleContentEmbedding,
@@ -13,6 +15,7 @@ import {
   insertEmbeddings,
   updateEmbeddings,
   upsertTitleContentEmbeddings,
+  upsertFolderEmbeddings,
 } from "@/api/endpoints/embeddings";
 import { REACT_QUERY_KEYS } from "../endpoints/KEYS";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -59,15 +62,15 @@ export const useEmbeddingsController = () => {
     return useMutation<
       Awaited<ReturnType<typeof generateEmbeddings>>,
       Error,
-      { thoughts: Thought[]; notes?: Note[] }
+      { thoughts?: Thought[]; notes?: Note[]; folders?: Folder[] }
     >({
       mutationKey: [REACT_QUERY_KEYS.generateLocalEmbeddings],
-      mutationFn: async ({ thoughts, notes }) => {
+      mutationFn: async ({ thoughts, notes, folders }) => {
         try {
-          return await generateEmbeddings({ thoughts, notes });
+          return await generateEmbeddings({ thoughts, notes, folders });
         } catch (error) {
           console.warn("Embeddings skipped:", error);
-          return { thoughts: [], titles: [] };
+          return { thoughts: [], titles: [], folders: [] };
         }
       },
     });
@@ -82,6 +85,22 @@ export const useEmbeddingsController = () => {
     >({
       mutationKey: [REACT_QUERY_KEYS.upsertTitleContentEmbeddings],
       mutationFn: ({ data }) => upsertTitleContentEmbeddings(data),
+      onSuccess: async () => {
+        await invalidateNotesAndThoughtsQueries(queryClient);
+        await markGraphDirty(queryClient);
+      },
+    });
+  };
+
+  const useUpsertFolderEmbeddingsMutation = () => {
+    const queryClient = useQueryClient();
+    return useMutation<
+      Awaited<ReturnType<typeof upsertFolderEmbeddings>>,
+      Error,
+      { data: FolderEmbedding[] }
+    >({
+      mutationKey: [REACT_QUERY_KEYS.upsertFolderEmbeddings],
+      mutationFn: ({ data }) => upsertFolderEmbeddings(data),
       onSuccess: async () => {
         await invalidateNotesAndThoughtsQueries(queryClient);
         await markGraphDirty(queryClient);
@@ -129,5 +148,6 @@ export const useEmbeddingsController = () => {
     useGenerateLocalEmbeddingsMutation,
     useInsertEmbeddingsMutation,
     useUpsertTitleContentEmbeddingsMutation,
+    useUpsertFolderEmbeddingsMutation,
   };
 };

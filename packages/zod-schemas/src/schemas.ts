@@ -359,6 +359,13 @@ export const TitleContentEmbeddingSchema = z.object({
 
 export type TitleContentEmbedding = z.infer<typeof TitleContentEmbeddingSchema>;
 
+export const FolderEmbeddingSchema = z.object({
+  folderId: z.string(),
+  embedding: z.custom<Float32Array>().nullable(),
+});
+
+export type FolderEmbedding = z.infer<typeof FolderEmbeddingSchema>;
+
 export const NoteSchema = z.object({
   id: z.string(),
   titleContentId: z.string().optional(),

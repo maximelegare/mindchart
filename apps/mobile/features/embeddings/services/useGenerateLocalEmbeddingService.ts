@@ -1,5 +1,7 @@
 import type {
   Embedding,
+  Folder,
+  FolderEmbedding,
   Note,
   Thought,
   TitleContentEmbedding,
@@ -17,22 +19,29 @@ import {
   collectTitleEmbeddingSources,
   generateTitleEmbeddings,
 } from "./generateTitleEmbeddings";
+import {
+  collectFolderEmbeddingSources,
+  generateFolderEmbeddings,
+} from "./generateFolderEmbeddings";
 
 export { embeddingSourceText };
 
 export type GeneratedLocalEmbeddings = {
   thoughts: Embedding[];
   titles: TitleContentEmbedding[];
+  folders: FolderEmbedding[];
 };
 
 export type GenerateLocalEmbeddingsInput = {
   thoughts?: Thought[];
   notes?: Note[];
+  folders?: Array<Folder | { id: string; label: string }>;
 };
 
 const emptyGeneratedEmbeddings = (): GeneratedLocalEmbeddings => ({
   thoughts: [],
   titles: [],
+  folders: [],
 });
 
 export const useGenerateLocalEmbeddingsService = () => {
@@ -44,9 +53,15 @@ export const useGenerateLocalEmbeddingsService = () => {
   ): Promise<GeneratedLocalEmbeddings> => {
     const thoughts = Array.isArray(input) ? input : (input.thoughts ?? []);
     const notes = Array.isArray(input) ? [] : (input.notes ?? []);
+    const folders = Array.isArray(input) ? [] : (input.folders ?? []);
     const titles = collectTitleEmbeddingSources({ thoughts, notes });
+    const folderSources = collectFolderEmbeddingSources(folders);
 
-    if (thoughts.length === 0 && titles.length === 0) {
+    if (
+      thoughts.length === 0 &&
+      titles.length === 0 &&
+      folderSources.length === 0
+    ) {
       return emptyGeneratedEmbeddings();
     }
 
@@ -67,10 +82,15 @@ export const useGenerateLocalEmbeddingsService = () => {
               titles,
               embed
             );
+            const folderEmbeddings = await generateFolderEmbeddings(
+              folderSources,
+              embed
+            );
 
             return {
               thoughts: thoughtEmbeddings,
               titles: titleEmbeddings,
+              folders: folderEmbeddings,
             };
           },
           { optional: true }

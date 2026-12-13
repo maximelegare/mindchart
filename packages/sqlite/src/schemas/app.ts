@@ -14,6 +14,8 @@ export const FolderTable = sqliteTable("folder", {
   label: text("label").notNull(),
   color: text("color"),
   icon: text("icon"),
+  embedding: float32ArrayBlob("embedding"),
+  embeddingStatus: text("embedding_status").notNull().default("pending"),
   createdAt: text("created_at")
     .default(sql`CURRENT_TIMESTAMP`)
     .notNull(),

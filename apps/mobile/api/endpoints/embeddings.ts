@@ -6,6 +6,7 @@ import {
   insertPendingEmbeddingsQuery,
   updateEmbeddingsQuery,
   updateTitleContentEmbeddingsQuery,
+  updateFolderEmbeddingsQuery,
 } from "@repo/sqlite";
 
 import {
@@ -13,6 +14,7 @@ import {
   PendingEmbeddingSchema,
   Thought,
   TitleContentEmbedding,
+  FolderEmbedding,
 } from "@repo/zod-schemas";
 
 import { ClientOpenAIRoutes } from "@repo/constants";
@@ -65,6 +67,11 @@ export const upsertTitleContentEmbeddings = async (
 ) => {
   const db = getOPDatabase();
   return await updateTitleContentEmbeddingsQuery(db, data);
+};
+
+export const upsertFolderEmbeddings = async (data: FolderEmbedding[]) => {
+  const db = getOPDatabase();
+  return await updateFolderEmbeddingsQuery(db, data);
 };
 
 export const deleteEmbeddingsByThoughtIds = async (thoughtIds: string[]) => {

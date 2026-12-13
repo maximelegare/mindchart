@@ -1,7 +1,9 @@
 import {
   getAllThoughtsWithEmbeddingsQuery,
+  getFolderEmbeddingSourcesQuery,
   getOPDatabase,
   getTitleEmbeddingSourcesQuery,
+  updateFolderEmbeddingsQuery,
   updateTitleContentEmbeddingsQuery,
   upsertEmbeddingsQuery,
 } from "@repo/sqlite";
@@ -14,6 +16,7 @@ import { generateID } from "@/utils/genrateID";
 
 import { generateThoughtEmbeddings } from "./generateThoughtEmbeddings";
 import { generateTitleEmbeddings } from "./generateTitleEmbeddings";
+import { generateFolderEmbeddings } from "./generateFolderEmbeddings";
 
 export type UpdateAllEmbeddingsForGemma2Result = {
   updated: number;
@@ -53,16 +56,19 @@ export const updateAllEmbeddingsForGemma2 = async (): Promise<
       (await getAllThoughtsWithEmbeddingsQuery(db)) ?? []
     );
     const titles = await getTitleEmbeddingSourcesQuery(db);
+    const folders = await getFolderEmbeddingSourcesQuery(db);
 
     const thoughtEmbeddings = withCreatedAt(
       await generateThoughtEmbeddings(thoughts, embedText)
     );
     const titleEmbeddings = await generateTitleEmbeddings(titles, embedText);
+    const folderEmbeddings = await generateFolderEmbeddings(folders, embedText);
 
     const skipped =
       thoughts.length -
       thoughtEmbeddings.length +
-      (titles.length - titleEmbeddings.length);
+      (titles.length - titleEmbeddings.length) +
+      (folders.length - folderEmbeddings.length);
 
     if (thoughtEmbeddings.length > 0) {
       await upsertEmbeddingsQuery(db, thoughtEmbeddings);
@@ -70,9 +76,15 @@ export const updateAllEmbeddingsForGemma2 = async (): Promise<
     if (titleEmbeddings.length > 0) {
       await updateTitleContentEmbeddingsQuery(db, titleEmbeddings);
     }
+    if (folderEmbeddings.length > 0) {
+      await updateFolderEmbeddingsQuery(db, folderEmbeddings);
+    }
 
     return {
-      updated: thoughtEmbeddings.length + titleEmbeddings.length,
+      updated:
+        thoughtEmbeddings.length +
+        titleEmbeddings.length +
+        folderEmbeddings.length,
       skipped,
     };
   });
