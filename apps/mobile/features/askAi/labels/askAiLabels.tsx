@@ -273,7 +273,7 @@ export function askAiCommandCreateNotePlaceholder() {
 
 export function askAiRetrieveEmptyLabel() {
   return fbs(
-    "No matching notes.",
+    "No matching notes or folders.",
     "Ask AI retrieve_notes tool returned no matches"
   );
 }
@@ -282,6 +282,13 @@ export function askAiRetrieveResultsKindLabel() {
   return fbs(
     "Retrieved Content",
     "Kind label on an Ask AI retrieve_notes result"
+  );
+}
+
+export function askAiRetrieveFoldersKindLabel() {
+  return fbs(
+    "Folders",
+    "Kind label on Ask AI retrieve results for matching folders"
   );
 }
 

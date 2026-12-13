@@ -1,5 +1,5 @@
 import { eq, sql } from "drizzle-orm";
-import { assembleThought } from "@repo/zod-schemas";
+import { assembleThought, type Thought } from "@repo/zod-schemas";
 import {
   CheckboxContentTable,
   EmbeddingTable,
@@ -14,8 +14,19 @@ import {
   ThoughtTitleContentTable,
 } from "../titleContent/titleContentTables";
 import { type DB } from "../../utils/initialize/getOPDatabase";
+import { decodeEmbedding } from "../embeddings/decodeEmbedding";
 
-export const getAllThoughtsWithEmbeddingsQuery = async (db: DB) => {
+export type ThoughtWithRetrieveEmbeddings = Thought & {
+  showTitles: boolean | null;
+  noteTitle: string | null;
+  embedding: Float32Array | null;
+  titleEmbedding: Float32Array | null;
+  noteTitleEmbedding: Float32Array | null;
+};
+
+export const getAllThoughtsWithEmbeddingsQuery = async (
+  db: DB
+): Promise<ThoughtWithRetrieveEmbeddings[]> => {
   try {
     const rows = await db
       .select({
@@ -42,6 +53,8 @@ export const getAllThoughtsWithEmbeddingsQuery = async (db: DB) => {
         folderPath: FolderTable.path,
         showTitles: NoteTable.showTitles,
         embedding: sql<Uint8Array | null>`${EmbeddingTable.embedding}`,
+        titleEmbedding: ThoughtTitleContentTable.embedding,
+        noteTitleEmbedding: NoteTitleContentTable.embedding,
         createdAt: ThoughtTable.createdAt,
       })
       .from(ThoughtTable)
@@ -89,27 +102,13 @@ export const getAllThoughtsWithEmbeddingsQuery = async (db: DB) => {
         createdAt: row.createdAt,
       });
 
-      const raw = row.embedding;
-      if (!raw) {
-        return {
-          ...thought,
-          showTitles: row.showTitles,
-          noteTitle: row.noteTitle,
-          embedding: null,
-        };
-      }
-
-      const uint8 = new Uint8Array(raw);
-      const buffer = uint8.buffer.slice(
-        uint8.byteOffset,
-        uint8.byteOffset + uint8.byteLength
-      );
-
       return {
         ...thought,
         showTitles: row.showTitles,
         noteTitle: row.noteTitle,
-        embedding: new Float32Array(buffer),
+        embedding: decodeEmbedding(row.embedding),
+        titleEmbedding: decodeEmbedding(row.titleEmbedding),
+        noteTitleEmbedding: decodeEmbedding(row.noteTitleEmbedding),
       };
     });
   } catch (error) {

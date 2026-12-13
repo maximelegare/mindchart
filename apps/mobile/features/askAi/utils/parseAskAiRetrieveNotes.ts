@@ -11,11 +11,23 @@ export type AskAiRetrieveMatch = {
   matchPercent: number;
 };
 
+export type AskAiRetrieveFolder = {
+  folderId: string;
+  label: string;
+  path: string;
+  color: string | null;
+  icon: string | null;
+  score: number;
+  matchLevel: AskAiMatchLevel;
+  matchPercent: number;
+};
+
 export type AskAiRetrieveNotesPayload = {
   ok: boolean;
   query?: string;
   error?: string;
   matches: AskAiRetrieveMatch[];
+  folders: AskAiRetrieveFolder[];
 };
 
 export type AskAiRetrieveNoteCard = {
@@ -68,6 +80,35 @@ const asRecord = (value: unknown): Record<string, unknown> | null => {
   return null;
 };
 
+const parseFolder = (value: unknown): AskAiRetrieveFolder | null => {
+  const record = asRecord(value);
+  if (!record) return null;
+  const folderId = typeof record.folderId === "string" ? record.folderId : "";
+  const label = typeof record.label === "string" ? record.label.trim() : "";
+  if (!folderId || !label) return null;
+  return {
+    folderId,
+    label,
+    path: typeof record.path === "string" ? record.path : "",
+    color: typeof record.color === "string" ? record.color : null,
+    icon: typeof record.icon === "string" ? record.icon : null,
+    score: typeof record.score === "number" ? record.score : 0,
+    matchLevel: parseMatchLevel(record.matchLevel),
+    matchPercent:
+      typeof record.matchPercent === "number"
+        ? Math.max(0, Math.min(99, Math.round(record.matchPercent)))
+        : Math.max(
+            0,
+            Math.min(
+              99,
+              Math.round(
+                (typeof record.score === "number" ? record.score : 0) * 100
+              )
+            )
+          ),
+  };
+};
+
 const parseMatch = (value: unknown): AskAiRetrieveMatch | null => {
   const record = asRecord(value);
   if (!record) return null;
@@ -112,11 +153,18 @@ export const parseAskAiRetrieveNotes = (
           return match ? [match] : [];
         })
       : [];
+    const folders = Array.isArray(parsed.folders)
+      ? parsed.folders.flatMap((item) => {
+          const folder = parseFolder(item);
+          return folder ? [folder] : [];
+        })
+      : [];
     return {
       ok: parsed.ok === true,
       query: typeof parsed.query === "string" ? parsed.query : undefined,
       error: typeof parsed.error === "string" ? parsed.error : undefined,
       matches,
+      folders,
     };
   } catch {
     return null;
