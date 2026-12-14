@@ -20,28 +20,38 @@ export const commandTokenLabel = (token: AskAiCommandTokenValue) =>
 export const AskAiCommandToken = ({
   token,
   onPress,
+  tone = "default",
 }: {
   token: AskAiCommandTokenValue;
   onPress?: () => void;
+  tone?: "default" | "user";
 }) => {
   const { colorScheme } = useColorScheme();
-  const backgroundColor = hsl("muted", colorScheme).replace(
-    /^hsl\((.+)\)$/,
-    "hsla($1, 0.35)"
-  );
-
+  const isUser = tone === "user";
   const body = (
     <View
-      className="self-start px-2.5 py-1"
-      style={{ backgroundColor, borderRadius: 8 }}
+      className="self-start"
+      style={{
+        borderRadius: isUser ? 6 : 8,
+        paddingHorizontal: isUser ? 7 : 10,
+        paddingVertical: isUser ? 2 : 4,
+        backgroundColor: isUser
+          ? "hsl(0, 0%, 24%)"
+          : hsl("muted", colorScheme).replace(
+              /^hsl\((.+)\)$/,
+              "hsla($1, 0.35)"
+            ),
+      }}
     >
       <Typography
         variant="span"
         style={{
-          color: hsl("foreground", colorScheme),
+          color: isUser
+            ? hsl("primary-foreground", colorScheme)
+            : hsl("foreground", colorScheme),
           fontFamily: "QuicksandBold",
-          fontSize: 14,
-          lineHeight: 18,
+          fontSize: isUser ? 12 : 14,
+          lineHeight: isUser ? 15 : 18,
           includeFontPadding: false,
         }}
       >
@@ -75,14 +85,20 @@ export const AskAiCommandMessageText = ({
 }) => {
   const parsed = parseAskAiCommand(content);
   if (!parsed.command) {
-    return <Typography className={className}>{content}</Typography>;
+    return (
+      <Typography className={className} style={{ maxWidth: "100%" }}>
+        {content}
+      </Typography>
+    );
   }
 
   return (
-    <View>
-      <AskAiCommandToken token={parsed.command.token} />
+    <View style={{ maxWidth: "100%" }}>
+      <AskAiCommandToken token={parsed.command.token} tone="user" />
       {parsed.content ? (
-        <Typography className={className}>{parsed.content}</Typography>
+        <Typography className={className} style={{ maxWidth: "100%" }}>
+          {parsed.content}
+        </Typography>
       ) : null}
     </View>
   );

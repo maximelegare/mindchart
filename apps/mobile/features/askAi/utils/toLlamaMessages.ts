@@ -17,6 +17,7 @@ const compactToolContent = (toolName: string, content: string) => {
       const parsed = JSON.parse(content) as {
         ok?: unknown;
         matches?: unknown;
+        folders?: unknown;
         error?: unknown;
       };
       const matches = Array.isArray(parsed.matches)
@@ -32,10 +33,24 @@ const compactToolContent = (toolName: string, content: string) => {
             return { ...match, text };
           })
         : [];
+      const folders = Array.isArray(parsed.folders)
+        ? parsed.folders.slice(0, 8).map((item) => {
+            if (!item || typeof item !== "object" || Array.isArray(item)) {
+              return item;
+            }
+            const folder = item as Record<string, unknown>;
+            return {
+              folderId: folder.folderId,
+              label: folder.label,
+              score: folder.score,
+            };
+          })
+        : [];
       return JSON.stringify({
         ok: parsed.ok === true,
         error: typeof parsed.error === "string" ? parsed.error : undefined,
         matches,
+        folders,
       });
     } catch {
       return content;

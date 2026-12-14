@@ -38,6 +38,7 @@ const thoughtFromSeed = (t: LocalAIResThought, noteId: string): Thought => {
     id: recordId,
     thoughtId,
     contentId: generateID(),
+    titleContentId: generateID(),
     title: thoughtTitle,
     semanticLabel,
     categoryId: resolveSeedCategory(
@@ -84,6 +85,7 @@ export const seedFormatNote = (
   const formatedNote = {
     folderId,
     id: noteId,
+    titleContentId: generateID(),
     title,
     summary,
     rawText: "",

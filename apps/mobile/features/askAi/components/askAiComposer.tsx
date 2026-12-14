@@ -72,8 +72,8 @@ const INPUT_MAX_HEIGHT =
   INPUT_MIN_HEIGHT + INPUT_LINE_HEIGHT * (INPUT_MAX_LINES - 1);
 const ENTER_DISTANCE =
   ASK_AI_COMPOSER_REST_HEIGHT + LAYOUT_SIZES.TAB_BAR_HEIGHT;
-const ENTER_MS = 320;
-const ENTER_EASING = Easing.out(Easing.cubic);
+export const ASK_AI_COMPOSER_ENTER_MS = 320;
+export const ASK_AI_COMPOSER_ENTER_EASING = Easing.out(Easing.cubic);
 
 export const AskAiComposer = ({
   disabled,
@@ -119,30 +119,27 @@ export const AskAiComposer = ({
   const cardBorder = hsl("border", colorScheme);
   const pageBackground = hsl("background", colorScheme);
   const bottomInset = 8;
-  const { noteEditorActive, keyboardOverlap } = useAskAiEditorChrome();
+  const { composerFocused, keyboardOverlap, setComposerFocused } =
+    useAskAiEditorChrome();
   const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
   const [inputHeight, setInputHeight] = useState(INPUT_MIN_HEIGHT);
   const enterProgress = useSharedValue(0);
-  const enterStyle = useAnimatedStyle(() => {
-    const hidden = noteEditorActive.value > 0;
-    return {
-      opacity: hidden ? 0 : enterProgress.value,
-      pointerEvents: hidden ? "none" : "auto",
-      transform: [
-        {
-          translateY: interpolate(
-            enterProgress.value,
-            [0, 1],
-            [ENTER_DISTANCE, 0]
-          ),
-        },
-      ],
-    };
-  });
+  const enterStyle = useAnimatedStyle(() => ({
+    opacity: enterProgress.value,
+    transform: [
+      {
+        translateY: interpolate(
+          enterProgress.value,
+          [0, 1],
+          [ENTER_DISTANCE, 0]
+        ),
+      },
+    ],
+  }));
   const keyboardLiftStyle = useAnimatedStyle(() => ({
     transform: [
       {
-        translateY: noteEditorActive.value > 0 ? 0 : -keyboardOverlap.value,
+        translateY: composerFocused.value > 0 ? -keyboardOverlap.value : 0,
       },
     ],
   }));
@@ -152,8 +149,8 @@ export const AskAiComposer = ({
       cancelAnimation(enterProgress);
       enterProgress.value = 0;
       enterProgress.value = withTiming(1, {
-        duration: ENTER_MS,
-        easing: ENTER_EASING,
+        duration: ASK_AI_COMPOSER_ENTER_MS,
+        easing: ASK_AI_COMPOSER_ENTER_EASING,
       });
       return () => {
         cancelAnimation(enterProgress);
@@ -410,6 +407,8 @@ export const AskAiComposer = ({
                     <TextInput
                       ref={inputRef}
                       value={value}
+                      onFocus={() => setComposerFocused(true)}
+                      onBlur={() => setComposerFocused(false)}
                       onChangeText={setValue}
                       placeholder={placeholder}
                       placeholderTextColor={hsl(

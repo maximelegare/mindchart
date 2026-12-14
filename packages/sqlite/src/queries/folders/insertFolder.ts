@@ -17,6 +17,7 @@ export const insertFolderQuery = async (db: DB, data: Folder) => {
         label: data.label,
         color: data.color ?? null,
         icon: data.icon ?? null,
+        embeddingStatus: "pending",
         createdAt: data.createdAt ?? new Date().toISOString(),
       });
     } catch (error) {

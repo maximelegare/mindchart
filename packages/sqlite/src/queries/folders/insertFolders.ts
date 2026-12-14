@@ -12,6 +12,7 @@ export const insertFoldersQuery = async (db: DB, data: Folder[]) => {
         label,
         color: color ?? null,
         icon: icon ?? null,
+        embeddingStatus: "pending",
         createdAt: createdAt ?? new Date().toISOString(),
       })
       .onConflictDoNothing();

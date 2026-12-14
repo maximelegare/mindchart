@@ -14,6 +14,7 @@ export const useEditNote = () => {
     useUpdateEmbeddingsMutation,
     useInsertEmbeddingsMutation,
     useDeleteEmbeddingsByThoughtIdsMutation,
+    useUpsertTitleContentEmbeddingsMutation,
   } = embeddings;
   const { useUpdateNoteAndThoughtsMutation, useDeleteThoughtsByIdsMutation } =
     notesAndThoughts;
@@ -26,6 +27,8 @@ export const useEditNote = () => {
     useUpdateEmbeddingsMutation();
   const { mutateAsync: deleteEmbeddingsByThoughtIdsMutateAsync } =
     useDeleteEmbeddingsByThoughtIdsMutation();
+  const { mutateAsync: upsertTitleContentEmbeddingsMutateAsync } =
+    useUpsertTitleContentEmbeddingsMutation();
   const { mutateAsync: updateNoteAndThoughtsMutateAsync } =
     useUpdateNoteAndThoughtsMutation();
   const { mutateAsync: deleteThoughtsByIdsMutateAsync } =
@@ -67,14 +70,15 @@ export const useEditNote = () => {
       try {
         const generatedEmbeddings = await generateLocalEmbeddingsMutateAsync({
           thoughts,
+          notes: [note],
         });
         const newThoughtIdSet = new Set(
           thoughts.filter((t) => t.status === "new").map((t) => t.id)
         );
-        const embeddingsToInsert = generatedEmbeddings.filter((e) =>
+        const embeddingsToInsert = generatedEmbeddings.thoughts.filter((e) =>
           newThoughtIdSet.has(e.thoughtId)
         );
-        const embeddingsToUpdate = generatedEmbeddings.filter(
+        const embeddingsToUpdate = generatedEmbeddings.thoughts.filter(
           (e) => !newThoughtIdSet.has(e.thoughtId)
         );
 
@@ -84,8 +88,13 @@ export const useEditNote = () => {
         if (embeddingsToUpdate.length > 0) {
           await updateEmbeddingsMutateAsync({ data: embeddingsToUpdate });
         }
+        if (generatedEmbeddings.titles.length > 0) {
+          await upsertTitleContentEmbeddingsMutateAsync({
+            data: generatedEmbeddings.titles,
+          });
+        }
 
-        if (generatedEmbeddings.length === 0) {
+        if (generatedEmbeddings.thoughts.length === 0) {
           await deleteStaleEmbeddings();
         }
       } catch (error) {

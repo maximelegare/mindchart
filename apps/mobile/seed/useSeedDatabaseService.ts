@@ -1,4 +1,11 @@
-import { Folder, Note, Thought } from "@repo/zod-schemas";
+import {
+  Embedding,
+  Folder,
+  FolderEmbedding,
+  Note,
+  Thought,
+  TitleContentEmbedding,
+} from "@repo/zod-schemas";
 import { seedFormatNote } from "./utils/seedFormatNote";
 import { useGenerateLocalEmbeddingsService } from "../features/embeddings/services/useGenerateLocalEmbeddingService";
 import {
@@ -36,12 +43,13 @@ const useSeedDatabaseService = () => {
     );
 
     try {
-      const embeddingsByNote: Awaited<ReturnType<typeof generateEmbeddings>>[] =
-        [];
-      for (const { thoughts } of formatedNotes) {
-        embeddingsByNote.push(await generateEmbeddings(thoughts));
+      const thoughtEmbeddings: Embedding[] = [];
+      const titleEmbeddings: TitleContentEmbedding[] = [];
+      for (const { note, thoughts } of formatedNotes) {
+        const generated = await generateEmbeddings({ thoughts, notes: [note] });
+        thoughtEmbeddings.push(...generated.thoughts);
+        titleEmbeddings.push(...generated.titles);
       }
-      const embeddings = embeddingsByNote.flat();
 
       let areaColorIndex = 0;
       let areaIconIndex = 0;
@@ -57,11 +65,15 @@ const useSeedDatabaseService = () => {
           : null,
         createdAt: new Date().toISOString(),
       }));
+      const folderGenerated = await generateEmbeddings({ folders });
+      const folderEmbeddings: FolderEmbedding[] = folderGenerated.folders;
 
       await seedDatabaseQuery(db, {
         notes: formatedStructuredData.notes,
         thoughts: formatedStructuredData.thoughts,
-        embeddings,
+        embeddings: thoughtEmbeddings,
+        titleEmbeddings,
+        folderEmbeddings,
         folders,
       });
 

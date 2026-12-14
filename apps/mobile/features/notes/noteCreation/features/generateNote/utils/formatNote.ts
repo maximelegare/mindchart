@@ -94,6 +94,7 @@ export const formatNote = async (
   return {
     note: {
       id: noteId,
+      titleContentId: generateID(),
       title,
       summary,
       rawText,

@@ -27,6 +27,7 @@ export const createBlankDraftNote = (
 
   return {
     id: noteId,
+    titleContentId: generateID(),
     title: "",
     summary: "",
     rawText: "",
