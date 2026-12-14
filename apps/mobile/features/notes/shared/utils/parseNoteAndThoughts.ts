@@ -34,6 +34,7 @@ export const parseNoteAndThoughts = (
 
   const transformed = data.map((row) => ({
     id: row.note_id,
+    titleContentId: row.note_title_content_id ?? undefined,
     title: row.note_title ?? "",
     summary: normalizeNoteSummary(row.note_summary),
     rawText: row.note_raw_text ?? "",

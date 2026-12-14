@@ -1,6 +1,10 @@
 import { Thought } from "@repo/zod-schemas";
 import { DB } from "../../utils/initialize/getOPDatabase";
-import { CheckboxContentTable, ThoughtTable } from "../../schema.root";
+import {
+  CheckboxContentTable,
+  TitleContentTable,
+  ThoughtTable,
+} from "../../schema.root";
 import { eq, sql } from "drizzle-orm";
 import {
   deleteContentByIds,
@@ -9,13 +13,14 @@ import {
   saveTypedContent,
   updateThoughtFts,
 } from "../thoughtContent/typedContent";
+import { writeTitleContent } from "../titleContent/writeTitleContent";
 
 const thoughtRow = (thought: Thought, position = 0) => ({
   id: thought.id,
   noteId: thought.noteId,
   type: thought.type,
   contentId: thought.contentId,
-  title: thought.title,
+  titleContentId: thought.titleContentId!,
   semanticLabel: thought.semanticLabel,
   nlpSourceHash: thought.nlpSourceHash ?? null,
   titleSource: thought.titleSource === "user" ? "user" : "generated",
@@ -49,6 +54,7 @@ export const updateThoughtsQuery = async (
 
     for (const [index, thought] of toInsert.entries()) {
       await insertTypedContent(db, thought);
+      await writeTitleContent(db, thought);
       await db.insert(ThoughtTable).values(thoughtRow(thought, index));
       await insertThoughtFts(db, thought);
       inserted += 1;
@@ -56,13 +62,17 @@ export const updateThoughtsQuery = async (
 
     for (const [index, thought] of toUpdate.entries()) {
       const [existing] = await db
-        .select({ contentId: ThoughtTable.contentId })
+        .select({
+          contentId: ThoughtTable.contentId,
+          titleContentId: ThoughtTable.titleContentId,
+        })
         .from(ThoughtTable)
         .where(eq(ThoughtTable.id, thought.id))
         .limit(1);
 
       if (!existing) {
         await insertTypedContent(db, thought);
+        await writeTitleContent(db, thought);
         await db.insert(ThoughtTable).values(thoughtRow(thought, index));
         await insertThoughtFts(db, thought);
         inserted += 1;
@@ -70,6 +80,8 @@ export const updateThoughtsQuery = async (
       }
 
       const previousContentId = existing.contentId;
+      thought.titleContentId =
+        thought.titleContentId || existing.titleContentId;
 
       if (!previousContentId || previousContentId !== thought.contentId) {
         await insertTypedContent(db, thought);
@@ -77,10 +89,12 @@ export const updateThoughtsQuery = async (
         await saveTypedContent(db, thought);
       }
 
+      await writeTitleContent(db, thought);
+
       await db
         .update(ThoughtTable)
         .set({
-          title: thought.title,
+          titleContentId: thought.titleContentId,
           semanticLabel: thought.semanticLabel,
           nlpSourceHash: thought.nlpSourceHash ?? null,
           titleSource: thought.titleSource === "user" ? "user" : "generated",
@@ -162,7 +176,6 @@ export const updateThoughtNlpQuery = async (
     const patch: {
       semanticLabel?: string;
       categoryId?: string;
-      title?: string;
       nlpSourceHash?: string | null;
       titleSource?: string;
       categorySource?: string;
@@ -172,7 +185,6 @@ export const updateThoughtNlpQuery = async (
     } = {};
     if (row.semanticLabel != null) patch.semanticLabel = row.semanticLabel;
     if (row.categoryId != null) patch.categoryId = row.categoryId;
-    if (row.title != null) patch.title = row.title;
     if (row.nlpSourceHash != null) patch.nlpSourceHash = row.nlpSourceHash;
     if (row.titleSource != null) patch.titleSource = row.titleSource;
     if (row.categorySource != null) patch.categorySource = row.categorySource;
@@ -185,9 +197,34 @@ export const updateThoughtNlpQuery = async (
     if (row.nlpStructureAnchor !== undefined) {
       patch.nlpStructureAnchor = row.nlpStructureAnchor;
     }
-    if (Object.keys(patch).length === 0) continue;
+    if (Object.keys(patch).length > 0) {
+      await db
+        .update(ThoughtTable)
+        .set(patch)
+        .where(eq(ThoughtTable.id, row.id));
+    }
 
-    await db.update(ThoughtTable).set(patch).where(eq(ThoughtTable.id, row.id));
+    if (row.title != null) {
+      const [existing] = await db
+        .select({ titleContentId: ThoughtTable.titleContentId })
+        .from(ThoughtTable)
+        .where(eq(ThoughtTable.id, row.id))
+        .limit(1);
+      if (existing?.titleContentId) {
+        await db
+          .update(TitleContentTable)
+          .set({
+            text: row.title,
+            embeddingStatus: "pending",
+          })
+          .where(eq(TitleContentTable.id, existing.titleContentId));
+      }
+      await db.run(sql`
+        UPDATE thought_fts
+        SET title = ${row.title}
+        WHERE id = ${row.id}
+      `);
+    }
 
     if (row.semanticLabel != null) {
       await db.run(sql`

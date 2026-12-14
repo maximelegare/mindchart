@@ -14,6 +14,8 @@ export const FolderTable = sqliteTable("folder", {
   label: text("label").notNull(),
   color: text("color"),
   icon: text("icon"),
+  embedding: float32ArrayBlob("embedding"),
+  embeddingStatus: text("embedding_status").notNull().default("pending"),
   createdAt: text("created_at")
     .default(sql`CURRENT_TIMESTAMP`)
     .notNull(),
@@ -71,6 +73,23 @@ export const CheckboxContentTable = sqliteTable(
   ]
 );
 
+export const TitleContentTable = sqliteTable(
+  "title_content",
+  {
+    id: text("id").notNull().primaryKey(),
+    text: text("text").notNull().default(""),
+    embedding: float32ArrayBlob("embedding"),
+    embeddingStatus: text("embedding_status").notNull().default("pending"),
+  },
+  (table) => [
+    foreignKey({
+      name: "title_content_id_content_id_fk",
+      columns: [table.id],
+      foreignColumns: [ContentTable.id],
+    }).onDelete("cascade"),
+  ]
+);
+
 export const ThoughtTable = sqliteTable(
   "thought",
   {
@@ -78,7 +97,7 @@ export const ThoughtTable = sqliteTable(
     noteId: text("note_id").notNull(),
     type: text("type").notNull(),
     contentId: text("content_id").notNull(),
-    title: text("title"),
+    titleContentId: text("title_content_id").notNull(),
     semanticLabel: text("semantic_label"),
     categoryId: text("category_id").notNull().default("uncategorized"),
     nlpSourceHash: text("nlp_source_hash"),
@@ -112,6 +131,11 @@ export const ThoughtTable = sqliteTable(
       columns: [thought.contentId],
       foreignColumns: [ContentTable.id],
     }),
+    foreignKey({
+      name: "thought_title_content_id_title_content_id_fk",
+      columns: [thought.titleContentId],
+      foreignColumns: [TitleContentTable.id],
+    }),
   ]
 );
 
@@ -132,7 +156,7 @@ export const NoteTable = sqliteTable(
   "note",
   {
     id: text("id").notNull().primaryKey(),
-    title: text("title"),
+    titleContentId: text("title_content_id").notNull(),
     summary: text("summary"),
     rawText: text("raw_text"),
     folderId: text("folder_id"),
@@ -162,6 +186,11 @@ export const NoteTable = sqliteTable(
       columns: [note.locationId],
       foreignColumns: [LocationTable.id],
     }).onDelete("set null"),
+    foreignKey({
+      name: "note_title_content_id_title_content_id_fk",
+      columns: [note.titleContentId],
+      foreignColumns: [TitleContentTable.id],
+    }),
   ]
 );
 

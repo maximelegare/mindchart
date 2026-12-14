@@ -17,7 +17,11 @@ export const deleteThoughtsByIdsQuery = async (db: DB, ids: string[]) => {
     const result = await db.transaction(async (tx) => {
       const dbTx = tx as unknown as DB;
       const existing = await tx
-        .select({ id: ThoughtTable.id, contentId: ThoughtTable.contentId })
+        .select({
+          id: ThoughtTable.id,
+          contentId: ThoughtTable.contentId,
+          titleContentId: ThoughtTable.titleContentId,
+        })
         .from(ThoughtTable)
         .where(inArray(ThoughtTable.id, validIds));
 
@@ -30,10 +34,10 @@ export const deleteThoughtsByIdsQuery = async (db: DB, ids: string[]) => {
         dbTx,
         res.map((row) => row.id)
       );
-      await deleteContentByIds(
-        dbTx,
-        existing.map((row) => row.contentId)
-      );
+      await deleteContentByIds(dbTx, [
+        ...existing.map((row) => row.contentId),
+        ...existing.map((row) => row.titleContentId),
+      ]);
 
       return res;
     });

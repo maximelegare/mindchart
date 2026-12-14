@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { FolderTable, NoteTable } from "../../schema.root";
+import { NoteTitleContentTable } from "../titleContent/titleContentTables";
 import { type DB } from "../../utils/initialize/getOPDatabase";
 
 export const getAllNotesQuery = async (db: DB) => {
@@ -7,7 +8,8 @@ export const getAllNotesQuery = async (db: DB) => {
     return await db
       .select({
         id: NoteTable.id,
-        title: NoteTable.title,
+        titleContentId: NoteTable.titleContentId,
+        title: NoteTitleContentTable.text,
         summary: NoteTable.summary,
         rawText: NoteTable.rawText,
         folder_id: NoteTable.folderId,
@@ -17,6 +19,10 @@ export const getAllNotesQuery = async (db: DB) => {
         lastViewedAt: NoteTable.lastViewedAt,
       })
       .from(NoteTable)
+      .leftJoin(
+        NoteTitleContentTable,
+        eq(NoteTitleContentTable.id, NoteTable.titleContentId)
+      )
       .leftJoin(FolderTable, eq(NoteTable.folderId, FolderTable.id));
   } catch (error) {
     console.error(error);

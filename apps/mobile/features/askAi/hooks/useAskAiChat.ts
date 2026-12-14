@@ -133,12 +133,17 @@ export const useAskAiChat = () => {
               noteId: executed.noteId,
             });
           } catch (error) {
+            const message =
+              error instanceof Error ? error.message : "Tool failed";
             await persist({
-              role: "tool",
-              content: JSON.stringify({
-                ok: false,
-                error: error instanceof Error ? error.message : "Tool failed",
-              }),
+              role: tool.name === "create_note" ? "assistant" : "tool",
+              content:
+                tool.name === "create_note"
+                  ? `Couldn't create that note. ${message}`
+                  : JSON.stringify({
+                      ok: false,
+                      error: message,
+                    }),
               toolCallId: generateID(),
               toolName: tool.name,
             });
@@ -225,12 +230,17 @@ export const useAskAiChat = () => {
                 noteId: executed.noteId,
               });
             } catch (error) {
+              const message =
+                error instanceof Error ? error.message : "Tool failed";
               await persist({
-                role: "tool",
-                content: JSON.stringify({
-                  ok: false,
-                  error: error instanceof Error ? error.message : "Tool failed",
-                }),
+                role: tool.name === "create_note" ? "assistant" : "tool",
+                content:
+                  tool.name === "create_note"
+                    ? `Couldn't create that note. ${message}`
+                    : JSON.stringify({
+                        ok: false,
+                        error: message,
+                      }),
                 toolCallId: call.id,
                 toolName: tool.name,
               });

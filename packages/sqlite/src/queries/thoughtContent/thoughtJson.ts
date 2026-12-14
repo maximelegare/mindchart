@@ -5,13 +5,15 @@ import {
   TextContentTable,
   ThoughtTable,
 } from "../../schema.root";
+import { ThoughtTitleContentTable } from "../titleContent/titleContentTables";
 
 /** JSON blob consumed by `assembleThought` after `json_group_array`. */
 export const thoughtJsonObjectSql = sql`
   json_object(
     'id', ${ThoughtTable.id},
     'thoughtId', ${ThoughtTable.id},
-    'title', ${ThoughtTable.title},
+    'title', COALESCE(${ThoughtTitleContentTable.text}, ''),
+    'titleContentId', ${ThoughtTable.titleContentId},
     'semanticLabel', ${ThoughtTable.semanticLabel},
     'nlpSourceHash', ${ThoughtTable.nlpSourceHash},
     'titleSource', ${ThoughtTable.titleSource},

@@ -419,6 +419,8 @@ export type ThoughtsEditorHandle = {
   clearValidationErrors: () => void;
   /** Whether any thought currently has a title. */
   titlesEnabled: () => boolean;
+  /** Hide the keyboard toolbar without dismissing an already-focused native input. */
+  blurToolbarSession: () => void;
   /** Pull live WebView HTML into form state and apply pending NLP splits before save. */
   flushThoughts: () => Promise<ThoughtsFormValue[]>;
   /** Run pending NLP for dirty thoughts. Resolves after metadata/structure apply. */
@@ -511,8 +513,7 @@ function ThoughtsEditorInner(
     null
   );
   const [mergeCategoryPicking, setMergeCategoryPicking] = React.useState(false);
-  const [pageEditorVisible, setPageEditorVisible] =
-    React.useState(!embedInPageScroll);
+  const [pageEditorVisible, setPageEditorVisible] = React.useState(true);
   const onReadyRef = React.useRef(onReady);
   onReadyRef.current = onReady;
   React.useEffect(() => {
@@ -2324,6 +2325,10 @@ function ThoughtsEditorInner(
         (getValues("thoughts") ?? []).some(
           (thought) => stripHtml(thought.title).length > 0
         ),
+      blurToolbarSession: () => {
+        editorSession.value = 0;
+        richRef.current?.dismissKeyboard();
+      },
       flushThoughts: () =>
         new Promise<ThoughtsFormValue[]>((resolve) => {
           if (lastHtmlRef.current) {
@@ -2347,7 +2352,13 @@ function ThoughtsEditorInner(
         }),
       flushPendingNlp,
     }),
-    [flushPendingNlp, getValues, syncThoughtsFromHtml, validationMessages]
+    [
+      editorSession,
+      flushPendingNlp,
+      getValues,
+      syncThoughtsFromHtml,
+      validationMessages,
+    ]
   );
 
   return (
@@ -2388,6 +2399,7 @@ function ThoughtsEditorInner(
                   ? "relative flex-1 min-h-0 border border-input"
                   : "relative flex-1 min-h-0 rounded-lg border border-input"
           }
+          collapsable={false}
           style={[
             plain
               ? { backgroundColor: "transparent", overflow: "visible" }
@@ -2395,7 +2407,7 @@ function ThoughtsEditorInner(
                   backgroundColor: hsl("card", colorScheme),
                   overflow: "visible",
                 },
-            embedInPageScroll && !pageEditorVisible ? { opacity: 0 } : null,
+            embedInPageScroll ? { minHeight: 160 } : null,
           ]}
         >
           <Animated.View
@@ -2418,7 +2430,11 @@ function ThoughtsEditorInner(
             {/* Don't load Quicksand via @font-face — Android SIGBUS in FreeType. */}
             <RichEditor
               ref={richRef}
-              style={embedInPageScroll ? { width: "100%" } : { flex: 1 }}
+              style={
+                embedInPageScroll
+                  ? { width: "100%", minHeight: 160 }
+                  : { flex: 1 }
+              }
               useContainer={embedInPageScroll}
               initialHeight={embedInPageScroll ? 160 : 0}
               {...(embedInPageScroll

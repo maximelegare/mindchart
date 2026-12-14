@@ -1,5 +1,6 @@
 import { and, asc, count, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { NoteTable, PersonToNoteTable, ThoughtTable } from "../../schema.root";
+import { NoteTitleContentTable } from "../titleContent/titleContentTables";
 import { type DB } from "../../utils/initialize/getOPDatabase";
 
 export type NoteListSortField =
@@ -33,7 +34,9 @@ export const noteListOrderBy = (
   const fromBeginning = sortDirection === "asc";
   switch (sortField) {
     case "alphabetical":
-      return fromBeginning ? asc(NoteTable.title) : desc(NoteTable.title);
+      return fromBeginning
+        ? asc(NoteTitleContentTable.text)
+        : desc(NoteTitleContentTable.text);
     case "lastViewed":
       return fromBeginning
         ? desc(NoteTable.lastViewedAt)
