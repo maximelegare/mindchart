@@ -50,7 +50,11 @@ const AskAiPageContent = () => {
         </View>
       </PageContainer>
       {canUseLlamaChat ? (
-        <AskAiComposer disabled={chat.isBusy} onSend={chat.send} />
+        <AskAiComposer
+          disabled={chat.isBusy}
+          onSend={chat.send}
+          onStop={chat.stop}
+        />
       ) : null}
     </View>
   );
