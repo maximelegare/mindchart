@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { AiChatMessage } from "@repo/zod-schemas";
 import { generateID } from "@/utils/genrateID";
 import { useControllers } from "@/api/controllers/useControllers";
@@ -38,8 +38,9 @@ export const useAskAiChat = () => {
     aiChat.useInsertAiChatMessageMutation();
   const { mutateAsync: deleteAllMessages } =
     aiChat.useDeleteAllAiChatMessagesMutation();
-  const { completeChat } = useLlamaChat();
-  const { completeFunctionChat } = useLlamaFunction();
+  const { completeChat, stopCompletion: stopChatCompletion } = useLlamaChat();
+  const { completeFunctionChat, stopCompletion: stopFunctionCompletion } =
+    useLlamaFunction();
   const { classifyThoughtCategory } = useLlamaDecision();
   const runWithAi = useRunWithAi();
   const canUseFunctionModel = useCanUseAiEngine("llamaFunction");
@@ -48,6 +49,8 @@ export const useAskAiChat = () => {
   const [status, setStatus] = useState<"idle" | "thinking" | "creating_note">(
     "idle"
   );
+  const cancelledRef = useRef(false);
+  const draftRef = useRef("");
 
   useEffect(() => {
     useAskAiTabIndicatorStore.getState().setBusy(status !== "idle");
@@ -77,6 +80,8 @@ export const useAskAiChat = () => {
       const trimmed = text.trim();
       if (!trimmed || status !== "idle") return;
 
+      cancelledRef.current = false;
+      draftRef.current = "";
       setStatus("thinking");
       useAskAiTabIndicatorStore.getState().setBusy(true);
       setDraftAssistant("");
@@ -124,6 +129,7 @@ export const useAskAiChat = () => {
               : { query: content };
           try {
             const executed = await tool.execute(args, toolCtx);
+            if (cancelledRef.current) return;
             await persist({
               role: "tool",
               type: tool.name === "create_note" ? "generated-note" : "message",
@@ -133,6 +139,7 @@ export const useAskAiChat = () => {
               noteId: executed.noteId,
             });
           } catch (error) {
+            if (cancelledRef.current) return;
             const message =
               error instanceof Error ? error.message : "Tool failed";
             await persist({
@@ -165,6 +172,7 @@ export const useAskAiChat = () => {
             ],
             tools: toOpenAITools(),
           });
+          if (cancelledRef.current) return false;
           const toolCalls =
             sanitizeToolCalls(result.tool_calls) ??
             parseFunctionGemmaToolCalls(result.text) ??
@@ -220,6 +228,7 @@ export const useAskAiChat = () => {
                 args.summary = summary;
               }
               const executed = await tool.execute(args, toolCtx);
+              if (cancelledRef.current) return true;
               await persist({
                 role: "tool",
                 type:
@@ -230,6 +239,7 @@ export const useAskAiChat = () => {
                 noteId: executed.noteId,
               });
             } catch (error) {
+              if (cancelledRef.current) return true;
               const message =
                 error instanceof Error ? error.message : "Tool failed";
               await persist({
@@ -262,13 +272,26 @@ export const useAskAiChat = () => {
           ];
 
           setStatus("thinking");
+          draftRef.current = "";
           setDraftAssistant("");
           const result = await completeChat({
             messages: toLlamaMessages(history),
             onToken: (token) => {
-              setDraftAssistant((previous) => previous + token);
+              if (cancelledRef.current) return;
+              draftRef.current += token;
+              setDraftAssistant(draftRef.current);
             },
           });
+          if (cancelledRef.current) {
+            const partial = draftRef.current.trim();
+            if (partial) {
+              await persist({
+                role: "assistant",
+                content: partial,
+              });
+            }
+            return;
+          }
 
           await persist({
             role: "assistant",
@@ -277,6 +300,16 @@ export const useAskAiChat = () => {
           setDraftAssistant("");
         });
       } catch (error) {
+        if (cancelledRef.current) {
+          const partial = draftRef.current.trim();
+          if (partial) {
+            await persist({
+              role: "assistant",
+              content: partial,
+            });
+          }
+          return;
+        }
         console.error("Ask AI failed:", error);
         await persist({
           role: "assistant",
@@ -300,6 +333,13 @@ export const useAskAiChat = () => {
     ]
   );
 
+  const stop = useCallback(() => {
+    if (status === "idle") return;
+    cancelledRef.current = true;
+    void stopChatCompletion();
+    void stopFunctionCompletion();
+  }, [status, stopChatCompletion, stopFunctionCompletion]);
+
   const clear = useCallback(async () => {
     if (status !== "idle") return;
     setDraftAssistant("");
@@ -312,6 +352,7 @@ export const useAskAiChat = () => {
     status,
     isBusy: status !== "idle",
     send,
+    stop,
     clear,
   };
 };
