@@ -16,6 +16,7 @@ export const FolderTable = sqliteTable("folder", {
   icon: text("icon"),
   embedding: float32ArrayBlob("embedding"),
   embeddingStatus: text("embedding_status").notNull().default("pending"),
+  isSeed: integer("is_seed", { mode: "boolean" }).notNull().default(false),
   createdAt: text("created_at")
     .default(sql`CURRENT_TIMESTAMP`)
     .notNull(),
@@ -111,6 +112,7 @@ export const ThoughtTable = sqliteTable(
     nlpStructureSourceHash: text("nlp_structure_source_hash"),
     nlpStructureAnchor: float32ArrayBlob("nlp_structure_anchor"),
     position: integer("position").notNull().default(0),
+    isSeed: integer("is_seed", { mode: "boolean" }).notNull().default(false),
     createdAt: text("created_at")
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
@@ -172,6 +174,7 @@ export const NoteTable = sqliteTable(
     showTitles: integer("show_titles", { mode: "boolean" })
       .notNull()
       .default(false),
+    isSeed: integer("is_seed", { mode: "boolean" }).notNull().default(false),
   },
   (note) => [
     foreignKey({

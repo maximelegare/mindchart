@@ -61,6 +61,7 @@ export const NotesJoinThoughtsParsedJSONPageSchema = z.object({
   locationName: z.string().nullable().optional(),
   persons: z.array(PersonSchema).optional(),
   showTitles: z.boolean().optional().default(false),
+  isSeed: z.boolean().optional(),
   thoughts: z.array(ThoughtSchema),
 });
 
@@ -103,6 +104,7 @@ export const LocalAIResThoughtSchema = z.object({
     .object({
       text: z.string().optional(),
       checked: z.boolean().optional(),
+      style: z.enum(["block", "inline"]).optional(),
     })
     .optional(),
   category: z.string().optional(),

@@ -53,6 +53,7 @@ export const getPaginatedNotesWithAssociatedThoughtsQuery = async (
       note_updated_at: NoteTable.updatedAt,
       note_last_viewed_at: NoteTable.lastViewedAt,
       note_show_titles: NoteTable.showTitles,
+      note_is_seed: NoteTable.isSeed,
       note_feeling: NoteTable.feeling,
       location_id: NoteTable.locationId,
       location_name: LocationTable.name,
