@@ -98,11 +98,46 @@ export function askAiStopPlaybackAccessibilityLabel() {
   );
 }
 
-export function askAiLlamaRequiredMessage() {
+export function askAiSetupRequiredMessage() {
   return fbs(
-    "Download or enable Llama Chat in Settings to use Ask AI.",
-    "Message shown when the chat model is missing or disabled"
+    "Some actions have to be taken to use the Ask AI feature.",
+    "Ask AI setup card: actions are required before chat is available"
   );
+}
+
+export function askAiSetupRequiredLabel() {
+  return fbs("**Required**", "Ask AI setup: Llama Chat is required");
+}
+
+export function askAiSetupHighlyRecommendedLabel() {
+  return fbs(
+    "Highly recommended",
+    "Ask AI setup: decision and embeddings are highly recommended"
+  );
+}
+
+export function askAiSetupOptionalLabel() {
+  return fbs("Optional", "Ask AI setup: tools and whisper are optional");
+}
+
+export function askAiSetupChatLabel() {
+  return fbs("Llama Chat", "Ask AI setup row: llama chat engine");
+}
+
+export function askAiSetupDecisionLabel() {
+  return fbs("Decision", "Ask AI setup row: decision engine");
+}
+
+export function askAiSetupEmbeddingsLabel() {
+  return fbs("Embeddings", "Ask AI setup row: embeddings engine");
+}
+
+export function askAiSetupToolsLabel() {
+  return fbs("Tools", "Ask AI setup row: tools dispatcher");
+}
+
+export function askAiSetupWhisperLabel() {
+  return fbs("Whisper", "Ask AI setup row: whisper engine");
 }
 
 export function askAiCreatingNoteLabel() {

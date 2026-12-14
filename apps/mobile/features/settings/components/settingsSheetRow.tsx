@@ -19,6 +19,8 @@ type SettingsSheetRowProps = {
   value?: React.ReactNode;
   /** Small line under the label (model / workspace name). */
   subtitle?: React.ReactNode;
+  /** Override subtitle color (defaults to muted, or primary when loaded). */
+  subtitleColor?: string;
   /** Green subtitle + check when the default model is loaded. */
   subtitleLoaded?: boolean;
   /** Status line under the subtitle (Loaded / Setup / Enabled). */
@@ -27,6 +29,8 @@ type SettingsSheetRowProps = {
   statusTone?: "default" | "success" | "warning";
   /** Force red chevron (e.g. Recovery passphrase). */
   dangerChevron?: boolean;
+  /** Override chevron color (raw HSL). */
+  chevronColor?: string;
   sheetTitle: React.ReactNode;
   /** Sheet height snap points. Defaults to 88%. */
   snapPoints?: Array<string | number>;
@@ -43,10 +47,12 @@ export function SettingsSheetRow({
   label,
   value,
   subtitle,
+  subtitleColor,
   subtitleLoaded = false,
   status,
   statusTone = "default",
   dangerChevron = false,
+  chevronColor,
   sheetTitle,
   snapPoints = ["88%"],
   borderBottom = true,
@@ -80,7 +86,8 @@ export function SettingsSheetRow({
                       style={{
                         color: subtitleLoaded
                           ? hsl("primary", colorScheme)
-                          : hsl("muted-foreground", colorScheme),
+                          : (subtitleColor ??
+                            hsl("muted-foreground", colorScheme)),
                       }}
                     >
                       {subtitle}
@@ -129,6 +136,7 @@ export function SettingsSheetRow({
                       ? "primary"
                       : "muted-foreground"
                 }
+                hslColor={chevronColor}
                 size={20}
               />
             </View>
