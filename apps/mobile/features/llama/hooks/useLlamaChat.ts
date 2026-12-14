@@ -142,10 +142,16 @@ export const useLlamaChat = () => {
     [context.chatContext]
   );
 
+  const stopCompletion = useCallback(async () => {
+    const chatContext = getChatRuntime() ?? context.chatContext;
+    await chatContext?.stopCompletion();
+  }, [context.chatContext]);
+
   return {
     ...context,
     generate,
     completeChat,
+    stopCompletion,
     currentModelId: context.currentChatModelId as ModelId,
     isReady:
       !!(getChatRuntime() ?? context.chatContext) &&

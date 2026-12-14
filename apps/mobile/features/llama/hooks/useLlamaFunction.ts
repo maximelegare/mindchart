@@ -79,9 +79,15 @@ export const useLlamaFunction = () => {
     [context.functionContext, context.currentFunctionModelId]
   );
 
+  const stopCompletion = useCallback(async () => {
+    const functionContext = getFunctionRuntime() ?? context.functionContext;
+    await functionContext?.stopCompletion();
+  }, [context.functionContext]);
+
   return {
     ...context,
     completeFunctionChat,
+    stopCompletion,
     currentModelId: context.currentFunctionModelId as ModelId,
     isReady:
       !!(getFunctionRuntime() ?? context.functionContext) &&
