@@ -149,7 +149,7 @@ export const ThoughtBaseSchema = z
     nlpStructureAnchor: z.custom<Float32Array>().optional().nullable(),
     createdAt: z.string().nullable(),
     position: z.number().int().optional(),
-    isSeed: sqliteBoolean.optional().default(false),
+    isSeed: sqliteBoolean.optional(),
   })
   .merge(ThoughtJoinFieldsSchema);
 
@@ -384,7 +384,7 @@ export const NoteSchema = z.object({
   updatedAt: z.string().optional(),
   lastViewedAt: z.string().nullable().optional(),
   showTitles: sqliteBoolean.optional(),
-  isSeed: sqliteBoolean.optional().default(false),
+  isSeed: sqliteBoolean.optional(),
 });
 
 export const ThoughtWithEmbeddingSchema = ThoughtSchema.and(
@@ -399,7 +399,7 @@ export const FolderSchema = z.object({
   label: z.string(),
   color: z.string().nullable().optional(),
   icon: z.string().nullable().optional(),
-  isSeed: sqliteBoolean.optional().default(false),
+  isSeed: sqliteBoolean.optional(),
   createdAt: z.string().optional(),
 });
 
