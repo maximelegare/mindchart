@@ -37,6 +37,10 @@ export function askAiSendAccessibilityLabel() {
   return fbs("Send message", "Accessibility label for Ask AI send button");
 }
 
+export function askAiStopAccessibilityLabel() {
+  return fbs("Stop generating", "Accessibility label for Ask AI stop button");
+}
+
 export function askAiMicAccessibilityLabel() {
   return fbs(
     "Record audio",

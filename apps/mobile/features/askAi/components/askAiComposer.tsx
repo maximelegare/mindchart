@@ -15,6 +15,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
+import { PressableScale } from "pressto";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
@@ -40,6 +41,7 @@ import {
   askAiMicAccessibilityLabel,
   askAiSendAccessibilityLabel,
   askAiShowToolsAccessibilityLabel,
+  askAiStopAccessibilityLabel,
   askAiTranscribingPlaceholder,
 } from "../labels/askAiLabels";
 import type { AskAiSendOptions } from "../hooks/useAskAiChat";
@@ -78,9 +80,11 @@ export const ASK_AI_COMPOSER_ENTER_EASING = Easing.out(Easing.cubic);
 export const AskAiComposer = ({
   disabled,
   onSend,
+  onStop,
 }: {
   disabled: boolean;
   onSend: (text: string, options?: AskAiSendOptions) => Promise<void> | void;
+  onStop?: () => void;
 }) => {
   const { colorScheme } = useColorScheme();
   const { deleteFile } = useFileSystem();
@@ -514,25 +518,53 @@ export const AskAiComposer = ({
                     />
                   </Button>
                 ) : null}
-                {showSend ? (
-                  <Pressable
+                {disabled ? (
+                  <PressableScale
+                    onPress={() => onStop?.()}
+                    accessibilityRole="button"
+                    accessibilityLabel={askAiStopAccessibilityLabel()}
+                    shouldCancelWhenOutside={false}
+                    style={{
+                      width: ACTION_SIZE,
+                      height: ACTION_SIZE,
+                      borderRadius: ACTION_SIZE / 2,
+                      overflow: "hidden",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      backgroundColor: actionColor,
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: 14,
+                        height: 14,
+                        borderRadius: 3,
+                        backgroundColor: hsl("primary-foreground", colorScheme),
+                      }}
+                    />
+                  </PressableScale>
+                ) : showSend ? (
+                  <PressableScale
                     onPress={() => {
                       void handleSend();
                     }}
                     accessibilityRole="button"
                     accessibilityLabel={askAiSendAccessibilityLabel()}
-                    className="items-center justify-center"
+                    shouldCancelWhenOutside={false}
                     style={{
                       width: ACTION_SIZE,
                       height: ACTION_SIZE,
                       borderRadius: ACTION_SIZE / 2,
+                      overflow: "hidden",
+                      alignItems: "center",
+                      justifyContent: "center",
                       backgroundColor: actionColor,
                     }}
                   >
                     <Icon name="send" size={18} color="primary-foreground" />
-                  </Pressable>
+                  </PressableScale>
                 ) : (
-                  <Pressable
+                  <PressableScale
                     onPress={() => {
                       void handleMic();
                     }}
@@ -545,17 +577,20 @@ export const AskAiComposer = ({
                         : undefined
                     }
                     accessibilityState={{ disabled: micDisabled }}
-                    className="items-center justify-center"
+                    shouldCancelWhenOutside={false}
                     style={{
                       width: ACTION_SIZE,
                       height: ACTION_SIZE,
                       borderRadius: ACTION_SIZE / 2,
+                      overflow: "hidden",
+                      alignItems: "center",
+                      justifyContent: "center",
                       backgroundColor: actionColor,
                       opacity: micDisabled ? 0.45 : 1,
                     }}
                   >
                     <Icon name="mic" size={18} color="primary-foreground" />
-                  </Pressable>
+                  </PressableScale>
                 )}
               </View>
               {showInput && !recorderVisible ? (
