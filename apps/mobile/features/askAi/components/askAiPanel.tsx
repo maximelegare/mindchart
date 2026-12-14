@@ -41,9 +41,13 @@ export const AskAiPanel = ({ chat }: { chat: AskAiChat }) => {
   const { messages, draftAssistant, status, isBusy, send } = chat;
   const showSuggestions =
     messages.length === 0 && status === "idle" && !draftAssistant;
-  const { noteEditorActive, keyboardOverlap } = useAskAiEditorChrome();
+  const { noteEditorActive, noteEditorLift, keyboardOverlap } =
+    useAskAiEditorChrome();
   const conversationStyle = useAnimatedStyle(() => {
-    const extra = noteEditorActive.value > 0 ? 0 : keyboardOverlap.value;
+    const extra =
+      noteEditorActive.value > 0 && noteEditorLift.value === 0
+        ? 0
+        : keyboardOverlap.value;
     return {
       marginBottom: ASK_AI_COMPOSER_REST_HEIGHT + ASK_AI_TOOLBAR_GAP,
       transform: [{ translateY: -extra }],

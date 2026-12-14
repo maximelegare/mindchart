@@ -54,10 +54,12 @@ export const AskAiNoteDraftCard = ({
   payload,
   savedNote,
   timestamp,
+  liftOnFocus = false,
 }: {
   payload: AskAiGeneratedNotePayload;
   savedNote?: { title: string; thoughts: Thought[]; showTitles?: boolean };
   timestamp?: string;
+  liftOnFocus?: boolean;
 }) => {
   const [locked, setLocked] = React.useState(false);
   const [savedTitle, setSavedTitle] = React.useState<string | null>(null);
@@ -72,6 +74,23 @@ export const AskAiNoteDraftCard = ({
   const { data: categoriesData } = useFetchAllCategoriesQuery();
   const { data: allFolders } = useFetchAllFoldersQuery();
   const thoughtsEditorRef = React.useRef<ThoughtsEditorHandle>(null);
+  const chromeFocusedRef = React.useRef(false);
+  const setChromeActive = React.useCallback(
+    (active: boolean) => {
+      chromeFocusedRef.current = active;
+      if (active) {
+        setNoteEditorActive(true, { lift: liftOnFocus });
+        return;
+      }
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          if (chromeFocusedRef.current) return;
+          setNoteEditorActive(false);
+        }, 40);
+      });
+    },
+    [liftOnFocus, setNoteEditorActive]
+  );
   const [saving, setSaving] = React.useState(false);
   const [folderError, setFolderError] = React.useState(false);
   const [folder, setFolder] = React.useState<FolderSelection>(null);
@@ -241,6 +260,8 @@ export const AskAiNoteDraftCard = ({
                     }
                     onChangeText={onChange}
                     editable={!saved}
+                    onFocus={() => setChromeActive(true)}
+                    onBlur={() => setChromeActive(false)}
                     placeholder="Title"
                     placeholderTextColor={hsl("muted-foreground", colorScheme)}
                     multiline
@@ -283,7 +304,7 @@ export const AskAiNoteDraftCard = ({
                 embedInPageScroll
                 dockToolbarToKeyboard
                 toolbarWhenKeyboard
-                onEditorFocusChange={setNoteEditorActive}
+                onEditorFocusChange={setChromeActive}
               />
             </View>
 

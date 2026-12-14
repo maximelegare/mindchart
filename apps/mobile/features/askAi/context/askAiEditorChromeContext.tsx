@@ -10,8 +10,9 @@ import { useAskAiKeyboardOverlap } from "../hooks/useAskAiKeyboardOverlap";
 
 type AskAiEditorChrome = {
   noteEditorActive: SharedValue<number>;
+  noteEditorLift: SharedValue<number>;
   keyboardOverlap: SharedValue<number>;
-  setNoteEditorActive: (active: boolean) => void;
+  setNoteEditorActive: (active: boolean, options?: { lift?: boolean }) => void;
 };
 
 const AskAiEditorChromeContext = React.createContext<AskAiEditorChrome | null>(
@@ -36,24 +37,28 @@ export const AskAiEditorChromeProvider = ({
 }) => {
   const insets = useSafeAreaInsets();
   const noteEditorActive = useSharedValue(0);
+  const noteEditorLift = useSharedValue(0);
   const keyboardOverlap = useAskAiKeyboardOverlap(
     insets.bottom,
-    noteEditorActive
+    noteEditorActive,
+    noteEditorLift
   );
   const setNoteEditorActive = useCallback(
-    (active: boolean) => {
+    (active: boolean, options?: { lift?: boolean }) => {
       noteEditorActive.value = active ? 1 : 0;
+      noteEditorLift.value = active && options?.lift ? 1 : 0;
       setAndroidAdjustNothing(active);
     },
-    [noteEditorActive]
+    [noteEditorActive, noteEditorLift]
   );
   const value = useMemo(
     () => ({
       noteEditorActive,
+      noteEditorLift,
       keyboardOverlap,
       setNoteEditorActive,
     }),
-    [keyboardOverlap, noteEditorActive, setNoteEditorActive]
+    [keyboardOverlap, noteEditorActive, noteEditorLift, setNoteEditorActive]
   );
 
   useEffect(() => {

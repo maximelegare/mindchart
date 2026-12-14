@@ -11,6 +11,7 @@ import Animated, {
   Easing,
   cancelAnimation,
   interpolate,
+  useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -123,11 +124,12 @@ export const AskAiComposer = ({
   const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
   const [inputHeight, setInputHeight] = useState(INPUT_MIN_HEIGHT);
   const enterProgress = useSharedValue(0);
+  const hideOpacity = useSharedValue(1);
   const enterStyle = useAnimatedStyle(() => {
-    const hidden = noteEditorActive.value > 0;
+    const opacity = enterProgress.value * hideOpacity.value;
     return {
-      opacity: hidden ? 0 : enterProgress.value,
-      pointerEvents: hidden ? "none" : "auto",
+      opacity,
+      pointerEvents: opacity > 0.05 ? "auto" : "none",
       transform: [
         {
           translateY: interpolate(
@@ -139,6 +141,27 @@ export const AskAiComposer = ({
       ],
     };
   });
+  useAnimatedReaction(
+    () => noteEditorActive.value,
+    (active, previous) => {
+      if (previous == null || active === previous) return;
+      cancelAnimation(enterProgress);
+      cancelAnimation(hideOpacity);
+      if (active > 0) {
+        hideOpacity.value = withTiming(0, {
+          duration: ENTER_MS,
+          easing: ENTER_EASING,
+        });
+        return;
+      }
+      hideOpacity.value = 1;
+      enterProgress.value = 0;
+      enterProgress.value = withTiming(1, {
+        duration: ENTER_MS,
+        easing: ENTER_EASING,
+      });
+    }
+  );
   const keyboardLiftStyle = useAnimatedStyle(() => ({
     transform: [
       {

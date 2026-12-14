@@ -39,6 +39,7 @@ import {
   askAiThinkingLabel,
 } from "../labels/askAiLabels";
 import { useAskAiChatFilterStore } from "../context/askAiChatFilterStore";
+import { useAskAiEditorChrome } from "../context/askAiEditorChromeContext";
 import {
   isVisibleAskAiMessage,
   matchesAskAiFilters,
@@ -149,10 +150,12 @@ const MessageRow = ({
   message,
   locale,
   savedById,
+  isLast,
 }: {
   message: AiChatMessage;
   locale?: string;
   savedById: Map<string, SavedNotePreview>;
+  isLast: boolean;
 }) => {
   const timestamp = formatAskAiMessageTime(message.createdAt, locale);
   const generated = parseAskAiGeneratedNote(message);
@@ -166,6 +169,7 @@ const MessageRow = ({
         payload={generated}
         savedNote={savedById.get(generated.note.id)}
         timestamp={timestamp}
+        liftOnFocus={isLast}
       />
     );
   }
@@ -332,10 +336,12 @@ export const AskAiMessageList = ({
     showThinking,
   ]);
 
+  const lastItemId = listData[listData.length - 1]?.id;
   const extraData = useMemo(
-    () => ({ colorScheme, locale, savedById }),
-    [colorScheme, locale, savedById]
+    () => ({ colorScheme, locale, savedById, lastItemId }),
+    [colorScheme, lastItemId, locale, savedById]
   );
+  const { noteEditorLift } = useAskAiEditorChrome();
   const listRef = useRef<FlashListRef<AskAiListItem>>(null);
   const pinnedToBottom = useSharedValue(1);
   const shiftOnOpen = useSharedValue(1);
@@ -343,12 +349,23 @@ export const AskAiMessageList = ({
     if (!shouldShift) return;
     listRef.current?.scrollToEnd({ animated: false });
   }, []);
+  const scrollToEnd = useCallback(() => {
+    listRef.current?.scrollToEnd({ animated: true });
+  }, []);
   useAnimatedReaction(
     () => keyboardOverlap.value,
     (value, previous) => {
       if ((previous ?? 0) <= 0 && value > 0) {
         shiftOnOpen.value = pinnedToBottom.value;
         runOnJS(scrollToEndIfPinned)(shiftOnOpen.value === 1);
+      }
+    }
+  );
+  useAnimatedReaction(
+    () => noteEditorLift.value,
+    (value, previous) => {
+      if ((previous ?? 0) === 0 && value === 1) {
+        runOnJS(scrollToEnd)();
       }
     }
   );
@@ -400,10 +417,11 @@ export const AskAiMessageList = ({
           message={item.message}
           locale={locale}
           savedById={savedById}
+          isLast={item.id === lastItemId}
         />
       );
     },
-    [colorScheme, locale, savedById]
+    [colorScheme, lastItemId, locale, savedById]
   );
 
   return (
