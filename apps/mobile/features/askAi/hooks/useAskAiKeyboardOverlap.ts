@@ -1,4 +1,8 @@
-import { useSharedValue, type SharedValue } from "react-native-reanimated";
+import {
+  useAnimatedReaction,
+  useSharedValue,
+  type SharedValue,
+} from "react-native-reanimated";
 import { useKeyboardHandler } from "react-native-keyboard-controller";
 import { LAYOUT_SIZES } from "@/components/layout/constants";
 
@@ -10,9 +14,9 @@ export const ASK_AI_KEYBOARD_GAP = 8;
 export const ASK_AI_KEYBOARD_OFFSET =
   LAYOUT_SIZES.TAB_BAR_HEIGHT + ASK_AI_TOOLBAR_GAP;
 
-const openedLift = (height: number, safeBottom: number, suppress: boolean) => {
+const openedLift = (height: number, safeBottom: number) => {
   "worklet";
-  if (suppress || height <= 0) return 0;
+  if (height <= 0) return 0;
   const openedOffset =
     ASK_AI_KEYBOARD_OFFSET - ASK_AI_KEYBOARD_GAP + safeBottom;
   return Math.max(0, height - openedOffset);
@@ -21,21 +25,32 @@ const openedLift = (height: number, safeBottom: number, suppress: boolean) => {
 /** Keyboard inset. Snaps on when the keyboard starts opening; clears as soon as it starts hiding. */
 export const useAskAiKeyboardOverlap = (
   safeBottom: number,
-  noteEditorActive: SharedValue<number>,
+  composerFocused: SharedValue<number>,
   noteEditorLift: SharedValue<number>
 ) => {
   const overlap = useSharedValue(0);
   const closing = useSharedValue(0);
+  const lastHeight = useSharedValue(0);
 
-  const suppressLift = () => {
+  const applyOverlap = () => {
     "worklet";
-    return noteEditorActive.value > 0 && noteEditorLift.value === 0;
+    if (
+      closing.value === 1 ||
+      lastHeight.value <= 0 ||
+      (composerFocused.value === 0 && noteEditorLift.value === 0)
+    ) {
+      overlap.value = 0;
+      return;
+    }
+    overlap.value = openedLift(lastHeight.value, safeBottom);
   };
 
-  const openTo = (height: number) => {
-    "worklet";
-    overlap.value = openedLift(height, safeBottom, suppressLift());
-  };
+  useAnimatedReaction(
+    () => composerFocused.value + noteEditorLift.value,
+    () => {
+      applyOverlap();
+    }
+  );
 
   useKeyboardHandler(
     {
@@ -44,38 +59,36 @@ export const useAskAiKeyboardOverlap = (
         // Destination values: progress 1 = appearing, 0 = hiding.
         if (event.progress !== 1) {
           closing.value = 1;
+          lastHeight.value = 0;
           overlap.value = 0;
           return;
         }
         closing.value = 0;
-        if (suppressLift()) {
-          overlap.value = 0;
-          return;
-        }
-        openTo(event.height);
+        lastHeight.value = event.height;
+        applyOverlap();
       },
       onMove: (event) => {
         "worklet";
-        if (closing.value === 1 || event.progress <= 0 || suppressLift()) {
+        if (closing.value === 1 || event.progress <= 0) {
+          lastHeight.value = 0;
           overlap.value = 0;
           return;
         }
         if (overlap.value > 0) return;
-        openTo(event.height / Math.max(event.progress, 0.01));
+        lastHeight.value = event.height / Math.max(event.progress, 0.01);
+        applyOverlap();
       },
       onEnd: (event) => {
         "worklet";
         if (event.progress !== 1) {
           closing.value = 1;
+          lastHeight.value = 0;
           overlap.value = 0;
           return;
         }
         closing.value = 0;
-        if (suppressLift()) {
-          overlap.value = 0;
-          return;
-        }
-        openTo(event.height);
+        lastHeight.value = event.height;
+        applyOverlap();
       },
     },
     [safeBottom]

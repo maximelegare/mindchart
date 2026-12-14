@@ -11,7 +11,9 @@ import { useAskAiKeyboardOverlap } from "../hooks/useAskAiKeyboardOverlap";
 type AskAiEditorChrome = {
   noteEditorActive: SharedValue<number>;
   noteEditorLift: SharedValue<number>;
+  composerFocused: SharedValue<number>;
   keyboardOverlap: SharedValue<number>;
+  setComposerFocused: (focused: boolean) => void;
   setNoteEditorActive: (active: boolean, options?: { lift?: boolean }) => void;
 };
 
@@ -38,27 +40,44 @@ export const AskAiEditorChromeProvider = ({
   const insets = useSafeAreaInsets();
   const noteEditorActive = useSharedValue(0);
   const noteEditorLift = useSharedValue(0);
+  const composerFocused = useSharedValue(0);
   const keyboardOverlap = useAskAiKeyboardOverlap(
     insets.bottom,
-    noteEditorActive,
+    composerFocused,
     noteEditorLift
+  );
+  const setComposerFocused = useCallback(
+    (focused: boolean) => {
+      composerFocused.value = focused ? 1 : 0;
+    },
+    [composerFocused]
   );
   const setNoteEditorActive = useCallback(
     (active: boolean, options?: { lift?: boolean }) => {
       noteEditorActive.value = active ? 1 : 0;
       noteEditorLift.value = active && options?.lift ? 1 : 0;
+      if (active) composerFocused.value = 0;
       setAndroidAdjustNothing(active);
     },
-    [noteEditorActive, noteEditorLift]
+    [composerFocused, noteEditorActive, noteEditorLift]
   );
   const value = useMemo(
     () => ({
       noteEditorActive,
       noteEditorLift,
+      composerFocused,
       keyboardOverlap,
+      setComposerFocused,
       setNoteEditorActive,
     }),
-    [keyboardOverlap, noteEditorActive, noteEditorLift, setNoteEditorActive]
+    [
+      composerFocused,
+      keyboardOverlap,
+      noteEditorActive,
+      noteEditorLift,
+      setComposerFocused,
+      setNoteEditorActive,
+    ]
   );
 
   useEffect(() => {
