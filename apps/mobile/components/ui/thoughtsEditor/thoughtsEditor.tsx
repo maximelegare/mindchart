@@ -511,8 +511,7 @@ function ThoughtsEditorInner(
     null
   );
   const [mergeCategoryPicking, setMergeCategoryPicking] = React.useState(false);
-  const [pageEditorVisible, setPageEditorVisible] =
-    React.useState(!embedInPageScroll);
+  const [pageEditorVisible, setPageEditorVisible] = React.useState(true);
   const onReadyRef = React.useRef(onReady);
   onReadyRef.current = onReady;
   React.useEffect(() => {
@@ -2388,6 +2387,7 @@ function ThoughtsEditorInner(
                   ? "relative flex-1 min-h-0 border border-input"
                   : "relative flex-1 min-h-0 rounded-lg border border-input"
           }
+          collapsable={false}
           style={[
             plain
               ? { backgroundColor: "transparent", overflow: "visible" }
@@ -2395,7 +2395,7 @@ function ThoughtsEditorInner(
                   backgroundColor: hsl("card", colorScheme),
                   overflow: "visible",
                 },
-            embedInPageScroll && !pageEditorVisible ? { opacity: 0 } : null,
+            embedInPageScroll ? { minHeight: 160 } : null,
           ]}
         >
           <Animated.View
@@ -2418,7 +2418,11 @@ function ThoughtsEditorInner(
             {/* Don't load Quicksand via @font-face — Android SIGBUS in FreeType. */}
             <RichEditor
               ref={richRef}
-              style={embedInPageScroll ? { width: "100%" } : { flex: 1 }}
+              style={
+                embedInPageScroll
+                  ? { width: "100%", minHeight: 160 }
+                  : { flex: 1 }
+              }
               useContainer={embedInPageScroll}
               initialHeight={embedInPageScroll ? 160 : 0}
               {...(embedInPageScroll

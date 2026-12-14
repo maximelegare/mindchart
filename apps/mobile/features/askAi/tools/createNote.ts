@@ -46,13 +46,18 @@ export const createNoteTool: AiTool = {
         "llamaChat",
         async (state) => {
           if (!state.ready) return null;
-          return (
-            (await runWithAi(
-              "llamaDecision",
-              async () => generateNoteFromText(source, ctx.classify),
-              { optional: true }
-            )) ?? generateNoteFromText(source, ctx.classify)
-          );
+          try {
+            return (
+              (await runWithAi(
+                "llamaDecision",
+                async () => generateNoteFromText(source, ctx.classify),
+                { optional: true }
+              )) ?? (await generateNoteFromText(source, ctx.classify))
+            );
+          } catch (error) {
+            console.warn("create_note model formatting failed:", error);
+            return null;
+          }
         },
         { optional: true }
       )) ?? (await formatNote(payload, fallback, ctx.classify));

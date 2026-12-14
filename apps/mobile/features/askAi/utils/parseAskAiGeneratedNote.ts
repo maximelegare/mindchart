@@ -5,6 +5,7 @@ import {
   type Note,
   type Thought,
 } from "@repo/zod-schemas";
+import { generateID } from "@/utils/genrateID";
 
 export type AskAiGeneratedNotePayload = {
   messageId: string;
@@ -23,16 +24,56 @@ const asRecord = (value: unknown): Record<string, unknown> | null => {
 
 const thoughtsFromUnknown = (value: unknown, noteId: string): Thought[] => {
   if (!Array.isArray(value)) return [];
-  return value
-    .filter((item): item is Record<string, unknown> =>
-      Boolean(item && typeof item === "object" && !Array.isArray(item))
-    )
-    .map((item) =>
-      assembleThought({
-        ...item,
-        noteId: typeof item.noteId === "string" ? item.noteId : noteId,
-      })
-    );
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return [];
+    const record = item as Record<string, unknown>;
+    try {
+      return [
+        assembleThought({
+          ...record,
+          noteId: typeof record.noteId === "string" ? record.noteId : noteId,
+          contentId:
+            typeof record.contentId === "string" && record.contentId
+              ? record.contentId
+              : generateID(),
+          titleContentId:
+            typeof record.titleContentId === "string" && record.titleContentId
+              ? record.titleContentId
+              : generateID(),
+        }),
+      ];
+    } catch {
+      return [];
+    }
+  });
+};
+
+const noteFromUnknown = (
+  nestedNote: Record<string, unknown> | null,
+  title: string
+): Note | null => {
+  if (!nestedNote) return null;
+  const noteResult = NoteSchema.safeParse(nestedNote);
+  if (noteResult.success) {
+    return { ...noteResult.data, title: title || noteResult.data.title };
+  }
+  const id = typeof nestedNote.id === "string" ? nestedNote.id : "";
+  if (!id) return null;
+  return {
+    id,
+    titleContentId:
+      typeof nestedNote.titleContentId === "string"
+        ? nestedNote.titleContentId
+        : generateID(),
+    title,
+    summary: typeof nestedNote.summary === "string" ? nestedNote.summary : "",
+    rawText: typeof nestedNote.rawText === "string" ? nestedNote.rawText : "",
+    createdAt:
+      typeof nestedNote.createdAt === "string"
+        ? nestedNote.createdAt
+        : undefined,
+    showTitles: Boolean(nestedNote.showTitles),
+  };
 };
 
 export const parseAskAiGeneratedNote = (
@@ -50,20 +91,18 @@ export const parseAskAiGeneratedNote = (
   if (!parsed || parsed.ok !== true) return null;
 
   const nestedNote = asRecord(parsed.note);
-  if (nestedNote) {
-    const noteResult = NoteSchema.safeParse(nestedNote);
-    if (noteResult.success) {
-      const title =
-        (typeof parsed.title === "string" && parsed.title.trim()) ||
-        noteResult.data.title;
-      return {
-        messageId: message.id,
-        title,
-        note: { ...noteResult.data, title },
-        thoughts: thoughtsFromUnknown(parsed.thoughts, noteResult.data.id),
-        isDraft: true,
-      };
-    }
+  const parsedTitle =
+    (typeof parsed.title === "string" && parsed.title.trim()) ||
+    (typeof nestedNote?.title === "string" ? nestedNote.title.trim() : "");
+  const draftNote = noteFromUnknown(nestedNote, parsedTitle);
+  if (draftNote) {
+    return {
+      messageId: message.id,
+      title: parsedTitle || draftNote.title,
+      note: draftNote,
+      thoughts: thoughtsFromUnknown(parsed.thoughts, draftNote.id),
+      isDraft: true,
+    };
   }
 
   const savedId =

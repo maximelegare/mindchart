@@ -18,6 +18,8 @@ export const isVisibleAskAiMessage = (message: AiChatMessage) => {
     return true;
   if (message.role === "tool" && message.toolName === "retrieve_notes")
     return true;
+  if (message.role === "tool" && message.toolName === "create_note")
+    return true;
   return false;
 };
 
