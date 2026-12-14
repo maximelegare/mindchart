@@ -16,6 +16,7 @@ export const getAllFoldersWithNotesInfosQuery = async (
         label: FolderTable.label,
         color: FolderTable.color,
         icon: FolderTable.icon,
+        isSeed: FolderTable.isSeed,
         createdAt: FolderTable.createdAt,
         noteCount: count(NoteTable.id),
       })

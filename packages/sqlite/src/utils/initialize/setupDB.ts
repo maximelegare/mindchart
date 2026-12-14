@@ -13,6 +13,7 @@ import {
   FEELINGS_DEFINITIONS,
 } from "../../data/settings";
 import { getOPDatabase, runRawSqliteTransaction } from "./getOPDatabase";
+import { ensureDefaultAreas } from "./ensureDefaultAreas";
 import { sql } from "drizzle-orm";
 
 export const setupDB = async (retries = 10, delay = 200) => {
@@ -31,8 +32,11 @@ export const setupDB = async (retries = 10, delay = 200) => {
       // so we cast through `unknown` to access by index safely.
       const rows = result.rows as unknown as Array<{ c?: number }>;
       const count = Number(rows[0]?.c ?? 0);
-      // Already seeded
-      if (count > 0) return;
+      // Already seeded — still fill starter areas on empty workspaces
+      if (count > 0) {
+        await ensureDefaultAreas();
+        return;
+      }
       // Table exists but empty — proceed to seed
       break;
     } catch (err: unknown) {
@@ -90,6 +94,7 @@ export const setupDB = async (retries = 10, delay = 200) => {
         await db.insert(FeelingTable).values(feelings).onConflictDoNothing();
         await db.insert(AppDataTable).values(appData);
       });
+      await ensureDefaultAreas();
       // Success! Break out of retry loop
       return;
     } catch (error: unknown) {

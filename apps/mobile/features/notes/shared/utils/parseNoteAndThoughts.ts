@@ -47,6 +47,7 @@ export const parseNoteAndThoughts = (
     locationId: row.location_id ?? null,
     locationName: row.location_name ?? null,
     showTitles: Boolean(row.note_show_titles),
+    isSeed: Boolean(row.note_is_seed),
     persons: (() => {
       const raw = row.persons_json;
       if (typeof raw === "string") {

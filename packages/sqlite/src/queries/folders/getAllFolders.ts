@@ -13,6 +13,7 @@ export const getAllFoldersQuery = async (
         label: FolderTable.label,
         color: FolderTable.color,
         icon: FolderTable.icon,
+        isSeed: FolderTable.isSeed,
         createdAt: FolderTable.createdAt,
       })
       .from(FolderTable);

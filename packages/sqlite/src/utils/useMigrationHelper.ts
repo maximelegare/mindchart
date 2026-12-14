@@ -3,6 +3,7 @@ import { useMigrations } from "drizzle-orm/op-sqlite/migrator";
 import { getOPDatabase } from "./initialize/getOPDatabase";
 import migrations from "../migrations/migrations";
 import { setupDB } from "./initialize/setupDB";
+import { ensureOnboardingContent } from "./initialize/ensureOnboardingContent";
 import { sql } from "drizzle-orm";
 
 export const useMigrationHelper = () => {
@@ -38,6 +39,7 @@ export const useMigrationHelper = () => {
             semantic_label
           );
         `);
+        await ensureOnboardingContent();
 
         if (!cancelled) setSuccess(true);
       } catch (err) {

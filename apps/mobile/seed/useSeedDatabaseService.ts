@@ -1,14 +1,8 @@
-import {
-  Embedding,
-  Folder,
-  FolderEmbedding,
-  Note,
-  Thought,
-  TitleContentEmbedding,
-} from "@repo/zod-schemas";
+import { Folder, Note, Thought } from "@repo/zod-schemas";
 import { seedFormatNote } from "./utils/seedFormatNote";
 import { useGenerateLocalEmbeddingsService } from "../features/embeddings/services/useGenerateLocalEmbeddingService";
 import {
+  getAllFoldersQuery,
   getOPDatabase,
   isAreaFolderPath,
   seedDatabaseQuery,
@@ -18,6 +12,10 @@ import { AREA_COLORS } from "@/features/contentList/data/areaColors";
 import { AREA_ICONS } from "@/features/contentList/data/areaIcons";
 import { ServiceResponse } from "@/api/utils/responseObject";
 import { seedFolders, seedNotes } from "./parsedSeedData";
+import {
+  attachSeedFoldersToExistingAreas,
+  remapSeedFolderId,
+} from "./utils/attachSeedFoldersToExistingAreas";
 
 const useSeedDatabaseService = () => {
   const { generateEmbeddings } = useGenerateLocalEmbeddingsService();
@@ -43,37 +41,47 @@ const useSeedDatabaseService = () => {
     );
 
     try {
-      const thoughtEmbeddings: Embedding[] = [];
-      const titleEmbeddings: TitleContentEmbedding[] = [];
-      for (const { note, thoughts } of formatedNotes) {
-        const generated = await generateEmbeddings({ thoughts, notes: [note] });
-        thoughtEmbeddings.push(...generated.thoughts);
-        titleEmbeddings.push(...generated.titles);
+      const existingFolders = (await getAllFoldersQuery(db)) ?? [];
+      const { foldersToInsert, folderIdMap } = attachSeedFoldersToExistingAreas(
+        seedFolders,
+        existingFolders
+      );
+
+      for (const note of formatedStructuredData.notes) {
+        note.folderId = remapSeedFolderId(note.folderId, folderIdMap);
       }
 
       let areaColorIndex = 0;
       let areaIconIndex = 0;
-      const folders: Folder[] = seedFolders.map((folder) => ({
+      const folders: Folder[] = foldersToInsert.map((folder) => ({
         id: folder.id,
         path: folder.path,
         label: folder.label,
-        color: isAreaFolderPath(folder.path)
-          ? AREA_COLORS[areaColorIndex++ % AREA_COLORS.length]
-          : null,
-        icon: isAreaFolderPath(folder.path)
-          ? AREA_ICONS[areaIconIndex++ % AREA_ICONS.length]
-          : null,
+        color:
+          folder.color ??
+          (isAreaFolderPath(folder.path)
+            ? AREA_COLORS[areaColorIndex++ % AREA_COLORS.length]
+            : null),
+        icon:
+          folder.icon ??
+          (isAreaFolderPath(folder.path)
+            ? AREA_ICONS[areaIconIndex++ % AREA_ICONS.length]
+            : null),
         createdAt: new Date().toISOString(),
       }));
-      const folderGenerated = await generateEmbeddings({ folders });
-      const folderEmbeddings: FolderEmbedding[] = folderGenerated.folders;
+
+      const generated = await generateEmbeddings({
+        thoughts: formatedStructuredData.thoughts,
+        notes: formatedStructuredData.notes,
+        folders,
+      });
 
       await seedDatabaseQuery(db, {
         notes: formatedStructuredData.notes,
         thoughts: formatedStructuredData.thoughts,
-        embeddings: thoughtEmbeddings,
-        titleEmbeddings,
-        folderEmbeddings,
+        embeddings: generated.thoughts,
+        titleEmbeddings: generated.titles,
+        folderEmbeddings: generated.folders,
         folders,
       });
 

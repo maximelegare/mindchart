@@ -52,6 +52,7 @@ export const getAllThoughtsWithEmbeddingsQuery = async (
         folderLabel: FolderTable.label,
         folderPath: FolderTable.path,
         showTitles: NoteTable.showTitles,
+        isSeed: ThoughtTable.isSeed,
         embedding: sql<Uint8Array | null>`${EmbeddingTable.embedding}`,
         titleEmbedding: ThoughtTitleContentTable.embedding,
         noteTitleEmbedding: NoteTitleContentTable.embedding,
@@ -99,6 +100,7 @@ export const getAllThoughtsWithEmbeddingsQuery = async (
         folderId: row.folderId,
         folderLabel: row.folderLabel,
         folderPath: row.folderPath,
+        isSeed: row.isSeed,
         createdAt: row.createdAt,
       });
 

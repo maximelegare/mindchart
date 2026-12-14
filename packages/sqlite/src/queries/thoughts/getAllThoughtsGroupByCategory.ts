@@ -27,6 +27,7 @@ export const getAllThoughtsGroupByCategoryQuery = async (db: DB) => {
         thought_category_id: ThoughtTable.categoryId,
         thought_type: ThoughtTable.type,
         thought_content_id: ThoughtTable.contentId,
+        thought_is_seed: ThoughtTable.isSeed,
         content_text: sql<string>`COALESCE(
           ${TextContentTable.text},
           ${ListItemContentTable.text},
@@ -80,6 +81,7 @@ export const getAllThoughtsGroupByCategoryQuery = async (db: DB) => {
         noteId: row.thought_note_id,
         type: row.thought_type,
         contentId: row.thought_content_id,
+        isSeed: row.thought_is_seed,
         contentText: row.content_text,
         contentStyle: row.content_style,
         checked: row.checked,

@@ -30,13 +30,19 @@ export async function seedDatabaseQuery(
   }
 ) {
   await runRawSqliteTransaction(async () => {
-    await insertFoldersQuery(db, data.folders);
+    await insertFoldersQuery(
+      db,
+      data.folders.map((folder) => ({ ...folder, isSeed: true }))
+    );
 
     for (const note of data.notes) {
-      await insertNoteQuery(db, note);
+      await insertNoteQuery(db, { ...note, isSeed: true });
     }
 
-    await insertThoughtsQuery(db, data.thoughts);
+    await insertThoughtsQuery(
+      db,
+      data.thoughts.map((thought) => ({ ...thought, isSeed: true }))
+    );
     await insertEmbeddingsQuery(db, data.embeddings);
     if (data.titleEmbeddings?.length) {
       await updateTitleContentEmbeddingsQuery(db, data.titleEmbeddings);

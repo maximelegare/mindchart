@@ -22,6 +22,7 @@ const thoughtRow = (thought: Thought, position = 0) => ({
   nlpStructureAnchor: thought.nlpStructureAnchor ?? null,
   categoryId: thought.categoryId,
   position: thought.position ?? position,
+  isSeed: Boolean(thought.isSeed),
   createdAt: thought.createdAt ?? new Date().toISOString(),
 });
 
