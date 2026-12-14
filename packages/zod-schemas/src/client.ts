@@ -104,6 +104,7 @@ export const LocalAIResThoughtSchema = z.object({
     .object({
       text: z.string().optional(),
       checked: z.boolean().optional(),
+      style: z.enum(["block", "inline"]).optional(),
     })
     .optional(),
   category: z.string().optional(),

@@ -5,6 +5,8 @@ type SeedFolder = {
   id: string;
   path: string;
   label: string;
+  color?: string;
+  icon?: string;
 };
 
 const normalizeAreaLabel = (label: string) => {

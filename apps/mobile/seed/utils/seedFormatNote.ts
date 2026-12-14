@@ -64,7 +64,10 @@ const thoughtFromSeed = (t: LocalAIResThought, noteId: string): Thought => {
     return {
       ...base,
       type,
-      content: { text: thoughtText, style: "block" },
+      content: {
+        text: thoughtText,
+        style: t.content?.style === "inline" ? "inline" : "block",
+      },
     };
   }
 

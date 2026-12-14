@@ -57,12 +57,16 @@ const useSeedDatabaseService = () => {
         id: folder.id,
         path: folder.path,
         label: folder.label,
-        color: isAreaFolderPath(folder.path)
-          ? AREA_COLORS[areaColorIndex++ % AREA_COLORS.length]
-          : null,
-        icon: isAreaFolderPath(folder.path)
-          ? AREA_ICONS[areaIconIndex++ % AREA_ICONS.length]
-          : null,
+        color:
+          folder.color ??
+          (isAreaFolderPath(folder.path)
+            ? AREA_COLORS[areaColorIndex++ % AREA_COLORS.length]
+            : null),
+        icon:
+          folder.icon ??
+          (isAreaFolderPath(folder.path)
+            ? AREA_ICONS[areaIconIndex++ % AREA_ICONS.length]
+            : null),
         createdAt: new Date().toISOString(),
       }));
 

@@ -5,6 +5,7 @@ import {
   setForeignKeysEnabled,
 } from "./initialize/getOPDatabase";
 import { setupDB } from "./initialize/setupDB";
+import { ensureOnboardingContent } from "./initialize/ensureOnboardingContent";
 
 const FK_PRAGMA = /^\s*PRAGMA\s+foreign_keys\s*=/i;
 
@@ -182,4 +183,5 @@ export const runMigrations = async (): Promise<void> => {
       semantic_label
     );
   `);
+  await ensureOnboardingContent();
 };
