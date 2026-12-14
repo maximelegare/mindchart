@@ -419,6 +419,8 @@ export type ThoughtsEditorHandle = {
   clearValidationErrors: () => void;
   /** Whether any thought currently has a title. */
   titlesEnabled: () => boolean;
+  /** Hide the keyboard toolbar without dismissing an already-focused native input. */
+  blurToolbarSession: () => void;
   /** Pull live WebView HTML into form state and apply pending NLP splits before save. */
   flushThoughts: () => Promise<ThoughtsFormValue[]>;
   /** Run pending NLP for dirty thoughts. Resolves after metadata/structure apply. */
@@ -2323,6 +2325,10 @@ function ThoughtsEditorInner(
         (getValues("thoughts") ?? []).some(
           (thought) => stripHtml(thought.title).length > 0
         ),
+      blurToolbarSession: () => {
+        editorSession.value = 0;
+        richRef.current?.dismissKeyboard();
+      },
       flushThoughts: () =>
         new Promise<ThoughtsFormValue[]>((resolve) => {
           if (lastHtmlRef.current) {
@@ -2346,7 +2352,13 @@ function ThoughtsEditorInner(
         }),
       flushPendingNlp,
     }),
-    [flushPendingNlp, getValues, syncThoughtsFromHtml, validationMessages]
+    [
+      editorSession,
+      flushPendingNlp,
+      getValues,
+      syncThoughtsFromHtml,
+      validationMessages,
+    ]
   );
 
   return (

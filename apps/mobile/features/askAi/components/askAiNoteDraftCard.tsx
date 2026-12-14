@@ -260,7 +260,10 @@ export const AskAiNoteDraftCard = ({
                     }
                     onChangeText={onChange}
                     editable={!saved}
-                    onFocus={() => setChromeActive(true)}
+                    onFocus={() => {
+                      thoughtsEditorRef.current?.blurToolbarSession();
+                      setChromeActive(true);
+                    }}
                     onBlur={() => setChromeActive(false)}
                     placeholder="Title"
                     placeholderTextColor={hsl("muted-foreground", colorScheme)}
