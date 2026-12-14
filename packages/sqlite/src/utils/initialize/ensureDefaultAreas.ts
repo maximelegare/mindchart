@@ -27,6 +27,7 @@ export const ensureDefaultAreas = async () => {
         color: area.color,
         icon: area.icon,
         embeddingStatus: "pending" as const,
+        isSeed: false,
         createdAt: new Date(base + index).toISOString(),
       };
     })

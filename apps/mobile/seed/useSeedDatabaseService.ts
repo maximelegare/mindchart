@@ -9,6 +9,7 @@ import {
 import { seedFormatNote } from "./utils/seedFormatNote";
 import { useGenerateLocalEmbeddingsService } from "../features/embeddings/services/useGenerateLocalEmbeddingService";
 import {
+  getAllFoldersQuery,
   getOPDatabase,
   isAreaFolderPath,
   seedDatabaseQuery,
@@ -18,6 +19,10 @@ import { AREA_COLORS } from "@/features/contentList/data/areaColors";
 import { AREA_ICONS } from "@/features/contentList/data/areaIcons";
 import { ServiceResponse } from "@/api/utils/responseObject";
 import { seedFolders, seedNotes } from "./parsedSeedData";
+import {
+  attachSeedFoldersToExistingAreas,
+  remapSeedFolderId,
+} from "./utils/attachSeedFoldersToExistingAreas";
 
 const useSeedDatabaseService = () => {
   const { generateEmbeddings } = useGenerateLocalEmbeddingsService();
@@ -51,9 +56,19 @@ const useSeedDatabaseService = () => {
         titleEmbeddings.push(...generated.titles);
       }
 
+      const existingFolders = (await getAllFoldersQuery(db)) ?? [];
+      const { foldersToInsert, folderIdMap } = attachSeedFoldersToExistingAreas(
+        seedFolders,
+        existingFolders
+      );
+
+      for (const note of formatedStructuredData.notes) {
+        note.folderId = remapSeedFolderId(note.folderId, folderIdMap);
+      }
+
       let areaColorIndex = 0;
       let areaIconIndex = 0;
-      const folders: Folder[] = seedFolders.map((folder) => ({
+      const folders: Folder[] = foldersToInsert.map((folder) => ({
         id: folder.id,
         path: folder.path,
         label: folder.label,

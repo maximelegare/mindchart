@@ -61,6 +61,7 @@ export const NotesJoinThoughtsParsedJSONPageSchema = z.object({
   locationName: z.string().nullable().optional(),
   persons: z.array(PersonSchema).optional(),
   showTitles: z.boolean().optional().default(false),
+  isSeed: z.boolean().optional().default(false),
   thoughts: z.array(ThoughtSchema),
 });
 

@@ -27,6 +27,7 @@ export const thoughtJsonObjectSql = sql`
     'type', ${ThoughtTable.type},
     'contentId', ${ThoughtTable.contentId},
     'position', ${ThoughtTable.position},
+    'isSeed', ${ThoughtTable.isSeed},
     'contentStyle', COALESCE(${TextContentTable.style}, 'block'),
     'contentText', COALESCE(
       ${TextContentTable.text},

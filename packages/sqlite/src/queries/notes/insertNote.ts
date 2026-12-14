@@ -22,6 +22,7 @@ export const insertNoteQuery = async (db: DB, data: Note) => {
       updatedAt: data.updatedAt ?? new Date().toISOString(),
       lastViewedAt: data.lastViewedAt ?? null,
       showTitles: data.showTitles ?? false,
+      isSeed: data.isSeed ?? false,
     });
   } catch (error) {
     console.error(error);
