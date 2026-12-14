@@ -75,14 +75,20 @@ export const AskAiCommandMessageText = ({
 }) => {
   const parsed = parseAskAiCommand(content);
   if (!parsed.command) {
-    return <Typography className={className}>{content}</Typography>;
+    return (
+      <Typography className={className} style={{ maxWidth: "100%" }}>
+        {content}
+      </Typography>
+    );
   }
 
   return (
-    <View>
+    <View style={{ maxWidth: "100%" }}>
       <AskAiCommandToken token={parsed.command.token} />
       {parsed.content ? (
-        <Typography className={className}>{parsed.content}</Typography>
+        <Typography className={className} style={{ maxWidth: "100%" }}>
+          {parsed.content}
+        </Typography>
       ) : null}
     </View>
   );

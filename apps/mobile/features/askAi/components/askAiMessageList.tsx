@@ -79,7 +79,7 @@ const Bubble = ({
       className={`max-w-[90%] ${isUser ? "self-end" : "self-start"}`}
       style={isUser ? { paddingRight: USER_BUBBLE_TAIL_WIDTH } : undefined}
     >
-      <View>
+      <View style={{ maxWidth: "100%" }}>
         <View
           className={isUser ? "rounded-2xl px-3 pt-2 pb-1.5" : undefined}
           style={
@@ -87,14 +87,17 @@ const Bubble = ({
               ? {
                   backgroundColor: USER_BUBBLE_COLOR,
                   borderTopRightRadius: 0,
+                  maxWidth: "100%",
                 }
-              : undefined
+              : { maxWidth: "100%" }
           }
         >
           {isVoice ? (
-            <View className="flex-row items-start gap-1.5">
-              <View className="min-w-0 flex-1">{children}</View>
-              <Icon name="mic" size={12} color="primary-foreground" />
+            <View style={{ maxWidth: "100%", paddingRight: 16 }}>
+              {children}
+              <View className="absolute top-0 right-0">
+                <Icon name="mic" size={12} color="primary-foreground" />
+              </View>
             </View>
           ) : (
             children
