@@ -26,7 +26,7 @@ import {
   askAiRetrieveIntroLabel,
   askAiRetrieveResultsKindLabel,
 } from "../labels/askAiLabels";
-import { AskAiMatchChip, ASK_AI_MATCH_CHIP_COLORS } from "./askAiMatchChip";
+import { AskAiMatchChip } from "./askAiMatchChip";
 
 const RetrieveSectionLabel = ({
   icon,
@@ -99,10 +99,9 @@ export const AskAiRetrieveResults = ({
           id: note.id,
           title: note.title,
           createdAt: note.createdAt ?? "",
-          overviewItems: thoughts.map((thought) => ({
-            ...thoughtToOverviewItem(thought),
-            highlighted: matchedIds.has(thought.id),
-          })),
+          overviewItems: thoughts.map((thought) =>
+            thoughtToOverviewItem(thought)
+          ),
           matchLevel: group.matchLevel,
           matchPercent: group.matchPercent,
         },
@@ -220,9 +219,6 @@ export const AskAiRetrieveResults = ({
                   />
                 }
                 footerLabel={askAiOpenNoteFooterLabel()}
-                highlightColor={
-                  ASK_AI_MATCH_CHIP_COLORS[note.matchLevel].highlight
-                }
                 onPress={openNote}
               />
             ))}
