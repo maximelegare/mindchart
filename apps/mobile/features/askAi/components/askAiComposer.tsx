@@ -96,6 +96,7 @@ export const AskAiComposer = ({
   commandRef.current = command;
   const canUseWhisper = useCanUseAiEngine("whisper");
   const canUseFunctionModel = useCanUseAiEngine("llamaFunction");
+  const canUseLlamaChat = useCanUseAiEngine("llamaChat");
   const {
     fileURI,
     clipSeconds,
@@ -171,7 +172,7 @@ export const AskAiComposer = ({
     setRecorderVisible(false);
   }, []);
 
-  const chipsEnabled = !recorderActive && !isTranscribing;
+  const chipsEnabled = canUseLlamaChat && !recorderActive && !isTranscribing;
   const hasText = value.trim().length > 0;
   const requiresTool = !canUseFunctionModel;
   const showInput =
@@ -245,7 +246,7 @@ export const AskAiComposer = ({
     return () => cancelAnimationFrame(frame);
   }, [command, requiresTool]);
 
-  const showSend = canSend;
+  const showSend = canSend || !canUseWhisper;
   const micDisabled =
     disabled ||
     isTranscribing ||
@@ -463,10 +464,13 @@ export const AskAiComposer = ({
                       <Pressable
                         key={item.token}
                         onPress={() => {
+                          if (!chipsEnabled) return;
                           setCommand(item);
                         }}
+                        disabled={!chipsEnabled}
                         accessibilityRole="button"
                         accessibilityLabel={commandTokenLabel(item.token)}
+                        accessibilityState={{ disabled: !chipsEnabled }}
                         className="h-9 items-center justify-center px-3"
                         style={{
                           backgroundColor: hsl("muted", colorScheme).replace(
@@ -474,12 +478,15 @@ export const AskAiComposer = ({
                             "hsla($1, 0.35)"
                           ),
                           borderRadius: 8,
+                          opacity: chipsEnabled ? 1 : 0.4,
                         }}
                       >
                         <Typography
                           variant="span"
                           style={{
-                            color: hsl("foreground", colorScheme),
+                            color: chipsEnabled
+                              ? hsl("foreground", colorScheme)
+                              : hsl("muted-foreground", colorScheme),
                             fontSize: 14,
                             lineHeight: 18,
                             includeFontPadding: false,
@@ -512,7 +519,7 @@ export const AskAiComposer = ({
                     }}
                   >
                     <AskAiToolsIcon
-                      color="foreground"
+                      color={chipsEnabled ? "foreground" : "muted-foreground"}
                       size={26}
                       open={toolsPopupOpen}
                     />
@@ -548,8 +555,10 @@ export const AskAiComposer = ({
                     onPress={() => {
                       void handleSend();
                     }}
+                    disabled={!canSend}
                     accessibilityRole="button"
                     accessibilityLabel={askAiSendAccessibilityLabel()}
+                    accessibilityState={{ disabled: !canSend }}
                     shouldCancelWhenOutside={false}
                     style={{
                       width: ACTION_SIZE,
@@ -559,9 +568,14 @@ export const AskAiComposer = ({
                       alignItems: "center",
                       justifyContent: "center",
                       backgroundColor: actionColor,
+                      opacity: canSend ? 1 : 0.45,
                     }}
                   >
-                    <Icon name="send" size={18} color="primary-foreground" />
+                    <Icon
+                      name="send-horizontal"
+                      size={18}
+                      color="primary-foreground"
+                    />
                   </PressableScale>
                 ) : (
                   <PressableScale

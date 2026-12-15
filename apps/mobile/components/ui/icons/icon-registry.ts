@@ -86,6 +86,7 @@ export type IconName =
   | "save"
   | "scan"
   | "search"
+  | "send-horizontal"
   | "send"
   | "settings-2"
   | "settings"
@@ -455,6 +456,10 @@ export const ICON_METADATA: Record<
   search: {
     viewBox: "0 0 24 24",
     content: `<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m21 21l-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></g>`,
+  },
+  "send-horizontal": {
+    viewBox: "0 0 24 24",
+    content: `<path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M22 12H6M3.1 5.43a1 1 0 0 1 1.28-1.35l17 7a1 1 0 0 1 0 1.84l-17 7a1 1 0 0 1-1.28-1.35l2.5-5.28a3 3 0 0 0 0-2.58z"></path>`,
   },
   send: {
     viewBox: "0 0 24 24",
