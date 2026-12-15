@@ -121,7 +121,7 @@ export function askAiSetupRequiredMessage() {
 
 export function askAiSetupRequiredLabel() {
   return fbs(
-    "**Required for Ask AI**",
+    "**Required for Ask-AI**",
     "Ask AI setup: Llama Chat is required to use the feature"
   );
 }

@@ -6,7 +6,10 @@ import { SettingsSheetRow } from "@/features/settings/components/settingsSheetRo
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import { useAskAiEngineSheets } from "../hooks/useAskAiEngineSheets";
-import { askAiSetupToneColor } from "../utils/askAiSetupStatus";
+import {
+  askAiImportanceColor,
+  type AskAiEngineImportance,
+} from "../utils/askAiSetupStatus";
 import {
   askAiSetupChatLabel,
   askAiSetupDecisionLabel,
@@ -22,11 +25,9 @@ import {
 
 export const SETUP_CARD_RADIUS = 16;
 
-type Importance = "required" | "recommended" | "optional";
-
 type SetupRow = {
   key: "chat" | "decision" | "embeddings" | "tools" | "whisper";
-  importance: Importance;
+  importance: AskAiEngineImportance;
   label: () => ReturnType<typeof askAiSetupChatLabel>;
   importanceLabel: () => ReturnType<typeof askAiSetupRequiredLabel>;
 };
@@ -63,17 +64,6 @@ const SETUP_ROWS: SetupRow[] = [
     importanceLabel: askAiSetupOptionalLabel,
   },
 ];
-
-function importanceColor(
-  importance: Importance,
-  colorScheme: "light" | "dark"
-) {
-  if (importance === "required") return askAiSetupToneColor("red", colorScheme);
-  if (importance === "recommended") {
-    return askAiSetupToneColor("orange", colorScheme);
-  }
-  return hsl("muted-foreground", colorScheme);
-}
 
 export const AskAiSetupRequired = ({
   onMinimize,
@@ -123,7 +113,7 @@ export const AskAiSetupRequired = ({
       </View>
       {SETUP_ROWS.map((row, index) => {
         const engine = engines[row.key];
-        const accentColor = importanceColor(row.importance, colorScheme);
+        const accentColor = askAiImportanceColor(row.importance, colorScheme);
         return (
           <SettingsSheetRow
             key={row.key}

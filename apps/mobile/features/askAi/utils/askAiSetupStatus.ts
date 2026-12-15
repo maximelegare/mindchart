@@ -2,6 +2,7 @@ import { useCanUseAiEngine } from "@/features/aiManager";
 import { hsl } from "@/utils/hsl";
 
 export type AskAiSetupTone = "red" | "orange" | "green";
+export type AskAiEngineImportance = "required" | "recommended" | "optional";
 
 export function askAiSetupToneColor(
   tone: AskAiSetupTone,
@@ -12,6 +13,17 @@ export function askAiSetupToneColor(
     return colorScheme === "dark" ? "hsl(32, 90%, 62%)" : "hsl(28, 85%, 46%)";
   }
   return hsl("primary", colorScheme);
+}
+
+export function askAiImportanceColor(
+  importance: AskAiEngineImportance,
+  colorScheme: "light" | "dark"
+) {
+  if (importance === "required") return askAiSetupToneColor("red", colorScheme);
+  if (importance === "recommended") {
+    return askAiSetupToneColor("orange", colorScheme);
+  }
+  return hsl("muted-foreground", colorScheme);
 }
 
 export function useAskAiSetupTone(): AskAiSetupTone {

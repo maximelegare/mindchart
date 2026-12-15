@@ -9,14 +9,55 @@ import {
   askAiOtherModelSpeechToTextLabel,
   askAiOtherModelToolsDispatcherLabel,
   askAiOtherModelsSectionLabel,
+  askAiSetupHighlyRecommendedLabel,
+  askAiSetupOptionalLabel,
 } from "../labels/askAiLabels";
+import {
+  askAiImportanceColor,
+  askAiSetupToneColor,
+  type AskAiEngineImportance,
+} from "../utils/askAiSetupStatus";
 import { hsl } from "@/utils/hsl";
 import { useColorScheme } from "@/lib/useColorScheme";
+
+type OtherModelRow = {
+  key: "decision" | "tools" | "whisper" | "embeddings";
+  importance: AskAiEngineImportance;
+  label: () => ReturnType<typeof askAiOtherModelDecisionLabel>;
+  importanceLabel: () => ReturnType<typeof askAiSetupHighlyRecommendedLabel>;
+};
+
+const OTHER_MODEL_ROWS: OtherModelRow[] = [
+  {
+    key: "decision",
+    importance: "recommended",
+    label: askAiOtherModelDecisionLabel,
+    importanceLabel: askAiSetupHighlyRecommendedLabel,
+  },
+  {
+    key: "embeddings",
+    importance: "recommended",
+    label: askAiOtherModelEmbeddingsLabel,
+    importanceLabel: askAiSetupHighlyRecommendedLabel,
+  },
+  {
+    key: "tools",
+    importance: "optional",
+    label: askAiOtherModelToolsDispatcherLabel,
+    importanceLabel: askAiSetupOptionalLabel,
+  },
+  {
+    key: "whisper",
+    importance: "optional",
+    label: askAiOtherModelSpeechToTextLabel,
+    importanceLabel: askAiSetupOptionalLabel,
+  },
+];
 
 /** Call from the non-portaled parent so llama/whisper hooks stay inside their providers. */
 export function useAskAiOtherModelsSection() {
   const { colorScheme } = useColorScheme();
-  const { decision, tools, whisper, embeddings } = useAskAiEngineSheets();
+  const engines = useAskAiEngineSheets();
 
   return (
     <View
@@ -40,58 +81,37 @@ export function useAskAiOtherModelsSection() {
         {askAiOtherModelsSectionLabel()}
       </Typography>
 
-      <SettingsSheetRow
-        label={askAiOtherModelDecisionLabel()}
-        subtitle={decision.modelLabel}
-        subtitleLoaded={decision.subtitleLoaded}
-        status={decision.status}
-        statusTone={decision.statusTone}
-        sheetTitle={askAiOtherModelDecisionLabel()}
-        surface="none"
-        className="px-2"
-      >
-        {decision.content}
-      </SettingsSheetRow>
-
-      <SettingsSheetRow
-        label={askAiOtherModelToolsDispatcherLabel()}
-        subtitle={tools.modelLabel}
-        subtitleLoaded={tools.subtitleLoaded}
-        status={tools.status}
-        statusTone={tools.statusTone}
-        sheetTitle={askAiOtherModelToolsDispatcherLabel()}
-        surface="none"
-        className="px-2"
-      >
-        {tools.content}
-      </SettingsSheetRow>
-
-      <SettingsSheetRow
-        label={askAiOtherModelSpeechToTextLabel()}
-        subtitle={whisper.modelLabel}
-        subtitleLoaded={whisper.subtitleLoaded}
-        status={whisper.status}
-        statusTone={whisper.statusTone}
-        sheetTitle={askAiOtherModelSpeechToTextLabel()}
-        surface="none"
-        className="px-2"
-      >
-        {whisper.content}
-      </SettingsSheetRow>
-
-      <SettingsSheetRow
-        label={askAiOtherModelEmbeddingsLabel()}
-        subtitle={embeddings.modelLabel}
-        subtitleLoaded={embeddings.subtitleLoaded}
-        status={embeddings.status}
-        statusTone={embeddings.statusTone}
-        sheetTitle={askAiOtherModelEmbeddingsLabel()}
-        surface="none"
-        className="px-2"
-        borderBottom={false}
-      >
-        {embeddings.content}
-      </SettingsSheetRow>
+      {OTHER_MODEL_ROWS.map((row, index) => {
+        const engine = engines[row.key];
+        const importanceColor = askAiImportanceColor(
+          row.importance,
+          colorScheme
+        );
+        return (
+          <SettingsSheetRow
+            key={row.key}
+            label={row.label()}
+            subtitle={
+              engine.downloaded ? engine.modelLabel : row.importanceLabel()
+            }
+            subtitleColor={engine.downloaded ? undefined : importanceColor}
+            subtitleLoaded={engine.downloaded && engine.subtitleLoaded}
+            status={engine.status}
+            statusTone={engine.downloaded ? engine.statusTone : "default"}
+            chevronColor={
+              engine.ready
+                ? askAiSetupToneColor("green", colorScheme)
+                : importanceColor
+            }
+            sheetTitle={row.label()}
+            surface="none"
+            className="px-2"
+            borderBottom={index < OTHER_MODEL_ROWS.length - 1}
+          >
+            {engine.content}
+          </SettingsSheetRow>
+        );
+      })}
     </View>
   );
 }

@@ -19,6 +19,7 @@ import { WHISPER_MODELS } from "@/features/whisper/data/whisperModels";
 import {
   hasDownloadedEngineModel,
   settingsAiEngineRowStatus,
+  useCanUseAiEngine,
   type AiEngineStatusTone,
 } from "@/features/aiManager";
 import { settingsAiNoModel } from "@/features/settings/features/ai/labels/settingsAiLabels";
@@ -32,6 +33,7 @@ export type AskAiEngineSheet = {
   modelLabel: React.ReactNode;
   subtitleLoaded: boolean;
   downloaded: boolean;
+  ready: boolean;
   status: React.ReactNode;
   statusTone: AiEngineStatusTone;
   content: React.ReactNode;
@@ -67,6 +69,11 @@ export function useAskAiEngineSheets(): AskAiEngineSheets {
   const llamaDecision = useLlamaDecision();
   const llamaFunctionEngine = useLlamaFunction();
   const llamaEmbeddings = useLlamaEmbeddings();
+  const chatReady = useCanUseAiEngine("llamaChat");
+  const decisionReady = useCanUseAiEngine("llamaDecision");
+  const embeddingsReady = useCanUseAiEngine("embeddings");
+  const toolsReady = useCanUseAiEngine("llamaFunction");
+  const whisperReady = useCanUseAiEngine("whisper");
 
   const handleWhisperInitialize = useCallback(
     async (modelId: string) => {
@@ -313,6 +320,7 @@ export function useAskAiEngineSheets(): AskAiEngineSheets {
       modelLabel: defaultChatLabel,
       subtitleLoaded: llamaChat.currentModelId === defaultChatId,
       downloaded: chatDownloaded,
+      ready: chatReady,
       status: chatStatus.status,
       statusTone: chatStatus.statusTone,
       content: (
@@ -339,6 +347,7 @@ export function useAskAiEngineSheets(): AskAiEngineSheets {
       modelLabel: defaultDecisionLabel,
       subtitleLoaded: llamaDecision.currentModelId === defaultDecisionId,
       downloaded: decisionDownloaded,
+      ready: decisionReady,
       status: decisionStatus.status,
       statusTone: decisionStatus.statusTone,
       content: (
@@ -365,6 +374,7 @@ export function useAskAiEngineSheets(): AskAiEngineSheets {
       modelLabel: defaultEmbeddingsLabel,
       subtitleLoaded: llamaEmbeddings.currentModelId === defaultEmbeddingsId,
       downloaded: embeddingsDownloaded,
+      ready: embeddingsReady,
       status: embeddingsStatus.status,
       statusTone: embeddingsStatus.statusTone,
       content: (
@@ -391,6 +401,7 @@ export function useAskAiEngineSheets(): AskAiEngineSheets {
       modelLabel: defaultFunctionLabel,
       subtitleLoaded: llamaFunctionEngine.currentModelId === defaultFunctionId,
       downloaded: functionDownloaded,
+      ready: toolsReady,
       status: functionStatus.status,
       statusTone: functionStatus.statusTone,
       content: (
@@ -417,6 +428,7 @@ export function useAskAiEngineSheets(): AskAiEngineSheets {
       modelLabel: defaultWhisperLabel,
       subtitleLoaded: whisper.currentModelId === defaultWhisperId,
       downloaded: whisperDownloaded,
+      ready: whisperReady,
       status: whisperStatus.status,
       statusTone: whisperStatus.statusTone,
       content: (

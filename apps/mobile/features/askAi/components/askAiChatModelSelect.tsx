@@ -8,7 +8,6 @@ import {
   BottomSheetScrollView,
   BottomSheetView,
 } from "@/components/primitives/bottomSheet/bottom-sheet.native";
-import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { Icon } from "@/components/ui/icons/icon";
 import { Check } from "@/lib/icons/Check";
@@ -39,9 +38,14 @@ import {
   askAiChatModelSheetTitle,
   askAiChatModelsSectionLabel,
   askAiChatModelsSettingsAccessibilityLabel,
+  askAiSetupRequiredLabel,
 } from "../labels/askAiLabels";
 import { useAskAiOtherModelsSection } from "./askAiOtherModelsSection";
 import { useAskAiSetupStore } from "../context/askAiSetupStore";
+import {
+  askAiImportanceColor,
+  askAiSetupToneColor,
+} from "../utils/askAiSetupStatus";
 
 type ChatModelKey = keyof typeof CHAT_MODELS;
 
@@ -179,8 +183,15 @@ export const AskAiChatModelSelect = ({
           </BottomSheetHeader>
           <BottomSheetScrollView className="min-h-0 flex-1">
             <ChatModelsHeader
-              status={chatStatus.status}
+              status={
+                chatDownloaded ? chatStatus.status : askAiSetupRequiredLabel()
+              }
               statusTone={chatStatus.statusTone}
+              chevronColor={
+                canUseLlamaChat
+                  ? askAiSetupToneColor("green", colorScheme)
+                  : askAiImportanceColor("required", colorScheme)
+              }
             >
               <LlamaChatSettingsContent
                 currentModelId={currentModelId}
@@ -223,16 +234,18 @@ export const AskAiChatModelSelect = ({
 const ChatModelsHeader = ({
   status,
   statusTone,
+  chevronColor,
   children,
 }: {
   status: React.ReactNode;
   statusTone: AiEngineStatusTone;
+  chevronColor: string;
   children: React.ReactNode;
 }) => {
   const { colorScheme } = useColorScheme();
 
   return (
-    <View className="mb-1 flex-row items-end justify-between gap-3 px-2 pb-2">
+    <View className="mb-1 flex-row items-center justify-between gap-3 px-2 pb-2">
       <View className="min-w-0 flex-1">
         <Typography
           variant="span"
@@ -258,16 +271,12 @@ const ChatModelsHeader = ({
         </Typography>
       </View>
       <BottomSheet>
-        <BottomSheetOpenTrigger asChild>
-          <Button
-            variant="ghost"
-            size="xs"
-            className="h-8 w-8 items-center justify-center p-0 active:opacity-100"
-            accessibilityRole="button"
-            accessibilityLabel={askAiChatModelsSettingsAccessibilityLabel()}
-          >
-            <Icon name="settings" size={18} color="muted-foreground" />
-          </Button>
+        <BottomSheetOpenTrigger
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={askAiChatModelsSettingsAccessibilityLabel()}
+        >
+          <Icon name="chevron-right" size={20} hslColor={chevronColor} />
         </BottomSheetOpenTrigger>
         <BottomSheetContent
           stackBehavior="push"
