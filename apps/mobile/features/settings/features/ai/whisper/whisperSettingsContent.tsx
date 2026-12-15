@@ -113,6 +113,7 @@ export function WhisperSettingsContent({
                 }
                 isDownloaded={isDownloaded}
                 isDefault={defaultModelId === model.id}
+                isRecommended={Boolean(model.recommended)}
                 isLoaded={isActive}
                 isLast={isLast}
                 divider={divider}

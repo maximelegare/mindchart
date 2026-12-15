@@ -119,6 +119,7 @@ export function LlamaChatSettingsContent({
                 }
                 isDownloaded={isDownloaded}
                 isDefault={defaultModelId === key}
+                isRecommended={Boolean(model.recommended)}
                 isLoaded={isActive}
                 isLast={isLast}
                 divider={divider}
