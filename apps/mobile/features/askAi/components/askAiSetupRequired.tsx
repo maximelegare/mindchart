@@ -108,7 +108,13 @@ export const AskAiSetupRequired = ({
           accessibilityLabel={askAiSetupMinimizeAccessibilityLabel()}
           className="items-center justify-center p-1"
         >
-          <Icon name="circle-x" size={22} color="muted-foreground" />
+          <Icon
+            name="circle-x"
+            size={22}
+            hslColor={
+              colorScheme === "dark" ? "hsl(0, 0%, 58%)" : "hsl(0, 0%, 48%)"
+            }
+          />
         </Pressable>
       </View>
       {SETUP_ROWS.map((row, index) => {

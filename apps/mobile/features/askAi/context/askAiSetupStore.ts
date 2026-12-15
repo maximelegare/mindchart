@@ -6,6 +6,8 @@ type AskAiSetupStore = {
   setExpanded: (expanded: boolean) => void;
   targetNode: View | null;
   setTargetNode: (node: View | null) => void;
+  unsolvedHighlight: boolean;
+  setUnsolvedHighlight: (unsolvedHighlight: boolean) => void;
 };
 
 export const useAskAiSetupStore = create<AskAiSetupStore>((set) => ({
@@ -13,4 +15,6 @@ export const useAskAiSetupStore = create<AskAiSetupStore>((set) => ({
   setExpanded: (expanded) => set({ expanded }),
   targetNode: null,
   setTargetNode: (targetNode) => set({ targetNode }),
+  unsolvedHighlight: false,
+  setUnsolvedHighlight: (unsolvedHighlight) => set({ unsolvedHighlight }),
 }));

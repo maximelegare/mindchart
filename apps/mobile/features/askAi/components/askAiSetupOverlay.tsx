@@ -16,6 +16,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LAYOUT_SIZES } from "@/components/layout/constants";
+import { useCanUseAiEngine } from "@/features/aiManager";
 import { ASK_AI_TOOLBAR_GAP } from "../hooks/useAskAiKeyboardOverlap";
 import { useAskAiSetupStore } from "../context/askAiSetupStore";
 import { AskAiSetupRequired, SETUP_CARD_RADIUS } from "./askAiSetupRequired";
@@ -35,6 +36,7 @@ export const AskAiSetupOverlay = forwardRef<
   }
 >(function AskAiSetupOverlay({ open, onClosed }, ref) {
   const insets = useSafeAreaInsets();
+  const canUseLlamaChat = useCanUseAiEngine("llamaChat");
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const cardRef = useRef<View>(null);
   const closingRef = useRef(false);
@@ -57,6 +59,9 @@ export const AskAiSetupOverlay = forwardRef<
   const close = useCallback(() => {
     if (closingRef.current) return;
     closingRef.current = true;
+    if (!canUseLlamaChat) {
+      useAskAiSetupStore.getState().setUnsolvedHighlight(true);
+    }
     const targetNode = useAskAiSetupStore.getState().targetNode;
     const fallbackX = windowWidth / 2;
     const fallbackY = windowHeight - 72;
@@ -110,6 +115,7 @@ export const AskAiSetupOverlay = forwardRef<
     scaleYTo,
     windowHeight,
     windowWidth,
+    canUseLlamaChat,
   ]);
 
   useImperativeHandle(ref, () => ({ close }), [close]);

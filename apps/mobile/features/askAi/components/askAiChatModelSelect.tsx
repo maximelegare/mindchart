@@ -1,5 +1,11 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useEffect } from "react";
 import { Pressable, View } from "react-native";
+import Animated, {
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import {
   BottomSheet,
   BottomSheetContent,
@@ -47,6 +53,47 @@ import {
   askAiSetupToneColor,
 } from "../utils/askAiSetupStatus";
 
+const CHIP_ALERT_MS = 280;
+
+const SetupChipLabel = ({
+  children,
+  alert,
+}: {
+  children: React.ReactNode;
+  alert: boolean;
+}) => {
+  const { colorScheme } = useColorScheme();
+  const restColor = hsl("muted-foreground", colorScheme);
+  const alertColor = hsl("foreground-errors", colorScheme);
+  const progress = useSharedValue(alert ? 1 : 0);
+
+  useEffect(() => {
+    progress.value = withTiming(alert ? 1 : 0, { duration: CHIP_ALERT_MS });
+  }, [alert, progress]);
+
+  const colorStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(progress.value, [0, 1], [restColor, alertColor]),
+  }));
+
+  return (
+    <Animated.Text
+      numberOfLines={1}
+      style={[
+        {
+          fontSize: 11,
+          lineHeight: 14,
+          includeFontPadding: false,
+          maxWidth: 220,
+          fontFamily: "QuicksandRegular",
+        },
+        colorStyle,
+      ]}
+    >
+      {children}
+    </Animated.Text>
+  );
+};
+
 type ChatModelKey = keyof typeof CHAT_MODELS;
 
 const MODEL_ENTRIES = Object.entries(CHAT_MODELS) as Array<
@@ -70,9 +117,20 @@ export const AskAiChatModelSelect = ({
   const currentName =
     CHAT_MODELS[llamaChatPreference]?.name ?? settingsAiNoModel();
   const canUseLlamaChat = useCanUseAiEngine("llamaChat");
+  const unsolvedHighlight = useAskAiSetupStore(
+    (state) => state.unsolvedHighlight
+  );
+  const setUnsolvedHighlight = useAskAiSetupStore(
+    (state) => state.setUnsolvedHighlight
+  );
   const chipLabel = canUseLlamaChat
     ? currentName
     : askAiChatModelSetupRequiredLabel();
+  const chipAlert = !canUseLlamaChat && unsolvedHighlight;
+
+  useEffect(() => {
+    if (canUseLlamaChat) setUnsolvedHighlight(false);
+  }, [canUseLlamaChat, setUnsolvedHighlight]);
   const llamaChat = useLlamaChat();
   const {
     downloadedModels,
@@ -153,20 +211,12 @@ export const AskAiChatModelSelect = ({
               }),
         }}
       >
-        <Typography
-          variant="span"
-          numberOfLines={1}
-          style={{
-            color: hsl("muted-foreground", colorScheme),
-            fontSize: 11,
-            lineHeight: 14,
-            includeFontPadding: false,
-            maxWidth: 220,
-          }}
-        >
-          {chipLabel}
-        </Typography>
-        <Icon name="chevron-up" size={11} color="muted-foreground" />
+        <SetupChipLabel alert={chipAlert}>{chipLabel}</SetupChipLabel>
+        <Icon
+          name="chevron-up"
+          size={11}
+          color={chipAlert ? "foreground-errors" : "muted-foreground"}
+        />
       </BottomSheetOpenTrigger>
       <BottomSheetContent
         style={{ zIndex: 100 }}
