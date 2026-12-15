@@ -51,7 +51,7 @@ import {
   getAskAiSlashMatches,
   type AskAiCommand,
 } from "../data/askAiCommands";
-import { AskAiChatModelSelect } from "./askAiChatModelSelect";
+import { AskAiComposerModelBar } from "./askAiChatModelSelect";
 import { AskAiCommandToken, commandTokenLabel } from "./askAiCommandToken";
 import { AskAiRecorderBar } from "./askAiRecorderBar";
 import { AskAiSlashMenu } from "./askAiSlashMenu";
@@ -593,7 +593,7 @@ export const AskAiComposer = ({
                   </PressableScale>
                 )}
               </View>
-              {showInput && !recorderVisible ? (
+              {!recorderVisible ? (
                 <View
                   style={{
                     paddingHorizontal: 12 + SIDE_GUTTER + 12,
@@ -601,7 +601,7 @@ export const AskAiComposer = ({
                     paddingTop: 10,
                   }}
                 >
-                  <AskAiChatModelSelect />
+                  <AskAiComposerModelBar />
                 </View>
               ) : null}
             </View>

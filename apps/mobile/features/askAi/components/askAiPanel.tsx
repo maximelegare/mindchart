@@ -3,7 +3,6 @@ import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { useCanUseAiEngine } from "@/features/aiManager";
 import { AskAiEmptySuggestions } from "./askAiEmptySuggestions";
 import { AskAiMessageList } from "./askAiMessageList";
-import { AskAiSetupRequired } from "./askAiSetupRequired";
 import type { AskAiChat } from "../hooks/useAskAiChat";
 import { ASK_AI_COMPOSER_REST_HEIGHT } from "./askAiComposer";
 import { useAskAiEditorChrome } from "../context/askAiEditorChromeContext";
@@ -29,7 +28,7 @@ export const AskAiPanel = ({ chat }: { chat: AskAiChat }) => {
   });
 
   if (!canUseLlamaChat) {
-    return <AskAiSetupRequired />;
+    return null;
   }
 
   return (

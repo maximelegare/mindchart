@@ -39,6 +39,7 @@ import {
   askAiChatModelsSettingsAccessibilityLabel,
 } from "../labels/askAiLabels";
 import { useAskAiOtherModelsSection } from "./askAiOtherModelsSection";
+import { useAskAiSetupStore } from "../context/askAiSetupStore";
 
 type ChatModelKey = keyof typeof CHAT_MODELS;
 
@@ -46,7 +47,11 @@ const MODEL_ENTRIES = Object.entries(CHAT_MODELS) as Array<
   [ChatModelKey, (typeof CHAT_MODELS)[ChatModelKey]]
 >;
 
-export const AskAiChatModelSelect = () => {
+export const AskAiChatModelSelect = ({
+  plain = false,
+}: {
+  plain?: boolean;
+} = {}) => {
   const { colorScheme } = useColorScheme();
   const { openModal, closeModal } = useModal();
   const llamaChatPreference = useAISettingsPreferences(
@@ -125,11 +130,15 @@ export const AskAiChatModelSelect = () => {
           flexDirection: "row",
           alignItems: "flex-end",
           gap: 3,
-          borderWidth: 1,
-          borderColor: hsl("border", colorScheme),
-          borderRadius: 8,
-          paddingHorizontal: 8,
-          paddingVertical: 3,
+          ...(plain
+            ? {}
+            : {
+                borderWidth: 1,
+                borderColor: hsl("border", colorScheme),
+                borderRadius: 8,
+                paddingHorizontal: 8,
+                paddingVertical: 3,
+              }),
         }}
       >
         <Typography
@@ -345,5 +354,34 @@ const ChatModelRow = ({
         {isSelected && isLocal ? <Check className="text-foreground" /> : null}
       </View>
     </Pressable>
+  );
+};
+
+export const AskAiComposerModelBar = () => {
+  const { colorScheme } = useColorScheme();
+  const setTargetNode = useAskAiSetupStore((state) => state.setTargetNode);
+
+  return (
+    <View
+      ref={(node) => {
+        if (useAskAiSetupStore.getState().targetNode !== node) {
+          setTargetNode(node);
+        }
+      }}
+      collapsable={false}
+      style={{
+        alignSelf: "flex-start",
+        flexDirection: "row",
+        alignItems: "center",
+        borderWidth: 1,
+        borderColor: hsl("border", colorScheme),
+        borderRadius: 8,
+        backgroundColor: "transparent",
+        paddingHorizontal: 8,
+        paddingVertical: 3,
+      }}
+    >
+      <AskAiChatModelSelect plain />
+    </View>
   );
 };

@@ -1,24 +1,26 @@
 import React from "react";
-import { ScrollView, View } from "react-native";
-import { Card } from "@/components/ui/card";
+import { Pressable, View } from "react-native";
 import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
 import { SettingsSheetRow } from "@/features/settings/components/settingsSheetRow";
-import { LAYOUT_SIZES } from "@/components/layout/constants";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import { useAskAiEngineSheets } from "../hooks/useAskAiEngineSheets";
+import { askAiSetupToneColor } from "../utils/askAiSetupStatus";
 import {
   askAiSetupChatLabel,
   askAiSetupDecisionLabel,
   askAiSetupEmbeddingsLabel,
   askAiSetupHighlyRecommendedLabel,
+  askAiSetupMinimizeAccessibilityLabel,
   askAiSetupOptionalLabel,
   askAiSetupRequiredLabel,
   askAiSetupRequiredMessage,
   askAiSetupToolsLabel,
   askAiSetupWhisperLabel,
 } from "../labels/askAiLabels";
+
+export const SETUP_CARD_RADIUS = 16;
 
 type Importance = "required" | "recommended" | "optional";
 
@@ -66,67 +68,80 @@ function importanceColor(
   importance: Importance,
   colorScheme: "light" | "dark"
 ) {
-  if (importance === "required") {
-    return hsl("foreground-errors", colorScheme);
-  }
+  if (importance === "required") return askAiSetupToneColor("red", colorScheme);
   if (importance === "recommended") {
-    return colorScheme === "dark" ? "hsl(32, 90%, 62%)" : "hsl(28, 85%, 46%)";
+    return askAiSetupToneColor("orange", colorScheme);
   }
   return hsl("muted-foreground", colorScheme);
 }
 
-export const AskAiSetupRequired = () => {
+export const AskAiSetupRequired = ({
+  onMinimize,
+}: {
+  onMinimize: () => void;
+}) => {
   const { colorScheme } = useColorScheme();
   const engines = useAskAiEngineSheets();
   const borderColor = hsl("border", colorScheme);
+  const headerColor = hsl("muted", colorScheme);
+  const headerRadius = SETUP_CARD_RADIUS - 1;
 
   return (
-    <ScrollView
-      className="flex-1"
-      contentContainerStyle={{
-        flexGrow: 1,
-        justifyContent: "center",
-        paddingHorizontal: 16,
-        paddingTop: 12,
-        paddingBottom: LAYOUT_SIZES.TAB_BAR_HEIGHT + 24,
+    <View
+      className="w-full"
+      style={{
+        borderWidth: 1,
+        borderColor,
+        borderRadius: SETUP_CARD_RADIUS,
       }}
-      keyboardShouldPersistTaps="handled"
     >
-      <Card className="w-full overflow-hidden rounded-3xl">
-        <View
-          className="flex-row items-start gap-3 px-5 pb-4 pt-5"
-          style={{
-            borderBottomWidth: 1,
-            borderBottomColor: borderColor,
-          }}
-        >
+      <View
+        className="flex-row items-start gap-3 px-4 pb-4 pt-4"
+        style={{
+          backgroundColor: headerColor,
+          borderBottomWidth: 1,
+          borderBottomColor: borderColor,
+          borderTopLeftRadius: headerRadius,
+          borderTopRightRadius: headerRadius,
+        }}
+      >
+        <View className="min-w-0 flex-1 flex-row items-center gap-3">
           <Icon name="sparkles" size={20} color="foreground" />
           <Typography className="flex-1 text-foreground">
             {askAiSetupRequiredMessage()}
           </Typography>
         </View>
-        {SETUP_ROWS.map((row, index) => {
-          const engine = engines[row.key];
-          const accentColor = importanceColor(row.importance, colorScheme);
-          return (
-            <SettingsSheetRow
-              key={row.key}
-              label={row.label()}
-              subtitle={row.importanceLabel()}
-              subtitleColor={accentColor}
-              chevronColor={accentColor}
-              status={engine.status}
-              statusTone={engine.downloaded ? engine.statusTone : "default"}
-              sheetTitle={row.label()}
-              surface="none"
-              className="px-2"
-              borderBottom={index < SETUP_ROWS.length - 1}
-            >
-              {engine.content}
-            </SettingsSheetRow>
-          );
-        })}
-      </Card>
-    </ScrollView>
+        <Pressable
+          onPress={onMinimize}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={askAiSetupMinimizeAccessibilityLabel()}
+          className="items-center justify-center p-1"
+        >
+          <Icon name="circle-x" size={22} color="muted-foreground" />
+        </Pressable>
+      </View>
+      {SETUP_ROWS.map((row, index) => {
+        const engine = engines[row.key];
+        const accentColor = importanceColor(row.importance, colorScheme);
+        return (
+          <SettingsSheetRow
+            key={row.key}
+            label={row.label()}
+            subtitle={row.importanceLabel()}
+            subtitleColor={accentColor}
+            chevronColor={accentColor}
+            status={engine.status}
+            statusTone={engine.downloaded ? engine.statusTone : "default"}
+            sheetTitle={row.label()}
+            surface="none"
+            className="px-2"
+            borderBottom={index < SETUP_ROWS.length - 1}
+          >
+            {engine.content}
+          </SettingsSheetRow>
+        );
+      })}
+    </View>
   );
 };

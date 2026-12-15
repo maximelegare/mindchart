@@ -98,6 +98,20 @@ export function askAiStopPlaybackAccessibilityLabel() {
   );
 }
 
+export function askAiSetupMinimizeAccessibilityLabel() {
+  return fbs(
+    "Minimize setup",
+    "Accessibility label to minimize the Ask AI setup card"
+  );
+}
+
+export function askAiSetupStatusDotAccessibilityLabel() {
+  return fbs(
+    "AI setup status",
+    "Accessibility label for the Ask AI setup status dot"
+  );
+}
+
 export function askAiSetupRequiredMessage() {
   return fbs(
     "Some actions have to be taken to use the Ask AI feature.",
@@ -106,7 +120,10 @@ export function askAiSetupRequiredMessage() {
 }
 
 export function askAiSetupRequiredLabel() {
-  return fbs("**Required**", "Ask AI setup: Llama Chat is required");
+  return fbs(
+    "**Required for Ask AI**",
+    "Ask AI setup: Llama Chat is required to use the feature"
+  );
 }
 
 export function askAiSetupHighlyRecommendedLabel() {
