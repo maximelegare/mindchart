@@ -261,6 +261,13 @@ export function askAiChatModelSelectAccessibilityLabel(modelName: string) {
   );
 }
 
+export function askAiChatModelSetupRequiredLabel() {
+  return fbs(
+    "Setup required",
+    "Ask AI composer model chip when Llama Chat is not ready"
+  );
+}
+
 export function askAiOtherModelsSectionLabel() {
   return fbs("Other models", "Ask AI chat model sheet: other engines heading");
 }

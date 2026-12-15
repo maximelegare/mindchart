@@ -25,6 +25,7 @@ import {
   hasDownloadedEngineModel,
   settingsAiEngineRowStatus,
   settingsAiEngineStatusColor,
+  useCanUseAiEngine,
   type AiEngineStatusTone,
 } from "@/features/aiManager";
 import {
@@ -34,6 +35,7 @@ import {
 } from "@/features/settings/features/ai/labels/settingsAiLabels";
 import {
   askAiChatModelSelectAccessibilityLabel,
+  askAiChatModelSetupRequiredLabel,
   askAiChatModelSheetTitle,
   askAiChatModelsSectionLabel,
   askAiChatModelsSettingsAccessibilityLabel,
@@ -63,6 +65,10 @@ export const AskAiChatModelSelect = ({
   const aiInitModes = useAISettingsPreferences((state) => state.aiInitModes);
   const currentName =
     CHAT_MODELS[llamaChatPreference]?.name ?? settingsAiNoModel();
+  const canUseLlamaChat = useCanUseAiEngine("llamaChat");
+  const chipLabel = canUseLlamaChat
+    ? currentName
+    : askAiChatModelSetupRequiredLabel();
   const llamaChat = useLlamaChat();
   const {
     downloadedModels,
@@ -124,7 +130,9 @@ export const AskAiChatModelSelect = ({
       <BottomSheetOpenTrigger
         hitSlop={8}
         accessibilityRole="button"
-        accessibilityLabel={askAiChatModelSelectAccessibilityLabel(currentName)}
+        accessibilityLabel={askAiChatModelSelectAccessibilityLabel(
+          chipLabel as string
+        )}
         style={{
           alignSelf: "flex-start",
           flexDirection: "row",
@@ -152,7 +160,7 @@ export const AskAiChatModelSelect = ({
             maxWidth: 220,
           }}
         >
-          {currentName}
+          {chipLabel}
         </Typography>
         <Icon name="chevron-up" size={11} color="muted-foreground" />
       </BottomSheetOpenTrigger>
