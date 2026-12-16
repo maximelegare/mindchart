@@ -4,7 +4,7 @@ import { SpaceFiller } from "@/components/ui/spaceFiller";
 import { useRouter } from "expo-router";
 import ListItem from "@/components/ui/list-item";
 import { SettingsSection } from "@/features/settings/components/settingsSection";
-import { ThemeSettingItem } from "@/features/settings/theme/ThemeItem";
+import { AppearanceSettingsSection } from "@/features/settings/features/appearance/components/appearanceSettingsSection";
 import { LanguageSettingSection } from "@/features/settings/features/translations/components/languageSetting";
 import { AiSettingsSection } from "@/features/settings/features/ai/components/aiSettingsSection";
 import { WorkspacesSettingsSection } from "@/features/settings/features/workspaces/components/workspacesSettingsSection";
@@ -13,7 +13,6 @@ import { AppVersionFeature } from "@/features/settings/features/aboutApp/feature
 import { FeedbackSettingsSection } from "@/features/settings/features/feedback/components/feedbackSettingsSection";
 import {
   SettingsAboutSectionTitle,
-  SettingsAppearanceSectionTitle,
   SettingsDeveloperSectionTitle,
   settingsDeveloperOptionsLabel,
 } from "@/features/settings/settingsLabels";
@@ -23,12 +22,7 @@ export const SettingsFeature = () => {
 
   return (
     <View className="flex-col gap-4">
-      <SettingsSection
-        title={<SettingsAppearanceSectionTitle />}
-        icon="palette"
-      >
-        <ThemeSettingItem />
-      </SettingsSection>
+      <AppearanceSettingsSection />
       <LanguageSettingSection />
       <LockScreenSettingsSection />
       <AiSettingsSection />

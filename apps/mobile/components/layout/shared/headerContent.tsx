@@ -96,26 +96,24 @@ export const HeaderContent = ({
           )}
           {subtitleContent ? (
             <View className="self-start">{subtitleContent}</View>
-          ) : (
+          ) : subtitle ? (
             <View className="flex-row items-center gap-1 mr-1">
-              {subtitle?.icon && (
+              {subtitle.icon && (
                 <Icon
                   size={12}
                   color="popover-foreground"
                   name={subtitle.icon}
                 />
               )}
-              {subtitle && (
-                <Typography
-                  variant="h4"
-                  numberOfLines={1}
-                  className="shrink text-sm text-popover-foreground leading-tight"
-                >
-                  {subtitle.text}
-                </Typography>
-              )}
+              <Typography
+                variant="h4"
+                numberOfLines={1}
+                className="shrink text-sm text-popover-foreground leading-tight"
+              >
+                {subtitle.text}
+              </Typography>
             </View>
-          )}
+          ) : null}
         </View>
       </View>
       <View

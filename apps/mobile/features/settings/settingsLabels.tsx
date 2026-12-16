@@ -40,6 +40,10 @@ export function settingsThemeRowLabel() {
   return fbs("Theme", "Settings row: theme");
 }
 
+export function settingsAppearancePageTitle() {
+  return fbs("Appearance", "Appearance settings page title");
+}
+
 export function SettingsSelectThemeSheetTitle() {
   return <fbt desc="Theme picker sheet title">Select Theme</fbt>;
 }

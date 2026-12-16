@@ -135,6 +135,10 @@ type PageContainerProps = {
   /** Extra header gradient below the title bar, before the page sheet. */
   gradientExtension?: number;
   /**
+   * `plain`: solid black header, grey page, no rounded sheet over a gradient.
+   */
+  chrome?: "gradient" | "plain";
+  /**
    * When this value changes, keep the current scroll offset through the
    * following layout (edit/save, keyboard, editor height).
    */
@@ -161,6 +165,7 @@ export const PageContainer = ({
   hideTabBar = false,
   pageTopRadius = PAGE_TOP_RADIUS,
   gradientExtension = 0,
+  chrome = "gradient",
   restoreScrollToken,
 }: PageContainerProps) => {
   const insets = useSafeAreaInsets();
@@ -186,13 +191,17 @@ export const PageContainer = ({
   );
 
   const { colorScheme } = useColorScheme();
-  // Side gutters intentionally reveal the root behind the page sheet; match the
-  // header chrome so RN/nav default white never shows through (incl. dark mode).
-  const chromeBackdrop = hsl(
+  const isPlainChrome = chrome === "plain";
+  const headerFill = hsl(
     colorScheme === "dark" ? "footer" : "foreground",
     colorScheme
   );
-  const pageBackground = hsl("background", colorScheme);
+  const pageBackground = isPlainChrome
+    ? headerFill
+    : hsl("background", colorScheme);
+  // Side gutters intentionally reveal the root behind the page sheet; match the
+  // header chrome so RN/nav default white never shows through (incl. dark mode).
+  const chromeBackdrop = isPlainChrome ? pageBackground : headerFill;
   const canGoBack = navigation.canGoBack();
   const resolvedTitle =
     title ?? (showMenu ? getTabHeaderTitle(tabNameFromPathname(pathname)) : "");
@@ -469,28 +478,41 @@ export const PageContainer = ({
 
   const fullWidthGradientStyle = {
     width: windowWidth,
-    marginLeft: -SIDE_GUTTER,
-    marginRight: -SIDE_GUTTER,
+    ...(isPlainChrome
+      ? null
+      : { marginLeft: -SIDE_GUTTER, marginRight: -SIDE_GUTTER }),
   };
 
   const fixedGradient = showHeader ? (
-    <Gradient
-      type="linear"
-      variant="primary"
-      theme={colorScheme}
-      style={[
-        styles.fixedGradient,
-        {
-          height: fixedGradientHeight,
-          borderBottomLeftRadius: 6,
-          borderBottomRightRadius: 6,
-        },
-      ]}
-    />
+    isPlainChrome ? (
+      <View
+        style={[
+          styles.fixedGradient,
+          {
+            height: fixedGradientHeight,
+            backgroundColor: headerFill,
+          },
+        ]}
+      />
+    ) : (
+      <Gradient
+        type="linear"
+        variant="primary"
+        theme={colorScheme}
+        style={[
+          styles.fixedGradient,
+          {
+            height: fixedGradientHeight,
+            borderBottomLeftRadius: 6,
+            borderBottomRightRadius: 6,
+          },
+        ]}
+      />
+    )
   ) : null;
 
   // Without optionsHeader, round the page sheet so fixedGradient shows in the corners.
-  const pageNeedsTopRadius = showHeader && !optionsHeader;
+  const pageNeedsTopRadius = showHeader && !optionsHeader && !isPlainChrome;
 
   const cloneHeaderActions = (
     nodes: React.ReactNode[] | undefined,
@@ -530,28 +552,46 @@ export const PageContainer = ({
   );
 
   const renderPageItem = React.useCallback<ListRenderItem<PageListItem>>(
-    () => <Gutter size="md">{children}</Gutter>,
-    [children]
+    () =>
+      isPlainChrome ? <>{children}</> : <Gutter size="md">{children}</Gutter>,
+    [children, isPlainChrome]
   );
 
-  const headerBlock = (
+  const headerPadding = {
+    paddingTop: insets.top,
+    paddingBottom: gradientExtension + (optionsHeader ? optionsOverlap : 0),
+  };
+  const headerBar = (
+    <View style={[styles.headerBar, { paddingHorizontal: SIDE_GUTTER }]}>
+      {renderHeaderContent("main")}
+    </View>
+  );
+  const headerBlock = isPlainChrome ? (
+    <View
+      style={[
+        fullWidthGradientStyle,
+        headerPadding,
+        {
+          backgroundColor: headerFill,
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          borderBottomColor: withAlpha(
+            hsl("popover-foreground", colorScheme),
+            0.28
+          ),
+        },
+      ]}
+    >
+      {headerBar}
+    </View>
+  ) : (
     <Gradient
       type="linear"
       variant="primary"
       theme={colorScheme}
       className="h-auto"
-      style={[
-        fullWidthGradientStyle,
-        {
-          paddingTop: insets.top,
-          paddingBottom:
-            gradientExtension + (optionsHeader ? optionsOverlap : 0),
-        },
-      ]}
+      style={[fullWidthGradientStyle, headerPadding]}
     >
-      <View style={[styles.headerBar, { paddingHorizontal: SIDE_GUTTER }]}>
-        {renderHeaderContent("main")}
-      </View>
+      {headerBar}
     </Gradient>
   );
 
@@ -572,7 +612,10 @@ export const PageContainer = ({
         <View style={[styles.root, { backgroundColor: chromeBackdrop }]}>
           {fixedGradient}
           {showHeader && (
-            <View style={styles.chrome} collapsable={false}>
+            <View
+              style={[styles.chrome, isPlainChrome && { left: 0, right: 0 }]}
+              collapsable={false}
+            >
               {headerBlock}
               {optionsHeader ? (
                 <View
@@ -608,7 +651,7 @@ export const PageContainer = ({
             className="flex-1"
             style={[
               styles.pageContainer,
-              gutter(),
+              !isPlainChrome && gutter(),
               { backgroundColor: pageBackground },
               showHeader && { marginTop: pageMarginTop },
               pagePaddingTop > 0 && { paddingTop: pagePaddingTop },
@@ -626,9 +669,13 @@ export const PageContainer = ({
                     : "relative flex-1 min-h-0 mt-6"
                 }
               >
-                <Gutter size="md" className="flex-1 min-h-0">
-                  {children}
-                </Gutter>
+                {isPlainChrome ? (
+                  children
+                ) : (
+                  <Gutter size="md" className="flex-1 min-h-0">
+                    {children}
+                  </Gutter>
+                )}
               </View>
             ) : (
               <FlashList

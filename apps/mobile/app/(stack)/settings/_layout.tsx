@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import {
+  settingsAppearancePageTitle,
   settingsDeveloperOptionsPageTitle,
   settingsPageTitleString,
 } from "@/features/settings/settingsLabels";
@@ -20,6 +21,13 @@ export default function SettingsLayout() {
       <Stack.Screen
         name="index"
         options={{ title: settingsPageTitleString(), headerShown: false }}
+      />
+      <Stack.Screen
+        name="appearance"
+        options={{
+          title: settingsAppearancePageTitle(),
+          header: () => null,
+        }}
       />
       <Stack.Screen
         name="developer"
