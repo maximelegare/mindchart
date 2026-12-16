@@ -561,7 +561,7 @@ export const AskAiComposer = ({
                       overflow: "hidden",
                       alignItems: "center",
                       justifyContent: "center",
-                      backgroundColor: actionColor,
+                      backgroundColor: hsl("destructive", colorScheme),
                     }}
                   >
                     <View
@@ -569,7 +569,10 @@ export const AskAiComposer = ({
                         width: 14,
                         height: 14,
                         borderRadius: 3,
-                        backgroundColor: hsl("primary-foreground", colorScheme),
+                        backgroundColor: hsl(
+                          "destructive-foreground",
+                          colorScheme
+                        ),
                       }}
                     />
                   </PressableScale>
