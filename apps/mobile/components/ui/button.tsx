@@ -1,7 +1,7 @@
 import { type VariantProps, cva } from "class-variance-authority";
 import { cssInterop } from "nativewind";
 import * as React from "react";
-import { View, type TouchableOpacityProps } from "react-native";
+import { Pressable, View, type TouchableOpacityProps } from "react-native";
 import { PressableScale } from "pressto";
 import { TextClassContext } from "@/components/ui/typography";
 import { cn } from "@/lib/cn";
@@ -91,7 +91,11 @@ const CORNER_RADIUS_PX = {
   full: 9999,
 } as const;
 
-type ButtonProps = TouchableOpacityProps & VariantProps<typeof buttonVariants>;
+type ButtonProps = TouchableOpacityProps &
+  VariantProps<typeof buttonVariants> & {
+    /** Use RN Pressable so taps work inside a native Modal without a nested GH root. */
+    nativePress?: boolean;
+  };
 
 const ScalePressable = PressableScale as React.ComponentType<
   ButtonProps & {
@@ -108,6 +112,7 @@ const Button = React.forwardRef<View, ButtonProps>(
       variant,
       size,
       disabled,
+      nativePress,
       children,
       style,
       ...props
@@ -115,6 +120,18 @@ const Button = React.forwardRef<View, ButtonProps>(
     ref
   ) => {
     const radius = CORNER_RADIUS_PX[cornerRadius ?? "full"];
+    const pressableClassName = cn(
+      buttonVariants({ variant, size, cornerRadius, className }),
+      disabled && "opacity-50 web:pointer-events-none",
+      disabled && variant === "outline" && "bg-muted/50"
+    );
+    const pressableStyle = [
+      style,
+      {
+        overflow: "hidden" as const,
+        borderRadius: radius,
+      },
+    ];
 
     return (
       <TextClassContext.Provider
@@ -123,27 +140,30 @@ const Button = React.forwardRef<View, ButtonProps>(
           buttonTextVariants({ variant, size, cornerRadius })
         )}
       >
-        <ScalePressable
-          accessibilityRole="button"
-          disabled={disabled}
-          shouldCancelWhenOutside={false}
-          className={cn(
-            buttonVariants({ variant, size, cornerRadius, className }),
-            disabled && "opacity-50 web:pointer-events-none",
-            disabled && variant === "outline" && "bg-muted/50"
-          )}
-          {...props}
-          ref={ref}
-          style={[
-            style,
-            {
-              overflow: "hidden",
-              borderRadius: radius,
-            },
-          ]}
-        >
-          {children}
-        </ScalePressable>
+        {nativePress ? (
+          <Pressable
+            accessibilityRole="button"
+            disabled={disabled}
+            className={pressableClassName}
+            {...props}
+            ref={ref}
+            style={pressableStyle}
+          >
+            {children}
+          </Pressable>
+        ) : (
+          <ScalePressable
+            accessibilityRole="button"
+            disabled={disabled}
+            shouldCancelWhenOutside={false}
+            className={pressableClassName}
+            {...props}
+            ref={ref}
+            style={pressableStyle}
+          >
+            {children}
+          </ScalePressable>
+        )}
       </TextClassContext.Provider>
     );
   }
