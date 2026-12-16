@@ -14,6 +14,7 @@ type SettingsSectionProps = {
   children?: React.ReactNode;
   listVariant?: "grouped" | "plain";
   showDivider?: boolean;
+  showTopDivider?: boolean;
   onPress?: () => void;
   /** Trailing value on the title row (e.g. current language). */
   value?: React.ReactNode;
@@ -26,6 +27,7 @@ export function SettingsSection({
   children,
   listVariant = "grouped",
   showDivider = true,
+  showTopDivider = false,
   onPress,
   value,
   showChevron = true,
@@ -58,15 +60,22 @@ export function SettingsSection({
   return (
     <View
       className={children ? "gap-2" : undefined}
-      style={
-        showDivider
+      style={{
+        ...(showTopDivider
+          ? {
+              borderTopWidth: 1,
+              borderTopColor: dividerColor,
+              paddingTop: 12,
+            }
+          : null),
+        ...(showDivider
           ? {
               borderBottomWidth: 1,
               borderBottomColor: dividerColor,
               paddingBottom: 12,
             }
-          : undefined
-      }
+          : null),
+      }}
     >
       {onPress ? (
         <Pressable

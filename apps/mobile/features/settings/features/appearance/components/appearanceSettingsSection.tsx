@@ -9,6 +9,7 @@ export function AppearanceSettingsSection() {
     <SettingsSection
       title={<SettingsAppearanceSectionTitle />}
       icon="palette"
+      showTopDivider
       onPress={() => push("/settings/appearance")}
     />
   );

@@ -3,6 +3,13 @@ import { PressableScale } from "pressto";
 import { Typography } from "@/components/ui";
 import { Icon } from "@/components/ui/icons/icon";
 import type { IconName } from "@/components/ui/icons/icon-registry";
+import {
+  BottomSheet,
+  BottomSheetContent,
+  BottomSheetHeader,
+  BottomSheetOpenTrigger,
+  BottomSheetScrollView,
+} from "@/components/primitives/bottomSheet/bottom-sheet.native";
 import { WorkspaceAvatar } from "@/features/workspaces/features/manageWorkspaces/components/workspaceAvatar";
 import { useWorkspaceEditSheet } from "@/features/workspaces/features/manageWorkspaces/components/workspaceEditSheet";
 import { useWorkSpaces } from "@/features/workspaces/hooks/useWorkSpaces";
@@ -12,9 +19,11 @@ import {
   settingsActionSave,
   settingsStatusNone,
 } from "@/features/settings/settingsLabels";
+import { WorkspacesSheetContent } from "@/features/settings/features/workspaces/components/workspacesSheetContent";
 import {
   settingsWorkspaceEditAvatarLabel,
   settingsWorkspaceEditDescription,
+  settingsWorkspacesRowLabel,
 } from "@/features/settings/features/workspaces/labels/settingsWorkspacesLabels";
 
 const AVATAR_SIZE = 88;
@@ -90,14 +99,42 @@ export const SettingsWorkspaceHero = () => {
       ]}
       collapsable={false}
     >
-      <Typography
-        variant="h3"
-        padding={false}
-        numberOfLines={2}
-        className="text-center"
-      >
-        {name}
-      </Typography>
+      <BottomSheet>
+        <BottomSheetOpenTrigger
+          accessibilityRole="button"
+          accessibilityLabel={settingsWorkspacesRowLabel()}
+        >
+          <View style={styles.nameRow}>
+            <Typography
+              variant="h3"
+              padding={false}
+              numberOfLines={2}
+              className="text-center"
+            >
+              {name}
+            </Typography>
+            <Icon name="chevron-down" size={18} color="muted-foreground" />
+          </View>
+        </BottomSheetOpenTrigger>
+        <BottomSheetContent
+          stackBehavior="push"
+          enableDynamicSizing={false}
+          snapPoints={["88%"]}
+          backgroundStyle={{ backgroundColor }}
+        >
+          <BottomSheetHeader className="bg-background">
+            <Typography variant="h3" padding={false}>
+              {settingsWorkspacesRowLabel()}
+            </Typography>
+          </BottomSheetHeader>
+          <BottomSheetScrollView
+            className="bg-background px-4"
+            contentContainerStyle={{ paddingBottom: 40, gap: 8 }}
+          >
+            <WorkspacesSheetContent />
+          </BottomSheetScrollView>
+        </BottomSheetContent>
+      </BottomSheet>
     </View>
   );
 };
@@ -127,8 +164,15 @@ const styles = StyleSheet.create({
     borderTopRightRadius: TOP_RADIUS,
     overflow: "hidden",
     width: "100%",
-    paddingBottom: 16,
+    paddingBottom: 20,
     paddingHorizontal: 24,
     alignItems: "center",
+  },
+  nameRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    maxWidth: "100%",
   },
 });

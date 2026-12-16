@@ -21,7 +21,7 @@ export const SettingsFeature = () => {
   const { push } = useRouter();
 
   return (
-    <View className="flex-col gap-4">
+    <View className="flex-col gap-4" style={{ paddingTop: 28 }}>
       <AppearanceSettingsSection />
       <LanguageSettingSection />
       <LockScreenSettingsSection />
