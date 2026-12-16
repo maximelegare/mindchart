@@ -15,6 +15,9 @@ type SettingsSectionProps = {
   listVariant?: "grouped" | "plain";
   showDivider?: boolean;
   onPress?: () => void;
+  /** Trailing value on the title row (e.g. current language). */
+  value?: React.ReactNode;
+  showChevron?: boolean;
 };
 
 export function SettingsSection({
@@ -24,6 +27,8 @@ export function SettingsSection({
   listVariant = "grouped",
   showDivider = true,
   onPress,
+  value,
+  showChevron = true,
 }: SettingsSectionProps) {
   const { colorScheme } = useColorScheme();
   const dividerColor = hsl("border", colorScheme).replace(
@@ -70,7 +75,22 @@ export function SettingsSection({
           accessibilityRole="button"
         >
           {titleRow}
-          <Icon name="chevron-right" color="muted-foreground" size={16} />
+          {value != null ? (
+            <Typography
+              variant="p"
+              padding={false}
+              style={{
+                fontSize: 14,
+                color: hsl("muted-foreground", colorScheme),
+                marginRight: showChevron ? 6 : 4,
+              }}
+            >
+              {value}
+            </Typography>
+          ) : null}
+          {showChevron ? (
+            <Icon name="chevron-right" color="muted-foreground" size={16} />
+          ) : null}
         </Pressable>
       ) : (
         titleRow
