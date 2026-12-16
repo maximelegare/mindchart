@@ -1,5 +1,11 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
+import Animated, {
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import {
   BottomSheet,
   BottomSheetContent,
@@ -8,7 +14,6 @@ import {
   BottomSheetScrollView,
   BottomSheetView,
 } from "@/components/primitives/bottomSheet/bottom-sheet.native";
-import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { Icon } from "@/components/ui/icons/icon";
 import { Check } from "@/lib/icons/Check";
@@ -25,6 +30,7 @@ import {
   hasDownloadedEngineModel,
   settingsAiEngineRowStatus,
   settingsAiEngineStatusColor,
+  useCanUseAiEngine,
   type AiEngineStatusTone,
 } from "@/features/aiManager";
 import {
@@ -34,11 +40,60 @@ import {
 } from "@/features/settings/features/ai/labels/settingsAiLabels";
 import {
   askAiChatModelSelectAccessibilityLabel,
+  askAiChatModelSetupRequiredLabel,
   askAiChatModelSheetTitle,
   askAiChatModelsSectionLabel,
   askAiChatModelsSettingsAccessibilityLabel,
+  askAiSetupRequiredLabel,
 } from "../labels/askAiLabels";
 import { useAskAiOtherModelsSection } from "./askAiOtherModelsSection";
+import { AskAiModelChipFlare } from "./askAiModelChipFlare";
+import { useAskAiSetupStore } from "../context/askAiSetupStore";
+import {
+  askAiImportanceColor,
+  askAiSetupToneColor,
+} from "../utils/askAiSetupStatus";
+
+const CHIP_ALERT_MS = 280;
+
+const SetupChipLabel = ({
+  children,
+  alert,
+}: {
+  children: React.ReactNode;
+  alert: boolean;
+}) => {
+  const { colorScheme } = useColorScheme();
+  const restColor = hsl("muted-foreground", colorScheme);
+  const alertColor = hsl("foreground-errors", colorScheme);
+  const progress = useSharedValue(alert ? 1 : 0);
+
+  useEffect(() => {
+    progress.value = withTiming(alert ? 1 : 0, { duration: CHIP_ALERT_MS });
+  }, [alert, progress]);
+
+  const colorStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(progress.value, [0, 1], [restColor, alertColor]),
+  }));
+
+  return (
+    <Animated.Text
+      numberOfLines={1}
+      style={[
+        {
+          fontSize: 11,
+          lineHeight: 14,
+          includeFontPadding: false,
+          maxWidth: 220,
+          fontFamily: "QuicksandRegular",
+        },
+        colorStyle,
+      ]}
+    >
+      {children}
+    </Animated.Text>
+  );
+};
 
 type ChatModelKey = keyof typeof CHAT_MODELS;
 
@@ -46,7 +101,13 @@ const MODEL_ENTRIES = Object.entries(CHAT_MODELS) as Array<
   [ChatModelKey, (typeof CHAT_MODELS)[ChatModelKey]]
 >;
 
-export const AskAiChatModelSelect = () => {
+export const AskAiChatModelSelect = ({
+  plain = false,
+  disabled = false,
+}: {
+  plain?: boolean;
+  disabled?: boolean;
+} = {}) => {
   const { colorScheme } = useColorScheme();
   const { openModal, closeModal } = useModal();
   const llamaChatPreference = useAISettingsPreferences(
@@ -58,6 +119,21 @@ export const AskAiChatModelSelect = () => {
   const aiInitModes = useAISettingsPreferences((state) => state.aiInitModes);
   const currentName =
     CHAT_MODELS[llamaChatPreference]?.name ?? settingsAiNoModel();
+  const canUseLlamaChat = useCanUseAiEngine("llamaChat");
+  const unsolvedHighlight = useAskAiSetupStore(
+    (state) => state.unsolvedHighlight
+  );
+  const setUnsolvedHighlight = useAskAiSetupStore(
+    (state) => state.setUnsolvedHighlight
+  );
+  const chipLabel = canUseLlamaChat
+    ? currentName
+    : askAiChatModelSetupRequiredLabel();
+  const chipAlert = !canUseLlamaChat && unsolvedHighlight;
+
+  useEffect(() => {
+    if (canUseLlamaChat) setUnsolvedHighlight(false);
+  }, [canUseLlamaChat, setUnsolvedHighlight]);
   const llamaChat = useLlamaChat();
   const {
     downloadedModels,
@@ -118,34 +194,35 @@ export const AskAiChatModelSelect = () => {
     <BottomSheet>
       <BottomSheetOpenTrigger
         hitSlop={8}
+        disabled={disabled}
+        pointerEvents={disabled ? "none" : "auto"}
         accessibilityRole="button"
-        accessibilityLabel={askAiChatModelSelectAccessibilityLabel(currentName)}
+        accessibilityState={{ disabled }}
+        accessibilityLabel={askAiChatModelSelectAccessibilityLabel(
+          chipLabel as string
+        )}
         style={{
           alignSelf: "flex-start",
           flexDirection: "row",
           alignItems: "flex-end",
           gap: 3,
-          borderWidth: 1,
-          borderColor: hsl("border", colorScheme),
-          borderRadius: 8,
-          paddingHorizontal: 8,
-          paddingVertical: 3,
+          ...(plain
+            ? {}
+            : {
+                borderWidth: 1,
+                borderColor: hsl("border", colorScheme),
+                borderRadius: 8,
+                paddingHorizontal: 8,
+                paddingVertical: 3,
+              }),
         }}
       >
-        <Typography
-          variant="span"
-          numberOfLines={1}
-          style={{
-            color: hsl("muted-foreground", colorScheme),
-            fontSize: 11,
-            lineHeight: 14,
-            includeFontPadding: false,
-            maxWidth: 220,
-          }}
-        >
-          {currentName}
-        </Typography>
-        <Icon name="chevron-up" size={11} color="muted-foreground" />
+        <SetupChipLabel alert={chipAlert}>{chipLabel}</SetupChipLabel>
+        <Icon
+          name="chevron-up"
+          size={11}
+          color={chipAlert ? "foreground-errors" : "muted-foreground"}
+        />
       </BottomSheetOpenTrigger>
       <BottomSheetContent
         style={{ zIndex: 100 }}
@@ -162,8 +239,15 @@ export const AskAiChatModelSelect = () => {
           </BottomSheetHeader>
           <BottomSheetScrollView className="min-h-0 flex-1">
             <ChatModelsHeader
-              status={chatStatus.status}
+              status={
+                chatDownloaded ? chatStatus.status : askAiSetupRequiredLabel()
+              }
               statusTone={chatStatus.statusTone}
+              chevronColor={
+                canUseLlamaChat
+                  ? askAiSetupToneColor("green", colorScheme)
+                  : askAiImportanceColor("required", colorScheme)
+              }
             >
               <LlamaChatSettingsContent
                 currentModelId={currentModelId}
@@ -206,16 +290,18 @@ export const AskAiChatModelSelect = () => {
 const ChatModelsHeader = ({
   status,
   statusTone,
+  chevronColor,
   children,
 }: {
   status: React.ReactNode;
   statusTone: AiEngineStatusTone;
+  chevronColor: string;
   children: React.ReactNode;
 }) => {
   const { colorScheme } = useColorScheme();
 
   return (
-    <View className="mb-1 flex-row items-end justify-between gap-3 px-2 pb-2">
+    <View className="mb-1 flex-row items-center justify-between gap-3 px-2 pb-2">
       <View className="min-w-0 flex-1">
         <Typography
           variant="span"
@@ -241,16 +327,12 @@ const ChatModelsHeader = ({
         </Typography>
       </View>
       <BottomSheet>
-        <BottomSheetOpenTrigger asChild>
-          <Button
-            variant="ghost"
-            size="xs"
-            className="h-8 w-8 items-center justify-center p-0 active:opacity-100"
-            accessibilityRole="button"
-            accessibilityLabel={askAiChatModelsSettingsAccessibilityLabel()}
-          >
-            <Icon name="settings" size={18} color="muted-foreground" />
-          </Button>
+        <BottomSheetOpenTrigger
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={askAiChatModelsSettingsAccessibilityLabel()}
+        >
+          <Icon name="chevron-right" size={20} hslColor={chevronColor} />
         </BottomSheetOpenTrigger>
         <BottomSheetContent
           stackBehavior="push"
@@ -345,5 +427,74 @@ const ChatModelRow = ({
         {isSelected && isLocal ? <Check className="text-foreground" /> : null}
       </View>
     </Pressable>
+  );
+};
+
+const CHIP_ENABLE_MS = 520;
+
+export const AskAiComposerModelBar = () => {
+  const { colorScheme } = useColorScheme();
+  const setTargetNode = useAskAiSetupStore((state) => state.setTargetNode);
+  const flareNonce = useAskAiSetupStore((state) => state.flareNonce);
+  const setupExpanded = useAskAiSetupStore((state) => state.expanded);
+  const locked = setupExpanded;
+  const [chipSize, setChipSize] = useState({ width: 0, height: 0 });
+  const enableProgress = useSharedValue(locked ? 0 : 1);
+
+  useEffect(() => {
+    enableProgress.value = withTiming(locked ? 0 : 1, {
+      duration: locked ? 160 : CHIP_ENABLE_MS,
+    });
+  }, [enableProgress, locked]);
+
+  const chipStyle = useAnimatedStyle(() => ({
+    opacity: 0.38 + enableProgress.value * 0.62,
+  }));
+
+  return (
+    <View
+      ref={(node) => {
+        if (useAskAiSetupStore.getState().targetNode !== node) {
+          setTargetNode(node);
+        }
+      }}
+      collapsable={false}
+      onLayout={(event) => {
+        const { width, height } = event.nativeEvent.layout;
+        setChipSize((current) =>
+          current.width === width && current.height === height
+            ? current
+            : { width, height }
+        );
+      }}
+      style={{
+        alignSelf: "flex-start",
+        overflow: "visible",
+      }}
+    >
+      <Animated.View
+        pointerEvents={locked ? "none" : "auto"}
+        style={[
+          {
+            flexDirection: "row",
+            alignItems: "center",
+            borderWidth: 1,
+            borderColor: hsl("border", colorScheme),
+            borderRadius: 8,
+            backgroundColor: "transparent",
+            paddingHorizontal: 8,
+            paddingVertical: 3,
+          },
+          chipStyle,
+        ]}
+      >
+        <AskAiChatModelSelect plain disabled={locked} />
+      </Animated.View>
+      <AskAiModelChipFlare
+        nonce={flareNonce}
+        width={chipSize.width}
+        height={chipSize.height}
+      />
+    </View>
   );
 };

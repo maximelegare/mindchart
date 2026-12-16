@@ -16,5 +16,6 @@ export const DECISION_MODELS = {
     decision: true,
     size: "449MB",
     expectedBytes: 449_397_728,
+    recommended: true,
   },
 } as const;

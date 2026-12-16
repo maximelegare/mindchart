@@ -134,6 +134,12 @@ export function SettingsAiDefaultModelLabel() {
   return <fbt desc="AI engine settings: default model label">Default</fbt>;
 }
 
+export function SettingsAiRecommendedModelLabel() {
+  return (
+    <fbt desc="AI engine settings: recommended model label">Recommended</fbt>
+  );
+}
+
 export function settingsAiIdleStatus() {
   return fbs("Idle", "AI engine status: idle");
 }

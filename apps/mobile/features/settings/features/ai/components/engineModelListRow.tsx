@@ -4,7 +4,10 @@ import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
-import { SettingsAiDefaultModelLabel } from "@/features/settings/features/ai/labels/settingsAiLabels";
+import {
+  SettingsAiDefaultModelLabel,
+  SettingsAiRecommendedModelLabel,
+} from "@/features/settings/features/ai/labels/settingsAiLabels";
 
 const UNDOWNLOADED_NAME_COLOR = {
   light: "hsla(150, 8%, 28%, 1)",
@@ -16,6 +19,7 @@ export function EngineModelListRow({
   sizeLabel,
   isDownloaded,
   isDefault,
+  isRecommended = false,
   isLoaded,
   isLast,
   divider,
@@ -26,6 +30,7 @@ export function EngineModelListRow({
   sizeLabel: ReactNode;
   isDownloaded: boolean;
   isDefault: boolean;
+  isRecommended?: boolean;
   isLoaded: boolean;
   isLast: boolean;
   divider: ViewStyle;
@@ -50,7 +55,23 @@ export function EngineModelListRow({
         accessibilityRole="button"
         className="flex-1 pr-3"
       >
-        {isDefault && isDownloaded ? (
+        {isRecommended ? (
+          <Typography
+            variant="h4"
+            padding={false}
+            style={{
+              fontSize: 11,
+              lineHeight: 14,
+              marginBottom: 2,
+              color: hsl("primary", colorScheme).replace(
+                /^hsl\((.+)\)$/,
+                "hsla($1, 0.72)"
+              ),
+            }}
+          >
+            <SettingsAiRecommendedModelLabel />
+          </Typography>
+        ) : isDefault && isDownloaded ? (
           <Typography
             variant="h4"
             padding={false}

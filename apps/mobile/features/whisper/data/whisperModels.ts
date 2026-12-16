@@ -8,6 +8,7 @@ export const WHISPER_MODELS: WhisperModel[] = [
     filename: "ggml-tiny.en.bin",
     capabilities: { multilingual: false, quantizable: false },
     size: "74.1 MB",
+    recommended: true,
   },
   {
     id: "base",
