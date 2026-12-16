@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { View } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
 import { PageContainer } from "@/components/layout/page/pageContainer";
 import { useModal } from "@/components/ui/modal/modal";
 import { AskAiPanel } from "@/features/askAi/components/askAiPanel";
@@ -10,31 +11,21 @@ import { SearchFeature } from "@/features/search/views";
 import { AskAiEditorChromeProvider } from "@/features/askAi/context/askAiEditorChromeContext";
 import { useAskAiSetupStore } from "@/features/askAi/context/askAiSetupStore";
 import { useAskAiChat } from "@/features/askAi/hooks/useAskAiChat";
-import { useCanUseAiEngine } from "@/features/aiManager";
-import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
 
 const AskAiPageContent = () => {
   const chat = useAskAiChat();
-  const { hasCheckedLocalModels } = useLlamaChat();
-  const canUseLlamaChat = useCanUseAiEngine("llamaChat");
-  const chatReady = hasCheckedLocalModels && canUseLlamaChat;
-  const initializedRef = useRef(false);
-  const expanded = useAskAiSetupStore((state) => state.expanded);
   const setExpanded = useAskAiSetupStore((state) => state.setExpanded);
   const [overlayOpen, setOverlayOpen] = useState(false);
   const { openModal, closeModal } = useModal();
   const canClearChat = chat.messages.length > 0 && !chat.isBusy;
 
-  useEffect(() => {
-    if (!hasCheckedLocalModels) return;
-    if (!initializedRef.current) {
-      initializedRef.current = true;
-      setExpanded(!chatReady);
-      setOverlayOpen(!chatReady);
-      return;
-    }
-    if (expanded) setOverlayOpen(true);
-  }, [chatReady, expanded, hasCheckedLocalModels, setExpanded]);
+  // Testing: show the setup card every time Ask AI is opened.
+  useFocusEffect(
+    useCallback(() => {
+      setExpanded(true);
+      setOverlayOpen(true);
+    }, [setExpanded])
+  );
 
   const handleClearChat = () => {
     if (!canClearChat) return;

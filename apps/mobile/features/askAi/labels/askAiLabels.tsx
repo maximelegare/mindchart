@@ -105,6 +105,10 @@ export function askAiSetupMinimizeAccessibilityLabel() {
   );
 }
 
+export function askAiSetupCloseLabel() {
+  return fbs("Close", "Ask AI setup card: close button");
+}
+
 export function askAiSetupStatusDotAccessibilityLabel() {
   return fbs(
     "AI setup status",
