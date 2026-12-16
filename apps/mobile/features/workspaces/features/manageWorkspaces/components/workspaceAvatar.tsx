@@ -13,11 +13,18 @@ import {
 import { hsl } from "@/utils/hsl";
 import { useColorScheme } from "@/lib/useColorScheme";
 
+const AVATAR_SIZES = {
+  sm: { px: 28, icon: 14, font: 12, variant: "lead" },
+  md: { px: 36, icon: 18, font: 16, variant: "h3" },
+  lg: { px: 72, icon: 32, font: 24, variant: "h3" },
+  xl: { px: 88, icon: 40, font: 28, variant: "h2" },
+} as const;
+
 export const WorkspaceAvatar = ({
   size = "md",
   workspace,
 }: {
-  size?: "sm" | "md" | "lg";
+  size?: keyof typeof AVATAR_SIZES;
   workspace?: Workspace;
 }) => {
   const activeWorkspaceId = useWorkspacesStore((s) => s.activeWorkspaceId);
@@ -28,7 +35,12 @@ export const WorkspaceAvatar = ({
 
   if (!ws) return null;
 
-  const sizePx = size === "sm" ? 28 : size === "lg" ? 72 : 36;
+  const {
+    px: sizePx,
+    icon: iconSize,
+    font: fontSize,
+    variant,
+  } = AVATAR_SIZES[size];
   const radius = sizePx / 2;
   const gradientColors =
     parseWorkspaceColor(ws.color) ?? DEFAULT_WORKSPACE_COLOR;
@@ -57,13 +69,13 @@ export const WorkspaceAvatar = ({
         <Icon
           hslColor="hsl(0, 0%, 100%)"
           name={ws.icon as IconName}
-          size={size === "sm" ? 14 : size === "lg" ? 32 : 18}
+          size={iconSize}
         />
       ) : (
         <Typography
-          variant={size === "sm" ? "lead" : "h3"}
+          variant={variant}
           className="text-white"
-          style={{ fontSize: size === "sm" ? 12 : size === "lg" ? 24 : 16 }}
+          style={{ fontSize }}
         >
           {ws.name.slice(0, 2).toUpperCase()}
         </Typography>

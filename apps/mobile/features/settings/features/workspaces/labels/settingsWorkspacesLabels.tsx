@@ -95,6 +95,10 @@ export function settingsWorkspaceEditDescription() {
   );
 }
 
+export function settingsWorkspaceEditAvatarLabel() {
+  return fbs("Edit workspace", "Settings: edit current workspace avatar");
+}
+
 export function settingsExportWorkspaceModalTitle() {
   return fbs("Export Workspace", "Export workspace modal title");
 }

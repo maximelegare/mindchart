@@ -124,10 +124,16 @@ type PageContainerProps = {
     currentWorkspace?: boolean;
   };
   optionsHeader?: React.ReactNode;
+  /** Content centered on the header / page-sheet seam (e.g. a workspace avatar). */
+  headerBadge?: React.ReactNode;
+  /** How far the header badge sits above the page-sheet seam. */
+  headerBadgeOverlap?: number;
   /** Hide the bottom tab bar while this page is focused. */
   hideTabBar?: boolean;
   /** Top corner radius of the page sheet under the header. */
   pageTopRadius?: number;
+  /** Extra header gradient below the title bar, before the page sheet. */
+  gradientExtension?: number;
   /**
    * When this value changes, keep the current scroll offset through the
    * following layout (edit/save, keyboard, editor height).
@@ -150,8 +156,11 @@ export const PageContainer = ({
   transparentHeader = false,
   moreOptionsMenu,
   optionsHeader,
+  headerBadge,
+  headerBadgeOverlap = 0,
   hideTabBar = false,
   pageTopRadius = PAGE_TOP_RADIUS,
+  gradientExtension = 0,
   restoreScrollToken,
 }: PageContainerProps) => {
   const insets = useSafeAreaInsets();
@@ -203,10 +212,11 @@ export const PageContainer = ({
   const [optionsHeaderHeight, setOptionsHeaderHeight] = React.useState(
     optionsHeader ? OPTIONS_HEADER_HEIGHT : 0
   );
+  const headerChromeHeight = Math.round(headerHeight + gradientExtension);
   const chromeHeight = Math.round(
-    headerHeight + (optionsHeader ? optionsHeaderHeight : 0)
+    headerChromeHeight + (optionsHeader ? optionsHeaderHeight : 0)
   );
-  const fixedGradientHeight = headerHeight + HEADER_OVERLAP;
+  const fixedGradientHeight = headerChromeHeight + HEADER_OVERLAP;
   const useCollapsingHeader = collapsingHeader && showHeader && !noScrollView;
   const useTransparentHeader = useCollapsingHeader && transparentHeader;
   const [transparentHeaderActive, setTransparentHeaderActive] =
@@ -534,7 +544,8 @@ export const PageContainer = ({
         fullWidthGradientStyle,
         {
           paddingTop: insets.top,
-          paddingBottom: optionsHeader ? optionsOverlap : 0,
+          paddingBottom:
+            gradientExtension + (optionsHeader ? optionsOverlap : 0),
         },
       ]}
     >
@@ -551,7 +562,7 @@ export const PageContainer = ({
     // with page background, not a flash of the header gradient.
     const pageMarginTop = showHeader
       ? optionsHeader
-        ? headerHeight
+        ? headerChromeHeight
         : chromeHeight
       : 0;
     const pagePaddingTop = optionsHeader ? optionsHeaderHeight : 0;
@@ -574,6 +585,21 @@ export const PageContainer = ({
                   }}
                 >
                   {optionsHeader}
+                </View>
+              ) : null}
+              {headerBadge ? (
+                <View
+                  pointerEvents="box-none"
+                  style={[
+                    styles.headerBadge,
+                    {
+                      top: headerChromeHeight - headerBadgeOverlap,
+                      left: 0,
+                      right: 0,
+                    },
+                  ]}
+                >
+                  {headerBadge}
                 </View>
               ) : null}
             </View>
@@ -672,7 +698,7 @@ export const PageContainer = ({
           collapsable={false}
           style={[
             styles.chrome,
-            { height: headerHeight },
+            { height: headerChromeHeight },
             chromeTranslateStyle,
           ]}
         >
@@ -685,7 +711,7 @@ export const PageContainer = ({
             collapsable={false}
             style={[
               styles.optionsChrome,
-              { top: headerHeight },
+              { top: headerChromeHeight },
               chromeTranslateStyle,
             ]}
             onLayout={(event) => {
@@ -693,6 +719,20 @@ export const PageContainer = ({
             }}
           >
             {optionsHeader}
+          </Animated.View>
+        ) : null}
+
+        {headerBadge ? (
+          <Animated.View
+            pointerEvents="box-none"
+            collapsable={false}
+            style={[
+              styles.headerBadge,
+              { top: headerChromeHeight - headerBadgeOverlap },
+              chromeTranslateStyle,
+            ]}
+          >
+            {headerBadge}
           </Animated.View>
         ) : null}
 
@@ -769,6 +809,13 @@ const styles = StyleSheet.create({
     left: SIDE_GUTTER,
     right: SIDE_GUTTER,
     zIndex: 21,
+  },
+  headerBadge: {
+    position: "absolute",
+    left: SIDE_GUTTER,
+    right: SIDE_GUTTER,
+    alignItems: "center",
+    zIndex: 22,
   },
   transparentChrome: {
     position: "absolute",
