@@ -102,12 +102,14 @@ export function FeedbackSettingsSection() {
     <SettingsSection
       title={<SettingsFeedbackSectionTitle />}
       icon="message-circle-question-mark"
+      listVariant="plain"
     >
       <BottomSheet>
         <BottomSheetOpenTrigger asChild>
           <ListItem
             label={settingsFeedbackGeneralLabel()}
             borderBottom={false}
+            surface="none"
           />
         </BottomSheetOpenTrigger>
         <BottomSheetContent

@@ -76,7 +76,9 @@ const List: React.FC<ListProps> = ({
         (child as React.ReactElement<any>).props.className,
         injectClassName
       ),
-      ...(transparentRows ? { surface: "none" as const } : null),
+      ...(transparentRows
+        ? { surface: "none" as const, borderBottom: false }
+        : null),
     });
   });
 

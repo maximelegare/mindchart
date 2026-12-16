@@ -22,7 +22,7 @@ export const SettingsFeature = () => {
   const { push } = useRouter();
 
   return (
-    <View className="flex-col gap-8">
+    <View className="flex-col gap-4">
       <SettingsSection
         title={<SettingsAppearanceSectionTitle />}
         icon="palette"
@@ -33,13 +33,18 @@ export const SettingsFeature = () => {
       <LockScreenSettingsSection />
       <AiSettingsSection />
       <WorkspacesSettingsSection />
-      <SettingsSection title={<SettingsAboutSectionTitle />} icon="info">
+      <SettingsSection
+        title={<SettingsAboutSectionTitle />}
+        icon="info"
+        listVariant="plain"
+      >
         <AppVersionFeature />
       </SettingsSection>
       <FeedbackSettingsSection />
       <SettingsSection
         title={<SettingsDeveloperSectionTitle />}
         icon="brackets-curly"
+        showDivider={false}
       >
         <ListItem
           label={settingsDeveloperOptionsLabel()}
