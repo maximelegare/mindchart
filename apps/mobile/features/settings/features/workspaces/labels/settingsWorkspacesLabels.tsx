@@ -19,6 +19,17 @@ export function settingsWorkspaceCreateDescription() {
   );
 }
 
+export function settingsWorkspaceSheetIntro() {
+  return fbs(
+    "Create a new workspace to separate content from this one.",
+    "Workspaces sheet intro"
+  );
+}
+
+export function settingsWorkspaceNewButtonLabel() {
+  return fbs("New Workspace", "Workspaces sheet: create workspace button");
+}
+
 export function SettingsManageWorkspacesTitle() {
   return <fbt desc="Manage workspaces sheet title">Manage Workspaces</fbt>;
 }
