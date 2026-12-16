@@ -98,7 +98,7 @@ const List: React.FC<ListProps> = ({
           : grouped
             ? {
                 borderWidth: 0,
-                backgroundColor: hsl("card", colorScheme),
+                backgroundColor: hsl("background", colorScheme),
                 borderRadius: GROUPED_RADIUS,
               }
             : { borderWidth: 0, backgroundColor: "transparent" },
