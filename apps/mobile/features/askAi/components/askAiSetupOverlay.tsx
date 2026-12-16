@@ -54,6 +54,7 @@ export const AskAiSetupOverlay = forwardRef<
   const finishClose = useCallback(() => {
     closingRef.current = false;
     onClosed();
+    useAskAiSetupStore.getState().triggerFlare();
   }, [onClosed]);
 
   const close = useCallback(() => {
@@ -62,7 +63,6 @@ export const AskAiSetupOverlay = forwardRef<
     if (!canUseLlamaChat) {
       useAskAiSetupStore.getState().setUnsolvedHighlight(true);
     }
-    useAskAiSetupStore.getState().triggerFlare();
     const targetNode = useAskAiSetupStore.getState().targetNode;
     const fallbackX = windowWidth / 2;
     const fallbackY = windowHeight - 72;
@@ -157,7 +157,7 @@ export const AskAiSetupOverlay = forwardRef<
       style={[StyleSheet.absoluteFill, { zIndex: 30, elevation: 30 }]}
     >
       <View
-        pointerEvents="box-none"
+        pointerEvents="auto"
         style={[
           styles.layer,
           {

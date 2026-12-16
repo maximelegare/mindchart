@@ -103,8 +103,10 @@ const MODEL_ENTRIES = Object.entries(CHAT_MODELS) as Array<
 
 export const AskAiChatModelSelect = ({
   plain = false,
+  disabled = false,
 }: {
   plain?: boolean;
+  disabled?: boolean;
 } = {}) => {
   const { colorScheme } = useColorScheme();
   const { openModal, closeModal } = useModal();
@@ -192,7 +194,10 @@ export const AskAiChatModelSelect = ({
     <BottomSheet>
       <BottomSheetOpenTrigger
         hitSlop={8}
+        disabled={disabled}
+        pointerEvents={disabled ? "none" : "auto"}
         accessibilityRole="button"
+        accessibilityState={{ disabled }}
         accessibilityLabel={askAiChatModelSelectAccessibilityLabel(
           chipLabel as string
         )}
@@ -425,11 +430,26 @@ const ChatModelRow = ({
   );
 };
 
+const CHIP_ENABLE_MS = 520;
+
 export const AskAiComposerModelBar = () => {
   const { colorScheme } = useColorScheme();
   const setTargetNode = useAskAiSetupStore((state) => state.setTargetNode);
   const flareNonce = useAskAiSetupStore((state) => state.flareNonce);
+  const setupExpanded = useAskAiSetupStore((state) => state.expanded);
+  const locked = setupExpanded;
   const [chipSize, setChipSize] = useState({ width: 0, height: 0 });
+  const enableProgress = useSharedValue(locked ? 0 : 1);
+
+  useEffect(() => {
+    enableProgress.value = withTiming(locked ? 0 : 1, {
+      duration: locked ? 160 : CHIP_ENABLE_MS,
+    });
+  }, [enableProgress, locked]);
+
+  const chipStyle = useAnimatedStyle(() => ({
+    opacity: 0.38 + enableProgress.value * 0.62,
+  }));
 
   return (
     <View
@@ -449,18 +469,27 @@ export const AskAiComposerModelBar = () => {
       }}
       style={{
         alignSelf: "flex-start",
-        flexDirection: "row",
-        alignItems: "center",
-        borderWidth: 1,
-        borderColor: hsl("border", colorScheme),
-        borderRadius: 8,
-        backgroundColor: "transparent",
-        paddingHorizontal: 8,
-        paddingVertical: 3,
         overflow: "visible",
       }}
     >
-      <AskAiChatModelSelect plain />
+      <Animated.View
+        pointerEvents={locked ? "none" : "auto"}
+        style={[
+          {
+            flexDirection: "row",
+            alignItems: "center",
+            borderWidth: 1,
+            borderColor: hsl("border", colorScheme),
+            borderRadius: 8,
+            backgroundColor: "transparent",
+            paddingHorizontal: 8,
+            paddingVertical: 3,
+          },
+          chipStyle,
+        ]}
+      >
+        <AskAiChatModelSelect plain disabled={locked} />
+      </Animated.View>
       <AskAiModelChipFlare
         nonce={flareNonce}
         width={chipSize.width}

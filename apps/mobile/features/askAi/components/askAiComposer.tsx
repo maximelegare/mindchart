@@ -15,6 +15,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
+import { LinearGradient } from "expo-linear-gradient";
 import { PressableScale } from "pressto";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons/icon";
@@ -32,6 +33,7 @@ import { useWhisperService } from "@/features/whisper/services/whisperService";
 import { useAskAiComposerPrefillStore } from "../context/askAiComposerPrefillStore";
 import { useAskAiRecording } from "../context/askAiRecordingContext";
 import { useAskAiEditorChrome } from "../context/askAiEditorChromeContext";
+import { useAskAiSetupStore } from "../context/askAiSetupStore";
 import {
   askAiCommandCreateNotePlaceholder,
   askAiCommandRetrievePlaceholder,
@@ -97,6 +99,7 @@ export const AskAiComposer = ({
   const canUseWhisper = useCanUseAiEngine("whisper");
   const canUseFunctionModel = useCanUseAiEngine("llamaFunction");
   const canUseLlamaChat = useCanUseAiEngine("llamaChat");
+  const setupExpanded = useAskAiSetupStore((state) => state.expanded);
   const {
     fileURI,
     clipSeconds,
@@ -120,6 +123,10 @@ export const AskAiComposer = ({
   const { transcribeLocal } = useWhisperService();
   const [recorderVisible, setRecorderVisible] = useState(recorderActive);
   const actionColor = hsl("primary", colorScheme);
+  const sendGradient: [string, string] =
+    colorScheme === "dark"
+      ? ["hsl(150, 38%, 18%)", "hsl(145, 46%, 28%)"]
+      : ["hsl(150, 45%, 22%)", hsl("primary", "theme", "light")];
   const cardColor = hsl("footer", colorScheme);
   const cardBorder = hsl("border", colorScheme);
   const pageBackground = hsl("background", colorScheme);
@@ -172,7 +179,8 @@ export const AskAiComposer = ({
     setRecorderVisible(false);
   }, []);
 
-  const chipsEnabled = canUseLlamaChat && !recorderActive && !isTranscribing;
+  const chipsEnabled =
+    canUseLlamaChat && !setupExpanded && !recorderActive && !isTranscribing;
   const hasText = value.trim().length > 0;
   const requiresTool = !canUseFunctionModel;
   const showInput =
@@ -180,6 +188,7 @@ export const AskAiComposer = ({
   const canSend =
     hasText &&
     !disabled &&
+    !setupExpanded &&
     !recorderActive &&
     !isTranscribing &&
     (!requiresTool || command !== null);
@@ -216,6 +225,13 @@ export const AskAiComposer = ({
   }, [chipsEnabled]);
 
   useEffect(() => {
+    if (!setupExpanded) return;
+    Keyboard.dismiss();
+    setComposerFocused(false);
+    setToolsMenuOpen(false);
+  }, [setComposerFocused, setupExpanded]);
+
+  useEffect(() => {
     if (!toolsMenuOpen) return;
     if (value.length > 0 && !value.startsWith("/")) {
       setToolsMenuOpen(false);
@@ -240,15 +256,17 @@ export const AskAiComposer = ({
       if (requiresTool) Keyboard.dismiss();
       return;
     }
+    if (setupExpanded) return;
     const frame = requestAnimationFrame(() => {
       inputRef.current?.focus();
     });
     return () => cancelAnimationFrame(frame);
-  }, [command, requiresTool]);
+  }, [command, requiresTool, setupExpanded]);
 
   const showSend = canSend || !canUseWhisper;
   const micDisabled =
     disabled ||
+    setupExpanded ||
     isTranscribing ||
     isRecorderBusy ||
     !canUseWhisper ||
@@ -420,7 +438,12 @@ export const AskAiComposer = ({
                         "muted-foreground",
                         colorScheme
                       )}
-                      editable={!disabled && !recorderActive && !isTranscribing}
+                      editable={
+                        !disabled &&
+                        !setupExpanded &&
+                        !recorderActive &&
+                        !isTranscribing
+                      }
                       multiline
                       scrollEnabled={inputHeight >= INPUT_MAX_HEIGHT}
                       textAlignVertical="top"
@@ -565,17 +588,36 @@ export const AskAiComposer = ({
                       height: ACTION_SIZE,
                       borderRadius: ACTION_SIZE / 2,
                       overflow: "hidden",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      backgroundColor: actionColor,
                       opacity: canSend ? 1 : 0.45,
                     }}
                   >
-                    <Icon
-                      name="send-horizontal"
-                      size={18}
-                      color="primary-foreground"
-                    />
+                    <View
+                      style={{
+                        width: ACTION_SIZE,
+                        height: ACTION_SIZE,
+                        borderRadius: ACTION_SIZE / 2,
+                        overflow: "hidden",
+                      }}
+                    >
+                      <LinearGradient
+                        colors={sendGradient}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={{
+                          width: ACTION_SIZE,
+                          height: ACTION_SIZE,
+                          borderRadius: ACTION_SIZE / 2,
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <Icon
+                          name="send-horizontal"
+                          size={18}
+                          color="primary-foreground"
+                        />
+                      </LinearGradient>
+                    </View>
                   </PressableScale>
                 ) : (
                   <PressableScale
