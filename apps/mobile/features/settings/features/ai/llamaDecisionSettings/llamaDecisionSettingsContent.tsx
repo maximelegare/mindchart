@@ -119,6 +119,9 @@ export function LlamaDecisionSettingsContent({
                 }
                 isDownloaded={isDownloaded}
                 isDefault={defaultModelId === key}
+                isRecommended={Boolean(
+                  "recommended" in model && model.recommended
+                )}
                 isLoaded={isActive}
                 isLast={isLast}
                 divider={divider}

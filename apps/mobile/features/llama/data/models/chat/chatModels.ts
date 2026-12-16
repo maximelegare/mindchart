@@ -64,6 +64,7 @@ export const CHAT_MODELS = {
     mmproj: undefined,
     size: "379MB",
     expectedBytes: 379_217_632,
+    recommended: true,
   },
   /////////////////////////////////////////
   /////// Previously available model //////
