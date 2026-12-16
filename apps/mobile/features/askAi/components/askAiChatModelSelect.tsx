@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import Animated, {
   interpolateColor,
@@ -47,6 +47,7 @@ import {
   askAiSetupRequiredLabel,
 } from "../labels/askAiLabels";
 import { useAskAiOtherModelsSection } from "./askAiOtherModelsSection";
+import { AskAiModelChipFlare } from "./askAiModelChipFlare";
 import { useAskAiSetupStore } from "../context/askAiSetupStore";
 import {
   askAiImportanceColor,
@@ -427,6 +428,8 @@ const ChatModelRow = ({
 export const AskAiComposerModelBar = () => {
   const { colorScheme } = useColorScheme();
   const setTargetNode = useAskAiSetupStore((state) => state.setTargetNode);
+  const flareNonce = useAskAiSetupStore((state) => state.flareNonce);
+  const [chipSize, setChipSize] = useState({ width: 0, height: 0 });
 
   return (
     <View
@@ -436,6 +439,14 @@ export const AskAiComposerModelBar = () => {
         }
       }}
       collapsable={false}
+      onLayout={(event) => {
+        const { width, height } = event.nativeEvent.layout;
+        setChipSize((current) =>
+          current.width === width && current.height === height
+            ? current
+            : { width, height }
+        );
+      }}
       style={{
         alignSelf: "flex-start",
         flexDirection: "row",
@@ -446,9 +457,15 @@ export const AskAiComposerModelBar = () => {
         backgroundColor: "transparent",
         paddingHorizontal: 8,
         paddingVertical: 3,
+        overflow: "visible",
       }}
     >
       <AskAiChatModelSelect plain />
+      <AskAiModelChipFlare
+        nonce={flareNonce}
+        width={chipSize.width}
+        height={chipSize.height}
+      />
     </View>
   );
 };

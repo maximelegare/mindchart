@@ -21,7 +21,7 @@ import { ASK_AI_TOOLBAR_GAP } from "../hooks/useAskAiKeyboardOverlap";
 import { useAskAiSetupStore } from "../context/askAiSetupStore";
 import { AskAiSetupRequired, SETUP_CARD_RADIUS } from "./askAiSetupRequired";
 
-const COLLAPSE_MS = 420;
+const COLLAPSE_MS = 820;
 const COLLAPSE_EASING = Easing.bezier(0.4, 0, 0.15, 1);
 
 export type AskAiSetupOverlayHandle = {
@@ -62,6 +62,7 @@ export const AskAiSetupOverlay = forwardRef<
     if (!canUseLlamaChat) {
       useAskAiSetupStore.getState().setUnsolvedHighlight(true);
     }
+    useAskAiSetupStore.getState().triggerFlare();
     const targetNode = useAskAiSetupStore.getState().targetNode;
     const fallbackX = windowWidth / 2;
     const fallbackY = windowHeight - 72;
