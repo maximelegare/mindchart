@@ -1,9 +1,6 @@
 import * as React from "react";
 import { View } from "react-native";
 import { SpaceFiller } from "@/components/ui/spaceFiller";
-import { useRouter } from "expo-router";
-import ListItem from "@/components/ui/list-item";
-import { SettingsSection } from "@/features/settings/components/settingsSection";
 import { AppearanceSettingsSection } from "@/features/settings/features/appearance/components/appearanceSettingsSection";
 import { LanguageSettingSection } from "@/features/settings/features/translations/components/languageSetting";
 import { AiSettingsSection } from "@/features/settings/features/ai/components/aiSettingsSection";
@@ -11,14 +8,9 @@ import { WorkspacesSettingsSection } from "@/features/settings/features/workspac
 import { PrivacySettingsSection } from "@/features/settings/features/privacy/components/privacySettingsSection";
 import { AboutSettingsSection } from "@/features/settings/features/aboutApp/components/aboutSettingsSection";
 import { FeedbackSettingsSection } from "@/features/settings/features/feedback/components/feedbackSettingsSection";
-import {
-  SettingsDeveloperSectionTitle,
-  settingsDeveloperOptionsLabel,
-} from "@/features/settings/settingsLabels";
+import { DeveloperSettingsSection } from "@/features/settings/features/developer/components/developerSettingsSection";
 
 export const SettingsFeature = () => {
-  const { push } = useRouter();
-
   return (
     <View className="flex-col gap-4" style={{ paddingTop: 28 }}>
       <View>
@@ -29,18 +21,8 @@ export const SettingsFeature = () => {
         <WorkspacesSettingsSection />
         <AboutSettingsSection />
         <FeedbackSettingsSection />
+        <DeveloperSettingsSection />
       </View>
-      <SettingsSection
-        title={<SettingsDeveloperSectionTitle />}
-        icon="brackets-curly"
-        showDivider={false}
-      >
-        <ListItem
-          label={settingsDeveloperOptionsLabel()}
-          borderBottom={false}
-          onPress={() => push("/settings/developer")}
-        />
-      </SettingsSection>
 
       <SpaceFiller
         sizes={{

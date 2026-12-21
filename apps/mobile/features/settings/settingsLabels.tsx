@@ -85,7 +85,7 @@ export function settingsAppVersionLabel() {
 }
 
 export function settingsDeveloperOptionsPageTitle() {
-  return fbs("Developer Options", "Developer settings page title");
+  return fbs("Developer", "Developer settings page title");
 }
 
 export function settingsDeveloperPageSubtitle() {
