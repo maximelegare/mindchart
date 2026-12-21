@@ -28,8 +28,8 @@ export const SettingsFeature = () => {
         <AiSettingsSection />
         <WorkspacesSettingsSection />
         <AboutSettingsSection />
+        <FeedbackSettingsSection />
       </View>
-      <FeedbackSettingsSection />
       <SettingsSection
         title={<SettingsDeveloperSectionTitle />}
         icon="brackets-curly"
