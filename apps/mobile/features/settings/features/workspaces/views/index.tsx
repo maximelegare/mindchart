@@ -1,6 +1,7 @@
 import { View } from "react-native";
 import ListItem from "@/components/ui/list-item";
 import { SpaceFiller } from "@/components/ui/spaceFiller";
+import { SettingsGroupTitle } from "@/features/settings/components/settingsGroupTitle";
 import { SettingsSheetRow } from "@/features/settings/components/settingsSheetRow";
 import { RecoveryPassphraseFeature } from "@/features/settings/features/recoveryPassword/views/recoveryPassword";
 import { useOpenCreateWorkspace } from "../components/newWorkspaces/createWorkspaceRow";
@@ -10,11 +11,13 @@ import { useWorkspaceEditSheet } from "@/features/workspaces/features/manageWork
 import { useSecuritySettingsPreferences } from "@/features/settings/context/security";
 import type { IconName } from "@/components/ui/icons/icon-registry";
 import {
+  SettingsSecurityGroupTitle,
   settingsActionSave,
   settingsStatusDisabled,
   settingsStatusEnabled,
 } from "@/features/settings/settingsLabels";
 import {
+  SettingsWorkspaceGroupTitle,
   settingsRecoveryPassphraseRowLabel,
   settingsWorkspaceCreateRowLabel,
   settingsWorkspaceEditDescription,
@@ -49,8 +52,11 @@ export function WorkspaceSettingsFeature() {
   };
 
   return (
-    <View className="flex-col gap-4">
+    <View className="flex-col gap-6">
       <View>
+        <SettingsGroupTitle>
+          <SettingsWorkspaceGroupTitle />
+        </SettingsGroupTitle>
         <ListItem
           surface="none"
           label={settingsWorkspaceCreateRowLabel()}
@@ -59,35 +65,38 @@ export function WorkspaceSettingsFeature() {
         <ListItem
           surface="none"
           label={settingsWorkspaceImportRowLabel()}
-          borderBottom={false}
           onPress={() => {
             void importWorkspace();
           }}
         />
+        <ListItem
+          surface="none"
+          label={settingsWorkspaceEditRowLabel()}
+          borderBottom={false}
+          onPress={openEdit}
+        />
       </View>
 
-      <ListItem
-        surface="none"
-        label={settingsWorkspaceEditRowLabel()}
-        borderBottom={false}
-        onPress={openEdit}
-      />
-
-      <SettingsSheetRow
-        label={settingsRecoveryPassphraseRowLabel()}
-        status={
-          recoveryPassphraseEnabled
-            ? settingsStatusEnabled()
-            : settingsStatusDisabled()
-        }
-        statusTone={recoveryPassphraseEnabled ? "success" : "warning"}
-        sheetTitle={settingsRecoveryPassphraseRowLabel()}
-        snapPoints={["100%"]}
-        surface="none"
-        borderBottom={false}
-      >
-        <RecoveryPassphraseFeature />
-      </SettingsSheetRow>
+      <View>
+        <SettingsGroupTitle>
+          <SettingsSecurityGroupTitle />
+        </SettingsGroupTitle>
+        <SettingsSheetRow
+          label={settingsRecoveryPassphraseRowLabel()}
+          status={
+            recoveryPassphraseEnabled
+              ? settingsStatusEnabled()
+              : settingsStatusDisabled()
+          }
+          statusTone={recoveryPassphraseEnabled ? "success" : "warning"}
+          sheetTitle={settingsRecoveryPassphraseRowLabel()}
+          snapPoints={["100%"]}
+          surface="none"
+          borderBottom={false}
+        >
+          <RecoveryPassphraseFeature />
+        </SettingsSheetRow>
+      </View>
 
       <SpaceFiller
         sizes={{

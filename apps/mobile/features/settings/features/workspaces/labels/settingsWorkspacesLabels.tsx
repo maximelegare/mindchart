@@ -4,6 +4,10 @@ export function SettingsWorkspacesSectionTitle() {
   return <fbt desc="Settings section: workspaces">Workspaces</fbt>;
 }
 
+export function SettingsWorkspaceGroupTitle() {
+  return <fbt desc="Settings group title: workspace">Workspace</fbt>;
+}
+
 export function settingsWorkspacesRowLabel() {
   return fbs("Workspaces", "Settings row: workspaces");
 }
