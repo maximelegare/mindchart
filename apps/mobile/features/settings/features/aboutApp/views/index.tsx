@@ -1,7 +1,6 @@
 import { View } from "react-native";
 import ListItem from "@/components/ui/list-item";
 import { Icon } from "@/components/ui/icons/icon";
-import { SpaceFiller } from "@/components/ui/spaceFiller";
 import { SettingsGroupTitle } from "@/features/settings/components/settingsGroupTitle";
 import { AppVersionFeature } from "../features/appVersion";
 import { openExternalURL } from "@/features/settings/utils/openEternalUrl";
@@ -64,11 +63,6 @@ export function AboutAppFeature() {
         </SettingsGroupTitle>
         <AppVersionFeature />
       </View>
-      <SpaceFiller
-        sizes={{
-          marginBottom: ["TAB_BAR_HEIGHT", 20],
-        }}
-      />
     </View>
   );
 }

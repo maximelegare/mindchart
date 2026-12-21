@@ -3,6 +3,7 @@ import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import {
   settingsAboutPageTitle,
+  settingsHelpAndFeedbackPageTitle,
   settingsAppearancePageTitle,
   settingsDeveloperOptionsPageTitle,
   settingsPageTitleString,
@@ -72,6 +73,14 @@ export default function SettingsLayout() {
         name="aboutApp"
         options={{
           title: settingsAboutPageTitle(),
+          headerShown: false,
+          header: () => null,
+        }}
+      />
+      <Stack.Screen
+        name="help"
+        options={{
+          title: settingsHelpAndFeedbackPageTitle(),
           headerShown: false,
           header: () => null,
         }}

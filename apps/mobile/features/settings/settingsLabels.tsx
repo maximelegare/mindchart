@@ -47,6 +47,23 @@ export function settingsAboutPageTitle() {
   return fbs("About", "About settings page title");
 }
 
+export function SettingsHelpAndFeedbackSectionTitle() {
+  return (
+    <fbt desc="Settings section: help and feedback">Help and feedback</fbt>
+  );
+}
+
+export function settingsHelpAndFeedbackPageTitle() {
+  return fbs("Help and feedback", "Help and feedback settings page title");
+}
+
+export function settingsHelpAndFeedbackRowDescription() {
+  return fbs(
+    "Website, releases, feedback",
+    "Settings row description: help and feedback options"
+  );
+}
+
 export function SettingsSocialsGroupTitle() {
   return <fbt desc="Settings group title: socials">Socials</fbt>;
 }

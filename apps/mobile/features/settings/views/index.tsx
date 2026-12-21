@@ -6,8 +6,7 @@ import { LanguageSettingSection } from "@/features/settings/features/translation
 import { AiSettingsSection } from "@/features/settings/features/ai/components/aiSettingsSection";
 import { WorkspacesSettingsSection } from "@/features/settings/features/workspaces/components/workspacesSettingsSection";
 import { PrivacySettingsSection } from "@/features/settings/features/privacy/components/privacySettingsSection";
-import { AboutSettingsSection } from "@/features/settings/features/aboutApp/components/aboutSettingsSection";
-import { FeedbackSettingsSection } from "@/features/settings/features/feedback/components/feedbackSettingsSection";
+import { HelpAndFeedbackSettingsSection } from "@/features/settings/features/helpAndFeedback/components/helpAndFeedbackSettingsSection";
 import { DeveloperSettingsSection } from "@/features/settings/features/developer/components/developerSettingsSection";
 
 export const SettingsFeature = () => {
@@ -19,8 +18,7 @@ export const SettingsFeature = () => {
         <PrivacySettingsSection />
         <AppearanceSettingsSection />
         <LanguageSettingSection />
-        <AboutSettingsSection />
-        <FeedbackSettingsSection />
+        <HelpAndFeedbackSettingsSection />
         <DeveloperSettingsSection />
       </View>
 
