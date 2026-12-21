@@ -28,6 +28,26 @@ export function SettingsAboutSectionTitle() {
   return <fbt desc="Settings section: about">About</fbt>;
 }
 
+export function settingsAboutPageTitle() {
+  return fbs("About", "About settings page title");
+}
+
+export function SettingsSocialsGroupTitle() {
+  return <fbt desc="Settings group title: socials">Socials</fbt>;
+}
+
+export function SettingsAppGroupTitle() {
+  return <fbt desc="Settings group title: app">App</fbt>;
+}
+
+export function settingsWebsiteRowLabel() {
+  return fbs("Website", "Settings row: website");
+}
+
+export function settingsReleasesRowLabel() {
+  return fbs("Releases", "Settings row: releases");
+}
+
 export function SettingsDeveloperSectionTitle() {
   return <fbt desc="Settings section: developer">Developer</fbt>;
 }

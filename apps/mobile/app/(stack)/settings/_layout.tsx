@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import {
+  settingsAboutPageTitle,
   settingsAppearancePageTitle,
   settingsDeveloperOptionsPageTitle,
   settingsPageTitleString,
@@ -67,8 +68,14 @@ export default function SettingsLayout() {
           header: () => null,
         }}
       />
-      {/* Legacy routes — redirect to main settings */}
-      <Stack.Screen name="aboutApp" options={{ header: () => null }} />
+      <Stack.Screen
+        name="aboutApp"
+        options={{
+          title: settingsAboutPageTitle(),
+          headerShown: false,
+          header: () => null,
+        }}
+      />
     </Stack>
   );
 }

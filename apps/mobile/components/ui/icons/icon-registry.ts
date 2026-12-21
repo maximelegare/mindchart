@@ -95,6 +95,7 @@ export type IconName =
   | "sliders-horizontal"
   | "sparkles"
   | "sprout"
+  | "square-arrow-up-right-exit"
   | "square-check"
   | "square-dashed-mouse-pointer"
   | "square-mouse-pointer"
@@ -492,6 +493,10 @@ export const ICON_METADATA: Record<
   sprout: {
     viewBox: "0 0 24 24",
     content: `<path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4a4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3M4 9a5 5 0 0 1 8 4a5 5 0 0 1-8-4m1 12h14"></path>`,
+  },
+  "square-arrow-up-right-exit": {
+    viewBox: "0 0 24 24",
+    content: `<path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6m10 0l-9 9m3-9h6v6"></path>`,
   },
   "square-check": {
     viewBox: "0 0 24 24",

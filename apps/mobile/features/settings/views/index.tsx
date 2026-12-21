@@ -9,10 +9,9 @@ import { LanguageSettingSection } from "@/features/settings/features/translation
 import { AiSettingsSection } from "@/features/settings/features/ai/components/aiSettingsSection";
 import { WorkspacesSettingsSection } from "@/features/settings/features/workspaces/components/workspacesSettingsSection";
 import { PrivacySettingsSection } from "@/features/settings/features/privacy/components/privacySettingsSection";
-import { AppVersionFeature } from "@/features/settings/features/aboutApp/features/appVersion";
+import { AboutSettingsSection } from "@/features/settings/features/aboutApp/components/aboutSettingsSection";
 import { FeedbackSettingsSection } from "@/features/settings/features/feedback/components/feedbackSettingsSection";
 import {
-  SettingsAboutSectionTitle,
   SettingsDeveloperSectionTitle,
   settingsDeveloperOptionsLabel,
 } from "@/features/settings/settingsLabels";
@@ -28,14 +27,8 @@ export const SettingsFeature = () => {
         <PrivacySettingsSection />
         <AiSettingsSection />
         <WorkspacesSettingsSection />
+        <AboutSettingsSection />
       </View>
-      <SettingsSection
-        title={<SettingsAboutSectionTitle />}
-        icon="info"
-        listVariant="plain"
-      >
-        <AppVersionFeature />
-      </SettingsSection>
       <FeedbackSettingsSection />
       <SettingsSection
         title={<SettingsDeveloperSectionTitle />}
