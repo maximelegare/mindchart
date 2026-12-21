@@ -8,6 +8,10 @@ export function settingsAiProvidersLabel() {
   return fbs("AI Providers", "Settings AI row: providers");
 }
 
+export function settingsLocalAiPageTitle() {
+  return fbs("AI", "AI settings page title");
+}
+
 export function settingsAiWhisperEngineLabel() {
   return fbs("Whisper Engine", "Settings AI row: whisper engine");
 }

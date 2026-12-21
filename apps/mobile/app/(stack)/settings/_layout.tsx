@@ -6,6 +6,7 @@ import {
   settingsDeveloperOptionsPageTitle,
   settingsPageTitleString,
 } from "@/features/settings/settingsLabels";
+import { settingsLocalAiPageTitle } from "@/features/settings/features/ai/labels/settingsAiLabels";
 
 export default function SettingsLayout() {
   const { colorScheme } = useColorScheme();
@@ -13,6 +14,8 @@ export default function SettingsLayout() {
   return (
     <Stack
       screenOptions={{
+        headerShown: false,
+        header: () => null,
         contentStyle: {
           backgroundColor: hsl("background", colorScheme),
         },
@@ -26,6 +29,7 @@ export default function SettingsLayout() {
         name="appearance"
         options={{
           title: settingsAppearancePageTitle(),
+          headerShown: false,
           header: () => null,
         }}
       />
@@ -33,11 +37,19 @@ export default function SettingsLayout() {
         name="developer"
         options={{
           title: settingsDeveloperOptionsPageTitle(),
+          headerShown: false,
+          header: () => null,
+        }}
+      />
+      <Stack.Screen
+        name="ai"
+        options={{
+          title: settingsLocalAiPageTitle(),
+          headerShown: false,
           header: () => null,
         }}
       />
       {/* Legacy routes — redirect to main settings */}
-      <Stack.Screen name="ai" options={{ header: () => null }} />
       <Stack.Screen name="workspaces" options={{ header: () => null }} />
       <Stack.Screen name="aboutApp" options={{ header: () => null }} />
     </Stack>

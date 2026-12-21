@@ -19,6 +19,7 @@ type SettingsSectionProps = {
   /** Trailing value on the title row (e.g. current language). */
   value?: React.ReactNode;
   showChevron?: boolean;
+  statusTone?: "default" | "success" | "warning";
 };
 
 export function SettingsSection({
@@ -31,6 +32,7 @@ export function SettingsSection({
   onPress,
   value,
   showChevron = true,
+  statusTone = "default",
 }: SettingsSectionProps) {
   const { colorScheme } = useColorScheme();
   const dividerColor = hsl("border", colorScheme).replace(
@@ -39,6 +41,17 @@ export function SettingsSection({
   );
 
   const titleColor = onPress ? "#FFFFFF" : LOGO_CHART_COLOR;
+  const warning = statusTone === "warning";
+  const success = statusTone === "success";
+  const chevronColor = warning
+    ? "foreground-errors"
+    : success
+      ? "primary"
+      : "muted-foreground";
+  const chevron = showChevron ? (
+    <Icon name="chevron-right" color={chevronColor} size={20} />
+  ) : null;
+
   const titleRow = (
     <View
       className="flex-row items-center gap-2 flex-1"
@@ -90,16 +103,16 @@ export function SettingsSection({
               padding={false}
               style={{
                 fontSize: 14,
-                color: hsl("muted-foreground", colorScheme),
+                color: warning
+                  ? hsl("foreground-errors", colorScheme)
+                  : hsl("muted-foreground", colorScheme),
                 marginRight: showChevron ? 6 : 4,
               }}
             >
               {value}
             </Typography>
           ) : null}
-          {showChevron ? (
-            <Icon name="chevron-right" color="muted-foreground" size={16} />
-          ) : null}
+          {chevron}
         </Pressable>
       ) : (
         titleRow

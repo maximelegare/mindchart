@@ -14,7 +14,7 @@ import { appSidebarMenuAccessibilityLabel } from "@/components/layout/sidebar/ap
 import { settingsPageTitleString } from "@/features/settings/settingsLabels";
 
 type HeaderContentProps = {
-  title?: string;
+  title?: React.ReactNode;
   subtitle?: {
     text: string;
     icon?: IconName;
@@ -85,15 +85,16 @@ export const HeaderContent = ({
               : "min-w-0 flex-1"
           }
         >
-          {title && (
+          {title ? (
             <Typography
               variant="h3"
               numberOfLines={1}
+              padding={false}
               className="shrink text-popover-foreground font-light"
             >
               {title}
             </Typography>
-          )}
+          ) : null}
           {subtitleContent ? (
             <View className="self-start">{subtitleContent}</View>
           ) : subtitle ? (

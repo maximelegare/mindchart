@@ -1,5 +1,10 @@
 import React from "react";
-import { View, StyleSheet, useWindowDimensions } from "react-native";
+import {
+  ScrollView,
+  View,
+  StyleSheet,
+  useWindowDimensions,
+} from "react-native";
 import {
   FlashList,
   type FlashListRef,
@@ -88,7 +93,7 @@ export const usePageScroll = () => React.useContext(PageScrollContext);
 type HeaderVariant = "stack" | "tab" | "none";
 
 type PageContainerProps = {
-  title?: string;
+  title?: React.ReactNode;
   subtitle?: {
     text: string;
     icon?: IconName;
@@ -172,11 +177,19 @@ export const PageContainer = ({
   const navigation = useNavigation();
   const animatedScrollRef = React.useRef<FlashListRef<PageListItem>>(null);
   const staticScrollRef = React.useRef<FlashListRef<PageListItem>>(null);
+  const staticScrollViewRef = React.useRef<ScrollView>(null);
   const staticScrollOffsetRef = React.useRef(0);
   const { width: windowWidth } = useWindowDimensions();
   const pathname = usePathname();
+  const isPlainChrome = chrome === "plain";
 
-  useScrollToTop(collapsingHeader ? animatedScrollRef : staticScrollRef);
+  useScrollToTop(
+    collapsingHeader
+      ? animatedScrollRef
+      : isPlainChrome
+        ? staticScrollViewRef
+        : staticScrollRef
+  );
 
   // Hide while focused only — stack pushes (e.g. note → graph) keep this screen
   // mounted, so mount/unmount cleanup would leave the tab bar stuck hidden.
@@ -191,7 +204,6 @@ export const PageContainer = ({
   );
 
   const { colorScheme } = useColorScheme();
-  const isPlainChrome = chrome === "plain";
   const headerFill = hsl(
     colorScheme === "dark" ? "footer" : "foreground",
     colorScheme
@@ -206,7 +218,7 @@ export const PageContainer = ({
   const resolvedTitle =
     title ?? (showMenu ? getTabHeaderTitle(tabNameFromPathname(pathname)) : "");
   const displayTitle =
-    resolvedTitle.length > 25
+    typeof resolvedTitle === "string" && resolvedTitle.length > 25
       ? `${resolvedTitle.slice(0, 25)}...`
       : resolvedTitle;
 
@@ -221,6 +233,7 @@ export const PageContainer = ({
   const [optionsHeaderHeight, setOptionsHeaderHeight] = React.useState(
     optionsHeader ? OPTIONS_HEADER_HEIGHT : 0
   );
+  const [measuredHeaderHeight, setMeasuredHeaderHeight] = React.useState(0);
   const headerChromeHeight = Math.round(headerHeight + gradientExtension);
   const chromeHeight = Math.round(
     headerChromeHeight + (optionsHeader ? optionsHeaderHeight : 0)
@@ -260,6 +273,7 @@ export const PageContainer = ({
       staticScrollOffsetRef.current = 0;
       scrollPageListTo(animatedScrollRef.current, 0, animated);
       scrollPageListTo(staticScrollRef.current, 0, animated);
+      staticScrollViewRef.current?.scrollTo({ y: 0, animated });
       return wasScrolled;
     },
     [filteredScroll, previousScrollY, scrollY]
@@ -271,6 +285,7 @@ export const PageContainer = ({
       const next = Math.max(0, y);
       scrollPageListTo(animatedScrollRef.current, next, animated);
       scrollPageListTo(staticScrollRef.current, next, animated);
+      staticScrollViewRef.current?.scrollTo({ y: next, animated });
     },
     []
   );
@@ -566,8 +581,18 @@ export const PageContainer = ({
       {renderHeaderContent("main")}
     </View>
   );
+  const onHeaderBlockLayout = React.useCallback((height: number) => {
+    const next = Math.round(height);
+    if (next > 0) {
+      setMeasuredHeaderHeight((prev) => (prev === next ? prev : next));
+    }
+  }, []);
+
   const headerBlock = isPlainChrome ? (
     <View
+      onLayout={(event) => {
+        onHeaderBlockLayout(event.nativeEvent.layout.height);
+      }}
       style={[
         fullWidthGradientStyle,
         headerPadding,
@@ -603,7 +628,7 @@ export const PageContainer = ({
     const pageMarginTop = showHeader
       ? optionsHeader
         ? headerChromeHeight
-        : chromeHeight
+        : measuredHeaderHeight || chromeHeight
       : 0;
     const pagePaddingTop = optionsHeader ? optionsHeaderHeight : 0;
 
@@ -664,7 +689,7 @@ export const PageContainer = ({
             {noScrollView ? (
               <View
                 className={
-                  optionsHeader
+                  optionsHeader || isPlainChrome
                     ? "relative flex-1 min-h-0"
                     : "relative flex-1 min-h-0 mt-6"
                 }
@@ -677,6 +702,28 @@ export const PageContainer = ({
                   </Gutter>
                 )}
               </View>
+            ) : isPlainChrome ? (
+              <ScrollView
+                ref={staticScrollViewRef}
+                showsVerticalScrollIndicator={false}
+                showsHorizontalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                automaticallyAdjustKeyboardInsets={false}
+                automaticallyAdjustContentInsets={false}
+                contentInsetAdjustmentBehavior="never"
+                scrollEventThrottle={16}
+                onScroll={(event) => {
+                  staticScrollOffsetRef.current =
+                    event.nativeEvent.contentOffset.y;
+                }}
+                style={styles.pageList}
+                contentContainerStyle={[
+                  styles.scrollContent,
+                  { paddingTop: 0 },
+                ]}
+              >
+                {children}
+              </ScrollView>
             ) : (
               <FlashList
                 ref={staticScrollRef}
