@@ -14,11 +14,11 @@ export const SettingsFeature = () => {
   return (
     <View className="flex-col gap-4" style={{ paddingTop: 28 }}>
       <View>
+        <WorkspacesSettingsSection />
+        <AiSettingsSection />
+        <PrivacySettingsSection />
         <AppearanceSettingsSection />
         <LanguageSettingSection />
-        <PrivacySettingsSection />
-        <AiSettingsSection />
-        <WorkspacesSettingsSection />
         <AboutSettingsSection />
         <FeedbackSettingsSection />
         <DeveloperSettingsSection />
