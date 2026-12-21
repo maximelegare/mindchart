@@ -2,6 +2,7 @@ import React, { useCallback } from "react";
 import { View } from "react-native";
 import { useEnsureDownloadedDefault } from "@/features/settings/features/ai/hooks/useEnsureDownloadedDefault";
 import { SpaceFiller } from "@/components/ui/spaceFiller";
+import { SettingsGroupTitle } from "@/features/settings/components/settingsGroupTitle";
 import { SettingsSheetRow } from "@/features/settings/components/settingsSheetRow";
 import { useAISettingsPreferences } from "@/features/settings/context/ai";
 import { useWhisper } from "@/features/whisper/hooks/useWhisperModels";
@@ -25,6 +26,7 @@ import {
   settingsAiEngineRowStatus,
 } from "@/features/aiManager";
 import {
+  SettingsLocalAiGroupTitle,
   settingsAiDecisionEngineLabel,
   settingsAiEmbeddingsEngineLabel,
   settingsAiLlamaChatEngineLabel,
@@ -332,6 +334,9 @@ export function LocalAiSettingsFeature() {
 
   return (
     <View className="flex-col">
+      <SettingsGroupTitle>
+        <SettingsLocalAiGroupTitle />
+      </SettingsGroupTitle>
       <SettingsSheetRow
         label={settingsAiWhisperEngineLabel()}
         subtitle={

@@ -12,6 +12,10 @@ export function settingsLocalAiPageTitle() {
   return fbs("AI", "AI settings page title");
 }
 
+export function SettingsLocalAiGroupTitle() {
+  return <fbt desc="Settings group title: local AI">Local AI</fbt>;
+}
+
 export function settingsAiWhisperEngineLabel() {
   return fbs("Whisper Engine", "Settings AI row: whisper engine");
 }
