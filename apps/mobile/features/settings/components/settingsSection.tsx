@@ -74,18 +74,19 @@ export function SettingsSection({
     <View
       className={children ? "gap-2" : undefined}
       style={{
+        ...(onPress ? { paddingVertical: 12 } : null),
         ...(showTopDivider
           ? {
               borderTopWidth: 1,
               borderTopColor: dividerColor,
-              paddingTop: 12,
+              ...(!onPress ? { paddingTop: 12 } : null),
             }
           : null),
         ...(showDivider
           ? {
               borderBottomWidth: 1,
               borderBottomColor: dividerColor,
-              paddingBottom: 12,
+              ...(!onPress ? { paddingBottom: 12 } : null),
             }
           : null),
       }}

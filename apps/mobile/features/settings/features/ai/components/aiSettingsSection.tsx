@@ -19,7 +19,6 @@ export function AiSettingsSection() {
   return (
     <SettingsSection
       title={<SettingsAiSectionTitle />}
-      showTopDivider
       icon="brain"
       value={needsSetup ? settingsStatusSetup() : undefined}
       statusTone={needsSetup ? "warning" : "success"}

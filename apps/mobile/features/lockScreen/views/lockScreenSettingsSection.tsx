@@ -5,7 +5,6 @@ import {
   BottomSheetHeader,
   BottomSheetView,
 } from "@/components/primitives/bottomSheet/bottom-sheet.native";
-import { SettingsSection } from "@/features/settings/components/settingsSection";
 import { SettingsSheetRow } from "@/features/settings/components/settingsSheetRow";
 import { Typography } from "@/components/ui/typography";
 import { useSecuritySettingsPreferences } from "@/features/settings/context/security";
@@ -17,7 +16,6 @@ import { LockScreenPinSetupFeature } from "@/features/lockScreen/views/lockScree
 import { hasAppPin } from "@/features/lockScreen/services/passcodeService";
 import {
   SettingsCustomPinSheetTitle,
-  SettingsLockScreenSectionTitle,
   getLockScreenModeLabel,
   settingsLockScreenRowLabel,
 } from "@/features/lockScreen/lockScreenLabels";
@@ -89,21 +87,18 @@ export function LockScreenSettingsSection() {
 
   return (
     <>
-      <SettingsSection
-        title={<SettingsLockScreenSectionTitle />}
-        icon="lock-keyhole"
+      <SettingsSheetRow
+        label={settingsLockScreenRowLabel()}
+        status={lockScreenStatus}
+        statusTone={needsAttention ? "warning" : "success"}
+        sheetTitle={settingsLockScreenRowLabel()}
+        snapPoints={["100%"]}
+        surface="none"
+        borderBottom={false}
+        dangerChevron={needsAttention}
       >
-        <SettingsSheetRow
-          label={settingsLockScreenRowLabel()}
-          status={lockScreenStatus}
-          sheetTitle={settingsLockScreenRowLabel()}
-          snapPoints={["100%"]}
-          borderBottom={false}
-          dangerChevron={needsAttention}
-        >
-          <LockScreenSettingsFeature onPinConfigured={refreshPinStatus} />
-        </SettingsSheetRow>
-      </SettingsSection>
+        <LockScreenSettingsFeature onPinConfigured={refreshPinStatus} />
+      </SettingsSheetRow>
 
       <LockScreenPinSheet onPinConfigured={refreshPinStatus} />
     </>

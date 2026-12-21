@@ -12,6 +12,14 @@ export function SettingsAppearanceSectionTitle() {
   return <fbt desc="Settings section: appearance">Appearance</fbt>;
 }
 
+export function SettingsPrivacySectionTitle() {
+  return <fbt desc="Settings section: privacy">Privacy</fbt>;
+}
+
+export function settingsPrivacyPageTitle() {
+  return fbs("Privacy", "Privacy settings page title");
+}
+
 export function SettingsAboutSectionTitle() {
   return <fbt desc="Settings section: about">About</fbt>;
 }

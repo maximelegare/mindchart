@@ -8,7 +8,7 @@ import { AppearanceSettingsSection } from "@/features/settings/features/appearan
 import { LanguageSettingSection } from "@/features/settings/features/translations/components/languageSetting";
 import { AiSettingsSection } from "@/features/settings/features/ai/components/aiSettingsSection";
 import { WorkspacesSettingsSection } from "@/features/settings/features/workspaces/components/workspacesSettingsSection";
-import { LockScreenSettingsSection } from "@/features/lockScreen/views/lockScreenSettingsSection";
+import { PrivacySettingsSection } from "@/features/settings/features/privacy/components/privacySettingsSection";
 import { AppVersionFeature } from "@/features/settings/features/aboutApp/features/appVersion";
 import { FeedbackSettingsSection } from "@/features/settings/features/feedback/components/feedbackSettingsSection";
 import {
@@ -22,10 +22,12 @@ export const SettingsFeature = () => {
 
   return (
     <View className="flex-col gap-4" style={{ paddingTop: 28 }}>
-      <AppearanceSettingsSection />
-      <LanguageSettingSection />
-      <LockScreenSettingsSection />
-      <AiSettingsSection />
+      <View>
+        <AppearanceSettingsSection />
+        <LanguageSettingSection />
+        <PrivacySettingsSection />
+        <AiSettingsSection />
+      </View>
       <WorkspacesSettingsSection />
       <SettingsSection
         title={<SettingsAboutSectionTitle />}

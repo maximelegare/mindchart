@@ -5,6 +5,7 @@ import {
   settingsAppearancePageTitle,
   settingsDeveloperOptionsPageTitle,
   settingsPageTitleString,
+  settingsPrivacyPageTitle,
 } from "@/features/settings/settingsLabels";
 import { settingsLocalAiPageTitle } from "@/features/settings/features/ai/labels/settingsAiLabels";
 
@@ -45,6 +46,14 @@ export default function SettingsLayout() {
         name="ai"
         options={{
           title: settingsLocalAiPageTitle(),
+          headerShown: false,
+          header: () => null,
+        }}
+      />
+      <Stack.Screen
+        name="privacy"
+        options={{
+          title: settingsPrivacyPageTitle(),
           headerShown: false,
           header: () => null,
         }}
