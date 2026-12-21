@@ -8,6 +8,22 @@ export function settingsWorkspacesRowLabel() {
   return fbs("Workspaces", "Settings row: workspaces");
 }
 
+export function settingsWorkspacesPageTitle() {
+  return fbs("Workspaces", "Workspaces settings page title");
+}
+
+export function settingsWorkspaceCreateRowLabel() {
+  return fbs("Create workspace", "Workspaces settings row: create");
+}
+
+export function settingsWorkspaceImportRowLabel() {
+  return fbs("Import workspace", "Workspaces settings row: import");
+}
+
+export function settingsWorkspaceEditRowLabel() {
+  return fbs("Edit workspace", "Workspaces settings row: edit");
+}
+
 export function settingsRecoveryPassphraseRowLabel() {
   return fbs("Recovery passphrase", "Settings row: recovery passphrase");
 }

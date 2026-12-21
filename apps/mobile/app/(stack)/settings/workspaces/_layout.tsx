@@ -1,15 +1,20 @@
 import { Stack } from "expo-router";
+import { settingsWorkspacesPageTitle } from "@/features/settings/features/workspaces/labels/settingsWorkspacesLabels";
 
-export default function WorkspaceLayout() {
+export const unstable_settings = {
+  initialRouteName: "index",
+};
+
+export default function WorkspacesSettingsLayout() {
   return (
-    <Stack>
+    <Stack screenOptions={{ headerShown: false, header: () => null }}>
       <Stack.Screen
         name="index"
-        options={{ title: "Workspace", headerShown: false }}
-      />
-      <Stack.Screen
-        name="recovery"
-        options={{ title: "Recovery passphrase", headerShown: false }}
+        options={{
+          title: settingsWorkspacesPageTitle(),
+          headerShown: false,
+          header: () => null,
+        }}
       />
     </Stack>
   );

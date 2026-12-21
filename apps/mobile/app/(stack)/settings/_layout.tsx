@@ -8,6 +8,7 @@ import {
   settingsPrivacyPageTitle,
 } from "@/features/settings/settingsLabels";
 import { settingsLocalAiPageTitle } from "@/features/settings/features/ai/labels/settingsAiLabels";
+import { settingsWorkspacesPageTitle } from "@/features/settings/features/workspaces/labels/settingsWorkspacesLabels";
 
 export default function SettingsLayout() {
   const { colorScheme } = useColorScheme();
@@ -58,8 +59,15 @@ export default function SettingsLayout() {
           header: () => null,
         }}
       />
+      <Stack.Screen
+        name="workspaces"
+        options={{
+          title: settingsWorkspacesPageTitle(),
+          headerShown: false,
+          header: () => null,
+        }}
+      />
       {/* Legacy routes — redirect to main settings */}
-      <Stack.Screen name="workspaces" options={{ header: () => null }} />
       <Stack.Screen name="aboutApp" options={{ header: () => null }} />
     </Stack>
   );

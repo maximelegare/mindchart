@@ -19,7 +19,7 @@ type Props = {
   onCreated?: () => void;
 };
 
-const useOpenCreateWorkspace = (onCreated?: () => void) => {
+export const useOpenCreateWorkspace = (onCreated?: () => void) => {
   const { createWorkspace } = useWorkSpaces();
   const { openWorkspaceEditSheet, closeWorkspaceEditSheet } =
     useWorkspaceEditSheet();

@@ -27,8 +27,8 @@ export const SettingsFeature = () => {
         <LanguageSettingSection />
         <PrivacySettingsSection />
         <AiSettingsSection />
+        <WorkspacesSettingsSection />
       </View>
-      <WorkspacesSettingsSection />
       <SettingsSection
         title={<SettingsAboutSectionTitle />}
         icon="info"

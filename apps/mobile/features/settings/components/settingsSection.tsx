@@ -74,7 +74,6 @@ export function SettingsSection({
     <View
       className={children ? "gap-2" : undefined}
       style={{
-        ...(onPress ? { paddingVertical: 12 } : null),
         ...(showTopDivider
           ? {
               borderTopWidth: 1,
@@ -94,7 +93,8 @@ export function SettingsSection({
       {onPress ? (
         <Pressable
           onPress={onPress}
-          className="flex-row items-center"
+          className="flex-row items-center w-full"
+          style={{ paddingVertical: 12 }}
           accessibilityRole="button"
         >
           {titleRow}
