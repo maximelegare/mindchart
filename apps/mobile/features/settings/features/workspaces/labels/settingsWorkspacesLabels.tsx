@@ -4,6 +4,13 @@ export function SettingsWorkspacesSectionTitle() {
   return <fbt desc="Settings section: workspaces">Workspaces</fbt>;
 }
 
+export function settingsWorkspacesRowDescription() {
+  return fbs(
+    "Manage workspaces, recovery passphrase",
+    "Settings row description: workspaces options"
+  );
+}
+
 export function SettingsWorkspaceGroupTitle() {
   return <fbt desc="Settings group title: workspace">Workspace</fbt>;
 }

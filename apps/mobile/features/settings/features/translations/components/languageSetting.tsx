@@ -17,7 +17,10 @@ import {
   getLanguageLabel,
   setStoredLocalePreference,
 } from "@/features/translations/lib/localePreference";
-import { SettingsLanguageSectionTitle } from "@/features/settings/settingsLabels";
+import {
+  SettingsLanguageSectionTitle,
+  settingsLanguageRowDescription,
+} from "@/features/settings/settingsLabels";
 
 export function LanguageSettingSection() {
   const sheetRef = useRef<BottomSheetModalMethods>(null);
@@ -40,6 +43,7 @@ export function LanguageSettingSection() {
       <SettingsSection
         title={<SettingsLanguageSectionTitle />}
         icon="languages"
+        description={settingsLanguageRowDescription()}
         value={getLanguageLabel(selected)}
         showChevron={false}
         onPress={() => sheetRef.current?.present()}

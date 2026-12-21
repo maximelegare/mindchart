@@ -18,6 +18,8 @@ type SettingsSectionProps = {
   onPress?: () => void;
   /** Trailing value on the title row (e.g. current language). */
   value?: React.ReactNode;
+  /** Pale grey line under the title listing options on that page. */
+  description?: React.ReactNode;
   showChevron?: boolean;
   statusTone?: "default" | "success" | "warning";
 };
@@ -31,6 +33,7 @@ export function SettingsSection({
   showTopDivider = false,
   onPress,
   value,
+  description,
   showChevron = true,
   statusTone = "default",
 }: SettingsSectionProps) {
@@ -60,13 +63,29 @@ export function SettingsSection({
       {icon ? (
         <Icon name={icon} hslColor={titleColor} size={onPress ? 18 : 22} />
       ) : null}
-      <Typography
-        variant={onPress ? "h4" : "h3"}
-        padding={false}
-        style={{ color: titleColor }}
-      >
-        {title}
-      </Typography>
+      <View className="flex-1">
+        <Typography
+          variant={onPress ? "h4" : "h3"}
+          padding={false}
+          style={{ color: titleColor }}
+        >
+          {title}
+        </Typography>
+        {description != null ? (
+          <Typography
+            variant="small"
+            padding={false}
+            numberOfLines={1}
+            style={{
+              color: hsl("muted-foreground", colorScheme),
+              fontSize: 12,
+              marginTop: 2,
+            }}
+          >
+            {description}
+          </Typography>
+        ) : null}
+      </View>
     </View>
   );
 

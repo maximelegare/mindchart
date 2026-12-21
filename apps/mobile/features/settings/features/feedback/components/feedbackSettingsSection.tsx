@@ -17,6 +17,7 @@ import { hsl } from "@/utils/hsl";
 import { openFeedbackMail } from "../services/openFeedbackMail";
 import {
   SettingsFeedbackSectionTitle,
+  settingsFeedbackRowDescription,
   SettingsFeedbackSheetDescription,
   settingsFeedbackBugReportLabel,
   settingsFeedbackFeatureIdeaLabel,
@@ -88,6 +89,7 @@ export function FeedbackSettingsSection() {
       <SettingsSection
         title={<SettingsFeedbackSectionTitle />}
         icon="message-circle-question-mark"
+        description={settingsFeedbackRowDescription()}
         onPress={() => sheetRef.current?.present()}
       />
       <BottomSheetContent

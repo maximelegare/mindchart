@@ -12,8 +12,16 @@ export function SettingsAppearanceSectionTitle() {
   return <fbt desc="Settings section: appearance">Appearance</fbt>;
 }
 
+export function settingsAppearanceRowDescription() {
+  return fbs("Theme", "Settings row description: appearance options");
+}
+
 export function SettingsPrivacySectionTitle() {
   return <fbt desc="Settings section: privacy">Privacy</fbt>;
+}
+
+export function settingsPrivacyRowDescription() {
+  return fbs("Lock screen", "Settings row description: privacy options");
 }
 
 export function SettingsSecurityGroupTitle() {
@@ -26,6 +34,13 @@ export function settingsPrivacyPageTitle() {
 
 export function SettingsAboutSectionTitle() {
   return <fbt desc="Settings section: about">About</fbt>;
+}
+
+export function settingsAboutRowDescription() {
+  return fbs(
+    "Website, releases, version",
+    "Settings row description: about options"
+  );
 }
 
 export function settingsAboutPageTitle() {
@@ -52,12 +67,23 @@ export function SettingsDeveloperSectionTitle() {
   return <fbt desc="Settings section: developer">Developer</fbt>;
 }
 
+export function settingsDeveloperRowDescription() {
+  return fbs(
+    "Seed database, inspector",
+    "Settings row description: developer options"
+  );
+}
+
 export function settingsDeveloperOptionsLabel() {
   return fbs("Developer Options", "Settings row: developer options");
 }
 
 export function SettingsLanguageSectionTitle() {
   return <fbt desc="Settings section: language">Language</fbt>;
+}
+
+export function settingsLanguageRowDescription() {
+  return fbs("Language", "Settings row description: language options");
 }
 
 export function settingsLanguageRowLabel() {

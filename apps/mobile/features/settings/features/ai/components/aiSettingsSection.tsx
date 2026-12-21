@@ -1,6 +1,9 @@
 import { useRouter } from "expo-router";
 import { SettingsSection } from "@/features/settings/components/settingsSection";
-import { SettingsAiSectionTitle } from "@/features/settings/features/ai/labels/settingsAiLabels";
+import {
+  SettingsAiSectionTitle,
+  settingsAiRowDescription,
+} from "@/features/settings/features/ai/labels/settingsAiLabels";
 import { settingsStatusSetup } from "@/features/settings/settingsLabels";
 import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
 import { CHAT_MODELS } from "@/features/llama/data/models/chat/chatModels";
@@ -20,6 +23,7 @@ export function AiSettingsSection() {
     <SettingsSection
       title={<SettingsAiSectionTitle />}
       icon="brain"
+      description={settingsAiRowDescription()}
       value={needsSetup ? settingsStatusSetup() : undefined}
       statusTone={needsSetup ? "warning" : "success"}
       onPress={() => push("/settings/ai")}
