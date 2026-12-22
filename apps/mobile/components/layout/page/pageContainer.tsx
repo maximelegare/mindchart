@@ -827,6 +827,15 @@ export const PageContainer = ({
             scrollOverGradient && { overflow: "visible" as const },
           ]}
         >
+          {scrollOverGradient ? (
+            <View
+              pointerEvents="none"
+              style={[
+                styles.scrollBottomFill,
+                { backgroundColor: hsl("background", colorScheme) },
+              ]}
+            />
+          ) : null}
           <AnimatedFlashList
             ref={animatedScrollRef}
             data={PAGE_LIST_DATA}
@@ -841,7 +850,10 @@ export const PageContainer = ({
             automaticallyAdjustKeyboardInsets={false}
             automaticallyAdjustContentInsets={false}
             style={styles.pageList}
-            contentContainerStyle={styles.scrollContent}
+            contentContainerStyle={[
+              styles.scrollContent,
+              scrollOverGradient && { paddingBottom: 0 },
+            ]}
             ListHeaderComponent={<View style={{ height: listHeaderHeight }} />}
           />
         </View>
@@ -996,6 +1008,13 @@ const styles = StyleSheet.create({
   },
   pageList: {
     flex: 1,
+  },
+  scrollBottomFill: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: "55%",
   },
   scrollContent: {
     paddingBottom: 24,

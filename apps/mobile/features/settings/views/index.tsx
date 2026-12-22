@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useWindowDimensions, View } from "react-native";
+import { View } from "react-native";
 import { SpaceFiller } from "@/components/ui/spaceFiller";
 import { AppearanceSettingsSection } from "@/features/settings/features/appearance/components/appearanceSettingsSection";
 import { LanguageSettingSection } from "@/features/settings/features/translations/components/languageSetting";
@@ -18,7 +18,6 @@ import { hsl } from "@/utils/hsl";
 
 export const SettingsFeature = () => {
   const { colorScheme } = useColorScheme();
-  const { height: windowHeight } = useWindowDimensions();
   const sheetColor = hsl("background", colorScheme);
 
   return (
@@ -30,8 +29,6 @@ export const SettingsFeature = () => {
           borderTopRightRadius: 36,
           marginTop: SETTINGS_WORKSPACE_BADGE_OVERLAP,
           paddingTop: SETTINGS_WORKSPACE_BADGE_OVERLAP,
-          minHeight: windowHeight,
-          paddingBottom: 160,
         }}
       >
         <SettingsWorkspaceHero />
@@ -48,7 +45,7 @@ export const SettingsFeature = () => {
 
           <SpaceFiller
             sizes={{
-              marginBottom: ["TAB_BAR_HEIGHT", "safeBottom", 80],
+              marginBottom: ["TAB_BAR_HEIGHT", "safeBottom"],
             }}
           />
         </View>
