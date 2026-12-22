@@ -37,10 +37,6 @@ export function ClearFiltersLabel() {
   return <fbt desc="Notes filter sheet: clear all filters">Clear filters</fbt>;
 }
 
-export function FilterPickerDoneLabel() {
-  return <fbt desc="Notes filter picker: done button">Done</fbt>;
-}
-
 export function FilterSummaryAnyLabel() {
   return <fbt desc="Notes filter summary: no restriction">Any</fbt>;
 }
