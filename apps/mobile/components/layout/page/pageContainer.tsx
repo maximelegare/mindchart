@@ -140,6 +140,21 @@ type PageContainerProps = {
   /** Extra header gradient below the title bar, before the page sheet. */
   gradientExtension?: number;
   /**
+   * Start page content this many pixels into the header/gradient so in-flow
+   * content (e.g. an avatar) can overlap the seam and still scroll with the list.
+   */
+  contentOverlap?: number;
+  /**
+   * Scroll the options sheet and header badge with page content instead of
+   * pinning them to the collapsing chrome.
+   */
+  optionsFollowContent?: boolean;
+  /**
+   * Keep the title bar fixed and let extra `gradientExtension` show behind
+   * scrolling page content (no floating sheet header).
+   */
+  scrollOverGradient?: boolean;
+  /**
    * `plain`: solid black header, grey page, no rounded sheet over a gradient.
    */
   chrome?: "gradient" | "plain";
@@ -170,6 +185,9 @@ export const PageContainer = ({
   hideTabBar = false,
   pageTopRadius = PAGE_TOP_RADIUS,
   gradientExtension = 0,
+  contentOverlap = 0,
+  optionsFollowContent = false,
+  scrollOverGradient = false,
   chrome = "gradient",
   restoreScrollToken,
 }: PageContainerProps) => {
@@ -186,7 +204,7 @@ export const PageContainer = ({
   useScrollToTop(
     collapsingHeader
       ? animatedScrollRef
-      : isPlainChrome
+      : isPlainChrome || scrollOverGradient
         ? staticScrollViewRef
         : staticScrollRef
   );
@@ -210,7 +228,9 @@ export const PageContainer = ({
   );
   const pageBackground = isPlainChrome
     ? headerFill
-    : hsl("background", colorScheme);
+    : scrollOverGradient
+      ? "transparent"
+      : hsl("background", colorScheme);
   // Side gutters intentionally reveal the root behind the page sheet; match the
   // header chrome so RN/nav default white never shows through (incl. dark mode).
   const chromeBackdrop = isPlainChrome ? pageBackground : headerFill;
@@ -237,6 +257,10 @@ export const PageContainer = ({
   const headerChromeHeight = Math.round(headerHeight + gradientExtension);
   const chromeHeight = Math.round(
     headerChromeHeight + (optionsHeader ? optionsHeaderHeight : 0)
+  );
+  const listHeaderHeight = Math.max(
+    0,
+    chromeHeight - Math.max(0, contentOverlap)
   );
   const fixedGradientHeight = headerChromeHeight + HEADER_OVERLAP;
   const useCollapsingHeader = collapsingHeader && showHeader && !noScrollView;
@@ -420,6 +444,15 @@ export const PageContainer = ({
     };
   });
 
+  const contentFollowStyle = useAnimatedStyle(() => {
+    return {
+      transform: [{ translateY: -scrollY.value }],
+    };
+  });
+  const optionsLayerStyle = optionsFollowContent
+    ? contentFollowStyle
+    : chromeTranslateStyle;
+
   const transparentHeaderStyle = useAnimatedStyle(() => {
     return {
       opacity: transparentHeaderProgress.value,
@@ -527,7 +560,8 @@ export const PageContainer = ({
   ) : null;
 
   // Without optionsHeader, round the page sheet so fixedGradient shows in the corners.
-  const pageNeedsTopRadius = showHeader && !optionsHeader && !isPlainChrome;
+  const pageNeedsTopRadius =
+    showHeader && !optionsHeader && !isPlainChrome && !scrollOverGradient;
 
   const cloneHeaderActions = (
     nodes: React.ReactNode[] | undefined,
@@ -568,13 +602,19 @@ export const PageContainer = ({
 
   const renderPageItem = React.useCallback<ListRenderItem<PageListItem>>(
     () =>
-      isPlainChrome ? <>{children}</> : <Gutter size="md">{children}</Gutter>,
-    [children, isPlainChrome]
+      isPlainChrome || scrollOverGradient ? (
+        <>{children}</>
+      ) : (
+        <Gutter size="md">{children}</Gutter>
+      ),
+    [children, isPlainChrome, scrollOverGradient]
   );
 
   const headerPadding = {
     paddingTop: insets.top,
-    paddingBottom: gradientExtension + (optionsHeader ? optionsOverlap : 0),
+    paddingBottom: scrollOverGradient
+      ? 0
+      : gradientExtension + (optionsHeader ? optionsOverlap : 0),
   };
   const headerBar = (
     <View style={[styles.headerBar, { paddingHorizontal: SIDE_GUTTER }]}>
@@ -608,6 +648,15 @@ export const PageContainer = ({
     >
       {headerBar}
     </View>
+  ) : scrollOverGradient ? (
+    <View
+      onLayout={(event) => {
+        onHeaderBlockLayout(event.nativeEvent.layout.height);
+      }}
+      style={[fullWidthGradientStyle, headerPadding]}
+    >
+      {headerBar}
+    </View>
   ) : (
     <Gradient
       type="linear"
@@ -626,9 +675,11 @@ export const PageContainer = ({
     // footer collapse animates (before layout reports the new height) is filled
     // with page background, not a flash of the header gradient.
     const pageMarginTop = showHeader
-      ? optionsHeader
-        ? headerChromeHeight
-        : measuredHeaderHeight || chromeHeight
+      ? scrollOverGradient
+        ? measuredHeaderHeight || headerHeight
+        : optionsHeader
+          ? headerChromeHeight
+          : measuredHeaderHeight || chromeHeight
       : 0;
     const pagePaddingTop = optionsHeader ? optionsHeaderHeight : 0;
 
@@ -684,6 +735,7 @@ export const PageContainer = ({
                 borderTopLeftRadius: pageTopRadius,
                 borderTopRightRadius: pageTopRadius,
               },
+              scrollOverGradient && { overflow: "visible" as const },
             ]}
           >
             {noScrollView ? (
@@ -702,7 +754,7 @@ export const PageContainer = ({
                   </Gutter>
                 )}
               </View>
-            ) : isPlainChrome ? (
+            ) : isPlainChrome || scrollOverGradient ? (
               <ScrollView
                 ref={staticScrollViewRef}
                 showsVerticalScrollIndicator={false}
@@ -716,10 +768,17 @@ export const PageContainer = ({
                   staticScrollOffsetRef.current =
                     event.nativeEvent.contentOffset.y;
                 }}
-                style={styles.pageList}
+                style={[
+                  styles.pageList,
+                  scrollOverGradient && { overflow: "visible" },
+                ]}
                 contentContainerStyle={[
                   styles.scrollContent,
-                  { paddingTop: 0 },
+                  {
+                    paddingTop: scrollOverGradient
+                      ? Math.max(0, gradientExtension - contentOverlap)
+                      : 0,
+                  },
                 ]}
               >
                 {children}
@@ -765,6 +824,7 @@ export const PageContainer = ({
             styles.pageContainer,
             gutter(),
             { backgroundColor: pageBackground },
+            scrollOverGradient && { overflow: "visible" as const },
           ]}
         >
           <AnimatedFlashList
@@ -782,7 +842,7 @@ export const PageContainer = ({
             automaticallyAdjustContentInsets={false}
             style={styles.pageList}
             contentContainerStyle={styles.scrollContent}
-            ListHeaderComponent={<View style={{ height: chromeHeight }} />}
+            ListHeaderComponent={<View style={{ height: listHeaderHeight }} />}
           />
         </View>
 
@@ -806,7 +866,7 @@ export const PageContainer = ({
             style={[
               styles.optionsChrome,
               { top: headerChromeHeight },
-              chromeTranslateStyle,
+              optionsLayerStyle,
             ]}
             onLayout={(event) => {
               onOptionsHeaderLayout(event.nativeEvent.layout.height);
@@ -823,7 +883,7 @@ export const PageContainer = ({
             style={[
               styles.headerBadge,
               { top: headerChromeHeight - headerBadgeOverlap },
-              chromeTranslateStyle,
+              optionsLayerStyle,
             ]}
           >
             {headerBadge}

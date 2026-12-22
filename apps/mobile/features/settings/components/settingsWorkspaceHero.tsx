@@ -32,7 +32,6 @@ const AVATAR_SIZE = 88;
 const RING = 4;
 const BADGE_SIZE = AVATAR_SIZE + RING * 2;
 const EDIT_SIZE = 28;
-const TOP_RADIUS = 36;
 
 export const SETTINGS_WORKSPACE_BADGE_OVERLAP = BADGE_SIZE / 2;
 
@@ -88,21 +87,11 @@ export const SettingsWorkspaceHero = () => {
   const sheetRef = useRef<BottomSheetModalMethods>(null);
   const { activeWorkspace } = useWorkSpaces();
   const { colorScheme } = useColorScheme();
-  const backgroundColor = hsl("background", colorScheme);
   const name = activeWorkspace?.name ?? settingsStatusNone();
 
   return (
     <BottomSheet>
-      <View
-        style={[
-          styles.sheet,
-          {
-            backgroundColor,
-            paddingTop: SETTINGS_WORKSPACE_BADGE_OVERLAP + 10,
-          },
-        ]}
-        collapsable={false}
-      >
+      <View style={styles.sheet} collapsable={false}>
         <PressableScale
           onPress={() => sheetRef.current?.present()}
           accessibilityRole="button"
@@ -166,11 +155,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   sheet: {
-    borderTopLeftRadius: TOP_RADIUS,
-    borderTopRightRadius: TOP_RADIUS,
-    overflow: "hidden",
     width: "100%",
-    paddingBottom: 20,
+    paddingTop: 10,
+    paddingBottom: 16,
     paddingHorizontal: 24,
     alignItems: "center",
   },
