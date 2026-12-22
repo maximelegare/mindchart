@@ -76,7 +76,9 @@ const List: React.FC<ListProps> = ({
         (child as React.ReactElement<any>).props.className,
         injectClassName
       ),
-      ...(transparentRows ? { surface: "none" as const } : null),
+      ...(transparentRows
+        ? { surface: "none" as const, borderBottom: false }
+        : null),
     });
   });
 
@@ -98,7 +100,7 @@ const List: React.FC<ListProps> = ({
           : grouped
             ? {
                 borderWidth: 0,
-                backgroundColor: hsl("card", colorScheme),
+                backgroundColor: hsl("background", colorScheme),
                 borderRadius: GROUPED_RADIUS,
               }
             : { borderWidth: 0, backgroundColor: "transparent" },

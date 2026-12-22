@@ -5,7 +5,7 @@ import { hsl } from "@/utils/hsl";
 /** Outer settings panel (expandable / manage cards). */
 export function settingsPanelStyle(colorScheme: ColorScheme): ViewStyle {
   return {
-    backgroundColor: hsl("card", colorScheme),
+    backgroundColor: hsl("background", colorScheme),
     borderColor: hsl("border", colorScheme),
     borderWidth: 1,
     borderRadius: 16,

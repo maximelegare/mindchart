@@ -4,8 +4,20 @@ export function SettingsAiSectionTitle() {
   return <fbt desc="Settings section: AI">AI</fbt>;
 }
 
+export function settingsAiRowDescription() {
+  return fbs("Local AI engines", "Settings row description: AI options");
+}
+
 export function settingsAiProvidersLabel() {
   return fbs("AI Providers", "Settings AI row: providers");
+}
+
+export function settingsLocalAiPageTitle() {
+  return fbs("AI", "AI settings page title");
+}
+
+export function SettingsLocalAiGroupTitle() {
+  return <fbt desc="Settings group title: local AI">Local AI</fbt>;
 }
 
 export function settingsAiWhisperEngineLabel() {

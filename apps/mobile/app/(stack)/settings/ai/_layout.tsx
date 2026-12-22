@@ -1,12 +1,5 @@
-import { Stack } from "expo-router";
+import { Slot } from "expo-router";
 
-export default function SettingsLayout() {
-  return (
-    <Stack>
-      <Stack.Screen
-        name="index"
-        options={{ title: "AI", headerShown: false }}
-      />
-    </Stack>
-  );
+export default function LocalAiSettingsLayout() {
+  return <Slot />;
 }

@@ -12,6 +12,7 @@ import { Typography } from "@/components/ui/typography";
 import { Moon, Smartphone, Sun } from "@/lib/icons";
 
 import ListItem from "@/components/ui/list-item";
+import { Icon } from "@/components/ui/icons/icon";
 import { Check } from "@/lib/icons/Check";
 import { useCallback, useMemo } from "react";
 import { useBottomSheetModal } from "@gorhom/bottom-sheet";
@@ -72,7 +73,7 @@ function ThemeOptionSubtitle({ value }: { value: ThemePreference }) {
   }
 }
 
-function ThemePreferenceLabel({ value }: { value: ThemePreference }) {
+export function ThemePreferenceLabel({ value }: { value: ThemePreference }) {
   switch (value) {
     case "system":
       return <fbt desc="Selected theme label: system">System</fbt>;
@@ -171,19 +172,30 @@ export const ThemeSettingItem = ({
         <ListItem
           className={className}
           surface={surface}
-          label={settingsThemeRowLabel()}
+          label={
+            <Typography
+              variant="h4"
+              padding={false}
+              style={{ color: hsl("popover-foreground", colorScheme) }}
+            >
+              {settingsThemeRowLabel()}
+            </Typography>
+          }
           borderBottom={false}
           itemRight={() => (
-            <Typography
-              variant="p"
-              style={{
-                fontSize: 14,
-                color: hsl("muted-foreground", colorScheme),
-                marginRight: 4,
-              }}
-            >
-              <ThemePreferenceLabel value={themePreference} />
-            </Typography>
+            <View className="flex-row items-center gap-1.5">
+              <Typography
+                variant="p"
+                style={{
+                  fontSize: 14,
+                  color: hsl("popover-foreground", colorScheme),
+                  opacity: 0.7,
+                }}
+              >
+                <ThemePreferenceLabel value={themePreference} />
+              </Typography>
+              <Icon name="chevron-right" color="popover-foreground" size={20} />
+            </View>
           )}
         />
       </BottomSheetOpenTrigger>

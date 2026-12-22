@@ -12,12 +12,83 @@ export function SettingsAppearanceSectionTitle() {
   return <fbt desc="Settings section: appearance">Appearance</fbt>;
 }
 
+export function settingsAppearanceRowDescription() {
+  return fbs("Theme", "Settings row description: appearance options");
+}
+
+export function SettingsPrivacySectionTitle() {
+  return <fbt desc="Settings section: privacy">Privacy</fbt>;
+}
+
+export function settingsPrivacyRowDescription() {
+  return fbs("Lock screen", "Settings row description: privacy options");
+}
+
+export function SettingsSecurityGroupTitle() {
+  return <fbt desc="Settings group title: security">Security</fbt>;
+}
+
+export function settingsPrivacyPageTitle() {
+  return fbs("Privacy", "Privacy settings page title");
+}
+
 export function SettingsAboutSectionTitle() {
   return <fbt desc="Settings section: about">About</fbt>;
 }
 
+export function settingsAboutRowDescription() {
+  return fbs(
+    "Website, releases, version",
+    "Settings row description: about options"
+  );
+}
+
+export function settingsAboutPageTitle() {
+  return fbs("About", "About settings page title");
+}
+
+export function SettingsHelpAndFeedbackSectionTitle() {
+  return (
+    <fbt desc="Settings section: help and feedback">Help and feedback</fbt>
+  );
+}
+
+export function settingsHelpAndFeedbackPageTitle() {
+  return fbs("Help and feedback", "Help and feedback settings page title");
+}
+
+export function settingsHelpAndFeedbackRowDescription() {
+  return fbs(
+    "Website, releases, feedback",
+    "Settings row description: help and feedback options"
+  );
+}
+
+export function SettingsSocialsGroupTitle() {
+  return <fbt desc="Settings group title: socials">Socials</fbt>;
+}
+
+export function SettingsAppGroupTitle() {
+  return <fbt desc="Settings group title: app">App</fbt>;
+}
+
+export function settingsWebsiteRowLabel() {
+  return fbs("Website", "Settings row: website");
+}
+
+export function settingsReleasesRowLabel() {
+  return fbs("Releases", "Settings row: releases");
+}
+
 export function SettingsDeveloperSectionTitle() {
   return <fbt desc="Settings section: developer">Developer</fbt>;
+}
+
+export function settingsDeveloperRowDescription() {
+  return fbs(
+    "Seed database, inspector",
+    "Settings row description: developer options"
+  );
 }
 
 export function settingsDeveloperOptionsLabel() {
@@ -26,6 +97,10 @@ export function settingsDeveloperOptionsLabel() {
 
 export function SettingsLanguageSectionTitle() {
   return <fbt desc="Settings section: language">Language</fbt>;
+}
+
+export function settingsLanguageRowDescription() {
+  return fbs("Language", "Settings row description: language options");
 }
 
 export function settingsLanguageRowLabel() {
@@ -40,6 +115,10 @@ export function settingsThemeRowLabel() {
   return fbs("Theme", "Settings row: theme");
 }
 
+export function settingsAppearancePageTitle() {
+  return fbs("Appearance", "Appearance settings page title");
+}
+
 export function SettingsSelectThemeSheetTitle() {
   return <fbt desc="Theme picker sheet title">Select Theme</fbt>;
 }
@@ -49,7 +128,7 @@ export function settingsAppVersionLabel() {
 }
 
 export function settingsDeveloperOptionsPageTitle() {
-  return fbs("Developer Options", "Developer settings page title");
+  return fbs("Developer", "Developer settings page title");
 }
 
 export function settingsDeveloperPageSubtitle() {

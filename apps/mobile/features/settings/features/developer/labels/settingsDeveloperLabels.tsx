@@ -1,5 +1,13 @@
 import { fbs } from "fbtee";
 
+export function SettingsDatabaseGroupTitle() {
+  return <fbt desc="Settings group title: database">Database</fbt>;
+}
+
+export function SettingsToolsGroupTitle() {
+  return <fbt desc="Settings group title: tools">Tools</fbt>;
+}
+
 export function SettingsSeedDatabaseTitle() {
   return (
     <fbt desc="Developer settings: seed database title">Seed Database</fbt>

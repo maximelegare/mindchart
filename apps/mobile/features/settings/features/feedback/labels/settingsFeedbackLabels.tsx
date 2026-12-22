@@ -4,6 +4,13 @@ export function SettingsFeedbackSectionTitle() {
   return <fbt desc="Settings section: send us feedback">Feedback</fbt>;
 }
 
+export function settingsFeedbackRowDescription() {
+  return fbs(
+    "Bug report, feature idea",
+    "Settings row description: feedback options"
+  );
+}
+
 export function SettingsFeedbackSheetDescription() {
   return (
     <fbt desc="Feedback sheet: explain how feedback is used and response time">
