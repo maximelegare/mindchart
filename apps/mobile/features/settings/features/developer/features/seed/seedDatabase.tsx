@@ -4,17 +4,11 @@ import { Input } from "@/components/ui/input";
 import { LoadingState } from "@/components/ui/modal/custom/loadingState/loadingState";
 import { useModal } from "@/components/ui/modal/modal";
 import { useState } from "react";
-import { Alert, StyleProp, View, ViewStyle } from "react-native";
-
+import { useBottomSheetModal } from "@gorhom/bottom-sheet";
+import { Alert, View } from "react-native";
 import { seedNotes } from "@/seed/parsedSeedData";
-import { Card } from "@/components/ui/card";
-import { Gutter } from "@/components/ui/gutter";
-import { cn } from "@/lib/cn";
 import {
-  SettingsClearSeedDataDescription,
-  SettingsClearSeedDataTitle,
   SettingsSeedDatabaseDescription,
-  SettingsSeedDatabaseTitle,
   settingsClearSeedDataFailedAlertTitle,
   settingsClearSeedDataLoadingTitle,
   settingsSeedDatabaseEnterNumberAlert,
@@ -22,21 +16,13 @@ import {
   settingsSeedDatabaseLoadingTitle,
   settingsSeedDatabaseNotesPlaceholder,
 } from "@/features/settings/features/developer/labels/settingsDeveloperLabels";
-import {
-  settingsActionClearSeed,
-  settingsActionSeed,
-} from "@/features/settings/settingsLabels";
+import { settingsActionSeed } from "@/features/settings/settingsLabels";
 
-export const SeedDatabaseFeature = ({
-  className,
-  style,
-}: {
-  className?: string;
-  style?: StyleProp<ViewStyle>;
-}) => {
+export function useSeedDatabase() {
   const [numberOfNotes, setNumberOfNotes] = useState(
     seedNotes.length.toString()
   );
+  const [isSeeding, setIsSeeding] = useState(false);
   const { openModal, closeModal } = useModal();
   const { useSeedDatabaseMutation, useClearSeedDataMutation } =
     useNotesAndThoughtsController();
@@ -46,14 +32,9 @@ export const SeedDatabaseFeature = ({
   const seedDatabase = async () => {
     if (numberOfNotes === "") {
       Alert.alert(settingsSeedDatabaseEnterNumberAlert());
-      return;
+      return false;
     }
-    openModal({
-      dismissOnBackgroundPress: false,
-      customContent: () => (
-        <LoadingState title={settingsSeedDatabaseLoadingTitle()} size="large" />
-      ),
-    });
+    setIsSeeding(true);
     try {
       await seedDatabaseAsync(parseInt(numberOfNotes));
     } catch (error) {
@@ -62,8 +43,9 @@ export const SeedDatabaseFeature = ({
         error instanceof Error ? error.message : String(error ?? "");
       Alert.alert(settingsSeedDatabaseFailedAlertTitle(), message);
     } finally {
-      closeModal();
+      setIsSeeding(false);
     }
+    return true;
   };
 
   const clearSeedData = async () => {
@@ -97,42 +79,59 @@ export const SeedDatabaseFeature = ({
     });
   };
 
+  return {
+    numberOfNotes,
+    setNumberOfNotes,
+    isSeeding,
+    seedDatabase,
+    confirmClearSeedData,
+  };
+}
+
+export function SeedDatabaseSheetContent({
+  numberOfNotes,
+  onChangeNumberOfNotes,
+  onSeed,
+  isSeeding,
+}: {
+  numberOfNotes: string;
+  onChangeNumberOfNotes: (value: string) => void;
+  onSeed: () => Promise<boolean>;
+  isSeeding: boolean;
+}) {
+  const { dismiss } = useBottomSheetModal();
+
+  if (isSeeding) {
+    return (
+      <LoadingState title={settingsSeedDatabaseLoadingTitle()} size="large" />
+    );
+  }
+
   return (
-    <Card className={cn(className)} style={style}>
-      <Gutter size="md" className="py-2">
-        <Typography variant="h3" padding>
-          <SettingsSeedDatabaseTitle />
-        </Typography>
-        <Typography variant="p" padding className="mb-2">
-          <SettingsSeedDatabaseDescription maxNotes={seedNotes.length} />
-        </Typography>
-        <View className="flex-row gap-2">
-          <Button variant="default" onPress={() => seedDatabase()}>
-            <Typography>{settingsActionSeed()}</Typography>
-          </Button>
-          <Input
-            style={{ width: 100 }}
-            placeholder={settingsSeedDatabaseNotesPlaceholder()}
-            keyboardType="number-pad"
-            value={numberOfNotes}
-            onChangeText={setNumberOfNotes}
-          />
-        </View>
-        <Typography variant="h3" padding className="mt-4">
-          <SettingsClearSeedDataTitle />
-        </Typography>
-        <Typography variant="p" padding className="mb-2">
-          <SettingsClearSeedDataDescription />
-        </Typography>
+    <View className="gap-3">
+      <Typography variant="p" className="text-muted-foreground">
+        <SettingsSeedDatabaseDescription maxNotes={seedNotes.length} />
+      </Typography>
+      <View className="flex-row gap-2 items-center">
         <Button
-          variant="destructive"
-          size="sm"
-          className="self-start"
-          onPress={confirmClearSeedData}
+          variant="default"
+          onPress={() => {
+            void (async () => {
+              const finished = await onSeed();
+              if (finished) dismiss();
+            })();
+          }}
         >
-          <Typography>{settingsActionClearSeed()}</Typography>
+          <Typography>{settingsActionSeed()}</Typography>
         </Button>
-      </Gutter>
-    </Card>
+        <Input
+          style={{ width: 100 }}
+          placeholder={settingsSeedDatabaseNotesPlaceholder()}
+          keyboardType="number-pad"
+          value={numberOfNotes}
+          onChangeText={onChangeNumberOfNotes}
+        />
+      </View>
+    </View>
   );
-};
+}

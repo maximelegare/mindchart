@@ -7,18 +7,24 @@ import { hsl } from "@/utils/hsl";
 type PageOptionsHeaderContainerProps = {
   children?: React.ReactNode;
   footer?: React.ReactNode;
+  topRadius?: number;
 };
 
 export const PageOptionsHeaderContainer = ({
   children,
   footer,
+  topRadius = RADIUS,
 }: PageOptionsHeaderContainerProps) => {
   const { colorScheme } = useColorScheme();
   const backgroundColor = hsl("background", colorScheme);
+  const radiusStyle = {
+    borderTopLeftRadius: topRadius,
+    borderTopRightRadius: topRadius,
+  };
 
   return (
-    <View style={styles.clip} collapsable={false}>
-      <View style={[styles.surface, { backgroundColor }]}>
+    <View style={[styles.clip, radiusStyle]} collapsable={false}>
+      <View style={[styles.surface, radiusStyle, { backgroundColor }]}>
         <View
           className="justify-center"
           style={{ height: LAYOUT_SIZES.OPTIONS_HEADER_HEIGHT }}

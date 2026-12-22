@@ -31,9 +31,11 @@ type SettingsSheetRowProps = {
   dangerChevron?: boolean;
   /** Override chevron color (raw HSL). */
   chevronColor?: string;
+  chevronPosition?: "left" | "right";
   sheetTitle: React.ReactNode;
   /** Sheet height snap points. Defaults to 88%. */
   snapPoints?: Array<string | number>;
+  borderTop?: boolean;
   borderBottom?: boolean;
   children: React.ReactNode;
   /** Injected by `List` for first/last row rounding. */
@@ -53,8 +55,10 @@ export function SettingsSheetRow({
   statusTone = "default",
   dangerChevron = false,
   chevronColor,
+  chevronPosition = "right",
   sheetTitle,
   snapPoints = ["88%"],
+  borderTop = false,
   borderBottom = true,
   children,
   className,
@@ -66,6 +70,20 @@ export function SettingsSheetRow({
   const success = statusTone === "success";
   const dangerColor = hsl("foreground-errors", colorScheme);
   const redChevron = dangerChevron || attention;
+  const chevron = (
+    <Icon
+      name="chevron-right"
+      color={
+        redChevron
+          ? "foreground-errors"
+          : showMeta
+            ? "primary"
+            : "muted-foreground"
+      }
+      hslColor={chevronColor}
+      size={20}
+    />
+  );
 
   return (
     <BottomSheet>
@@ -74,8 +92,10 @@ export function SettingsSheetRow({
           className={className}
           surface={surface}
           label={label}
+          borderTop={borderTop}
           borderBottom={borderBottom}
           noChevron
+          itemLeft={chevronPosition === "left" ? () => chevron : undefined}
           description={
             showMeta ? (
               <View className="gap-0.5 mt-0.5">
@@ -127,18 +147,7 @@ export function SettingsSheetRow({
                   {value}
                 </Typography>
               ) : null}
-              <Icon
-                name="chevron-right"
-                color={
-                  redChevron
-                    ? "foreground-errors"
-                    : showMeta
-                      ? "primary"
-                      : "muted-foreground"
-                }
-                hslColor={chevronColor}
-                size={20}
-              />
+              {chevronPosition === "right" ? chevron : null}
             </View>
           )}
         />

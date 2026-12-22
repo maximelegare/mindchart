@@ -5,12 +5,20 @@ import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import { settingsAppVersionLabel } from "@/features/settings/settingsLabels";
 
-export const AppVersionFeature = () => {
+export const AppVersionFeature = ({
+  className,
+  surface = "none",
+}: {
+  className?: string;
+  surface?: "card" | "none";
+}) => {
   const version = Constants.expoConfig?.extra?.version;
   const { colorScheme } = useColorScheme();
 
   return (
     <ListItem
+      className={className}
+      surface={surface}
       label={settingsAppVersionLabel()}
       borderBottom={false}
       noChevron
