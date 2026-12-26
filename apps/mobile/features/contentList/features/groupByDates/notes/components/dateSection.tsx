@@ -1,4 +1,5 @@
 import { CollapsibleContainer } from "@/components/ui/collapsibleContainer";
+import { ContentListNotesLayout } from "@/features/contentList/components/contentListLayout";
 import { GroupingLabel } from "@/features/contentList/components/labels/groupingLabel";
 import { ReactNode, useState } from "react";
 import { View } from "react-native";
@@ -25,7 +26,7 @@ export const DateSection = ({
         onPress={() => setExpanded(!expanded)}
       />
       <CollapsibleContainer expanded={expanded}>
-        <View className="gap-2">{children}</View>
+        <ContentListNotesLayout>{children}</ContentListNotesLayout>
       </CollapsibleContainer>
     </View>
   );

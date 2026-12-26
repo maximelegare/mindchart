@@ -10,8 +10,8 @@ import { useControllers } from "@/api/controllers/useControllers";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import {
-  DisplayMode,
   FoldersMode,
+  LayoutMode,
   OptionsBar as OptionsBarType,
   SortField,
 } from "../../../types";
@@ -31,16 +31,16 @@ import { NotesFilterSheet } from "@/features/contentList/features/notesFilters/c
 import { hasActiveAttributeFilters } from "@/features/contentList/utils/filterNotesByAttributes";
 import { PageSizeChip } from "@/features/contentList/features/pagination/components/pageSizeChip";
 import {
-  DisplayModeChipLabel,
   FoldersModeChipLabel,
   GroupOptionLabel,
   GroupSheetTitle,
+  LayoutModeChipLabel,
   renderGroupChipLabel,
   renderSortFieldChipLabel,
-  SortDirectionChipLabel,
   SortFieldOptionLabel,
   SortSheetTitle,
 } from "./optionsBarLabels";
+import { SortDirectionToggle } from "./sortDirectionToggle";
 import {
   OptionsSheet,
   SORT_FIELD_OPTIONS,
@@ -112,11 +112,11 @@ export const OptionsBar = () => {
   const handleGroupByChange = useOptionsBar(
     (state) => state.handleGroupByChange
   );
-  const handleDisplayModeChange = useOptionsBar(
-    (state) => state.handleDisplayModeChange
-  );
   const handleFoldersModeChange = useOptionsBar(
     (state) => state.handleFoldersModeChange
+  );
+  const handleLayoutModeChange = useOptionsBar(
+    (state) => state.handleLayoutModeChange
   );
   const folderTreeSidebarOpen = useOptionsBar(
     (state) => state.folderTreeSidebarOpen
@@ -144,11 +144,11 @@ export const OptionsBar = () => {
   const [groupBy, setGroupBy] = useState(
     () => useOptionsBar.getState().groupBy
   );
-  const [displayMode, setDisplayMode] = useState(
-    () => useOptionsBar.getState().displayMode
-  );
   const [localFoldersMode, setLocalFoldersMode] = useState<FoldersMode>(
     () => useOptionsBar.getState().foldersMode
+  );
+  const [layoutMode, setLayoutMode] = useState<LayoutMode>(
+    () => useOptionsBar.getState().layoutMode
   );
 
   const { folders } = useControllers();
@@ -215,8 +215,8 @@ export const OptionsBar = () => {
     handleSortFieldChange(value);
   };
 
-  const onSortDirectionToggle = () => {
-    const next = sortDirection === "asc" ? "desc" : "asc";
+  const onSortDirectionChange = (next: typeof sortDirection) => {
+    if (next === sortDirection) return;
     setSortDirection(next);
     toggleSortDirection();
   };
@@ -224,19 +224,17 @@ export const OptionsBar = () => {
   const onGroupByChange = (value: OptionsBarType["groupBy"]) => {
     setGroupBy(value);
     handleGroupByChange(value);
-    if (value !== "none") {
-      setDisplayMode("notes");
-    }
-  };
-
-  const onDisplayModeChange = (value: DisplayMode) => {
-    setDisplayMode(value);
-    handleDisplayModeChange(value);
   };
 
   const onFoldersModeChange = (value: FoldersMode) => {
     setLocalFoldersMode(value);
     handleFoldersModeChange(value);
+  };
+
+  const onLayoutModeToggle = () => {
+    const next = layoutMode === "grid" ? "list" : "grid";
+    setLayoutMode(next);
+    handleLayoutModeChange(next);
   };
 
   const hasAttributeFilters =
@@ -249,13 +247,12 @@ export const OptionsBar = () => {
   const hasNonDefaultWithoutFolderOptions =
     localFoldersMode === "without" &&
     (groupBy !== OPTIONS_BAR_DEFAULTS.groupBy ||
-      displayMode !== OPTIONS_BAR_DEFAULTS.displayMode ||
       useOptionsBar.getState().pageSize !== OPTIONS_BAR_DEFAULTS.pageSize);
 
   const hasNonDefaultOptions =
     sortField !== OPTIONS_BAR_DEFAULTS.sortField ||
     sortDirection !== OPTIONS_BAR_DEFAULTS.sortDirection ||
-    localFoldersMode !== OPTIONS_BAR_DEFAULTS.foldersMode ||
+    layoutMode !== OPTIONS_BAR_DEFAULTS.layoutMode ||
     hasAttributeFilters ||
     hasNonDefaultWithoutFolderOptions;
 
@@ -288,7 +285,7 @@ export const OptionsBar = () => {
               <OptionChip
                 icon="folder"
                 label={<FoldersModeChipLabel mode={localFoldersMode} />}
-                selected
+                selected={localFoldersMode === "without"}
                 onPress={() =>
                   onFoldersModeChange(
                     localFoldersMode === "with" ? "without" : "with"
@@ -296,28 +293,6 @@ export const OptionsBar = () => {
                 }
               />
 
-              <OptionChip
-                icon={
-                  sortDirection === "asc"
-                    ? "arrow-down-wide-narrow"
-                    : "arrow-up-narrow-wide"
-                }
-                label={<SortDirectionChipLabel value={sortDirection} />}
-                unstyledLabel
-                selected
-                onPress={onSortDirectionToggle}
-                accessibilityLabel={
-                  sortDirection === "asc"
-                    ? fbs(
-                        "Sort from beginning to end",
-                        "Accessibility label for ascending sort direction"
-                      )
-                    : fbs(
-                        "Sort from end to beginning",
-                        "Accessibility label for descending sort direction"
-                      )
-                }
-              />
               <OptionsSheet
                 title={<SortSheetTitle />}
                 value={sortField}
@@ -327,13 +302,45 @@ export const OptionsBar = () => {
                 )}
                 renderChipLabel={renderSortFieldChipLabel}
                 onValueChange={onSortFieldChange}
-                selected
+                chipIcon={
+                  sortDirection === "asc"
+                    ? "arrow-down-wide-narrow"
+                    : "arrow-up-narrow-wide"
+                }
+                headerAccessory={
+                  <SortDirectionToggle
+                    value={sortDirection}
+                    onChange={onSortDirectionChange}
+                  />
+                }
+                selected={sortField !== OPTIONS_BAR_DEFAULTS.sortField}
               />
               <NotesFilterSheet />
-              {localFoldersMode === "with" ? <BreadcrumbLinkToggle /> : null}
-              {displayMode === "notes" && localFoldersMode === "without" ? (
-                <PageSizeChip />
+              {groupBy !== "categories" ? (
+                <OptionChip
+                  icon={
+                    layoutMode === "grid"
+                      ? "layout-grid"
+                      : "list-sort-descending"
+                  }
+                  label={<LayoutModeChipLabel mode={layoutMode} />}
+                  selected={layoutMode !== OPTIONS_BAR_DEFAULTS.layoutMode}
+                  onPress={onLayoutModeToggle}
+                  accessibilityLabel={
+                    layoutMode === "grid"
+                      ? fbs(
+                          "Switch notes to a stacked list",
+                          "Accessibility label to switch content list from grid to list"
+                        )
+                      : fbs(
+                          "Switch notes to a two-column grid",
+                          "Accessibility label to switch content list from list to grid"
+                        )
+                  }
+                />
               ) : null}
+              {localFoldersMode === "with" ? <BreadcrumbLinkToggle /> : null}
+              {localFoldersMode === "without" ? <PageSizeChip /> : null}
             </View>
           </Gutter>
         </CollapsibleContainer>
@@ -382,15 +389,7 @@ export const OptionsBar = () => {
               }
               onValueChange={onGroupByChange}
               largeChip
-            />
-            <TriggerFilterChip
-              icon={displayMode === "notes" ? "notebook-text" : "shapes"}
-              label={<DisplayModeChipLabel mode={displayMode} />}
-              onPress={() =>
-                onDisplayModeChange(
-                  displayMode === "notes" ? "categories" : "notes"
-                )
-              }
+              selected={groupBy !== "none"}
             />
           </View>
         </View>

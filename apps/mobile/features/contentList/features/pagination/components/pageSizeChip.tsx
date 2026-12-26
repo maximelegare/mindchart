@@ -11,7 +11,7 @@ import { Typography } from "@/components/ui/typography";
 import { Check } from "@/lib/icons/Check";
 import { cn } from "@/lib/cn";
 import { useOptionsBar } from "@/features/contentList/components/optionsBar/context/optionBarContext";
-import { PAGE_SIZE_OPTIONS } from "../constants";
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from "../constants";
 import type { PageSize } from "../types";
 import { OptionChip } from "@/features/contentList/components/optionsBar/components/options/optionChip";
 
@@ -33,6 +33,7 @@ export const PageSizeChip = ({
       <OptionChip
         icon="list"
         label={`Limit: ${pageSize}`}
+        selected={pageSize !== DEFAULT_PAGE_SIZE}
         onPress={() => sheet.open()}
       />
 

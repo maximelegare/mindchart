@@ -23,10 +23,10 @@ export type OptionItem<T extends string> = {
 };
 
 export const SORT_FIELD_OPTIONS: OptionItem<SortField>[] = [
+  { icon: "calendar", value: "createdAt" },
   { icon: "arrow-down-a-z", value: "alphabetical" },
   { icon: "eye", value: "lastViewed" },
   { icon: "pencil", value: "updatedAt" },
-  { icon: "calendar", value: "createdAt" },
 ];
 
 type OptionsPickerProps<T extends string> = {
@@ -38,6 +38,10 @@ type OptionsPickerProps<T extends string> = {
   onValueChange: (value: T) => void;
   largeChip?: boolean;
   selected?: boolean;
+  /** Overrides the chip icon (e.g. sort direction instead of the field icon). */
+  chipIcon?: IconName;
+  /** Rendered in the sheet header, beside the close button. */
+  headerAccessory?: React.ReactNode;
 };
 
 export function OptionsSheet<T extends string>({
@@ -49,10 +53,12 @@ export function OptionsSheet<T extends string>({
   onValueChange,
   largeChip = false,
   selected: chipSelected = false,
+  chipIcon,
+  headerAccessory,
 }: OptionsPickerProps<T>) {
   const sheet = useBottomSheet();
   const selected = options.find((option) => option.value === value);
-  const selectedIcon = selected?.icon;
+  const selectedIcon = chipIcon ?? selected?.icon;
   const Chip = largeChip ? TriggerFilterChip : OptionChip;
 
   return (
@@ -83,7 +89,16 @@ export function OptionsSheet<T extends string>({
               className="bg-background"
               onDismiss={() => sheet.close()}
             >
-              <Typography variant="h3">{title}</Typography>
+              <View className="min-w-0 flex-1 flex-row items-center gap-2">
+                <Typography variant="h3" className="shrink">
+                  {title}
+                </Typography>
+                {headerAccessory ? (
+                  <View className="min-w-0 flex-1 flex-row items-center justify-end">
+                    {headerAccessory}
+                  </View>
+                ) : null}
+              </View>
             </BottomSheetHeader>
 
             <View className="gap-1 pb-2">
