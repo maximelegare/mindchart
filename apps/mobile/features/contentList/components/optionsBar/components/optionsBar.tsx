@@ -10,7 +10,6 @@ import { useControllers } from "@/api/controllers/useControllers";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
 import {
-  DisplayMode,
   FoldersMode,
   LayoutMode,
   OptionsBar as OptionsBarType,
@@ -32,7 +31,6 @@ import { NotesFilterSheet } from "@/features/contentList/features/notesFilters/c
 import { hasActiveAttributeFilters } from "@/features/contentList/utils/filterNotesByAttributes";
 import { PageSizeChip } from "@/features/contentList/features/pagination/components/pageSizeChip";
 import {
-  DisplayModeChipLabel,
   FoldersModeChipLabel,
   GroupOptionLabel,
   GroupSheetTitle,
@@ -114,9 +112,6 @@ export const OptionsBar = () => {
   const handleGroupByChange = useOptionsBar(
     (state) => state.handleGroupByChange
   );
-  const handleDisplayModeChange = useOptionsBar(
-    (state) => state.handleDisplayModeChange
-  );
   const handleFoldersModeChange = useOptionsBar(
     (state) => state.handleFoldersModeChange
   );
@@ -148,9 +143,6 @@ export const OptionsBar = () => {
   );
   const [groupBy, setGroupBy] = useState(
     () => useOptionsBar.getState().groupBy
-  );
-  const [displayMode, setDisplayMode] = useState(
-    () => useOptionsBar.getState().displayMode
   );
   const [localFoldersMode, setLocalFoldersMode] = useState<FoldersMode>(
     () => useOptionsBar.getState().foldersMode
@@ -232,14 +224,6 @@ export const OptionsBar = () => {
   const onGroupByChange = (value: OptionsBarType["groupBy"]) => {
     setGroupBy(value);
     handleGroupByChange(value);
-    if (value !== "none") {
-      setDisplayMode("notes");
-    }
-  };
-
-  const onDisplayModeChange = (value: DisplayMode) => {
-    setDisplayMode(value);
-    handleDisplayModeChange(value);
   };
 
   const onFoldersModeChange = (value: FoldersMode) => {
@@ -263,7 +247,6 @@ export const OptionsBar = () => {
   const hasNonDefaultWithoutFolderOptions =
     localFoldersMode === "without" &&
     (groupBy !== OPTIONS_BAR_DEFAULTS.groupBy ||
-      displayMode !== OPTIONS_BAR_DEFAULTS.displayMode ||
       useOptionsBar.getState().pageSize !== OPTIONS_BAR_DEFAULTS.pageSize);
 
   const hasNonDefaultOptions =
@@ -345,7 +328,7 @@ export const OptionsBar = () => {
                 selected
               />
               <NotesFilterSheet />
-              {displayMode === "notes" && groupBy !== "categories" ? (
+              {groupBy !== "categories" ? (
                 <OptionChip
                   icon={
                     layoutMode === "grid"
@@ -369,9 +352,7 @@ export const OptionsBar = () => {
                 />
               ) : null}
               {localFoldersMode === "with" ? <BreadcrumbLinkToggle /> : null}
-              {displayMode === "notes" && localFoldersMode === "without" ? (
-                <PageSizeChip />
-              ) : null}
+              {localFoldersMode === "without" ? <PageSizeChip /> : null}
             </View>
           </Gutter>
         </CollapsibleContainer>
@@ -421,15 +402,6 @@ export const OptionsBar = () => {
               onValueChange={onGroupByChange}
               largeChip
               selected={groupBy !== "none"}
-            />
-            <TriggerFilterChip
-              icon={displayMode === "notes" ? "notebook-text" : "shapes"}
-              label={<DisplayModeChipLabel mode={displayMode} />}
-              onPress={() =>
-                onDisplayModeChange(
-                  displayMode === "notes" ? "categories" : "notes"
-                )
-              }
             />
           </View>
         </View>

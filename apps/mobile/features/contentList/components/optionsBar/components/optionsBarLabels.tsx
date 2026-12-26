@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import { Icon } from "@/components/ui/icons/icon";
 import type {
-  DisplayMode,
   FoldersMode,
   LayoutMode,
   OptionsBar,
@@ -131,14 +130,6 @@ export function FoldersModeChipLabel({ mode }: { mode: FoldersMode }) {
   }
 
   return <fbt desc="Folders mode: without folders">Without folders</fbt>;
-}
-
-export function DisplayModeChipLabel({ mode }: { mode: DisplayMode }) {
-  if (mode === "notes") {
-    return <fbt desc="Display mode: notes">Display Notes</fbt>;
-  }
-
-  return <fbt desc="Display mode: categories">Display Categories</fbt>;
 }
 
 export function LayoutModeChipLabel({ mode }: { mode: LayoutMode }) {
