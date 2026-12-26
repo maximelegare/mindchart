@@ -1,0 +1,71 @@
+---
+title: Tools
+description: Ask AI tools to search your workspace or draft a new structured note.
+---
+
+import InlineIcon from "../../../components/InlineIcon.astro";
+import Sparkles from "lucide-astro/Sparkles";
+import NotebookText from "lucide-astro/NotebookText";
+import Folder from "lucide-astro/Folder";
+import Mic from "lucide-astro/Mic";
+
+**Ask AI**<InlineIcon label="AI"><Sparkles /></InlineIcon> does not browse the web or chat about general knowledge. It runs **tools** against the current [workspace](/features/workspaces/).
+
+There are two:
+
+| Tool | Slash command | What it does |
+| --- | --- | --- |
+| **Retrieve content** | `/retrieve_content` | Finds existing [notes](/core-concepts/notes/) and [folders](/core-concepts/folders/) related to your query. |
+| **Create note** | `/create_note` | Drafts a new structured [note](/core-concepts/notes/) from what you said or typed. |
+
+Pick a tool with `/`, the **Create** / **Retrieve** chips, or let the [tool selector](/ai/tool-selector/) choose when Function Engine is loaded.
+
+## Retrieve content
+
+Use this when you want something you already saved: “notes about reading”, “where is that folder”, “did I write about Montréal”.
+
+It matches:
+
+- **Words** in note titles, thought text, and folder names
+- **Meaning**, when the [embeddings](/ai/embeddings/) engine is ready — similar ideas even if the wording differs
+
+Results are split into **Notes**<InlineIcon label="note"><NotebookText /></InlineIcon> and **Folders**<InlineIcon label="folder"><Folder /></InlineIcon>. Tap **Open note** on a card to jump to it. This is not the same as [header Search](/features/search/), which is a typed phrase lookup from the main header.
+
+If embeddings are not downloaded, retrieve still runs on word matches.
+
+### How to run it
+
+1. Open **Ask AI**.
+2. Type `/retrieve_content` (or tap **Retrieve**), then your query — or send a find-style message if the [tool selector](/ai/tool-selector/) is loaded.
+3. Review the matches in the conversation.
+
+## Create note
+
+Use this to **write something down**, not to look things up. Ask AI (and [Qwen](/ai/llm/) behind it) turns your message or a [Whisper](/ai/speach-to-text/)<InlineIcon label="speech"><Mic /></InlineIcon> transcript into a titled note with [thoughts](/core-concepts/thoughts/).
+
+The [Decision Engine](/ai/decision/) assigns a [category](/core-concepts/thoughts/#categories) to each thought when it is loaded. Otherwise MindChart uses keyword NLP. You still review and **Save** the draft; nothing is written to the workspace until you do.
+
+If title or other required fields are missing, Ask AI asks you to fill them in before saving.
+
+### How to run it
+
+1. Open **Ask AI**.
+2. Type `/create_note` (or tap **Create**), then the content — or record with the microphone.
+3. Edit the generated note if needed, then **Save**.
+
+[Llama Chat](/ai/llm/) should be downloaded for a full structured draft. Create note can still format a simpler note if the chat model is not ready.
+
+## Slash menu
+
+In the Ask AI field, type `/` to filter tools:
+
+| Command | Description |
+| --- | --- |
+| `/retrieve_content` | Search your notes for related content. |
+| `/create_note` | Draft a new note from this message. |
+
+You can also start a command with `@` instead of `/`.
+
+## Privacy
+
+Tools only read or write the **current workspace** on this device. They do not call a hosted assistant. See [AI privacy](/ai/privacy/).

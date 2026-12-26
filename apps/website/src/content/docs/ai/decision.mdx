@@ -1,0 +1,46 @@
+---
+title: Decision
+description: On-device classifier that assigns a category to each thought when a note is generated.
+---
+
+import InlineIcon from "../../../components/InlineIcon.astro";
+import Shapes from "lucide-astro/Shapes";
+import Sparkles from "lucide-astro/Sparkles";
+
+The **Decision Engine** classifies each [thought](/core-concepts/thoughts/) into a [category](/core-concepts/thoughts/#categories)<InlineIcon label="categories"><Shapes /></InlineIcon> when MindChart generates a note.
+
+It is **optional** but highly recommended. If the model is not downloaded, not loaded, or not confident, MindChart falls back to keyword NLP. You can always change a category later in [category mode](/features/richtext-editor/#category-mode).
+
+Download and load it from **Settings → AI → Decision Engine**.
+
+## When it runs
+
+Decision runs while a structured note is being built, not while you type in the editor by hand:
+
+- **Create → AI Generated...**<InlineIcon label="AI"><Sparkles /></InlineIcon> — after [Qwen](/ai/llm/) drafts the note
+- **Ask AI →** [create note](/ai/tools/#create-note) — when a generated note is assembled
+
+Each thought is scored against the same categories used on the [graph](/pages/graph/): Idea, Problem, Question, Action, Fact, Observation, Hypothesis, and Item. Uncategorized is the leftover when nothing fits.
+
+## Models
+
+Download from **Settings → AI → Decision Engine**.
+
+| Model | Size | Purpose |
+| --- | --- | --- |
+| **Julia-1 (BF16)** | 303 MB | Smaller classifier. |
+| **Laya (Q8_0)** | 449 MB | Recommended. Higher quality category choices. |
+
+You only need one. Laya is marked **Recommended** in Settings.
+
+## Setup
+
+1. Open **Settings → AI → Decision Engine**.
+2. Download **Laya (Q8_0)** or **Julia-1 (BF16)** and wait until it finishes.
+3. Initialize it in that same screen.
+
+Notes still generate without it. Categories will just come from keyword matching until a decision model is ready.
+
+## Privacy
+
+Classification runs on the device. Thought text is not sent to a hosted classifier. See [AI privacy](/ai/privacy/).
