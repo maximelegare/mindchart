@@ -7,7 +7,7 @@ import type { PageSize } from "../../../features/pagination/types";
 export const OPTIONS_BAR_DEFAULTS = {
   sortField: "createdAt",
   sortDirection: "asc",
-  groupBy: "folders",
+  groupBy: "none",
   displayMode: "notes",
   layoutMode: "list",
   foldersMode: "with",

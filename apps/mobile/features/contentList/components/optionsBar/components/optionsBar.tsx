@@ -420,6 +420,7 @@ export const OptionsBar = () => {
               }
               onValueChange={onGroupByChange}
               largeChip
+              selected={groupBy !== "none"}
             />
             <TriggerFilterChip
               icon={displayMode === "notes" ? "notebook-text" : "shapes"}
