@@ -9,7 +9,7 @@ export const OPTIONS_BAR_DEFAULTS = {
   sortDirection: "asc",
   groupBy: "none",
   displayMode: "notes",
-  layoutMode: "list",
+  layoutMode: "grid",
   foldersMode: "with",
   selectedFolderId: null,
   selectedCategoryId: null,

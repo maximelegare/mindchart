@@ -324,7 +324,7 @@ export const OptionsBar = () => {
                       : "list-sort-descending"
                   }
                   label={<LayoutModeChipLabel mode={layoutMode} />}
-                  selected
+                  selected={layoutMode !== OPTIONS_BAR_DEFAULTS.layoutMode}
                   onPress={onLayoutModeToggle}
                   accessibilityLabel={
                     layoutMode === "grid"

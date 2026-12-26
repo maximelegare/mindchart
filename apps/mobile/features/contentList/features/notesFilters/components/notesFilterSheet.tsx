@@ -187,7 +187,7 @@ export const NotesFilterSheet = ({
       <OptionChip
         icon="funnel"
         label={<FiltersChipLabel activeCount={activeCount} />}
-        selected
+        selected={hasFilters}
         onPress={() => sheet.open()}
       />
 
