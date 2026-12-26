@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
-import { fbs } from "fbtee";
 import {
   BottomSheet,
   BottomSheetContent,
@@ -15,7 +14,6 @@ import { Icon } from "@/components/ui/icons/icon";
 import { Typography } from "@/components/ui/typography";
 import { CollapsibleContainer } from "@/components/ui/collapsibleContainer";
 import { OPTIONS_BAR_DEFAULTS } from "@/features/contentList/components/optionsBar/context/optionBarContext";
-import { OptionChip } from "@/features/contentList/components/optionsBar/components/options/optionChip";
 import { TriggerFilterChip } from "@/features/contentList/components/optionsBar/components/triggerFilterChip";
 import {
   OptionsSheet,
@@ -23,10 +21,10 @@ import {
 } from "@/features/contentList/components/optionsBar/components/optionsSheet";
 import {
   renderSortFieldChipLabel,
-  SortDirectionChipLabel,
   SortFieldOptionLabel,
   SortSheetTitle,
 } from "@/features/contentList/components/optionsBar/components/optionsBarLabels";
+import { SortDirectionToggle } from "@/features/contentList/components/optionsBar/components/sortDirectionToggle";
 import { NotesFilterSheet } from "@/features/contentList/features/notesFilters/components/notesFilterSheet";
 import { PageSizeChip } from "@/features/contentList/features/pagination/components/pageSizeChip";
 import { DEFAULT_PAGE_SIZE } from "@/features/contentList/features/pagination/constants";
@@ -132,27 +130,6 @@ export const SearchFeature = () => {
                     className="flex-row flex-wrap items-center py-3"
                     style={{ rowGap: 12, columnGap: 8 }}
                   >
-                    <OptionChip
-                      icon={
-                        sortDirection === "asc"
-                          ? "arrow-down-wide-narrow"
-                          : "arrow-up-narrow-wide"
-                      }
-                      label={<SortDirectionChipLabel value={sortDirection} />}
-                      unstyledLabel
-                      onPress={toggleSortDirection}
-                      accessibilityLabel={
-                        sortDirection === "asc"
-                          ? fbs(
-                              "Sort from beginning to end",
-                              "Accessibility label for ascending sort direction"
-                            )
-                          : fbs(
-                              "Sort from end to beginning",
-                              "Accessibility label for descending sort direction"
-                            )
-                      }
-                    />
                     <OptionsSheet
                       title={<SortSheetTitle />}
                       value={sortField}
@@ -162,6 +139,19 @@ export const SearchFeature = () => {
                       )}
                       renderChipLabel={renderSortFieldChipLabel}
                       onValueChange={setSortField}
+                      chipIcon={
+                        sortDirection === "asc"
+                          ? "arrow-down-wide-narrow"
+                          : "arrow-up-narrow-wide"
+                      }
+                      headerAccessory={
+                        <SortDirectionToggle
+                          value={sortDirection}
+                          onChange={(next) => {
+                            if (next !== sortDirection) toggleSortDirection();
+                          }}
+                        />
+                      }
                     />
                     <NotesFilterSheet source="search" />
                     <PageSizeChip

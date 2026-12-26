@@ -37,10 +37,10 @@ import {
   LayoutModeChipLabel,
   renderGroupChipLabel,
   renderSortFieldChipLabel,
-  SortDirectionChipLabel,
   SortFieldOptionLabel,
   SortSheetTitle,
 } from "./optionsBarLabels";
+import { SortDirectionToggle } from "./sortDirectionToggle";
 import {
   OptionsSheet,
   SORT_FIELD_OPTIONS,
@@ -215,8 +215,8 @@ export const OptionsBar = () => {
     handleSortFieldChange(value);
   };
 
-  const onSortDirectionToggle = () => {
-    const next = sortDirection === "asc" ? "desc" : "asc";
+  const onSortDirectionChange = (next: typeof sortDirection) => {
+    if (next === sortDirection) return;
     setSortDirection(next);
     toggleSortDirection();
   };
@@ -252,7 +252,6 @@ export const OptionsBar = () => {
   const hasNonDefaultOptions =
     sortField !== OPTIONS_BAR_DEFAULTS.sortField ||
     sortDirection !== OPTIONS_BAR_DEFAULTS.sortDirection ||
-    localFoldersMode !== OPTIONS_BAR_DEFAULTS.foldersMode ||
     layoutMode !== OPTIONS_BAR_DEFAULTS.layoutMode ||
     hasAttributeFilters ||
     hasNonDefaultWithoutFolderOptions;
@@ -286,7 +285,7 @@ export const OptionsBar = () => {
               <OptionChip
                 icon="folder"
                 label={<FoldersModeChipLabel mode={localFoldersMode} />}
-                selected
+                selected={localFoldersMode === "without"}
                 onPress={() =>
                   onFoldersModeChange(
                     localFoldersMode === "with" ? "without" : "with"
@@ -294,28 +293,6 @@ export const OptionsBar = () => {
                 }
               />
 
-              <OptionChip
-                icon={
-                  sortDirection === "asc"
-                    ? "arrow-down-wide-narrow"
-                    : "arrow-up-narrow-wide"
-                }
-                label={<SortDirectionChipLabel value={sortDirection} />}
-                unstyledLabel
-                selected
-                onPress={onSortDirectionToggle}
-                accessibilityLabel={
-                  sortDirection === "asc"
-                    ? fbs(
-                        "Sort from beginning to end",
-                        "Accessibility label for ascending sort direction"
-                      )
-                    : fbs(
-                        "Sort from end to beginning",
-                        "Accessibility label for descending sort direction"
-                      )
-                }
-              />
               <OptionsSheet
                 title={<SortSheetTitle />}
                 value={sortField}
@@ -325,7 +302,18 @@ export const OptionsBar = () => {
                 )}
                 renderChipLabel={renderSortFieldChipLabel}
                 onValueChange={onSortFieldChange}
-                selected
+                chipIcon={
+                  sortDirection === "asc"
+                    ? "arrow-down-wide-narrow"
+                    : "arrow-up-narrow-wide"
+                }
+                headerAccessory={
+                  <SortDirectionToggle
+                    value={sortDirection}
+                    onChange={onSortDirectionChange}
+                  />
+                }
+                selected={sortField !== OPTIONS_BAR_DEFAULTS.sortField}
               />
               <NotesFilterSheet />
               {groupBy !== "categories" ? (
