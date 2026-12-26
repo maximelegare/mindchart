@@ -210,43 +210,66 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+     
       - name: Free runner disk space
         run: |
-          set -eux
+          set -euxo pipefail
 
-          echo "===== BEFORE CLEANUP ====="
+          echo "===== DISK BEFORE CLEANUP ====="
           df -h /
           df -ih /
 
-          sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /usr/local/share/dotnet
-          sudo rm -rf /opt/ghc
-          sudo rm -rf /usr/local/.ghcup
-          sudo rm -rf /usr/local/share/powershell
-          sudo rm -rf /usr/local/share/chromium
-          sudo rm -rf /usr/local/lib/swift
-          sudo rm -rf /usr/share/swift
-          sudo rm -rf /opt/hostedtoolcache/CodeQL
-          sudo rm -rf /usr/local/lib/android/sdk/system-images
-          sudo rm -rf /usr/local/lib/android/sdk/emulator
-          sudo rm -rf "$ANDROID_HOME/system-images"
-          sudo rm -rf "$ANDROID_HOME/emulator"
+          echo "===== REMOVE UNUSED TOOLCHAINS ====="
+
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/local/share/dotnet \
+            /opt/ghc \
+            /usr/local/.ghcup \
+            /usr/local/share/powershell \
+            /usr/local/share/chromium \
+            /usr/local/lib/swift \
+            /usr/share/swift \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost
+
+          echo "===== REMOVE UNUSED ANDROID COMPONENTS ====="
+
+          sudo rm -rf \
+            "$ANDROID_HOME/system-images" \
+            "$ANDROID_HOME/emulator" \
+            /usr/local/lib/android/sdk/system-images \
+            /usr/local/lib/android/sdk/emulator
+
+          echo "===== REMOVE DOCKER DATA ====="
 
           sudo docker system prune -af --volumes || true
 
-          rm -rf ~/.cache || true
-          rm -rf ~/.npm || true
-          rm -rf ~/.gradle/daemon || true
-          rm -rf ~/.gradle/notifications || true
-          rm -rf ~/.gradle/native || true
-          rm -rf ~/.gradle/caches/build-cache-1 || true
+          echo "===== REMOVE USER CACHES ====="
+
+          rm -rf \
+            ~/.cache \
+            ~/.npm \
+            ~/.gradle/daemon \
+            ~/.gradle/notifications \
+            ~/.gradle/native \
+            ~/.gradle/caches/build-cache-* \
+            ~/.gradle/caches/transforms-* \
+            ~/.gradle/caches/jars-* \
+            ~/.gradle/caches/modules-2/files-2.1
+
+          echo "===== REMOVE TEMPORARY FILES ====="
 
           sudo find /tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + || true
           sudo find /var/tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + || true
 
-          echo "===== AFTER CLEANUP ====="
+          echo "===== DISK AFTER CLEANUP ====="
           df -h /
           df -ih /
+
+          echo "===== REMAINING GRADLE CACHE ====="
+          du -sh ~/.gradle 2>/dev/null || true
+
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
