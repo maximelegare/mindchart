@@ -5,13 +5,7 @@ import React, {
   useState,
   type ReactNode,
 } from "react";
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Alert, Pressable, ScrollView, View } from "react-native";
 import {
   buildChildFolderPath,
   buildRootFolderPath,
@@ -44,6 +38,7 @@ import {
   folderNestingLimitErrorMessage,
 } from "@/features/contentList/features/folderContents/components/folderFormLabels";
 import { generateID } from "@/utils/genrateID";
+import { areaTintBackground } from "@/features/contentList/data/areaColors";
 import {
   FOLDER_TREE_ROOT_ID,
   FolderSelection,
@@ -146,7 +141,9 @@ export const FolderSelector = ({
   return (
     <BottomSheet>
       <BottomSheetOpenTrigger asChild className="self-start">
-        <TouchableOpacity
+        <Button
+          variant="ghost"
+          size="xs"
           className="flex-row items-center gap-1.5 px-2 self-start rounded-full bg-card py-1.5"
           style={
             error
@@ -171,7 +168,7 @@ export const FolderSelector = ({
           >
             {displayName}
           </Typography>
-        </TouchableOpacity>
+        </Button>
       </BottomSheetOpenTrigger>
       <BottomSheetContent
         style={{ zIndex: 100 }}
@@ -412,12 +409,19 @@ export function FolderPickerBrowser({
       if (!folder || !excludePathPrefix) return true;
       return !isFolderPathUnder(excludePathPrefix, folder.path);
     });
+    const areaId = ids[0];
+    const area = areaId ? foldersById.get(areaId) : undefined;
+    const tint = area ? areaTintBackground(area.color) : undefined;
     return [
       root,
-      ...ids.map((id) => ({
-        id,
-        name: foldersById.get(id)?.label ?? id,
-      })),
+      ...ids.map((id) => {
+        const folder = foldersById.get(id);
+        return {
+          id,
+          name: folder?.label ?? id,
+          tint,
+        };
+      }),
     ];
   }, [browseFolder, excludePathPrefix, foldersById]);
 
@@ -459,14 +463,23 @@ export function FolderPickerBrowser({
     }
     openFolderFormSheet({
       mode: "create",
+      kind: browseFolder ? "folder" : "area",
       parentFolder: browseFolder,
-      onSave: async (label, selectedParent) => {
+      onSave: async (label, selectedParent, color, icon) => {
         const parent = selectedParent ?? null;
         const id = generateID();
         const path = parent
           ? buildChildFolderPath(parent.path, id)
           : buildRootFolderPath(id);
-        await insertFolder({ data: { id, path, label } });
+        await insertFolder({
+          data: {
+            id,
+            path,
+            label,
+            color: parent ? null : (color ?? null),
+            icon: parent ? null : (icon ?? null),
+          },
+        });
         setBrowseFolderId(id);
         closeFolderFormSheet();
       },
@@ -488,7 +501,10 @@ export function FolderPickerBrowser({
           />
         </View>
         {canCreateHere ? (
-          <NewFolderButton onPress={handleCreateFolder} />
+          <NewFolderButton
+            onPress={handleCreateFolder}
+            isArea={!browseFolder}
+          />
         ) : null}
       </View>
 
@@ -497,7 +513,9 @@ export function FolderPickerBrowser({
           <Typography variant="h5" className="flex-1 opacity-60">
             <FolderPickerLocationLabel />
           </Typography>
-          <TouchableOpacity
+          <Button
+            variant="ghost"
+            size="xs"
             onPress={() => setShowContentPanel((prev) => !prev)}
             className="flex-row items-center gap-1.5"
             hitSlop={8}
@@ -518,7 +536,7 @@ export function FolderPickerBrowser({
               color="foreground"
               size={16}
             />
-          </TouchableOpacity>
+          </Button>
         </View>
 
         <View className="flex-1 flex-row">

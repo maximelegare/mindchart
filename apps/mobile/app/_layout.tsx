@@ -24,12 +24,14 @@ import { PortalHost } from "@/components/primitives/portal";
 import { ModalProvider } from "@/components/ui/modal/modal";
 import { ToastHost } from "@/components/ui/toast";
 import { FolderFormSheetProvider } from "@/features/contentList/features/folderContents/components/folderFormSheet";
-import { WorkspaceActionsSheetProvider } from "@/features/workspaces/components/manageWorkspaces/workspaceActionsSheet";
-import { WorkspaceEditSheetProvider } from "@/features/workspaces/components/manageWorkspaces/workspaceEditSheet";
-import { WorkspaceImportSheetProvider } from "@/features/workspaces/components/manageWorkspaces/workspaceImportSheet";
+import { WorkspaceActionsSheetProvider } from "@/features/workspaces/features/manageWorkspaces/components/workspaceActionsSheet";
+import { WorkspaceEditSheetProvider } from "@/features/workspaces/features/manageWorkspaces/components/workspaceEditSheet";
+import { WorkspaceImportSheetProvider } from "@/features/workspaces/features/importWorkspace/components/workspaceImportSheet";
+import { WorkspaceExportSheetProvider } from "@/features/workspaces/features/exportOnDevice/components/workspaceExportSheet";
 
 import { WhisperProvider } from "@/features/whisper/context/whispterContext";
 import { LlamaProvider } from "@/features/llama/context/llamaContext";
+import { AiManagerService } from "@/features/aiManager";
 
 import { DARK_THEME, LIGHT_THEME } from "@repo/theme/global";
 import { useColorScheme } from "@/lib/useColorScheme";
@@ -66,7 +68,6 @@ import { LocaleContext } from "@/features/translations/context/translations";
 import { LockScreenSettingsUiProvider } from "@/features/lockScreen/context/lockScreenSettingsUiContext";
 
 import { Buffer } from "buffer";
-import { AutoConnectService } from "@/features/settings/features/ai/autoConnect/services/autoConnectService";
 global.Buffer = Buffer;
 
 export { ErrorBoundary } from "expo-router";
@@ -263,36 +264,38 @@ export default function RootLayout() {
                           <FolderFormSheetProvider>
                             <WorkspaceEditSheetProvider>
                               <WorkspaceImportSheetProvider>
-                                <WorkspaceActionsSheetProvider>
-                                  <LlamaProvider>
-                                    <StatusBar
-                                      style={
-                                        colorScheme === "dark"
-                                          ? "light"
-                                          : "dark"
-                                      }
-                                    />
+                                <WorkspaceExportSheetProvider>
+                                  <WorkspaceActionsSheetProvider>
+                                    <LlamaProvider>
+                                      <StatusBar
+                                        style={
+                                          colorScheme === "dark"
+                                            ? "light"
+                                            : "dark"
+                                        }
+                                      />
 
-                                    <WhisperProvider>
-                                      <AutoConnectService>
-                                        <Stack
-                                          screenOptions={{
-                                            headerShown: false,
-                                            contentStyle: {
-                                              backgroundColor: hsl(
-                                                "background",
-                                                colorScheme
-                                              ),
-                                            },
-                                          }}
-                                        >
-                                          <Stack.Screen name="(tabs)" />
-                                          <Stack.Screen name="(stack)" />
-                                        </Stack>
-                                      </AutoConnectService>
-                                    </WhisperProvider>
-                                  </LlamaProvider>
-                                </WorkspaceActionsSheetProvider>
+                                      <WhisperProvider>
+                                        <AiManagerService>
+                                          <Stack
+                                            screenOptions={{
+                                              headerShown: false,
+                                              contentStyle: {
+                                                backgroundColor: hsl(
+                                                  "background",
+                                                  colorScheme
+                                                ),
+                                              },
+                                            }}
+                                          >
+                                            <Stack.Screen name="(tabs)" />
+                                            <Stack.Screen name="(stack)" />
+                                          </Stack>
+                                        </AiManagerService>
+                                      </WhisperProvider>
+                                    </LlamaProvider>
+                                  </WorkspaceActionsSheetProvider>
+                                </WorkspaceExportSheetProvider>
                               </WorkspaceImportSheetProvider>
                             </WorkspaceEditSheetProvider>
                           </FolderFormSheetProvider>

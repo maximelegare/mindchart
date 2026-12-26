@@ -1,63 +1,15 @@
-import { Pressable, View } from "react-native";
-import { useCallback, useMemo, startTransition } from "react";
+import { View } from "react-native";
+import { useMemo } from "react";
 import { useBottomSheetModal } from "@gorhom/bottom-sheet";
-import { useLocaleContext } from "fbtee";
 
-import { H4 } from "@/components/ui/typography";
-import {
-  BottomSheet,
-  BottomSheetContent,
-  BottomSheetHeader,
-  BottomSheetOpenTrigger,
-  BottomSheetView,
-} from "@/components/primitives/bottomSheet/bottom-sheet.native";
 import { Typography } from "@/components/ui/typography";
-import ListItem from "@/components/ui/list-item";
-import { Check } from "@/lib/icons/Check";
-import { useColorScheme } from "@/lib/useColorScheme";
-import { hsl } from "@/utils/hsl";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   LANGUAGES,
   type LanguageCode,
 } from "@/features/translations/constants/lang";
-import {
-  getLanguageLabel,
-  setStoredLocalePreference,
-} from "@/features/translations/lib/localePreference";
-import {
-  SettingsSelectLanguageSheetTitle,
-  settingsLanguageRowLabel,
-} from "@/features/settings/settingsLabels";
 
-type LanguageOptionProps = {
-  code: LanguageCode;
-  label: string;
-  onPress: () => void;
-  selected: boolean;
-};
-
-function LanguageOption({
-  code,
-  label,
-  onPress,
-  selected,
-}: LanguageOptionProps) {
-  return (
-    <Pressable className="py-4" onPress={onPress}>
-      <View className="flex flex-row justify-between">
-        <View className="flex-1">
-          <H4>{label}</H4>
-          <Typography className="text-sm text-muted-foreground">
-            {code}
-          </Typography>
-        </View>
-        <View>{selected && <Check className="text-primary" />}</View>
-      </View>
-    </Pressable>
-  );
-}
-
-function LanguagePickerBody({
+export function LanguagePickerBody({
   selected,
   onSelect,
 }: {
@@ -76,77 +28,33 @@ function LanguagePickerBody({
   );
 
   return (
-    <BottomSheetView className="gap-5 pt-6 bg-background px-4 pb-6">
-      {languages.map((language) => (
-        <LanguageOption
-          key={language.code}
-          code={language.code}
-          label={language.label}
-          onPress={() => {
-            onSelect(language.code);
-            dismiss();
-          }}
-          selected={language.code === selected}
-        />
-      ))}
-    </BottomSheetView>
-  );
-}
-
-export function LanguagesSheetRow({
-  className,
-  surface,
-}: {
-  className?: string;
-  surface?: "card" | "none";
-}) {
-  const { colorScheme } = useColorScheme();
-  const { locale, setLocale } = useLocaleContext();
-
-  const selected = locale as LanguageCode;
-
-  const onSelect = useCallback(
-    (value: LanguageCode) => {
-      setStoredLocalePreference(value);
-      startTransition(() => {
-        setLocale(value);
-      });
-    },
-    [setLocale]
-  );
-
-  return (
-    <BottomSheet>
-      <BottomSheetOpenTrigger asChild>
-        <ListItem
-          className={className}
-          surface={surface}
-          label={settingsLanguageRowLabel()}
-          borderBottom={false}
-          itemRight={() => (
-            <Typography
-              variant="p"
-              style={{
-                fontSize: 14,
-                color: hsl("muted-foreground", colorScheme),
-                marginRight: 4,
+    <View className="gap-3 py-2">
+      <RadioGroup
+        value={selected}
+        onValueChange={(value) => {
+          onSelect(value as LanguageCode);
+          dismiss();
+        }}
+      >
+        {languages.map((language) => {
+          const labelId = `language-${language.code}`;
+          return (
+            <View
+              key={language.code}
+              className="flex-row items-center justify-between py-2"
+              onTouchStart={() => {
+                onSelect(language.code);
+                dismiss();
               }}
             >
-              {getLanguageLabel(selected)}
-            </Typography>
-          )}
-        />
-      </BottomSheetOpenTrigger>
-      <BottomSheetContent
-        backgroundStyle={{ backgroundColor: hsl("background", colorScheme) }}
-      >
-        <BottomSheetHeader className="bg-background">
-          <Typography variant="h3" padding={false}>
-            <SettingsSelectLanguageSheetTitle />
-          </Typography>
-        </BottomSheetHeader>
-        <LanguagePickerBody selected={selected} onSelect={onSelect} />
-      </BottomSheetContent>
-    </BottomSheet>
+              <Typography variant="h4" nativeID={labelId}>
+                {language.label}
+              </Typography>
+              <RadioGroupItem aria-labelledby={labelId} value={language.code} />
+            </View>
+          );
+        })}
+      </RadioGroup>
+    </View>
   );
 }

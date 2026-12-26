@@ -1,16 +1,15 @@
 import React from "react";
-import { View, ActivityIndicator } from "react-native";
+import { View } from "react-native";
 import { Typography } from "@/components/ui/typography";
 import { hsl } from "@/utils/hsl";
 import { Button } from "@/components/ui";
+import { AiInitModePicker } from "@/features/aiManager";
 import { CHAT_MODELS } from "@/features/llama/data/models/chat/chatModels";
 import { useColorScheme } from "@/lib/useColorScheme";
 import {
-  SettingsAiActiveContextLabel,
   SettingsAiAvailableModelsHeading,
   SettingsAiEngineStatusHeading,
   SettingsLlamaChatEngineDescription,
-  settingsAiIdleStatus,
   settingsAiModelCloudDownloadLabel,
   settingsAiModelDelete,
   settingsAiModelDownload,
@@ -18,29 +17,36 @@ import {
   settingsAiModelLoad,
   settingsAiModelLoaded,
   settingsAiModelLocalLabel,
-  settingsAiUnloadFromRam,
 } from "@/features/settings/features/ai/labels/settingsAiLabels";
+import { EngineDefaultModelStatus } from "../components/engineDefaultModelStatus";
+import { EngineModelListRow } from "../components/engineModelListRow";
 
 export type LlamaChatSettingsContentProps = {
   currentModelId: string | null;
+  defaultModelId: string;
+  defaultModelLabel: React.ReactNode;
   isDownloading: boolean;
   activeDownloadModelId: string | null;
   isInitializingChat: boolean;
   downloadProgress: Record<string, number>;
   downloadedModels: Record<string, unknown>;
   onInitialize: (modelKey: string) => void;
+  onSetDefault: (modelKey: string) => void;
   onRelease: () => void;
   onDelete: (modelKey: string) => void;
 };
 
 export function LlamaChatSettingsContent({
   currentModelId,
+  defaultModelId,
+  defaultModelLabel,
   isDownloading,
   activeDownloadModelId,
   isInitializingChat,
   downloadProgress,
   downloadedModels,
   onInitialize,
+  onSetDefault,
   onRelease,
   onDelete,
 }: LlamaChatSettingsContentProps) {
@@ -50,6 +56,9 @@ export function LlamaChatSettingsContent({
     borderBottomColor: hsl("border", colorScheme),
   };
   const modelEntries = Object.entries(CHAT_MODELS);
+  const hasDownloadedModel = Object.keys(CHAT_MODELS).some((key) =>
+    Boolean(downloadedModels[key])
+  );
 
   return (
     <View className="py-2">
@@ -59,6 +68,8 @@ export function LlamaChatSettingsContent({
         </Typography>
       </View>
 
+      <AiInitModePicker engine="llamaChat" enabled={hasDownloadedModel} />
+
       <View className="py-4" style={divider}>
         <Typography
           variant="h4"
@@ -67,31 +78,17 @@ export function LlamaChatSettingsContent({
         >
           <SettingsAiEngineStatusHeading />
         </Typography>
-        <View className="py-2 flex-row items-center">
-          <View className="flex-1">
-            <Typography
-              variant="h4"
-              style={{
-                fontSize: 12,
-                color: hsl("muted-foreground", colorScheme),
-              }}
-            >
-              <SettingsAiActiveContextLabel />
-            </Typography>
-            <Typography variant="h3" padding>
-              {currentModelId
-                ? currentModelId.replace(/_/g, " ")
-                : settingsAiIdleStatus()}
-            </Typography>
-          </View>
-          {isInitializingChat ? (
-            <ActivityIndicator color={hsl("foreground", colorScheme)} />
-          ) : currentModelId ? (
-            <Button onPress={onRelease} variant="destructive" size="sm">
-              <Typography>{settingsAiUnloadFromRam()}</Typography>
-            </Button>
-          ) : null}
-        </View>
+        <EngineDefaultModelStatus
+          loadedLabel={
+            currentModelId
+              ? CHAT_MODELS[currentModelId as keyof typeof CHAT_MODELS]?.name ||
+                defaultModelLabel
+              : null
+          }
+          isInitializing={isInitializingChat}
+          onUnload={onRelease}
+          setupRequired={!hasDownloadedModel}
+        />
       </View>
 
       <View className="pt-4">
@@ -112,85 +109,82 @@ export function LlamaChatSettingsContent({
             const isLast = index === modelEntries.length - 1;
 
             return (
-              <View
+              <EngineModelListRow
                 key={key}
-                className="py-3 flex-row items-center"
-                style={[
-                  !isLast ? divider : null,
-                  { opacity: isActive ? 1 : 0.55 },
-                ]}
+                name={model.name}
+                sizeLabel={
+                  isDownloaded
+                    ? settingsAiModelLocalLabel(model.size)
+                    : settingsAiModelCloudDownloadLabel(model.size)
+                }
+                isDownloaded={isDownloaded}
+                isDefault={defaultModelId === key}
+                isRecommended={Boolean(
+                  "recommended" in model && model.recommended
+                )}
+                isLoaded={isActive}
+                isLast={isLast}
+                divider={divider}
+                onSelectDefault={() => onSetDefault(key)}
               >
-                <View className="flex-1">
-                  <Typography variant="h4" padding>
-                    {model.name}
-                  </Typography>
-                  <Typography variant="small" className="text-muted-foreground">
-                    {isDownloaded
-                      ? settingsAiModelLocalLabel(model.size)
-                      : settingsAiModelCloudDownloadLabel(model.size)}
-                  </Typography>
-                </View>
-
-                <View className="flex-row items-center gap-2">
-                  {isDownloaded && !isActive && !isInitializingChat && (
-                    <Button
-                      onPress={() => onDelete(key)}
-                      variant="ghost"
-                      size="sm"
-                    >
-                      <Typography
-                        style={{ color: hsl("muted-foreground", colorScheme) }}
-                      >
-                        {settingsAiModelDelete()}
-                      </Typography>
-                    </Button>
-                  )}
-
+                {isDownloaded && !isActive && !isInitializingChat && (
                   <Button
-                    onPress={() => onInitialize(key)}
-                    disabled={isDownloading || isInitializingChat || isActive}
-                    variant={isActive ? "outline" : "default"}
+                    onPress={() => onDelete(key)}
+                    variant="ghost"
                     size="sm"
-                    style={
-                      isActive
-                        ? {
-                            backgroundColor: "transparent",
-                            borderColor: hsl("border", colorScheme),
-                          }
-                        : {
-                            backgroundColor: hsl("primary", colorScheme),
-                            borderColor: hsl("primary", colorScheme),
-                          }
-                    }
                   >
-                    {downloadingThis ? (
-                      <Typography
-                        style={{
-                          color: hsl("primary-foreground", colorScheme),
-                        }}
-                      >
-                        {progress > 0 && progress < 100
-                          ? `${progress.toFixed(0)}%`
-                          : settingsAiModelDownloading()}
-                      </Typography>
-                    ) : (
-                      <Typography
-                        style={{
-                          color: isActive
-                            ? hsl("muted-foreground", colorScheme)
-                            : hsl("primary-foreground", colorScheme),
-                        }}
-                      >
-                        {isDownloaded
-                          ? isActive
-                            ? settingsAiModelLoaded()
-                            : settingsAiModelLoad()
-                          : settingsAiModelDownload()}
-                      </Typography>
-                    )}
+                    <Typography
+                      style={{ color: hsl("muted-foreground", colorScheme) }}
+                    >
+                      {settingsAiModelDelete()}
+                    </Typography>
                   </Button>
-                </View>
-              </View>
+                )}
+
+                <Button
+                  onPress={() => onInitialize(key)}
+                  disabled={isDownloading || isInitializingChat || isActive}
+                  variant={isActive ? "outline" : "default"}
+                  size="sm"
+                  style={
+                    isActive
+                      ? {
+                          backgroundColor: "transparent",
+                          borderColor: hsl("border", colorScheme),
+                        }
+                      : {
+                          backgroundColor: hsl("primary", colorScheme),
+                          borderColor: hsl("primary", colorScheme),
+                        }
+                  }
+                >
+                  {downloadingThis ? (
+                    <Typography
+                      style={{
+                        color: hsl("primary-foreground", colorScheme),
+                      }}
+                    >
+                      {progress > 0 && progress < 100
+                        ? `${progress.toFixed(0)}%`
+                        : settingsAiModelDownloading()}
+                    </Typography>
+                  ) : (
+                    <Typography
+                      style={{
+                        color: isActive
+                          ? hsl("muted-foreground", colorScheme)
+                          : hsl("primary-foreground", colorScheme),
+                      }}
+                    >
+                      {isDownloaded
+                        ? isActive
+                          ? settingsAiModelLoaded()
+                          : settingsAiModelLoad()
+                        : settingsAiModelDownload()}
+                    </Typography>
+                  )}
+                </Button>
+              </EngineModelListRow>
             );
           })}
         </View>

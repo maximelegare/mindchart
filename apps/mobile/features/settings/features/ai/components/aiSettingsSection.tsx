@@ -1,271 +1,32 @@
-import React, { useCallback, useMemo } from "react";
-import { View } from "react-native";
-import ListItem from "@/components/ui/list-item";
-import { Switch } from "@/components/ui/switch";
+import { useRouter } from "expo-router";
 import { SettingsSection } from "@/features/settings/components/settingsSection";
-import { SettingsSheetRow } from "@/features/settings/components/settingsSheetRow";
-import { useAISettingsPreferences } from "@/features/settings/context/ai";
-import { useWhisper } from "@/features/whisper/hooks/useWhisperModels";
-import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
-import { useLlamaEmbeddings } from "@/features/llama/hooks/useLlamaEmbeddings";
-import { useModal } from "@/components/ui/modal/modal";
-import { WhisperSettingsContent } from "../whisper/whisperSettingsContent";
-import { LlamaChatSettingsContent } from "../llamaChat/llamaChatSettingsContent";
-import { LlamaEmbeddingsSettingsContent } from "../llamaEmbeddingsSettings/llamaEmbeddingsSettingsContent";
-import { AiProvidersSettingsContent } from "../aiProvidersSettings/aiProvidersSettingsContent";
-import { EMBEDDINGS_MODELS } from "@/features/llama/data/models/embeddings/embeddingsModels";
-import { CHAT_MODELS } from "@/features/llama/data/models/chat/chatModels";
-import { WHISPER_MODELS } from "@/features/whisper/data/whisperModels";
 import {
   SettingsAiSectionTitle,
-  settingsAiAutoConnectAccessibilityLabel,
-  settingsAiAutoConnectDescription,
-  settingsAiAutoConnectLabel,
-  settingsAiEmbeddingsEngineLabel,
-  settingsAiLlamaChatEngineLabel,
-  settingsAiNoModel,
-  settingsAiProviderCloud,
-  settingsAiProviderLocal,
-  settingsAiProviderMixed,
-  settingsAiProvidersLabel,
-  settingsAiWhisperEngineLabel,
+  settingsAiRowDescription,
 } from "@/features/settings/features/ai/labels/settingsAiLabels";
-import {
-  settingsStatusLoaded,
-  settingsStatusSetup,
-  settingsStatusSetupRequired,
-} from "@/features/settings/settingsLabels";
+import { settingsStatusSetup } from "@/features/settings/settingsLabels";
+import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
+import { CHAT_MODELS } from "@/features/llama/data/models/chat/chatModels";
+import { hasDownloadedEngineModel } from "@/features/aiManager";
 
-function formatModelLabel(modelId: string | null | undefined) {
-  if (!modelId) return settingsAiNoModel();
-  return modelId.replace(/_/g, " ");
-}
+const CHAT_MODEL_IDS = Object.keys(CHAT_MODELS);
 
 export function AiSettingsSection() {
-  const { autoConnect, setAutoConnect, aiProviders, setAIProviders } =
-    useAISettingsPreferences();
-  const { openModal, closeModal } = useModal();
-
-  const whisper = useWhisper();
+  const { push } = useRouter();
   const llamaChat = useLlamaChat();
-  const llamaEmbeddings = useLlamaEmbeddings();
-
-  const providersValue = useMemo(() => {
-    const values = Object.values(aiProviders);
-    const allLocal = values.every((v) => v === "local");
-    if (allLocal) return settingsAiProviderLocal();
-    const allCloud = values.every((v) => v === "cloud");
-    if (allCloud) return settingsAiProviderCloud();
-    return settingsAiProviderMixed();
-  }, [aiProviders]);
-
-  const handleWhisperInitialize = useCallback(
-    async (modelId: string) => {
-      if (whisper.isDownloading || whisper.isInitializing) return;
-      try {
-        await whisper.initializeModel(modelId);
-      } catch {
-        openModal({
-          modalName: "INITIALIZE_MODEL_ERROR",
-          aboveBottomSheet: true,
-          onConfirm: () => closeModal(),
-        });
-      }
-    },
-    [whisper, openModal, closeModal]
-  );
-
-  const handleWhisperDelete = useCallback(
-    (modelId: string) => {
-      openModal({
-        modalName: "DELETE_MODEL_ACTION",
-        aboveBottomSheet: true,
-        onConfirm: () => {
-          whisper.deleteModel(modelId);
-          closeModal();
-        },
-        onCancel: () => closeModal(),
-      });
-    },
-    [whisper, openModal, closeModal]
-  );
-
-  const handleChatInitialize = useCallback(
-    async (modelKey: string) => {
-      if (llamaChat.isDownloading || llamaChat.isInitializingChat) return;
-      try {
-        await llamaChat.initializeChatModel(modelKey);
-      } catch {
-        openModal({
-          modalName: "DELETE_MODEL_ERROR",
-          aboveBottomSheet: true,
-          onConfirm: () => closeModal(),
-        });
-      }
-    },
-    [llamaChat, openModal, closeModal]
-  );
-
-  const handleChatDelete = useCallback(
-    (modelKey: string) => {
-      openModal({
-        modalName: "DELETE_MODEL_ACTION",
-        aboveBottomSheet: true,
-        onConfirm: () => {
-          llamaChat.deleteModel(modelKey);
-          closeModal();
-        },
-        onCancel: () => closeModal(),
-      });
-    },
-    [llamaChat, openModal, closeModal]
-  );
-
-  const handleEmbeddingsInitialize = useCallback(
-    async (modelKey: keyof typeof EMBEDDINGS_MODELS) => {
-      if (
-        llamaEmbeddings.isDownloading ||
-        llamaEmbeddings.isInitializingEmbedding
-      )
-        return;
-      try {
-        await llamaEmbeddings.initializeEmbeddingModel(modelKey);
-      } catch {
-        openModal({
-          modalName: "DELETE_MODEL_ERROR",
-          aboveBottomSheet: true,
-          onConfirm: () => closeModal(),
-        });
-      }
-    },
-    [llamaEmbeddings, openModal, closeModal]
-  );
-
-  const handleEmbeddingsDelete = useCallback(
-    (modelKey: string) => {
-      openModal({
-        modalName: "DELETE_MODEL_ACTION",
-        aboveBottomSheet: true,
-        onConfirm: () => {
-          llamaEmbeddings.deleteModel(modelKey);
-          closeModal();
-        },
-        onCancel: () => closeModal(),
-      });
-    },
-    [llamaEmbeddings, openModal, closeModal]
+  const needsSetup = !hasDownloadedEngineModel(
+    llamaChat.downloadedModels,
+    CHAT_MODEL_IDS
   );
 
   return (
-    <SettingsSection title={<SettingsAiSectionTitle />} icon="brain">
-      <ListItem
-        label={settingsAiAutoConnectLabel()}
-        description={settingsAiAutoConnectDescription()}
-        noChevron
-        detail={false}
-        itemRight={() => (
-          <View className="ml-2">
-            <Switch
-              checked={autoConnect}
-              onCheckedChange={setAutoConnect}
-              accessibilityLabel={settingsAiAutoConnectAccessibilityLabel()}
-            />
-          </View>
-        )}
-      />
-
-      <SettingsSheetRow
-        label={settingsAiProvidersLabel()}
-        value={providersValue}
-        sheetTitle={settingsAiProvidersLabel()}
-      >
-        <AiProvidersSettingsContent
-          aiProviders={aiProviders}
-          onChangeProviders={setAIProviders}
-        />
-      </SettingsSheetRow>
-
-      <SettingsSheetRow
-        label={settingsAiWhisperEngineLabel()}
-        subtitle={
-          WHISPER_MODELS.find((m) => m.id === whisper.currentModelId)?.label ??
-          formatModelLabel(whisper.currentModelId)
-        }
-        status={
-          whisper.isReady ? settingsStatusLoaded() : settingsStatusSetup()
-        }
-        statusTone={whisper.isReady ? "success" : "warning"}
-        sheetTitle={settingsAiWhisperEngineLabel()}
-      >
-        <WhisperSettingsContent
-          currentModelId={whisper.currentModelId}
-          isDownloading={whisper.isDownloading}
-          isInitializing={whisper.isInitializing}
-          downloadProgress={whisper.downloadProgress}
-          modelFiles={whisper.modelFiles}
-          onInitialize={handleWhisperInitialize}
-          onRelease={whisper.releaseAll}
-          onDelete={handleWhisperDelete}
-        />
-      </SettingsSheetRow>
-
-      <SettingsSheetRow
-        label={settingsAiLlamaChatEngineLabel()}
-        subtitle={
-          (llamaChat.currentModelId &&
-            CHAT_MODELS[llamaChat.currentModelId as keyof typeof CHAT_MODELS]
-              ?.name) ||
-          formatModelLabel(llamaChat.currentModelId)
-        }
-        status={
-          llamaChat.isReady ? settingsStatusLoaded() : settingsStatusSetup()
-        }
-        statusTone={llamaChat.isReady ? "success" : "warning"}
-        sheetTitle={settingsAiLlamaChatEngineLabel()}
-      >
-        <LlamaChatSettingsContent
-          currentModelId={llamaChat.currentModelId}
-          isDownloading={llamaChat.isDownloading}
-          activeDownloadModelId={llamaChat.activeDownloadModelId}
-          isInitializingChat={llamaChat.isInitializingChat}
-          downloadProgress={llamaChat.downloadProgress}
-          downloadedModels={llamaChat.downloadedModels}
-          onInitialize={handleChatInitialize}
-          onRelease={llamaChat.releaseChat}
-          onDelete={handleChatDelete}
-        />
-      </SettingsSheetRow>
-
-      <SettingsSheetRow
-        label={settingsAiEmbeddingsEngineLabel()}
-        subtitle={
-          (llamaEmbeddings.currentModelId &&
-            EMBEDDINGS_MODELS[
-              llamaEmbeddings.currentModelId as keyof typeof EMBEDDINGS_MODELS
-            ]?.name) ||
-          formatModelLabel(llamaEmbeddings.currentModelId)
-        }
-        status={
-          llamaEmbeddings.isReady
-            ? settingsStatusLoaded()
-            : settingsStatusSetupRequired()
-        }
-        statusTone={llamaEmbeddings.isReady ? "success" : "warning"}
-        sheetTitle={settingsAiEmbeddingsEngineLabel()}
-        borderBottom={false}
-      >
-        <LlamaEmbeddingsSettingsContent
-          currentModelId={llamaEmbeddings.currentModelId}
-          isDownloading={llamaEmbeddings.isDownloading}
-          activeDownloadModelId={llamaEmbeddings.activeDownloadModelId}
-          isInitializingEmbedding={llamaEmbeddings.isInitializingEmbedding}
-          downloadProgress={llamaEmbeddings.downloadProgress}
-          downloadedModels={llamaEmbeddings.downloadedModels}
-          onInitialize={handleEmbeddingsInitialize}
-          onRelease={llamaEmbeddings.releaseEmbedding}
-          onDelete={handleEmbeddingsDelete}
-        />
-      </SettingsSheetRow>
-    </SettingsSection>
+    <SettingsSection
+      title={<SettingsAiSectionTitle />}
+      icon="brain"
+      description={settingsAiRowDescription()}
+      value={needsSetup ? settingsStatusSetup() : undefined}
+      statusTone={needsSetup ? "warning" : "success"}
+      onPress={() => push("/settings/ai")}
+    />
   );
 }

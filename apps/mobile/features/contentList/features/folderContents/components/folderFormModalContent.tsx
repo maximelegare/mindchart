@@ -7,24 +7,39 @@ import { BottomSheetTextInput } from "@/components/primitives/bottomSheet/bottom
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ActivityIndicator, Alert, View } from "react-native";
+import { AreaColorPicker } from "@/features/contentList/components/areaColorPicker";
+import { IconPicker } from "@/components/ui/iconPicker";
+import { DEFAULT_AREA_COLOR } from "@/features/contentList/data/areaColors";
+import { DEFAULT_AREA_ICON } from "@/features/contentList/data/areaIcons";
 import {
   FolderFormCancelLabel,
+  FolderFormColorLabel,
   FolderFormCreateButtonLabel,
   FolderFormCreatingButtonLabel,
+  FolderFormIconLabel,
+  FolderFormKind,
+  FolderFormMode,
   FolderFormNameLabel,
   FolderFormSaveButtonLabel,
   FolderFormSavingButtonLabel,
   FolderFormTitle,
   folderFormCreateFailedAlertTitle,
+  folderFormEditFailedAlertTitle,
   folderFormNamePlaceholder,
   folderFormNameRequiredError,
-  folderFormRenameFailedAlertTitle,
 } from "./folderFormLabels";
 
 type FolderFormModalContentProps = {
-  mode: "create" | "rename";
+  mode: FolderFormMode;
+  kind?: FolderFormKind;
   initialLabel?: string;
-  onSave: (label: string) => Promise<void>;
+  initialColor?: string | null;
+  initialIcon?: string | null;
+  onSave: (
+    label: string,
+    color?: string | null,
+    icon?: string | null
+  ) => Promise<void>;
   /** Prefer this over the modal close when hosting in a bottom sheet. */
   onClose?: () => void;
   inBottomSheet?: boolean;
@@ -33,11 +48,16 @@ type FolderFormModalContentProps = {
 
 type FolderFormValues = {
   label: string;
+  color: string;
+  icon: string;
 };
 
 export const FolderFormModalContent = ({
   mode,
+  kind = "folder",
   initialLabel = "",
+  initialColor,
+  initialIcon,
   onSave,
   onClose,
   inBottomSheet = false,
@@ -47,6 +67,13 @@ export const FolderFormModalContent = ({
   const close = onClose ?? modal.closeModal;
   const [isPending, setIsPending] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const isArea = kind === "area";
+  const resolvedInitialColor = initialColor?.trim()
+    ? initialColor
+    : DEFAULT_AREA_COLOR;
+  const resolvedInitialIcon = initialIcon?.trim()
+    ? initialIcon
+    : DEFAULT_AREA_ICON;
 
   const {
     control,
@@ -56,6 +83,8 @@ export const FolderFormModalContent = ({
     mode: "onChange",
     defaultValues: {
       label: initialLabel,
+      color: resolvedInitialColor,
+      icon: resolvedInitialIcon,
     },
   });
 
@@ -63,19 +92,31 @@ export const FolderFormModalContent = ({
     if (disableSubmit) return;
     const trimmed = values.label.trim();
     if (!trimmed) return;
-    if (mode === "rename" && trimmed === initialLabel) return;
+    const colorUnchanged = !isArea || values.color === resolvedInitialColor;
+    const iconUnchanged = !isArea || values.icon === resolvedInitialIcon;
+    if (
+      mode === "edit" &&
+      trimmed === initialLabel &&
+      colorUnchanged &&
+      iconUnchanged
+    )
+      return;
 
     setErrorMessage(null);
     setIsPending(true);
     try {
-      await onSave(trimmed);
+      await onSave(
+        trimmed,
+        isArea ? values.color : null,
+        isArea ? values.icon : null
+      );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       setErrorMessage(message);
       Alert.alert(
         mode === "create"
           ? folderFormCreateFailedAlertTitle()
-          : folderFormRenameFailedAlertTitle(),
+          : folderFormEditFailedAlertTitle(),
         message
       );
     } finally {
@@ -86,7 +127,7 @@ export const FolderFormModalContent = ({
   return (
     <View className="flex-col gap-4">
       {!inBottomSheet ? (
-        <ModalTitle title={<FolderFormTitle mode={mode} />} />
+        <ModalTitle title={<FolderFormTitle mode={mode} kind={kind} />} />
       ) : null}
 
       {errorMessage ? (
@@ -111,7 +152,7 @@ export const FolderFormModalContent = ({
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
-                placeholder={folderFormNamePlaceholder()}
+                placeholder={folderFormNamePlaceholder(kind)}
                 autoFocus
                 autoCapitalize="words"
                 returnKeyType="done"
@@ -122,7 +163,7 @@ export const FolderFormModalContent = ({
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
-                placeholder={folderFormNamePlaceholder()}
+                placeholder={folderFormNamePlaceholder(kind)}
                 autoFocus
                 autoCapitalize="words"
                 returnKeyType="done"
@@ -132,6 +173,37 @@ export const FolderFormModalContent = ({
           </View>
         )}
       />
+
+      {isArea ? (
+        <>
+          <Controller
+            control={control}
+            name="color"
+            rules={{ required: true }}
+            render={({ field: { value, onChange } }) => (
+              <View className="flex-col gap-1">
+                <Label nativeID="area-color">
+                  <FolderFormColorLabel />
+                </Label>
+                <AreaColorPicker value={value} onChange={onChange} />
+              </View>
+            )}
+          />
+          <Controller
+            control={control}
+            name="icon"
+            rules={{ required: true }}
+            render={({ field: { value, onChange } }) => (
+              <View className="flex-col gap-1">
+                <Label nativeID="area-icon">
+                  <FolderFormIconLabel />
+                </Label>
+                <IconPicker value={value} onChange={onChange} />
+              </View>
+            )}
+          />
+        </>
+      ) : null}
 
       <View className="flex-row justify-end gap-2 mt-2 items-center">
         <Button variant="default" onPress={close} disabled={isPending}>
@@ -145,7 +217,7 @@ export const FolderFormModalContent = ({
             disableSubmit ||
             !isValid ||
             isPending ||
-            (mode === "rename" ? !isDirty : false)
+            (mode === "edit" ? !isDirty : false)
           }
           onPress={submit}
         >

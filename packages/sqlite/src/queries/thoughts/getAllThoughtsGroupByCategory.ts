@@ -7,6 +7,7 @@ import {
   TextContentTable,
   ThoughtTable,
 } from "../../schema.root";
+import { ThoughtTitleContentTable } from "../titleContent/titleContentTables";
 import { type DB } from "../../utils/initialize/getOPDatabase";
 
 export const getAllThoughtsGroupByCategoryQuery = async (db: DB) => {
@@ -18,13 +19,15 @@ export const getAllThoughtsGroupByCategoryQuery = async (db: DB) => {
         category_color: CategoryTable.color,
         category_created_at: CategoryTable.createdAt,
         thought_id: ThoughtTable.id,
-        thought_title: ThoughtTable.title,
+        thought_title_content_id: ThoughtTable.titleContentId,
+        thought_title: ThoughtTitleContentTable.text,
         thought_semantic_label: ThoughtTable.semanticLabel,
         thought_created_at: ThoughtTable.createdAt,
         thought_note_id: ThoughtTable.noteId,
         thought_category_id: ThoughtTable.categoryId,
         thought_type: ThoughtTable.type,
         thought_content_id: ThoughtTable.contentId,
+        thought_is_seed: ThoughtTable.isSeed,
         content_text: sql<string>`COALESCE(
           ${TextContentTable.text},
           ${ListItemContentTable.text},
@@ -47,6 +50,10 @@ export const getAllThoughtsGroupByCategoryQuery = async (db: DB) => {
       .leftJoin(
         CheckboxContentTable,
         eq(CheckboxContentTable.id, ThoughtTable.contentId)
+      )
+      .leftJoin(
+        ThoughtTitleContentTable,
+        eq(ThoughtTitleContentTable.id, ThoughtTable.titleContentId)
       );
 
     const categoriesById = new Map<
@@ -66,6 +73,7 @@ export const getAllThoughtsGroupByCategoryQuery = async (db: DB) => {
       const thought = assembleThought({
         id: row.thought_id,
         thoughtId: row.thought_id,
+        titleContentId: row.thought_title_content_id,
         title: row.thought_title,
         semanticLabel: row.thought_semantic_label,
         createdAt: row.thought_created_at,
@@ -73,6 +81,7 @@ export const getAllThoughtsGroupByCategoryQuery = async (db: DB) => {
         noteId: row.thought_note_id,
         type: row.thought_type,
         contentId: row.thought_content_id,
+        isSeed: row.thought_is_seed,
         contentText: row.content_text,
         contentStyle: row.content_style,
         checked: row.checked,

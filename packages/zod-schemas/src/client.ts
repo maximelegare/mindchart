@@ -55,11 +55,13 @@ export const NotesJoinThoughtsParsedJSONPageSchema = z.object({
   rawText: z.string(),
   folderId: z.string().nullable().optional(),
   folderLabel: z.string().nullable().optional(),
+  titleContentId: z.string().optional(),
   feeling: FeelingValueSchema.nullable().optional(),
   locationId: z.string().nullable().optional(),
   locationName: z.string().nullable().optional(),
   persons: z.array(PersonSchema).optional(),
   showTitles: z.boolean().optional().default(false),
+  isSeed: z.boolean().optional(),
   thoughts: z.array(ThoughtSchema),
 });
 
@@ -102,6 +104,7 @@ export const LocalAIResThoughtSchema = z.object({
     .object({
       text: z.string().optional(),
       checked: z.boolean().optional(),
+      style: z.enum(["block", "inline"]).optional(),
     })
     .optional(),
   category: z.string().optional(),
@@ -114,10 +117,10 @@ export const LocalAIResNoteSchema = z.object({
   summary: z
     .union([z.string(), z.array(z.string())])
     .transform((value) =>
-      Array.isArray(value) ? value.join(" ").trim() : value
+      Array.isArray(value) ? value.join("\n").trim() : value
     ),
   rawText: z.string().optional(),
-  thoughts: z.array(LocalAIResThoughtSchema),
+  thoughts: z.array(LocalAIResThoughtSchema).optional().default([]),
 });
 
 export const SeedLocalAIResNoteSchema = z.object({
@@ -186,6 +189,12 @@ export {
   FeelingValueSchema,
   LocationSchema,
   EmbeddingSchema,
+  TitleContentEmbeddingSchema,
+  FolderEmbeddingSchema,
+  AiChatMessageRoleSchema,
+  AiChatMessageTypeSchema,
+  AiChatToolCallSchema,
+  AiChatMessageSchema,
 } from "./schemas";
 
 export type {
@@ -205,5 +214,11 @@ export type {
   FeelingValue,
   Location,
   Embedding,
+  TitleContentEmbedding,
+  FolderEmbedding,
   Folder,
+  AiChatMessageRole,
+  AiChatMessageType,
+  AiChatToolCall,
+  AiChatMessage,
 } from "./schemas";

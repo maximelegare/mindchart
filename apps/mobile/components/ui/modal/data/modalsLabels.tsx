@@ -74,6 +74,51 @@ export function getDiscardUnsavedNoteModal(): ModalPreset {
   };
 }
 
+export function getClearAskAiChatModal(): ModalPreset {
+  return {
+    title: fbs("Clear chat?", "Clear Ask AI chat confirmation modal title"),
+    description: fbs(
+      "This deletes the Ask AI conversation from this device.",
+      "Clear Ask AI chat confirmation modal description"
+    ),
+    confirmButton: {
+      text: fbs("Clear Chat", "Clear Ask AI chat confirmation confirm button"),
+      variant: "destructive",
+    },
+    cancelButton: {
+      text: fbs("Cancel", "Clear Ask AI chat confirmation cancel button"),
+      variant: "default",
+    },
+  };
+}
+
+export function getDiscardAskAiRecordingModal(): ModalPreset {
+  return {
+    title: fbs(
+      "Discard recording?",
+      "Discard Ask AI recording confirmation modal title"
+    ),
+    description: fbs(
+      "This recording will be deleted.",
+      "Discard Ask AI recording confirmation modal description"
+    ),
+    confirmButton: {
+      text: fbs(
+        "Discard",
+        "Discard Ask AI recording confirmation confirm button"
+      ),
+      variant: "destructive",
+    },
+    cancelButton: {
+      text: fbs(
+        "Cancel",
+        "Discard Ask AI recording confirmation cancel button"
+      ),
+      variant: "default",
+    },
+  };
+}
+
 export function getDiscardNoteChangesModal(): ModalPreset {
   return {
     title: fbs(
@@ -191,22 +236,6 @@ export function getDeleteModelActionModal(): ModalPreset {
   };
 }
 
-export function getAiSetupRequiredModal(): ModalPreset {
-  return {
-    title: fbs("AI Setup Required", "AI setup required modal title"),
-    description: fbs(
-      "You will need to download an embeddings model to use local AI features. Go to Settings to set it up.",
-      "AI setup required modal description"
-    ),
-    confirmButton: {
-      text: fbs("Go to Settings", "AI setup required modal confirm button"),
-    },
-    cancelButton: {
-      text: fbs("Cancel", "AI setup required modal cancel button"),
-    },
-  };
-}
-
 export function getDisableRecoveryPasswordModal(): ModalPreset {
   return {
     title: fbs(
@@ -304,13 +333,14 @@ const TRANSLATED_MODALS: Partial<Record<ModalContent, () => ModalPreset>> = {
   DELETE_NOTE_CONFIRMATION: getDeleteNoteConfirmationModal,
   DISCARD_UNSAVED_NOTE: getDiscardUnsavedNoteModal,
   DISCARD_NOTE_CHANGES: getDiscardNoteChangesModal,
+  CLEAR_ASK_AI_CHAT: getClearAskAiChatModal,
+  DISCARD_ASK_AI_RECORDING: getDiscardAskAiRecordingModal,
   DELETE_FOLDER_CONFIRMATION: getDeleteFolderConfirmationModal,
   DELETE_WORKSPACE: getDeleteWorkspaceConfirmationModal,
   IMPORT_WORKSPACE_CHOICE: getImportWorkspaceChoiceModal,
   INITIALIZE_MODEL_ERROR: getInitializeModelErrorModal,
   DELETE_MODEL_ERROR: getDeleteModelErrorModal,
   DELETE_MODEL_ACTION: getDeleteModelActionModal,
-  AI_SETUP_REQUIRED: getAiSetupRequiredModal,
   DISABLE_RECOVERY_PASSWORD: getDisableRecoveryPasswordModal,
   BIOMETRICS_UNAVAILABLE: getBiometricsUnavailableModal,
   DELETE_DATABASE_FILE: getDeleteDatabaseFileModal,

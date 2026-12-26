@@ -27,7 +27,8 @@ import {
 } from "../lockScreenLabels";
 import { settingsStatusSelected } from "@/features/settings/settingsLabels";
 
-const MODE_OPTIONS: LockScreenMode[] = ["off", "system", "customPin"];
+const ALL_MODE_OPTIONS: LockScreenMode[] = ["off", "system", "customPin"];
+const ENABLED_MODE_OPTIONS: LockScreenMode[] = ["system", "customPin"];
 
 type PendingAction =
   | { type: "disable"; target: LockScreenMode }
@@ -36,11 +37,17 @@ type PendingAction =
 
 type LockScreenSettingsFeatureProps = {
   onPinConfigured?: () => void;
+  /** When false, Off is handled by the row switch instead of this list. */
+  includeOffOption?: boolean;
 };
 
 export function LockScreenSettingsFeature({
   onPinConfigured,
+  includeOffOption = true,
 }: LockScreenSettingsFeatureProps = {}) {
+  const modeOptions = includeOffOption
+    ? ALL_MODE_OPTIONS
+    : ENABLED_MODE_OPTIONS;
   const { colorScheme } = useColorScheme();
   const lockScreenMode = useSecuritySettingsPreferences(
     (s) => s.lockScreenMode
@@ -182,13 +189,13 @@ export function LockScreenSettingsFeature({
         <SettingsLockScreenIntro />
       </Typography>
 
-      {MODE_OPTIONS.map((mode, index) => (
+      {modeOptions.map((mode, index) => (
         <ListItem
           key={mode}
           surface="none"
           label={getLockScreenModeLabel(mode)}
           description={getLockScreenModeDescription(mode)}
-          borderBottom={index < MODE_OPTIONS.length - 1}
+          borderBottom={index < modeOptions.length - 1}
           noChevron
           onPress={() => selectMode(mode)}
           itemRight={() => (

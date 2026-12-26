@@ -11,6 +11,12 @@ import { initWhisper, type WhisperContext } from "whisper.rn/index.js";
 
 /* --- Constants --- */
 import { WHISPER_MODELS } from "../data/whisperModels";
+import {
+  getWhisperRuntime,
+  getWhisperRuntimeModelId,
+  setWhisperRuntime,
+} from "../runtime/whisperRuntime";
+import { logAiEvent } from "@/features/aiManager/services/aiLog";
 
 const MODEL_DIR = `${FileSystem.documentDirectory}whisper-models/`;
 
@@ -25,6 +31,7 @@ interface WhisperState {
 }
 
 interface WhisperActions {
+  downloadModel: (modelId: string) => Promise<void>;
   initializeModel: (modelId: string) => Promise<void>;
   releaseAll: () => Promise<void>;
   deleteModel: (modelId: string) => Promise<void>;
@@ -91,15 +98,19 @@ export const WhisperProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [checkDownloadedModels]);
 
   const releaseAll = useCallback(async () => {
-    if (state.whisperContext) {
-      await state.whisperContext.release();
+    const context = getWhisperRuntime();
+    const modelId = getWhisperRuntimeModelId();
+    if (context) {
+      await context.release();
+      logAiEvent("whisper", "unloaded", modelId);
     }
+    setWhisperRuntime(null);
     setState((prev) => ({
       ...prev,
       whisperContext: null,
       currentModelId: null,
     }));
-  }, [state.whisperContext]);
+  }, []);
 
   const deleteModel = useCallback(
     async (modelId: string) => {
@@ -120,6 +131,49 @@ export const WhisperProvider: React.FC<{ children: React.ReactNode }> = ({
       }
     },
     [state.currentModelId, releaseAll]
+  );
+
+  const downloadModel = useCallback(
+    async (modelId: string) => {
+      const model = WHISPER_MODELS.find((m) => m.id === modelId);
+      if (!model) throw new Error("Model not found");
+
+      const dirInfo = await FileSystem.getInfoAsync(MODEL_DIR);
+      if (!dirInfo.exists) {
+        await FileSystem.makeDirectoryAsync(MODEL_DIR, { intermediates: true });
+      }
+
+      const fileUri = `${MODEL_DIR}${model.filename}`;
+      const info = await FileSystem.getInfoAsync(fileUri);
+      if (info.exists) {
+        await checkDownloadedModels();
+        return;
+      }
+
+      setState((prev) => ({ ...prev, isDownloading: true }));
+      try {
+        const downloadResumable = FileSystem.createDownloadResumable(
+          model.url,
+          fileUri,
+          {},
+          (p) => {
+            const progress = p.totalBytesWritten / p.totalBytesExpectedToWrite;
+            setState((prev) => ({
+              ...prev,
+              downloadProgress: {
+                ...prev.downloadProgress,
+                [modelId]: progress,
+              },
+            }));
+          }
+        );
+        await downloadResumable.downloadAsync();
+        await checkDownloadedModels();
+      } finally {
+        setState((prev) => ({ ...prev, isDownloading: false }));
+      }
+    },
+    [checkDownloadedModels]
   );
 
   const initializeModel = useCallback(
@@ -157,11 +211,15 @@ export const WhisperProvider: React.FC<{ children: React.ReactNode }> = ({
 
       setState((prev) => ({ ...prev, isInitializing: true }));
       try {
-        if (state.whisperContext) await state.whisperContext.release();
+        const existing = getWhisperRuntime();
+        if (existing) await existing.release();
 
+        logAiEvent("whisper", "loading", modelId);
         const context = await initWhisper({ filePath: fileUri });
         const finalInfo = await FileSystem.getInfoAsync(fileUri);
 
+        setWhisperRuntime(context, modelId);
+        logAiEvent("whisper", "loaded", modelId);
         setState((prev) => ({
           ...prev,
           whisperContext: context,
@@ -183,12 +241,20 @@ export const WhisperProvider: React.FC<{ children: React.ReactNode }> = ({
   const value = useMemo(
     () => ({
       ...state,
+      downloadModel,
       initializeModel,
       releaseAll,
       deleteModel,
       checkDownloadedModels,
     }),
-    [state, initializeModel, releaseAll, deleteModel, checkDownloadedModels]
+    [
+      state,
+      downloadModel,
+      initializeModel,
+      releaseAll,
+      deleteModel,
+      checkDownloadedModels,
+    ]
   );
 
   return (

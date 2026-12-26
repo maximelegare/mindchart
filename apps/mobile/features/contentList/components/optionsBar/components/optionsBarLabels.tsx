@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import { Icon } from "@/components/ui/icons/icon";
 import type {
-  DisplayMode,
   FoldersMode,
+  LayoutMode,
   OptionsBar,
   SortDirection,
   SortField,
@@ -132,12 +132,12 @@ export function FoldersModeChipLabel({ mode }: { mode: FoldersMode }) {
   return <fbt desc="Folders mode: without folders">Without folders</fbt>;
 }
 
-export function DisplayModeChipLabel({ mode }: { mode: DisplayMode }) {
-  if (mode === "notes") {
-    return <fbt desc="Display mode: notes">Display Notes</fbt>;
+export function LayoutModeChipLabel({ mode }: { mode: LayoutMode }) {
+  if (mode === "grid") {
+    return <fbt desc="Content list layout: grid">Grid</fbt>;
   }
 
-  return <fbt desc="Display mode: categories">Display Categories</fbt>;
+  return <fbt desc="Content list layout: list">List</fbt>;
 }
 
 export type OptionLabelRenderer<T extends string> = (value: T) => ReactNode;

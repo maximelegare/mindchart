@@ -32,7 +32,7 @@ export default defineConfig({
         {
           icon: "github",
           label: "GitHub",
-          href: "https://github.com/maximelegare/mindchart",
+          href: "https://github.com/maximelegare/mindchart-closed",
         },
       ],
       components: {
@@ -97,7 +97,9 @@ export default defineConfig({
             { label: "Speech to text", slug: "ai/speach-to-text" },
             { label: "LLM", slug: "ai/llm" },
             { label: "Embeddings", slug: "ai/embeddings" },
-            { label: "Auto connect", slug: "ai/auto-connect" },
+            { label: "Decision", slug: "ai/decision" },
+            { label: "Tool selector", slug: "ai/tool-selector" },
+            { label: "Tools", slug: "ai/tools" },
             { label: "AI privacy", slug: "ai/privacy" },
           ],
         },

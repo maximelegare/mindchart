@@ -1,0 +1,287 @@
+name: Publish GitHub Release
+
+on:
+  workflow_call:
+    inputs:
+      artifact-name:
+        description: "Artifact uploaded by the APK build job"
+        required: true
+        type: string
+      apk-name:
+        description: "APK filename inside the artifact"
+        required: true
+        type: string
+      sha256-name:
+        description: "SHA256 filename inside the artifact"
+        required: true
+        type: string
+      channel:
+        description: "Release channel (alpha or main)"
+        required: true
+        type: string
+      release-note:
+        description: "Optional note appended to the changelog"
+        required: false
+        type: string
+        default: ""
+      prerelease:
+        description: "Mark the GitHub release as a prerelease"
+        required: false
+        type: boolean
+        default: false
+      alpha-iteration:
+        description: "Alpha iteration (e.g. 3 → vX.Y.Z-alpha.3). Empty = next available."
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-github-release-${{ inputs.channel }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: .
+
+      - name: Fetch git history and tags
+        run: git fetch --prune --tags --force
+
+      - name: Resolve release tag
+        id: release-tag
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          ALPHA_ITERATION: ${{ inputs.alpha-iteration }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          case "${CHANNEL}" in
+            alpha|main) ;;
+            *)
+              echo "::error::Unsupported channel '${CHANNEL}'. Expected alpha or main."
+              exit 1
+              ;;
+          esac
+
+          VERSION=$(node -p "require('./apps/mobile/package.json').version")
+          REPO="${GITHUB_REPOSITORY}"
+
+          if [ "${CHANNEL}" = "main" ]; then
+            TAG="v${VERSION}"
+          elif [ -n "${ALPHA_ITERATION}" ]; then
+            if ! [[ "${ALPHA_ITERATION}" =~ ^[1-9][0-9]*$ ]]; then
+              echo "::error::alpha-iteration must be a positive integer."
+              exit 1
+            fi
+            TAG="v${VERSION}-alpha.${ALPHA_ITERATION}"
+          else
+            MATCHING_REFS=$(gh api --paginate \
+              "repos/${REPO}/git/matching-refs/tags/v${VERSION}-alpha." \
+              --jq '.[].ref' 2>/dev/null || true)
+
+            MAX=0
+            while IFS= read -r REF; do
+              [ -z "${REF}" ] && continue
+              NAME="${REF#refs/tags/}"
+              ITER="${NAME##*.}"
+              PREFIX="${NAME%.*}"
+              if [ "${PREFIX}" = "v${VERSION}-alpha" ] &&
+                [[ "${ITER}" =~ ^[0-9]+$ ]] &&
+                [ "${ITER}" -gt "${MAX}" ]; then
+                MAX="${ITER}"
+              fi
+            done <<< "${MATCHING_REFS}"
+
+            TAG="v${VERSION}-alpha.$((MAX + 1))"
+          fi
+
+          if gh release view "${TAG}" --repo "${REPO}" >/dev/null 2>&1; then
+            IS_DRAFT=$(gh release view "${TAG}" --repo "${REPO}" \
+              --json isDraft --jq '.isDraft')
+            if [ "${IS_DRAFT}" != "true" ]; then
+              echo "::error::${TAG} is already published. Bump apps/mobile/package.json version before releasing again."
+              exit 1
+            fi
+          fi
+
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Resolved tag: ${TAG}"
+
+      - name: Generate changelog
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          RELEASE_NOTE: ${{ inputs.release-note }}
+          TAG: ${{ steps.release-tag.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          BUILD_DATE=$(date -u +"%Y-%m-%d")
+
+          LAST_TAG=""
+          while IFS= read -r CANDIDATE; do
+            [ -z "${CANDIDATE}" ] && continue
+            [ "${CANDIDATE}" = "${TAG}" ] && continue
+            if [ "${CHANNEL}" = "main" ] &&
+              ! [[ "${CANDIDATE}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              continue
+            fi
+            if [ "${CHANNEL}" = "alpha" ] &&
+              ! [[ "${CANDIDATE}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+$ ]]; then
+              continue
+            fi
+            LAST_TAG="${CANDIDATE}"
+            break
+          done < <(git tag -l 'v[0-9]*' --sort=-v:refname)
+
+          if [ -z "$LAST_TAG" ]; then
+            ALL_LOGS=$(git log -50 --pretty=format:"%s")
+          else
+            ALL_LOGS=$(git log "${LAST_TAG}..HEAD" --pretty=format:"%s")
+          fi
+
+          {
+            echo "## ${TAG} (${BUILD_DATE})"
+            echo ""
+            echo "Channel: **${CHANNEL}**"
+          } > changelog.md
+
+          FEATURE_LOGS=$(printf '%s\n' "$ALL_LOGS" |
+            grep -Ei '^feat(\([^)]*\))?:' || true)
+
+          NON_FEATURE_LOGS=$(printf '%s\n' "$ALL_LOGS" |
+            grep -Eiv '^feat(\([^)]*\))?:' || true)
+
+          if [ -n "$FEATURE_LOGS" ]; then
+            echo "" >> changelog.md
+            echo "## 🚀 Highlights" >> changelog.md
+            printf '%s\n' "$FEATURE_LOGS" | sed 's/^/- /' >> changelog.md
+          fi
+
+          while IFS='|' read -r TITLE PATTERN; do
+            CATEGORY_LOG=$(printf '%s\n' "$NON_FEATURE_LOGS" |
+              grep -Ei "^(${PATTERN})(\([^)]*\))?:" || true)
+
+            if [ -n "$CATEGORY_LOG" ]; then
+              echo "" >> changelog.md
+              echo "### ${TITLE}" >> changelog.md
+              printf '%s\n' "$CATEGORY_LOG" | sed 's/^/- /' >> changelog.md
+            fi
+          done <<'CATEGORIES'
+          🐛 Fixes|fix
+          ⚡ Improvements|perf|refactor|improve
+          📝 Docs|docs
+          ⚙️ Chore|chore
+          🔧 Build|build
+          🤖 CI|ci
+          🔄 Reverts|revert
+          🎨 Style|style
+          🧪 Tests|test
+          CATEGORIES
+
+          if [ -n "${RELEASE_NOTE}" ]; then
+            echo "" >> changelog.md
+            echo "## Release note" >> changelog.md
+            printf '%s\n' "${RELEASE_NOTE}" >> changelog.md
+          fi
+
+          echo "===== Generated changelog ====="
+          cat changelog.md
+
+      - name: Publish tag and draft release
+        env:
+          TAG: ${{ steps.release-tag.outputs.tag }}
+          APK_NAME: ${{ inputs.apk-name }}
+          SHA256_NAME: ${{ inputs.sha256-name }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -f "./${APK_NAME}"
+          test -f "./${SHA256_NAME}"
+
+          REPO="${GITHUB_REPOSITORY}"
+          echo "Publishing ${TAG} to ${REPO}"
+
+          if gh release view "${TAG}" --repo "${REPO}" >/dev/null 2>&1; then
+            IS_DRAFT=$(gh release view "${TAG}" --repo "${REPO}" \
+              --json isDraft --jq '.isDraft')
+            if [ "${IS_DRAFT}" != "true" ]; then
+              echo "::error::Release ${TAG} is already published on ${REPO}. Refusing to modify it."
+              exit 1
+            fi
+            echo "Existing draft release ${TAG} will be updated."
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+            TAG_COMMIT=$(git rev-list -n 1 "${TAG}")
+
+            if [ "${TAG_COMMIT}" != "${GITHUB_SHA}" ]; then
+              echo "::error::Tag ${TAG} already points to a different commit."
+              exit 1
+            fi
+
+            echo "Tag ${TAG} already exists on the expected commit."
+          else
+            git tag -a "${TAG}" -m "Release ${TAG}" "${GITHUB_SHA}"
+            git push origin "refs/tags/${TAG}"
+            echo "Tag ${TAG} pushed."
+          fi
+
+          EXTRA_FLAGS=(--draft)
+          if [ "${PRERELEASE}" = "true" ]; then
+            EXTRA_FLAGS+=(--prerelease)
+          fi
+
+          if gh release view "${TAG}" --repo "${REPO}" >/dev/null 2>&1; then
+            echo "Updating existing draft release ${TAG}..."
+
+            gh release upload "${TAG}" \
+              "./${APK_NAME}" \
+              "./${SHA256_NAME}" \
+              --repo "${REPO}" \
+              --clobber
+
+            gh release edit "${TAG}" \
+              --repo "${REPO}" \
+              --title "${TAG}" \
+              --notes-file changelog.md \
+              "${EXTRA_FLAGS[@]}"
+          else
+            echo "Creating draft release ${TAG}..."
+
+            gh release create "${TAG}" \
+              "./${APK_NAME}" \
+              "./${SHA256_NAME}" \
+              --repo "${REPO}" \
+              --title "${TAG}" \
+              --notes-file changelog.md \
+              --target "${GITHUB_SHA}" \
+              "${EXTRA_FLAGS[@]}"
+          fi
+
+          echo "===== Publication complete ====="
+          echo "Repository: https://github.com/${REPO}"
+          echo "Tag: https://github.com/${REPO}/releases/tag/${TAG}"

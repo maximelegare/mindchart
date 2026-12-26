@@ -134,6 +134,7 @@ export const ThoughtBaseSchema = z
     thoughtId: z.string(),
     noteId: z.string(),
     contentId: z.string(),
+    titleContentId: z.string().optional(),
     title: z.string(),
     categoryId: z.string(),
     semanticLabel: z.string(),
@@ -148,6 +149,7 @@ export const ThoughtBaseSchema = z
     nlpStructureAnchor: z.custom<Float32Array>().optional().nullable(),
     createdAt: z.string().nullable(),
     position: z.number().int().optional(),
+    isSeed: sqliteBoolean.optional(),
   })
   .merge(ThoughtJoinFieldsSchema);
 
@@ -293,6 +295,7 @@ export const assembleThought = (raw: LooseThoughtRecord): Thought => {
     thoughtId: asString(raw.thoughtId ?? id),
     noteId: asString(raw.noteId),
     contentId: asString(raw.contentId ?? ""),
+    titleContentId: asString(raw.titleContentId) || undefined,
     title: asString(raw.title),
     categoryId: asString(raw.categoryId, "uncategorized") || "uncategorized",
     semanticLabel: asString(raw.semanticLabel),
@@ -302,6 +305,7 @@ export const assembleThought = (raw: LooseThoughtRecord): Thought => {
     nlpStructureLocked: parseNlpStructureLocked(raw.nlpStructureLocked),
     nlpStructureSourceHash: asString(raw.nlpStructureSourceHash) || undefined,
     nlpStructureAnchor: parseNlpStructureAnchor(raw.nlpStructureAnchor),
+    isSeed: parseNlpStructureLocked(raw.isSeed),
     createdAt:
       raw.createdAt == null || raw.createdAt === ""
         ? null
@@ -350,8 +354,23 @@ export const EmbeddingSchema = z.object({
     .nullable(),
 });
 
+export const TitleContentEmbeddingSchema = z.object({
+  titleContentId: z.string(),
+  embedding: z.custom<Float32Array>().nullable(),
+});
+
+export type TitleContentEmbedding = z.infer<typeof TitleContentEmbeddingSchema>;
+
+export const FolderEmbeddingSchema = z.object({
+  folderId: z.string(),
+  embedding: z.custom<Float32Array>().nullable(),
+});
+
+export type FolderEmbedding = z.infer<typeof FolderEmbeddingSchema>;
+
 export const NoteSchema = z.object({
   id: z.string(),
+  titleContentId: z.string().optional(),
   title: z.string(),
   summary: z.string(),
   rawText: z.string().default(""),
@@ -365,6 +384,7 @@ export const NoteSchema = z.object({
   updatedAt: z.string().optional(),
   lastViewedAt: z.string().nullable().optional(),
   showTitles: sqliteBoolean.optional(),
+  isSeed: sqliteBoolean.optional(),
 });
 
 export const ThoughtWithEmbeddingSchema = ThoughtSchema.and(
@@ -377,7 +397,46 @@ export const FolderSchema = z.object({
   id: z.string(),
   path: z.string(),
   label: z.string(),
+  color: z.string().nullable().optional(),
+  icon: z.string().nullable().optional(),
+  isSeed: sqliteBoolean.optional(),
   createdAt: z.string().optional(),
 });
 
 export type Folder = z.infer<typeof FolderSchema>;
+
+export const AiChatMessageRoleSchema = z.enum([
+  "system",
+  "user",
+  "assistant",
+  "tool",
+]);
+
+export const AiChatMessageTypeSchema = z.enum(["message", "generated-note"]);
+
+export const AiChatToolCallSchema = z.object({
+  type: z.literal("function"),
+  id: z.string().optional(),
+  function: z.object({
+    name: z.string(),
+    arguments: z.string(),
+  }),
+});
+
+export const AiChatMessageSchema = z.object({
+  id: z.string(),
+  role: AiChatMessageRoleSchema,
+  type: AiChatMessageTypeSchema.default("message"),
+  content: z.string().default(""),
+  toolCalls: z.array(AiChatToolCallSchema).nullable().optional(),
+  toolCallId: z.string().nullable().optional(),
+  toolName: z.string().nullable().optional(),
+  noteId: z.string().nullable().optional(),
+  position: z.number(),
+  createdAt: z.string().optional(),
+});
+
+export type AiChatMessageRole = z.infer<typeof AiChatMessageRoleSchema>;
+export type AiChatMessageType = z.infer<typeof AiChatMessageTypeSchema>;
+export type AiChatToolCall = z.infer<typeof AiChatToolCallSchema>;
+export type AiChatMessage = z.infer<typeof AiChatMessageSchema>;

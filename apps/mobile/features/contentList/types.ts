@@ -7,6 +7,8 @@ export type DisplayKey = "notes" | "notes-overview" | "categories";
 
 export type FoldersMode = "with" | "without";
 
+export type LayoutMode = "list" | "grid";
+
 export type SortField =
   | "alphabetical"
   | "lastViewed"
@@ -20,6 +22,8 @@ export type OptionsBar = {
   sortDirection: SortDirection;
   groupBy: "folders" | "categories" | "dates" | "none";
   displayMode: DisplayMode;
+  /** Notes cards as a stacked list or a 2-column masonry grid */
+  layoutMode: LayoutMode;
   /** Browse via folders + breadcrumbs, or via folder/category filter chips */
   foldersMode: FoldersMode;
   /** `null` = All folders */

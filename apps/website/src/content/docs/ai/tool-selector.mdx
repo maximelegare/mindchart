@@ -1,0 +1,54 @@
+---
+title: Tool selector
+description: On-device Function Engine that picks which Ask AI tool to run for a message.
+---
+
+import InlineIcon from "../../../components/InlineIcon.astro";
+import Sparkles from "lucide-astro/Sparkles";
+import NotebookText from "lucide-astro/NotebookText";
+
+The **Function Engine** is the **tool selector** for **Ask AI**. It reads your message and chooses a [tool](/ai/tools/) instead of answering as a general chatbot.
+
+It is **optional**. If it is not downloaded, Ask AI will not guess: you pick a tool yourself with `/` or the tool chips before sending.
+
+Download and load it from **Settings → AI → Function Engine**.
+
+## When it runs
+
+Open **Ask AI**<InlineIcon label="AI"><Sparkles /></InlineIcon> and send a message **without** a slash command.
+
+The selector then picks one of:
+
+- **[/retrieve_content](/ai/tools/#retrieve-content)** — find existing [notes](/core-concepts/notes/)<InlineIcon label="note"><NotebookText /></InlineIcon> and [folders](/core-concepts/folders/)
+- **[/create_note](/ai/tools/#create-note)** — draft a new structured note
+
+If you already typed `/retrieve_content` or `/create_note`, that choice is used and the selector is skipped.
+
+## Without the model
+
+When Function Engine is missing or not loaded, the Ask AI input says to **select a tool first**. Use:
+
+- The **/** slash menu
+- The **Create** and **Retrieve** chips above the keyboard
+
+You can still use Ask AI this way. The model only removes that extra tap.
+
+## Models
+
+Download from **Settings → AI → Function Engine**.
+
+| Model | Size | Purpose |
+| --- | --- | --- |
+| **FunctionGemma 270M (Q8_0)** | 292 MB | Chooses retrieve vs create for an Ask AI message. |
+
+This engine does not write the note and does not search the workspace itself. [Qwen](/ai/llm/) and [embeddings](/ai/embeddings/) still do that work inside the tools.
+
+## Setup
+
+1. Open **Settings → AI → Function Engine**.
+2. Download **FunctionGemma 270M (Q8_0)** and wait until it finishes.
+3. Initialize it in that same screen, or from the Ask AI models sheet (**Other models → Tools dispatcher**).
+
+## Privacy
+
+Tool choice runs on the device. Your message is not sent to a hosted function-calling API. See [AI privacy](/ai/privacy/).

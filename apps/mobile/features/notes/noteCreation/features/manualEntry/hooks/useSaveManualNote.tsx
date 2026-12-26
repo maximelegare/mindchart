@@ -13,8 +13,11 @@ export const useSaveManualNote = (onSuccess?: () => void) => {
   const { notesAndThoughts, embeddings } = useControllers();
 
   const { useInsertNoteAndThoughtsMutation } = notesAndThoughts;
-  const { useInsertEmbeddingsMutation, useGenerateLocalEmbeddingsMutation } =
-    embeddings;
+  const {
+    useInsertEmbeddingsMutation,
+    useGenerateLocalEmbeddingsMutation,
+    useUpsertTitleContentEmbeddingsMutation,
+  } = embeddings;
 
   const { mutateAsync: insertNoteAndThoughtsMutateAsync } =
     useInsertNoteAndThoughtsMutation();
@@ -22,6 +25,8 @@ export const useSaveManualNote = (onSuccess?: () => void) => {
     useGenerateLocalEmbeddingsMutation();
   const { mutateAsync: insertEmbeddingsMutateAsync } =
     useInsertEmbeddingsMutation();
+  const { mutateAsync: upsertTitleContentEmbeddingsMutateAsync } =
+    useUpsertTitleContentEmbeddingsMutation();
 
   const saveManualNote = useCallback(
     async (note: Note, thoughts: Thought[]) => {
@@ -52,10 +57,21 @@ export const useSaveManualNote = (onSuccess?: () => void) => {
         runThoughtNlpInBackground(thoughtsWithLabels, queryClient);
         void (async () => {
           try {
-            const embeddings = await generateLocalEmbeddingsMutateAsync({
-              thoughts: thoughtsWithLabels,
-            });
-            await insertEmbeddingsMutateAsync({ data: embeddings });
+            const generatedEmbeddings =
+              await generateLocalEmbeddingsMutateAsync({
+                thoughts: thoughtsWithLabels,
+                notes: [note],
+              });
+            if (generatedEmbeddings.thoughts.length > 0) {
+              await insertEmbeddingsMutateAsync({
+                data: generatedEmbeddings.thoughts,
+              });
+            }
+            if (generatedEmbeddings.titles.length > 0) {
+              await upsertTitleContentEmbeddingsMutateAsync({
+                data: generatedEmbeddings.titles,
+              });
+            }
           } catch (error) {
             console.warn("Background embeddings failed:", error);
           }
@@ -70,6 +86,7 @@ export const useSaveManualNote = (onSuccess?: () => void) => {
       generateLocalEmbeddingsMutateAsync,
       insertEmbeddingsMutateAsync,
       insertNoteAndThoughtsMutateAsync,
+      upsertTitleContentEmbeddingsMutateAsync,
       onSuccess,
       openModal,
       queryClient,

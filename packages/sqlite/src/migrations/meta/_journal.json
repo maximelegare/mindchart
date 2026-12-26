@@ -169,6 +169,62 @@
       "when": 1789700000000,
       "tag": "0023_thought_nlp_structure_lock",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1789800000000,
+      "tag": "0024_ai_chat_message",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1789900000000,
+      "tag": "0025_ai_chat_message_type",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1790000000000,
+      "tag": "0026_folder_color",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1790100000000,
+      "tag": "0027_folder_icon",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "6",
+      "when": 1790200000000,
+      "tag": "0028_title_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1790300000000,
+      "tag": "0029_folder_embedding",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1790400000000,
+      "tag": "0030_note_thought_is_seed",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1790500000000,
+      "tag": "0031_folder_is_seed",
+      "breakpoints": true
     }
   ]
 }

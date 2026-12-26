@@ -23,6 +23,10 @@ export const getFolderIdsFromPath = (path: string): string[] =>
 export const getFolderDepth = (path: string): number =>
   getFolderIdsFromPath(path).length;
 
+/** Root-level folders (`/{id}`) are presented as Areas. */
+export const isAreaFolderPath = (path: string): boolean =>
+  getFolderDepth(path) === 1;
+
 /** True when a child folder can be created under `parentPath` (null = root). */
 export const canCreateChildFolder = (parentPath: string | null): boolean =>
   (parentPath ? getFolderDepth(parentPath) : 0) < MAX_FOLDER_DEPTH;

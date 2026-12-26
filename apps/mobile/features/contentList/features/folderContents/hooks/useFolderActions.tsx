@@ -4,6 +4,7 @@ import {
   buildRootFolderPath,
   canCreateChildFolder,
   getParentFolderPath,
+  isAreaFolderPath,
   isFolderPathUnder,
 } from "@repo/sqlite";
 import { Alert } from "react-native";
@@ -15,7 +16,6 @@ import { generateID } from "@/utils/genrateID";
 import { setGraphModeImmediate } from "@/features/graph/context/graphContext";
 import { graphIdFromFolderId } from "@/features/navigation/syncLinkedBreadcrumbs";
 import { useOptionsBar } from "../../../components/optionsBar/context/optionBarContext";
-import { FolderFormModalContent } from "../components/folderFormModalContent";
 import { useFolderFormSheet } from "../components/folderFormSheet";
 import {
   folderFormMaximumDepthAlertTitle,
@@ -80,15 +80,22 @@ export const useFolderActions = () => {
       const isGraphFocused = (segments as string[]).includes("graph");
       openFolderFormSheet({
         mode: "create",
+        kind: parentFolder ? "folder" : "area",
         parentFolder,
-        onSave: async (label, selectedParent) => {
+        onSave: async (label, selectedParent, color, icon) => {
           const parent = selectedParent ?? null;
           const id = generateID();
           const path = parent
             ? buildChildFolderPath(parent.path, id)
             : buildRootFolderPath(id);
           await insertFolder({
-            data: { id, path, label },
+            data: {
+              id,
+              path,
+              label,
+              color: parent ? null : (color ?? null),
+              icon: parent ? null : (icon ?? null),
+            },
           });
           handleCurrentFolderChange(id);
           if (isGraphFocused) {
@@ -117,20 +124,24 @@ export const useFolderActions = () => {
 
   const openRenameFolderModal = useCallback(
     (folder: Folder) => {
-      openModal({
-        customContent: () => (
-          <FolderFormModalContent
-            mode="rename"
-            initialLabel={folder.label}
-            onSave={async (label) => {
-              await updateFolderLabel({ id: folder.id, label });
-              closeModal();
-            }}
-          />
-        ),
+      const isArea = isAreaFolderPath(folder.path);
+      openFolderFormSheet({
+        mode: "edit",
+        kind: isArea ? "area" : "folder",
+        initialLabel: folder.label,
+        initialColor: folder.color,
+        initialIcon: folder.icon,
+        onSave: async (label, _parent, color, icon) => {
+          await updateFolderLabel({
+            id: folder.id,
+            label,
+            ...(isArea ? { color: color ?? null, icon: icon ?? null } : {}),
+          });
+          closeFolderFormSheet();
+        },
       });
     },
-    [closeModal, openModal, updateFolderLabel]
+    [closeFolderFormSheet, openFolderFormSheet, updateFolderLabel]
   );
 
   const openDeleteFolderModal = useCallback(

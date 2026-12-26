@@ -1,13 +1,14 @@
-import { View } from "react-native";
+import { useRef } from "react";
 import { useBottomSheetModal } from "@gorhom/bottom-sheet";
+import type { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
 import ListItem from "@/components/ui/list-item";
-import { Button, Typography } from "@/components/ui";
+import { Typography } from "@/components/ui";
 import { Icon } from "@/components/ui/icons/icon";
+import type { IconName } from "@/components/ui/icons/icon-registry";
 import {
   BottomSheet,
   BottomSheetContent,
   BottomSheetHeader,
-  BottomSheetOpenTrigger,
   BottomSheetView,
 } from "@/components/primitives/bottomSheet/bottom-sheet.native";
 import { SettingsSection } from "@/features/settings/components/settingsSection";
@@ -16,6 +17,7 @@ import { hsl } from "@/utils/hsl";
 import { openFeedbackMail } from "../services/openFeedbackMail";
 import {
   SettingsFeedbackSectionTitle,
+  settingsFeedbackRowDescription,
   SettingsFeedbackSheetDescription,
   settingsFeedbackBugReportLabel,
   settingsFeedbackFeatureIdeaLabel,
@@ -25,100 +27,85 @@ import {
   settingsFeedbackMailSubjectFeedback,
 } from "../labels/settingsFeedbackLabels";
 
-function FeedbackSheetBody() {
+function FeedbackOption({
+  icon,
+  label,
+  subject,
+  borderBottom = true,
+}: {
+  icon: IconName;
+  label: string;
+  subject: string;
+  borderBottom?: boolean;
+}) {
   const { dismiss } = useBottomSheetModal();
 
-  const openMail = (subject: string) => {
-    dismiss();
-    void openFeedbackMail(subject);
-  };
-
   return (
-    <BottomSheetView className="flex-1 bg-background px-4 pb-8">
-      <View className="flex-1 justify-between">
-        <View className="gap-3">
-          <View className="flex-row items-center gap-2">
-            <Icon
-              name="message-circle-question-mark"
-              color="foreground"
-              size={22}
-            />
-            <Typography variant="h3" padding={false}>
-              <SettingsFeedbackSectionTitle />
-            </Typography>
-          </View>
-          <Typography variant="p" className="text-muted-foreground">
-            <SettingsFeedbackSheetDescription />
-          </Typography>
-        </View>
-        <View className="items-end gap-3 pt-8">
-          <Button
-            variant="ghost"
-            size="sm"
-            onPress={() =>
-              openMail(String(settingsFeedbackMailSubjectBugReport()))
-            }
-            className="flex-row items-center gap-2"
-          >
-            <Icon name="bug" color="foreground" size={16} />
-            <Typography>{settingsFeedbackBugReportLabel()}</Typography>
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onPress={() =>
-              openMail(String(settingsFeedbackMailSubjectFeedback()))
-            }
-            className="flex-row items-center gap-2"
-          >
-            <Icon
-              name="message-circle-question-mark"
-              color="foreground"
-              size={16}
-            />
-            <Typography>{settingsFeedbackGeneralLabel()}</Typography>
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onPress={() =>
-              openMail(String(settingsFeedbackMailSubjectFeatureIdea()))
-            }
-            className="flex-row items-center gap-1"
-          >
-            <Icon name="lightbulb" color="foreground" size={16} />
-            <Typography>{settingsFeedbackFeatureIdeaLabel()}</Typography>
-          </Button>
-        </View>
-      </View>
+    <ListItem
+      surface="none"
+      label={label}
+      borderBottom={borderBottom}
+      itemLeft={() => <Icon name={icon} color="foreground" size={18} />}
+      onPress={() => {
+        dismiss();
+        void openFeedbackMail(subject);
+      }}
+    />
+  );
+}
+
+function FeedbackSheetBody() {
+  return (
+    <BottomSheetView className="bg-background px-4 pb-8">
+      <Typography variant="p" className="text-muted-foreground pb-4">
+        <SettingsFeedbackSheetDescription />
+      </Typography>
+      <FeedbackOption
+        icon="bug"
+        label={settingsFeedbackBugReportLabel()}
+        subject={String(settingsFeedbackMailSubjectBugReport())}
+      />
+      <FeedbackOption
+        icon="message-circle-question-mark"
+        label={settingsFeedbackGeneralLabel()}
+        subject={String(settingsFeedbackMailSubjectFeedback())}
+      />
+      <FeedbackOption
+        icon="lightbulb"
+        label={settingsFeedbackFeatureIdeaLabel()}
+        subject={String(settingsFeedbackMailSubjectFeatureIdea())}
+        borderBottom={false}
+      />
     </BottomSheetView>
   );
 }
 
 export function FeedbackSettingsSection() {
+  const sheetRef = useRef<BottomSheetModalMethods>(null);
   const { colorScheme } = useColorScheme();
 
   return (
-    <SettingsSection
-      title={<SettingsFeedbackSectionTitle />}
-      icon="message-circle-question-mark"
-    >
-      <BottomSheet>
-        <BottomSheetOpenTrigger asChild>
-          <ListItem
-            label={settingsFeedbackGeneralLabel()}
-            borderBottom={false}
-          />
-        </BottomSheetOpenTrigger>
-        <BottomSheetContent
-          enableDynamicSizing={false}
-          snapPoints={["45%"]}
-          backgroundStyle={{ backgroundColor: hsl("background", colorScheme) }}
-        >
-          <BottomSheetHeader className="bg-background" />
-          <FeedbackSheetBody />
-        </BottomSheetContent>
-      </BottomSheet>
-    </SettingsSection>
+    <BottomSheet>
+      <SettingsSection
+        title={<SettingsFeedbackSectionTitle />}
+        icon="message-circle-question-mark"
+        description={settingsFeedbackRowDescription()}
+        onPress={() => sheetRef.current?.present()}
+      />
+      <BottomSheetContent
+        ref={sheetRef}
+        stackBehavior="push"
+        enableDynamicSizing={false}
+        snapPoints={["45%"]}
+        backgroundStyle={{ backgroundColor: hsl("background", colorScheme) }}
+      >
+        <BottomSheetHeader className="bg-background">
+          <Typography variant="h3" padding={false}>
+            <SettingsFeedbackSectionTitle />
+          </Typography>
+        </BottomSheetHeader>
+        <FeedbackSheetBody />
+      </BottomSheetContent>
+    </BottomSheet>
   );
 }

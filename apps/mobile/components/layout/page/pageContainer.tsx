@@ -1,10 +1,15 @@
 import React from "react";
 import {
+  ScrollView,
   View,
   StyleSheet,
   useWindowDimensions,
-  ScrollView,
 } from "react-native";
+import {
+  FlashList,
+  type FlashListRef,
+  type ListRenderItem,
+} from "@shopify/flash-list";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   useScrollToTop,
@@ -32,11 +37,39 @@ import { hsl } from "@/utils/hsl";
 import { MoreOptionsMenuProps } from "../header/moreOptions/moreOptionsMenu";
 import { IconName } from "@/components/ui/icons/icon-registry";
 import { useTabChromeStore } from "../tabs/tabChromeStore";
+import { usePathname } from "expo-router";
+import {
+  getTabHeaderTitle,
+  tabNameFromPathname,
+} from "@/components/layout/tabs/tabLabels";
 
 const { HEADER_HEIGHT, HEADER_OVERLAP, OPTIONS_HEADER_HEIGHT } = LAYOUT_SIZES;
 
 const SIDE_GUTTER = 4;
 const PAGE_TOP_RADIUS = 24;
+const PAGE_LIST_DATA = [{ id: "page" }] as const;
+type PageListItem = (typeof PAGE_LIST_DATA)[number];
+
+const AnimatedFlashList = Animated.createAnimatedComponent(
+  FlashList<PageListItem>
+);
+
+const scrollPageListTo = (
+  list: FlashListRef<PageListItem> | null,
+  y: number,
+  animated: boolean
+) => {
+  if (!list) return;
+  if (y <= 0) {
+    list.scrollToTop({ animated });
+    return;
+  }
+  list.scrollToOffset({
+    offset: y,
+    animated,
+    skipFirstItemOffset: false,
+  });
+};
 
 export type ScrollToTopOptions = {
   animated?: boolean;
@@ -60,14 +93,15 @@ export const usePageScroll = () => React.useContext(PageScrollContext);
 type HeaderVariant = "stack" | "tab" | "none";
 
 type PageContainerProps = {
-  title?: string;
+  title?: React.ReactNode;
   subtitle?: {
     text: string;
     icon?: IconName;
   };
   /** Replaces the default subtitle row when provided. */
   subtitleContent?: React.ReactNode;
-  showLogo?: boolean;
+  /** Menu button + tab title in the main header. */
+  showMenu?: boolean;
   headerVariant?: HeaderVariant;
   /** Force-hide the back button (also hidden for stack headers / when nothing to pop). */
   hideBackButton?: boolean;
@@ -95,10 +129,35 @@ type PageContainerProps = {
     currentWorkspace?: boolean;
   };
   optionsHeader?: React.ReactNode;
+  /** Content centered on the header / page-sheet seam (e.g. a workspace avatar). */
+  headerBadge?: React.ReactNode;
+  /** How far the header badge sits above the page-sheet seam. */
+  headerBadgeOverlap?: number;
   /** Hide the bottom tab bar while this page is focused. */
   hideTabBar?: boolean;
   /** Top corner radius of the page sheet under the header. */
   pageTopRadius?: number;
+  /** Extra header gradient below the title bar, before the page sheet. */
+  gradientExtension?: number;
+  /**
+   * Start page content this many pixels into the header/gradient so in-flow
+   * content (e.g. an avatar) can overlap the seam and still scroll with the list.
+   */
+  contentOverlap?: number;
+  /**
+   * Scroll the options sheet and header badge with page content instead of
+   * pinning them to the collapsing chrome.
+   */
+  optionsFollowContent?: boolean;
+  /**
+   * Keep the title bar fixed and let extra `gradientExtension` show behind
+   * scrolling page content (no floating sheet header).
+   */
+  scrollOverGradient?: boolean;
+  /**
+   * `plain`: solid black header, grey page, no rounded sheet over a gradient.
+   */
+  chrome?: "gradient" | "plain";
   /**
    * When this value changes, keep the current scroll offset through the
    * following layout (edit/save, keyboard, editor height).
@@ -110,7 +169,7 @@ export const PageContainer = ({
   title,
   subtitle,
   subtitleContent,
-  showLogo = false,
+  showMenu = false,
   headerVariant = "stack",
   hideBackButton = false,
   leftButtons,
@@ -121,18 +180,34 @@ export const PageContainer = ({
   transparentHeader = false,
   moreOptionsMenu,
   optionsHeader,
+  headerBadge,
+  headerBadgeOverlap = 0,
   hideTabBar = false,
   pageTopRadius = PAGE_TOP_RADIUS,
+  gradientExtension = 0,
+  contentOverlap = 0,
+  optionsFollowContent = false,
+  scrollOverGradient = false,
+  chrome = "gradient",
   restoreScrollToken,
 }: PageContainerProps) => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const animatedScrollRef = React.useRef<Animated.ScrollView>(null);
-  const staticScrollRef = React.useRef<ScrollView>(null);
+  const animatedScrollRef = React.useRef<FlashListRef<PageListItem>>(null);
+  const staticScrollRef = React.useRef<FlashListRef<PageListItem>>(null);
+  const staticScrollViewRef = React.useRef<ScrollView>(null);
   const staticScrollOffsetRef = React.useRef(0);
   const { width: windowWidth } = useWindowDimensions();
+  const pathname = usePathname();
+  const isPlainChrome = chrome === "plain";
 
-  useScrollToTop(collapsingHeader ? animatedScrollRef : staticScrollRef);
+  useScrollToTop(
+    collapsingHeader
+      ? animatedScrollRef
+      : isPlainChrome || scrollOverGradient
+        ? staticScrollViewRef
+        : staticScrollRef
+  );
 
   // Hide while focused only — stack pushes (e.g. note → graph) keep this screen
   // mounted, so mount/unmount cleanup would leave the tab bar stuck hidden.
@@ -147,17 +222,23 @@ export const PageContainer = ({
   );
 
   const { colorScheme } = useColorScheme();
-  // Side gutters intentionally reveal the root behind the page sheet; match the
-  // header chrome so RN/nav default white never shows through (incl. dark mode).
-  const chromeBackdrop = hsl(
+  const headerFill = hsl(
     colorScheme === "dark" ? "footer" : "foreground",
     colorScheme
   );
-  const pageBackground = hsl("background", colorScheme);
+  const pageBackground = isPlainChrome
+    ? headerFill
+    : scrollOverGradient
+      ? "transparent"
+      : hsl("background", colorScheme);
+  // Side gutters intentionally reveal the root behind the page sheet; match the
+  // header chrome so RN/nav default white never shows through (incl. dark mode).
+  const chromeBackdrop = isPlainChrome ? pageBackground : headerFill;
   const canGoBack = navigation.canGoBack();
-  const resolvedTitle = title ?? "";
+  const resolvedTitle =
+    title ?? (showMenu ? getTabHeaderTitle(tabNameFromPathname(pathname)) : "");
   const displayTitle =
-    resolvedTitle.length > 25
+    typeof resolvedTitle === "string" && resolvedTitle.length > 25
       ? `${resolvedTitle.slice(0, 25)}...`
       : resolvedTitle;
 
@@ -172,10 +253,16 @@ export const PageContainer = ({
   const [optionsHeaderHeight, setOptionsHeaderHeight] = React.useState(
     optionsHeader ? OPTIONS_HEADER_HEIGHT : 0
   );
+  const [measuredHeaderHeight, setMeasuredHeaderHeight] = React.useState(0);
+  const headerChromeHeight = Math.round(headerHeight + gradientExtension);
   const chromeHeight = Math.round(
-    headerHeight + (optionsHeader ? optionsHeaderHeight : 0)
+    headerChromeHeight + (optionsHeader ? optionsHeaderHeight : 0)
   );
-  const fixedGradientHeight = headerHeight + HEADER_OVERLAP;
+  const listHeaderHeight = Math.max(
+    0,
+    chromeHeight - Math.max(0, contentOverlap)
+  );
+  const fixedGradientHeight = headerChromeHeight + HEADER_OVERLAP;
   const useCollapsingHeader = collapsingHeader && showHeader && !noScrollView;
   const useTransparentHeader = useCollapsingHeader && transparentHeader;
   const [transparentHeaderActive, setTransparentHeaderActive] =
@@ -208,8 +295,9 @@ export const PageContainer = ({
       previousScrollY.value = 0;
       filteredScroll.value = 0;
       staticScrollOffsetRef.current = 0;
-      animatedScrollRef.current?.scrollTo({ y: 0, animated });
-      staticScrollRef.current?.scrollTo({ y: 0, animated });
+      scrollPageListTo(animatedScrollRef.current, 0, animated);
+      scrollPageListTo(staticScrollRef.current, 0, animated);
+      staticScrollViewRef.current?.scrollTo({ y: 0, animated });
       return wasScrolled;
     },
     [filteredScroll, previousScrollY, scrollY]
@@ -219,8 +307,9 @@ export const PageContainer = ({
     (y: number, options?: ScrollToTopOptions) => {
       const animated = options?.animated ?? false;
       const next = Math.max(0, y);
-      animatedScrollRef.current?.scrollTo({ y: next, animated });
-      staticScrollRef.current?.scrollTo({ y: next, animated });
+      scrollPageListTo(animatedScrollRef.current, next, animated);
+      scrollPageListTo(staticScrollRef.current, next, animated);
+      staticScrollViewRef.current?.scrollTo({ y: next, animated });
     },
     []
   );
@@ -268,8 +357,8 @@ export const PageContainer = ({
     isRestoringScroll.value = true;
     const collapsed = Math.min(y, chromeHeight);
     const apply = () => {
-      animatedScrollRef.current?.scrollTo({ y, animated: false });
-      staticScrollRef.current?.scrollTo({ y, animated: false });
+      scrollPageListTo(animatedScrollRef.current, y, false);
+      scrollPageListTo(staticScrollRef.current, y, false);
       scrollY.value = y;
       previousScrollY.value = y;
       filteredScroll.value = collapsed;
@@ -355,6 +444,15 @@ export const PageContainer = ({
     };
   });
 
+  const contentFollowStyle = useAnimatedStyle(() => {
+    return {
+      transform: [{ translateY: -scrollY.value }],
+    };
+  });
+  const optionsLayerStyle = optionsFollowContent
+    ? contentFollowStyle
+    : chromeTranslateStyle;
+
   const transparentHeaderStyle = useAnimatedStyle(() => {
     return {
       opacity: transparentHeaderProgress.value,
@@ -428,28 +526,42 @@ export const PageContainer = ({
 
   const fullWidthGradientStyle = {
     width: windowWidth,
-    marginLeft: -SIDE_GUTTER,
-    marginRight: -SIDE_GUTTER,
+    ...(isPlainChrome
+      ? null
+      : { marginLeft: -SIDE_GUTTER, marginRight: -SIDE_GUTTER }),
   };
 
   const fixedGradient = showHeader ? (
-    <Gradient
-      type="linear"
-      variant="primary"
-      theme={colorScheme}
-      style={[
-        styles.fixedGradient,
-        {
-          height: fixedGradientHeight,
-          borderBottomLeftRadius: 6,
-          borderBottomRightRadius: 6,
-        },
-      ]}
-    />
+    isPlainChrome ? (
+      <View
+        style={[
+          styles.fixedGradient,
+          {
+            height: fixedGradientHeight,
+            backgroundColor: headerFill,
+          },
+        ]}
+      />
+    ) : (
+      <Gradient
+        type="linear"
+        variant="primary"
+        theme={colorScheme}
+        style={[
+          styles.fixedGradient,
+          {
+            height: fixedGradientHeight,
+            borderBottomLeftRadius: 6,
+            borderBottomRightRadius: 6,
+          },
+        ]}
+      />
+    )
   ) : null;
 
   // Without optionsHeader, round the page sheet so fixedGradient shows in the corners.
-  const pageNeedsTopRadius = showHeader && !optionsHeader;
+  const pageNeedsTopRadius =
+    showHeader && !optionsHeader && !isPlainChrome && !scrollOverGradient;
 
   const cloneHeaderActions = (
     nodes: React.ReactNode[] | undefined,
@@ -478,7 +590,7 @@ export const PageContainer = ({
       title={displayTitle}
       subtitle={subtitle}
       subtitleContent={subtitleContent}
-      showLogo={showLogo}
+      showMenu={showMenu}
       hideBackButton={hideBackButton || headerVariant === "stack" || !canGoBack}
       leftButtons={cloneHeaderActions(leftButtons, `${slot}-left`)}
       buttons={cloneHeaderActions(buttons, `${slot}-right`)}
@@ -488,23 +600,72 @@ export const PageContainer = ({
     />
   );
 
-  const headerBlock = (
+  const renderPageItem = React.useCallback<ListRenderItem<PageListItem>>(
+    () =>
+      isPlainChrome || scrollOverGradient ? (
+        <>{children}</>
+      ) : (
+        <Gutter size="md">{children}</Gutter>
+      ),
+    [children, isPlainChrome, scrollOverGradient]
+  );
+
+  const headerPadding = {
+    paddingTop: insets.top,
+    paddingBottom: scrollOverGradient
+      ? 0
+      : gradientExtension + (optionsHeader ? optionsOverlap : 0),
+  };
+  const headerBar = (
+    <View style={[styles.headerBar, { paddingHorizontal: SIDE_GUTTER }]}>
+      {renderHeaderContent("main")}
+    </View>
+  );
+  const onHeaderBlockLayout = React.useCallback((height: number) => {
+    const next = Math.round(height);
+    if (next > 0) {
+      setMeasuredHeaderHeight((prev) => (prev === next ? prev : next));
+    }
+  }, []);
+
+  const headerBlock = isPlainChrome ? (
+    <View
+      onLayout={(event) => {
+        onHeaderBlockLayout(event.nativeEvent.layout.height);
+      }}
+      style={[
+        fullWidthGradientStyle,
+        headerPadding,
+        {
+          backgroundColor: headerFill,
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          borderBottomColor: withAlpha(
+            hsl("popover-foreground", colorScheme),
+            0.28
+          ),
+        },
+      ]}
+    >
+      {headerBar}
+    </View>
+  ) : scrollOverGradient ? (
+    <View
+      onLayout={(event) => {
+        onHeaderBlockLayout(event.nativeEvent.layout.height);
+      }}
+      style={[fullWidthGradientStyle, headerPadding]}
+    >
+      {headerBar}
+    </View>
+  ) : (
     <Gradient
       type="linear"
       variant="primary"
       theme={colorScheme}
       className="h-auto"
-      style={[
-        fullWidthGradientStyle,
-        {
-          paddingTop: insets.top,
-          paddingBottom: optionsHeader ? optionsOverlap : 0,
-        },
-      ]}
+      style={[fullWidthGradientStyle, headerPadding]}
     >
-      <View style={[styles.headerBar, { paddingHorizontal: SIDE_GUTTER }]}>
-        {renderHeaderContent("main")}
-      </View>
+      {headerBar}
     </Gradient>
   );
 
@@ -514,9 +675,11 @@ export const PageContainer = ({
     // footer collapse animates (before layout reports the new height) is filled
     // with page background, not a flash of the header gradient.
     const pageMarginTop = showHeader
-      ? optionsHeader
-        ? headerHeight
-        : chromeHeight
+      ? scrollOverGradient
+        ? measuredHeaderHeight || headerHeight
+        : optionsHeader
+          ? headerChromeHeight
+          : measuredHeaderHeight || chromeHeight
       : 0;
     const pagePaddingTop = optionsHeader ? optionsHeaderHeight : 0;
 
@@ -525,7 +688,10 @@ export const PageContainer = ({
         <View style={[styles.root, { backgroundColor: chromeBackdrop }]}>
           {fixedGradient}
           {showHeader && (
-            <View style={styles.chrome} collapsable={false}>
+            <View
+              style={[styles.chrome, isPlainChrome && { left: 0, right: 0 }]}
+              collapsable={false}
+            >
               {headerBlock}
               {optionsHeader ? (
                 <View
@@ -540,13 +706,28 @@ export const PageContainer = ({
                   {optionsHeader}
                 </View>
               ) : null}
+              {headerBadge ? (
+                <View
+                  pointerEvents="box-none"
+                  style={[
+                    styles.headerBadge,
+                    {
+                      top: headerChromeHeight - headerBadgeOverlap,
+                      left: 0,
+                      right: 0,
+                    },
+                  ]}
+                >
+                  {headerBadge}
+                </View>
+              ) : null}
             </View>
           )}
           <View
             className="flex-1"
             style={[
               styles.pageContainer,
-              gutter(),
+              !isPlainChrome && gutter(),
               { backgroundColor: pageBackground },
               showHeader && { marginTop: pageMarginTop },
               pagePaddingTop > 0 && { paddingTop: pagePaddingTop },
@@ -554,24 +735,61 @@ export const PageContainer = ({
                 borderTopLeftRadius: pageTopRadius,
                 borderTopRightRadius: pageTopRadius,
               },
+              scrollOverGradient && { overflow: "visible" as const },
             ]}
           >
             {noScrollView ? (
               <View
                 className={
-                  optionsHeader
+                  optionsHeader || isPlainChrome
                     ? "relative flex-1 min-h-0"
                     : "relative flex-1 min-h-0 mt-6"
                 }
               >
-                <Gutter size="md" className="flex-1 min-h-0">
-                  {children}
-                </Gutter>
+                {isPlainChrome ? (
+                  children
+                ) : (
+                  <Gutter size="md" className="flex-1 min-h-0">
+                    {children}
+                  </Gutter>
+                )}
               </View>
-            ) : (
+            ) : isPlainChrome || scrollOverGradient ? (
               <ScrollView
+                ref={staticScrollViewRef}
+                showsVerticalScrollIndicator={false}
+                showsHorizontalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                automaticallyAdjustKeyboardInsets={false}
+                automaticallyAdjustContentInsets={false}
+                contentInsetAdjustmentBehavior="never"
+                scrollEventThrottle={16}
+                onScroll={(event) => {
+                  staticScrollOffsetRef.current =
+                    event.nativeEvent.contentOffset.y;
+                }}
+                style={[
+                  styles.pageList,
+                  scrollOverGradient && { overflow: "visible" },
+                ]}
+                contentContainerStyle={[
+                  styles.scrollContent,
+                  {
+                    paddingTop: scrollOverGradient
+                      ? Math.max(0, gradientExtension - contentOverlap)
+                      : 0,
+                  },
+                ]}
+              >
+                {children}
+              </ScrollView>
+            ) : (
+              <FlashList
                 ref={staticScrollRef}
-                className="flex-1"
+                data={PAGE_LIST_DATA}
+                renderItem={renderPageItem}
+                extraData={children}
+                keyExtractor={(item) => item.id}
                 showsVerticalScrollIndicator={false}
                 showsHorizontalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
@@ -582,13 +800,12 @@ export const PageContainer = ({
                   staticScrollOffsetRef.current =
                     event.nativeEvent.contentOffset.y;
                 }}
+                style={styles.pageList}
                 contentContainerStyle={[
                   styles.scrollContent,
                   !optionsHeader && { paddingTop: 24 },
                 ]}
-              >
-                <Gutter size="md">{children}</Gutter>
-              </ScrollView>
+              />
             )}
           </View>
         </View>
@@ -607,24 +824,38 @@ export const PageContainer = ({
             styles.pageContainer,
             gutter(),
             { backgroundColor: pageBackground },
+            scrollOverGradient && { overflow: "visible" as const },
           ]}
         >
-          <Animated.ScrollView
-            className="flex-1"
+          {scrollOverGradient ? (
+            <View
+              pointerEvents="none"
+              style={[
+                styles.scrollBottomFill,
+                { backgroundColor: hsl("background", colorScheme) },
+              ]}
+            />
+          ) : null}
+          <AnimatedFlashList
             ref={animatedScrollRef}
+            data={PAGE_LIST_DATA}
+            renderItem={renderPageItem}
+            extraData={children}
+            keyExtractor={(item) => item.id}
             onScroll={scrollHandler}
-            scrollEventThrottle={16} // Guarantees 60fps/120fps tracking updates
+            scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             automaticallyAdjustKeyboardInsets={false}
             automaticallyAdjustContentInsets={false}
-            contentContainerStyle={styles.scrollContent}
-          >
-            {/* Reserve space for headers to sit over */}
-            <View style={{ height: chromeHeight }} />
-            <Gutter size="md">{children}</Gutter>
-          </Animated.ScrollView>
+            style={styles.pageList}
+            contentContainerStyle={[
+              styles.scrollContent,
+              scrollOverGradient && { paddingBottom: 0 },
+            ]}
+            ListHeaderComponent={<View style={{ height: listHeaderHeight }} />}
+          />
         </View>
 
         {/* Split layout layers: Rendered above the pageContainer to avoid overlap issues */}
@@ -633,7 +864,7 @@ export const PageContainer = ({
           collapsable={false}
           style={[
             styles.chrome,
-            { height: headerHeight },
+            { height: headerChromeHeight },
             chromeTranslateStyle,
           ]}
         >
@@ -646,14 +877,28 @@ export const PageContainer = ({
             collapsable={false}
             style={[
               styles.optionsChrome,
-              { top: headerHeight },
-              chromeTranslateStyle,
+              { top: headerChromeHeight },
+              optionsLayerStyle,
             ]}
             onLayout={(event) => {
               onOptionsHeaderLayout(event.nativeEvent.layout.height);
             }}
           >
             {optionsHeader}
+          </Animated.View>
+        ) : null}
+
+        {headerBadge ? (
+          <Animated.View
+            pointerEvents="box-none"
+            collapsable={false}
+            style={[
+              styles.headerBadge,
+              { top: headerChromeHeight - headerBadgeOverlap },
+              optionsLayerStyle,
+            ]}
+          >
+            {headerBadge}
           </Animated.View>
         ) : null}
 
@@ -731,6 +976,13 @@ const styles = StyleSheet.create({
     right: SIDE_GUTTER,
     zIndex: 21,
   },
+  headerBadge: {
+    position: "absolute",
+    left: SIDE_GUTTER,
+    right: SIDE_GUTTER,
+    alignItems: "center",
+    zIndex: 22,
+  },
   transparentChrome: {
     position: "absolute",
     top: 0,
@@ -753,6 +1005,16 @@ const styles = StyleSheet.create({
     flex: 1,
     zIndex: 10,
     overflow: "hidden",
+  },
+  pageList: {
+    flex: 1,
+  },
+  scrollBottomFill: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: "55%",
   },
   scrollContent: {
     paddingBottom: 24,

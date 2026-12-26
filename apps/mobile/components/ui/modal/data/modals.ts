@@ -13,16 +13,17 @@ export type ModalPreset = {
 };
 
 export const MODALS_CONTENT: Record<
+  | "CLEAR_ASK_AI_CHAT"
   | "DELETE_DATABASE_FILE"
   | "DELETE_WORKSPACE"
   | "IMPORT_WORKSPACE_CHOICE"
   | "INITIALIZE_MODEL_ERROR"
   | "DELETE_MODEL_ERROR"
   | "DELETE_MODEL_ACTION"
-  | "AI_SETUP_REQUIRED"
   | "DELETE_NOTE_CONFIRMATION"
   | "DISCARD_UNSAVED_NOTE"
   | "DISCARD_NOTE_CHANGES"
+  | "DISCARD_ASK_AI_RECORDING"
   | "DISABLE_RECOVERY_PASSWORD"
   | "BIOMETRICS_UNAVAILABLE"
   | "DELETE_FOLDER_CONFIRMATION"
@@ -30,6 +31,12 @@ export const MODALS_CONTENT: Record<
   | "CLEAR_SEED_DATA",
   ModalPreset
 > = {
+  CLEAR_ASK_AI_CHAT: {
+    title: "Clear chat?",
+    description: "This deletes the Ask AI conversation from this device.",
+    confirmButton: { text: "Clear Chat", variant: "destructive" },
+    cancelButton: { text: "Cancel", variant: "default" },
+  },
   CLEAR_SEED_DATA: {
     title: "Clear seed data?",
     description:
@@ -89,13 +96,6 @@ export const MODALS_CONTENT: Record<
     confirmButton: { text: "Delete", variant: "destructive" },
     cancelButton: { text: "Cancel", variant: "default" },
   },
-  AI_SETUP_REQUIRED: {
-    title: "AI Setup Required",
-    description:
-      "You will need to download an embeddings model to use local AI features. Go to Settings to set it up.",
-    confirmButton: { text: "Go to Settings" },
-    cancelButton: { text: "Cancel" },
-  },
   DELETE_NOTE_CONFIRMATION: {
     title: "Are you sure you want to delete this note?",
     description:
@@ -112,6 +112,12 @@ export const MODALS_CONTENT: Record<
   DISCARD_NOTE_CHANGES: {
     title: "Discard changes?",
     description: "Your unsaved edits will be lost.",
+    confirmButton: { text: "Discard", variant: "destructive" },
+    cancelButton: { text: "Cancel", variant: "default" },
+  },
+  DISCARD_ASK_AI_RECORDING: {
+    title: "Discard recording?",
+    description: "This recording will be deleted.",
     confirmButton: { text: "Discard", variant: "destructive" },
     cancelButton: { text: "Cancel", variant: "default" },
   },

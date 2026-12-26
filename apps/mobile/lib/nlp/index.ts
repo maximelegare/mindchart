@@ -18,7 +18,12 @@ export {
   lockThoughtStructure,
 } from "./structureLock";
 export { NLP_DEBOUNCE_MS, createNlpJob, processNlpJob } from "./processNlpJob";
-export type { NlpJob, NlpJobResult, NlpResultPiece } from "./processNlpJob";
+export type {
+  ClassifyNlpCategory,
+  NlpJob,
+  NlpJobResult,
+  NlpResultPiece,
+} from "./processNlpJob";
 export {
   analyzeSplitParagraphPieces,
   splitParagraphIntoThoughts,

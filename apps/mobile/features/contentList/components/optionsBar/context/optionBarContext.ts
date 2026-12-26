@@ -7,8 +7,9 @@ import type { PageSize } from "../../../features/pagination/types";
 export const OPTIONS_BAR_DEFAULTS = {
   sortField: "createdAt",
   sortDirection: "asc",
-  groupBy: "folders",
+  groupBy: "none",
   displayMode: "notes",
+  layoutMode: "grid",
   foldersMode: "with",
   selectedFolderId: null,
   selectedCategoryId: null,
@@ -27,7 +28,7 @@ export type OptionsBarStore = OptionsBar & {
   handleSortFieldChange: (sortField: OptionsBar["sortField"]) => void;
   toggleSortDirection: () => void;
   handleGroupByChange: (groupBy: OptionsBar["groupBy"]) => void;
-  handleDisplayModeChange: (displayMode: OptionsBar["displayMode"]) => void;
+  handleLayoutModeChange: (layoutMode: OptionsBar["layoutMode"]) => void;
   handleFoldersModeChange: (foldersMode: OptionsBar["foldersMode"]) => void;
   handleSelectedFolderChange: (folderId: string | null) => void;
   handleSelectedCategoryChange: (categoryId: string | null) => void;
@@ -53,14 +54,13 @@ export const useOptionsBar = create<OptionsBarStore>((set) => ({
   handleGroupByChange: (groupBy) =>
     set((state) => ({
       groupBy,
-      displayMode: groupBy !== "none" ? "notes" : state.displayMode,
       selectedFolderId:
         groupBy === "categories" ? null : state.selectedFolderId,
       selectedCategoryId:
         groupBy === "categories" ? state.selectedCategoryId : null,
       ...resetPage,
     })),
-  handleDisplayModeChange: (displayMode) => set({ displayMode, ...resetPage }),
+  handleLayoutModeChange: (layoutMode) => set({ layoutMode }),
   handleFoldersModeChange: (foldersMode) =>
     set((state) => ({
       foldersMode,

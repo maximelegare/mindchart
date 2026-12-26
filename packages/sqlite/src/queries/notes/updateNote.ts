@@ -2,13 +2,23 @@ import { NoteTable } from "../../schema.root";
 import { DB } from "../../utils/initialize/getOPDatabase";
 import { Note } from "@repo/zod-schemas";
 import { eq } from "drizzle-orm";
+import { writeTitleContent } from "../titleContent/writeTitleContent";
 
 export const updateNoteQuery = async (db: DB, data: Note) => {
   try {
+    if (!data.titleContentId) {
+      const [existing] = await db
+        .select({ titleContentId: NoteTable.titleContentId })
+        .from(NoteTable)
+        .where(eq(NoteTable.id, data.id))
+        .limit(1);
+      data.titleContentId = existing?.titleContentId ?? data.titleContentId;
+    }
+    await writeTitleContent(db, data);
     return await db
       .update(NoteTable)
       .set({
-        title: data.title,
+        titleContentId: data.titleContentId,
         summary:
           typeof data.summary === "string"
             ? data.summary

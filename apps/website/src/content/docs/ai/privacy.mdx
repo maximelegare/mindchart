@@ -1,6 +1,6 @@
 ---
 title: AI privacy
-description: Whisper, Qwen, and embeddings run on your phone. Notes and recordings are not sent to a hosted AI service.
+description: Whisper, Qwen, embeddings, decision, and the tool selector run on your phone. Notes and recordings are not sent to a hosted AI service.
 ---
 
 import InlineIcon from "../../../components/InlineIcon.astro";
@@ -11,7 +11,7 @@ import Sparkles from "lucide-astro/Sparkles";
 
 MindChart’s AI<InlineIcon label="AI"><Sparkles /></InlineIcon> is built to run **on your device**, not on someone else’s GPU farm.
 
-[Whisper](/ai/speach-to-text/) transcribes audio on the phone. [Qwen](/ai/llm/) turns that transcript or typed text into a note on the phone. [Embeddings](/ai/embeddings/) turn thoughts into vectors on the phone. None of those steps upload your notes, recordings, or prompts to OpenAI, Google, Anthropic, or any other hosted assistant.
+[Whisper](/ai/speach-to-text/) transcribes audio on the phone. [Qwen](/ai/llm/) turns that transcript or typed text into a note on the phone. [Embeddings](/ai/embeddings/) turn thoughts into vectors on the phone. [Decision](/ai/decision/) classifies thoughts on the phone. The [tool selector](/ai/tool-selector/) picks an Ask AI [tool](/ai/tools/) on the phone. None of those steps upload your notes, recordings, or prompts to OpenAI, Google, Anthropic, or any other hosted assistant.
 
 That is the opposite of a typical ChatGPT-style product, where the interesting part of your life is a request on a company server.
 
@@ -46,8 +46,8 @@ On-device does not mean the app never talks to the internet.
 - **Downloading a model** pulls the AI model file from a public model host (Hugging Face). That is a download of **weights**, not a upload of your notes.
 - Installing or updating the [Android APK](/getting-started/get-mindchart/) is separate from AI inference.
 
-Once the file is on the device, Whisper, Qwen, and embeddings do not need the network to run. You can use **AI Generated...** on a plane.
+Once the file is on the device, Whisper, Qwen, embeddings, decision, and the tool selector do not need the network to run. You can use **AI Generated...** and **Ask AI** on a plane.
 
 ## Cloud providers in Settings
 
-**Settings → AI → AI Providers** lists Local and Cloud for Whisper, Llama Chat, and Embeddings. Those rows are locked to **Local**. Cloud generation and cloud transcription are **not implemented**.
+**Settings → AI → AI Providers** lists Local and Cloud for Whisper, Llama Chat, and Embeddings. Those rows are locked to **Local**. Cloud generation and cloud transcription are **not implemented**. Decision and Function Engine are local-only as well.

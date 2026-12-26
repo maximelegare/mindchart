@@ -1,11 +1,11 @@
 import React, { useMemo } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useRouter, useSegments } from "expo-router";
 import { canCreateChildFolder, getFolderIdsFromPath } from "@repo/sqlite";
 import { Button } from "@/components/ui";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Icon } from "@/components/ui/icons/icon";
-import { Sidebar } from "@/components/ui/sidebar/sidebar";
+import { Sidebar } from "@/components/ui/sidebar";
 import { useControllers } from "@/api/controllers/useControllers";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
@@ -20,6 +20,7 @@ import { useOptionsBar } from "../optionsBar/context/optionBarContext";
 import { FolderBreadcrumbCrumb } from "../../features/folderContents/components/folderActionsMenu";
 import { FolderTree, FolderTreeFile } from "./folderTree";
 import { FOLDER_TREE_ROOT_ID } from "./folderTreeUtils";
+import { areaTintBackground } from "@/features/contentList/data/areaColors";
 
 export function FolderTreeSidebar() {
   const router = useRouter();
@@ -39,12 +40,8 @@ export function FolderTreeSidebar() {
   const { openCreateFolderModal } = useFolderActions();
 
   const { folders, notesAndThoughts } = useControllers();
-  const { data: allFolders = [] } = folders.useFetchAllFoldersQuery({
-    enabled: open,
-  });
-  const { data: allNotes = [] } = notesAndThoughts.useFetchAllNotesQuery({
-    enabled: open,
-  });
+  const { data: allFolders = [] } = folders.useFetchAllFoldersQuery();
+  const { data: allNotes = [] } = notesAndThoughts.useFetchAllNotesQuery();
 
   const currentFolder = useMemo(
     () => allFolders.find((folder) => folder.id === currentFolderId) ?? null,
@@ -72,6 +69,13 @@ export function FolderTreeSidebar() {
     () => new Map(allFolders.map((folder) => [folder.id, folder])),
     [allFolders]
   );
+
+  const areaTint = useMemo(() => {
+    if (!currentFolder) return undefined;
+    const areaId = getFolderIdsFromPath(currentFolder.path)[0];
+    const area = areaId ? foldersById.get(areaId) : undefined;
+    return area ? areaTintBackground(area.color) : undefined;
+  }, [currentFolder, foldersById]);
 
   const files = useMemo<FolderTreeFile[]>(
     () =>
@@ -139,9 +143,10 @@ export function FolderTreeSidebar() {
             <Breadcrumbs
               items={breadcrumbItems}
               onNavigate={onNavigateBreadcrumb}
-              renderItem={({ item, isLast }) => (
+              renderItem={({ item, index, isLast }) => (
                 <FolderBreadcrumbCrumb
                   item={item}
+                  index={index}
                   isLast={isLast}
                   folder={
                     item.id === FOLDER_TREE_ROOT_ID
@@ -149,6 +154,7 @@ export function FolderTreeSidebar() {
                       : (foldersById.get(item.id) ?? null)
                   }
                   onNavigate={onNavigateBreadcrumb}
+                  tint={areaTint}
                 />
               )}
             />
@@ -159,39 +165,37 @@ export function FolderTreeSidebar() {
               className="min-w-10 h-10 shrink-0 flex-row items-center justify-center gap-1 rounded-full border px-3"
               style={{ backgroundColor: cardBg, borderColor: cardBg }}
               accessibilityRole="button"
-              accessibilityLabel="New folder"
+              accessibilityLabel={currentFolder ? "New folder" : "New Area"}
             >
-              <Icon name="folder" color="muted-foreground" size={16} />
+              <Icon
+                name={currentFolder ? "folder" : "area"}
+                color="muted-foreground"
+                size={16}
+              />
               <Icon name="plus" color="muted-foreground" size={14} />
             </Pressable>
           ) : null}
         </View>
       }
+      contentContainerStyle={{
+        paddingHorizontal: 8,
+        paddingTop: 8,
+        paddingBottom: 16,
+        flexGrow: 1,
+      }}
     >
-      <ScrollView
-        className="flex-1"
-        nestedScrollEnabled
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          paddingHorizontal: 8,
-          paddingTop: 8,
-          paddingBottom: 16,
-          flexGrow: 1,
-        }}
-      >
-        <FolderTree
-          folders={allFolders}
-          selectedFolderId={currentFolderId}
-          onSelect={onSelect}
-          showFiles
-          files={files}
-          onFileSelect={onFileSelect}
-          enableFolderActions
-          enableFileActions
-          onFileActionNavigate={onClose}
-          scrollable={false}
-        />
-      </ScrollView>
+      <FolderTree
+        folders={allFolders}
+        selectedFolderId={currentFolderId}
+        onSelect={onSelect}
+        showFiles
+        files={files}
+        onFileSelect={onFileSelect}
+        enableFolderActions
+        enableFileActions
+        onFileActionNavigate={onClose}
+        scrollable={false}
+      />
     </Sidebar>
   );
 }

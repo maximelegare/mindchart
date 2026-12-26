@@ -4,26 +4,20 @@ export function SettingsAiSectionTitle() {
   return <fbt desc="Settings section: AI">AI</fbt>;
 }
 
-export function settingsAiAutoConnectLabel() {
-  return fbs("Auto Connect", "Settings AI row: auto connect");
-}
-
-export function settingsAiAutoConnectDescription() {
-  return fbs(
-    "Connect Whisper and Llama Chat on launch. Embeddings always connect.",
-    "Settings AI auto connect description"
-  );
-}
-
-export function settingsAiAutoConnectAccessibilityLabel() {
-  return fbs(
-    "Auto Connect",
-    "Settings AI auto connect switch accessibility label"
-  );
+export function settingsAiRowDescription() {
+  return fbs("Local AI engines", "Settings row description: AI options");
 }
 
 export function settingsAiProvidersLabel() {
   return fbs("AI Providers", "Settings AI row: providers");
+}
+
+export function settingsLocalAiPageTitle() {
+  return fbs("AI", "AI settings page title");
+}
+
+export function SettingsLocalAiGroupTitle() {
+  return <fbt desc="Settings group title: local AI">Local AI</fbt>;
 }
 
 export function settingsAiWhisperEngineLabel() {
@@ -38,8 +32,23 @@ export function settingsAiEmbeddingsEngineLabel() {
   return fbs("Embeddings Engine", "Settings AI row: embeddings engine");
 }
 
+export function settingsAiDecisionEngineLabel() {
+  return fbs("Decision Engine", "Settings AI row: decision engine");
+}
+
+export function settingsAiLlamaFunctionEngineLabel() {
+  return fbs("Function Engine", "Settings AI row: function-calling engine");
+}
+
 export function settingsAiProviderLocal() {
   return fbs("Local", "AI provider option: local");
+}
+
+export function settingsAiProviderLocalDownloadRequired() {
+  return fbs(
+    "Local — download required",
+    "AI model storage: local model that is not downloaded yet"
+  );
 }
 
 export function settingsAiProviderCloud() {
@@ -52,6 +61,10 @@ export function settingsAiProviderMixed() {
 
 export function settingsAiNoModel() {
   return fbs("No model", "AI settings: no model selected");
+}
+
+export function settingsAiOptional() {
+  return fbs("Optional", "AI engine status: optional");
 }
 
 export function SettingsAiProvidersDescription() {
@@ -95,8 +108,26 @@ export function SettingsLlamaChatEngineDescription() {
 export function SettingsEmbeddingsEngineDescription() {
   return (
     <fbt desc="Embeddings engine settings description">
-      Local Embeddings Engine responsible for the creation of thoughts
-      embeddings. It helps finding connections between notes.
+      Optional on-device embeddings for thought connections in the graph. If it
+      is not downloaded or is disabled, notes still save without embeddings.
+    </fbt>
+  );
+}
+
+export function SettingsDecisionEngineDescription() {
+  return (
+    <fbt desc="Decision engine settings description">
+      Optional on-device classifier for thought categories when generating a
+      note. If it is not downloaded, MindChart uses keyword NLP instead.
+    </fbt>
+  );
+}
+
+export function SettingsLlamaFunctionEngineDescription() {
+  return (
+    <fbt desc="Function engine settings description">
+      Chooses which Ask AI tool to use. If it is not downloaded, you must pick a
+      tool before sending a message.
     </fbt>
   );
 }
@@ -108,6 +139,16 @@ export function SettingsAiEngineStatusHeading() {
 export function SettingsAiActiveContextLabel() {
   return (
     <fbt desc="AI engine settings: active context label">Active Context</fbt>
+  );
+}
+
+export function SettingsAiDefaultModelLabel() {
+  return <fbt desc="AI engine settings: default model label">Default</fbt>;
+}
+
+export function SettingsAiRecommendedModelLabel() {
+  return (
+    <fbt desc="AI engine settings: recommended model label">Recommended</fbt>
   );
 }
 
@@ -159,12 +200,4 @@ export function settingsAiModelCloudDownloadLabel(size: string) {
     ["Cloud · ", fbs.param("size", size), " download"],
     "AI model storage label: cloud download"
   );
-}
-
-export function settingsAiConnectingTitle() {
-  return fbs("Connecting to AI Models", "Auto connect loading title");
-}
-
-export function settingsAiGoToSettingsButton() {
-  return fbs("Go to Settings", "AI setup modal: go to settings button");
 }

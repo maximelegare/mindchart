@@ -1,11 +1,21 @@
 import { getOPDatabase, insertPendingEmbeddingsQuery } from "@repo/sqlite";
 
-import { Embedding, Thought } from "@repo/zod-schemas";
+import {
+  Embedding,
+  Folder,
+  FolderEmbedding,
+  Note,
+  Thought,
+  TitleContentEmbedding,
+} from "@repo/zod-schemas";
 
 import {
+  deleteEmbeddingsByThoughtIds,
   fetchPendingEmbeddings,
   insertEmbeddings,
   updateEmbeddings,
+  upsertTitleContentEmbeddings,
+  upsertFolderEmbeddings,
 } from "@/api/endpoints/embeddings";
 import { REACT_QUERY_KEYS } from "../endpoints/KEYS";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -52,10 +62,49 @@ export const useEmbeddingsController = () => {
     return useMutation<
       Awaited<ReturnType<typeof generateEmbeddings>>,
       Error,
-      { thoughts: Thought[] }
+      { thoughts?: Thought[]; notes?: Note[]; folders?: Folder[] }
     >({
       mutationKey: [REACT_QUERY_KEYS.generateLocalEmbeddings],
-      mutationFn: ({ thoughts }) => generateEmbeddings(thoughts),
+      mutationFn: async ({ thoughts, notes, folders }) => {
+        try {
+          return await generateEmbeddings({ thoughts, notes, folders });
+        } catch (error) {
+          console.warn("Embeddings skipped:", error);
+          return { thoughts: [], titles: [], folders: [] };
+        }
+      },
+    });
+  };
+
+  const useUpsertTitleContentEmbeddingsMutation = () => {
+    const queryClient = useQueryClient();
+    return useMutation<
+      Awaited<ReturnType<typeof upsertTitleContentEmbeddings>>,
+      Error,
+      { data: TitleContentEmbedding[] }
+    >({
+      mutationKey: [REACT_QUERY_KEYS.upsertTitleContentEmbeddings],
+      mutationFn: ({ data }) => upsertTitleContentEmbeddings(data),
+      onSuccess: async () => {
+        await invalidateNotesAndThoughtsQueries(queryClient);
+        await markGraphDirty(queryClient);
+      },
+    });
+  };
+
+  const useUpsertFolderEmbeddingsMutation = () => {
+    const queryClient = useQueryClient();
+    return useMutation<
+      Awaited<ReturnType<typeof upsertFolderEmbeddings>>,
+      Error,
+      { data: FolderEmbedding[] }
+    >({
+      mutationKey: [REACT_QUERY_KEYS.upsertFolderEmbeddings],
+      mutationFn: ({ data }) => upsertFolderEmbeddings(data),
+      onSuccess: async () => {
+        await invalidateNotesAndThoughtsQueries(queryClient);
+        await markGraphDirty(queryClient);
+      },
     });
   };
 
@@ -75,11 +124,30 @@ export const useEmbeddingsController = () => {
     });
   };
 
+  const useDeleteEmbeddingsByThoughtIdsMutation = () => {
+    const queryClient = useQueryClient();
+    return useMutation<
+      Awaited<ReturnType<typeof deleteEmbeddingsByThoughtIds>>,
+      Error,
+      { thoughtIds: string[] }
+    >({
+      mutationKey: [REACT_QUERY_KEYS.deleteEmbeddingsByThoughtIds],
+      mutationFn: ({ thoughtIds }) => deleteEmbeddingsByThoughtIds(thoughtIds),
+      onSuccess: async () => {
+        await invalidateNotesAndThoughtsQueries(queryClient);
+        await markGraphDirty(queryClient);
+      },
+    });
+  };
+
   return {
     useFetchPendingEmbeddings,
     useUpdateEmbeddingsMutation,
+    useDeleteEmbeddingsByThoughtIdsMutation,
     insertPendingEmbeddings,
     useGenerateLocalEmbeddingsMutation,
     useInsertEmbeddingsMutation,
+    useUpsertTitleContentEmbeddingsMutation,
+    useUpsertFolderEmbeddingsMutation,
   };
 };

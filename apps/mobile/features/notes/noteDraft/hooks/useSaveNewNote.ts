@@ -27,6 +27,8 @@ export const useSaveNewNote = () => {
     embeddings.useGenerateLocalEmbeddingsMutation();
   const { mutateAsync: insertEmbeddingsMutateAsync } =
     embeddings.useInsertEmbeddingsMutation();
+  const { mutateAsync: upsertTitleContentEmbeddingsMutateAsync } =
+    embeddings.useUpsertTitleContentEmbeddingsMutation();
 
   const saveNewNote = useCallback(
     async (note: Note, thoughts: Thought[]) => {
@@ -73,15 +75,32 @@ export const useSaveNewNote = () => {
       });
 
       runThoughtNlpInBackground(thoughtsToInsert, queryClient);
-      const generatedEmbeddings = await generateLocalEmbeddingsMutateAsync({
-        thoughts: thoughtsToInsert,
-      });
-      await insertEmbeddingsMutateAsync({ data: generatedEmbeddings });
+      void (async () => {
+        try {
+          const generatedEmbeddings = await generateLocalEmbeddingsMutateAsync({
+            thoughts: thoughtsToInsert,
+            notes: [noteToInsert],
+          });
+          if (generatedEmbeddings.thoughts.length > 0) {
+            await insertEmbeddingsMutateAsync({
+              data: generatedEmbeddings.thoughts,
+            });
+          }
+          if (generatedEmbeddings.titles.length > 0) {
+            await upsertTitleContentEmbeddingsMutateAsync({
+              data: generatedEmbeddings.titles,
+            });
+          }
+        } catch (error) {
+          console.warn("Embeddings skipped:", error);
+        }
+      })();
     },
     [
       generateLocalEmbeddingsMutateAsync,
       insertEmbeddingsMutateAsync,
       insertNoteAndThoughtsMutateAsync,
+      upsertTitleContentEmbeddingsMutateAsync,
       queryClient,
     ]
   );

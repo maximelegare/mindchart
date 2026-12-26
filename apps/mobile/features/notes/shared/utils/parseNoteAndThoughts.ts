@@ -34,6 +34,7 @@ export const parseNoteAndThoughts = (
 
   const transformed = data.map((row) => ({
     id: row.note_id,
+    titleContentId: row.note_title_content_id ?? undefined,
     title: row.note_title ?? "",
     summary: normalizeNoteSummary(row.note_summary),
     rawText: row.note_raw_text ?? "",
@@ -46,6 +47,7 @@ export const parseNoteAndThoughts = (
     locationId: row.location_id ?? null,
     locationName: row.location_name ?? null,
     showTitles: Boolean(row.note_show_titles),
+    isSeed: Boolean(row.note_is_seed),
     persons: (() => {
       const raw = row.persons_json;
       if (typeof raw === "string") {

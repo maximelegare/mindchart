@@ -4,8 +4,35 @@ export function SettingsWorkspacesSectionTitle() {
   return <fbt desc="Settings section: workspaces">Workspaces</fbt>;
 }
 
+export function settingsWorkspacesRowDescription() {
+  return fbs(
+    "Manage workspaces, recovery passphrase",
+    "Settings row description: workspaces options"
+  );
+}
+
+export function SettingsWorkspaceGroupTitle() {
+  return <fbt desc="Settings group title: workspace">Workspace</fbt>;
+}
+
 export function settingsWorkspacesRowLabel() {
   return fbs("Workspaces", "Settings row: workspaces");
+}
+
+export function settingsWorkspacesPageTitle() {
+  return fbs("Workspaces", "Workspaces settings page title");
+}
+
+export function settingsWorkspaceCreateRowLabel() {
+  return fbs("Create workspace", "Workspaces settings row: create");
+}
+
+export function settingsWorkspaceImportRowLabel() {
+  return fbs("Import workspace", "Workspaces settings row: import");
+}
+
+export function settingsWorkspaceEditRowLabel() {
+  return fbs("Edit workspace", "Workspaces settings row: edit");
 }
 
 export function settingsRecoveryPassphraseRowLabel() {
@@ -17,6 +44,17 @@ export function settingsWorkspaceCreateDescription() {
     "Each workspace has its own isolated database.",
     "Create workspace sheet description"
   );
+}
+
+export function settingsWorkspaceSheetIntro() {
+  return fbs(
+    "Create a new workspace to separate content from this one.",
+    "Workspaces sheet intro"
+  );
+}
+
+export function settingsWorkspaceNewButtonLabel() {
+  return fbs("New Workspace", "Workspaces sheet: create workspace button");
 }
 
 export function SettingsManageWorkspacesTitle() {
@@ -93,6 +131,10 @@ export function settingsWorkspaceEditDescription() {
     "Choose a new name, color, and icon for this workspace.",
     "Edit workspace sheet description"
   );
+}
+
+export function settingsWorkspaceEditAvatarLabel() {
+  return fbs("Edit workspace", "Settings: edit current workspace avatar");
 }
 
 export function settingsExportWorkspaceModalTitle() {

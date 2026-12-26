@@ -1,5 +1,4 @@
-import { View } from "react-native";
-import { Button } from "@/components/ui";
+import { TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icons/icon";
 import {
   EditNoteSaveAccessibilityLabel,
@@ -22,30 +21,42 @@ export function NoteEditorHeaderActions({
   confirmDisabled,
   denyVariant = "discard",
 }: NoteEditorHeaderActionsProps) {
+  const confirmDisabledState = disabled || confirmDisabled;
+
   return (
     <View className="flex-row items-center gap-2 ml-2" collapsable={false}>
-      <Button
-        variant="ghost"
-        size="icon"
-        cornerRadius="full"
+      <TouchableOpacity
         onPress={onConfirm}
-        disabled={disabled || confirmDisabled}
+        disabled={confirmDisabledState}
+        activeOpacity={0.6}
         accessibilityRole="button"
         accessibilityLabel={EditNoteSaveAccessibilityLabel()}
+        style={{
+          width: 40,
+          height: 40,
+          alignItems: "center",
+          justifyContent: "center",
+          opacity: confirmDisabledState ? 0.5 : 1,
+        }}
       >
         <Icon name="circle-check" color="primary" size={38} />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        cornerRadius="full"
+      </TouchableOpacity>
+      <TouchableOpacity
         onPress={onDeny}
         disabled={disabled}
+        activeOpacity={0.6}
         accessibilityRole="button"
         accessibilityLabel={getDiscardNoteAccessibilityLabel(denyVariant)}
+        style={{
+          width: 40,
+          height: 40,
+          alignItems: "center",
+          justifyContent: "center",
+          opacity: disabled ? 0.5 : 1,
+        }}
       >
         <Icon name="circle-x" color="foreground-errors" size={38} />
-      </Button>
+      </TouchableOpacity>
     </View>
   );
 }

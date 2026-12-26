@@ -336,7 +336,12 @@ function NoteDetailsContent({
           const thoughtsToDelete = [...originalThoughtIds].filter(
             (id) => !remainingIds.has(id)
           );
-          await editNoteAction(noteToSave, nextThoughts, thoughtsToDelete);
+          await editNoteAction(
+            noteToSave,
+            nextThoughts,
+            thoughtsToDelete,
+            note.thoughts
+          );
         }
         onSaveFinished?.();
         toast({
@@ -373,6 +378,7 @@ function NoteDetailsContent({
     note.rawText,
     note.showTitles,
     note.summary,
+    note.thoughts,
     onEditingChange,
     onFolderErrorChange,
     onSaveFinished,

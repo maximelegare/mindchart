@@ -89,7 +89,6 @@ export function ContentListFilterChips({
   leading,
 }: ContentListFilterChipsProps) {
   const groupBy = useOptionsBar((state) => state.groupBy);
-  const displayMode = useOptionsBar((state) => state.displayMode);
   const selectedFolderId = useOptionsBar((state) => state.selectedFolderId);
   const selectedCategoryId = useOptionsBar((state) => state.selectedCategoryId);
   const handleSelectedFolderChange = useOptionsBar(
@@ -104,8 +103,7 @@ export function ContentListFilterChips({
     useControllers().categories;
   const categoryLabels = useCategoryLabelsMap();
 
-  const showCategories =
-    groupBy === "categories" || displayMode === "categories";
+  const showCategories = groupBy === "categories";
   const showFolders = !showCategories;
 
   const { data: foldersData } = useFetchAllFoldersWithNotesInfosQuery({

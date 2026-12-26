@@ -104,6 +104,7 @@ import { thoughtCapabilities } from "./thoughtCapabilities";
 import { useEditorNlp } from "@/features/nlp/useEditorNlp";
 import { lockThoughtStructure } from "@/lib/nlp";
 import { useLlamaEmbeddings } from "@/features/llama/hooks/useLlamaEmbeddings";
+import { useRunWithAi } from "@/features/aiManager/hooks/useRunWithAi";
 import { usePageScroll } from "@/components/layout/page/pageContainer";
 import { useModal } from "@/components/ui/modal/modal";
 import { ThoughtTitleModalContent } from "./thoughtTitleModalContent";
@@ -391,6 +392,11 @@ type ThoughtsEditorProps = {
   embedInPageScroll?: boolean;
   /** Dock the format toolbar to the keyboard (note details). */
   dockToolbarToKeyboard?: boolean;
+  /**
+   * Docked toolbar is shown only while the keyboard is open, and the editor
+   * layout does not reserve space for it (Ask AI chat cards).
+   */
+  toolbarWhenKeyboard?: boolean;
   /** Enter edit mode when the format toolbar is requested from view. */
   onRequestEdit?: () => void;
   /** Persist completion when the checkbox is toggled in view mode. */
@@ -399,6 +405,12 @@ type ThoughtsEditorProps = {
   onChangeCategory?: (thought: { id: string; categoryId: string }) => void;
   /** True while split or merge is using the toolbar session. */
   onToolSessionChange?: (active: boolean) => void;
+  /** Fired when the WebView editor takes or loses a keyboard session. */
+  onEditorFocusChange?: (focused: boolean) => void;
+  /** Fired once the editor WebView has loaded and is ready to show. */
+  onReady?: () => void;
+  /** When false, category chips cannot be opened or changed. */
+  categoryPickerEnabled?: boolean;
 };
 
 export type ThoughtsEditorHandle = {
@@ -407,6 +419,8 @@ export type ThoughtsEditorHandle = {
   clearValidationErrors: () => void;
   /** Whether any thought currently has a title. */
   titlesEnabled: () => boolean;
+  /** Hide the keyboard toolbar without dismissing an already-focused native input. */
+  blurToolbarSession: () => void;
   /** Pull live WebView HTML into form state and apply pending NLP splits before save. */
   flushThoughts: () => Promise<ThoughtsFormValue[]>;
   /** Run pending NLP for dirty thoughts. Resolves after metadata/structure apply. */
@@ -419,8 +433,13 @@ function ThoughtsEditorInner(
     categories,
     readOnly = false,
     plain = false,
+    simplified = false,
     embedInPageScroll = false,
     dockToolbarToKeyboard = false,
+    toolbarWhenKeyboard = false,
+    onEditorFocusChange,
+    onReady,
+    categoryPickerEnabled = true,
     onToggleCompleted,
     onChangeCategory,
     onRequestEdit,
@@ -437,7 +456,11 @@ function ThoughtsEditorInner(
   const { openModal } = useModal();
   const { getValues, setValue, watch } =
     useFormContext<ThoughtsEditorFormValues>();
-  const hideCategories = useNoteDetailsViewStore((state) => state.simplified);
+  const storeHideCategories = useNoteDetailsViewStore(
+    (state) => state.simplified
+  );
+  const hideCategoriesForced = simplified || !categoryPickerEnabled;
+  const hideCategories = storeHideCategories || hideCategoriesForced;
   const categoryOpacity = useNoteDetailsViewStore(
     (state) => state.categoryOpacity
   );
@@ -451,6 +474,7 @@ function ThoughtsEditorInner(
   const effectiveSimplified = hideCategories && readOnly;
   const [keyboardOpen, setKeyboardOpen] = React.useState(false);
   const [keyboardHeight, setKeyboardHeight] = React.useState(0);
+  const editorSession = useSharedValue(0);
   const [activeFormats, setActiveFormats] = React.useState({
     bold: false,
     italic: false,
@@ -489,8 +513,13 @@ function ThoughtsEditorInner(
     null
   );
   const [mergeCategoryPicking, setMergeCategoryPicking] = React.useState(false);
-  const [pageEditorVisible, setPageEditorVisible] =
-    React.useState(!embedInPageScroll);
+  const [pageEditorVisible, setPageEditorVisible] = React.useState(true);
+  const onReadyRef = React.useRef(onReady);
+  onReadyRef.current = onReady;
+  React.useEffect(() => {
+    if (!pageEditorVisible) return;
+    onReadyRef.current?.();
+  }, [pageEditorVisible]);
 
   const richRef = React.useRef<RichEditor>(null);
   const editorBoxRef = React.useRef<View>(null);
@@ -681,17 +710,26 @@ function ThoughtsEditorInner(
     injectIfReady(setSelectedThoughtScript(next));
   }, [injectIfReady, thoughts]);
 
-  const { embed, isReady: embeddingsReady } = useLlamaEmbeddings();
+  const { embed } = useLlamaEmbeddings();
+  const runWithAi = useRunWithAi();
   const embedStructureText = React.useCallback(
     async (text: string) => {
-      if (!embeddingsReady) return null;
       try {
-        return await embed(text, "document");
+        return (
+          (await runWithAi(
+            "embeddings",
+            async (state) => {
+              if (!state.ready) return null;
+              return embed(text, "document");
+            },
+            { optional: true }
+          )) ?? null
+        );
       } catch {
         return null;
       }
     },
-    [embed, embeddingsReady]
+    [embed, runWithAi]
   );
 
   const { flushPendingNlp } = useEditorNlp({
@@ -852,21 +890,28 @@ function ThoughtsEditorInner(
     richRef.current?.injectJavascript(applyFormatInThoughtFieldScript(pending));
   }, []);
 
-  const applyKeyboardOpen = React.useCallback((height: number) => {
-    const nextHeight = Math.max(0, height);
-    keyboardOpenRef.current = true;
-    keyboardHeightRef.current = nextHeight;
-    setKeyboardOpen(true);
-    setKeyboardHeight(nextHeight);
-  }, []);
+  const applyKeyboardOpen = React.useCallback(
+    (height: number) => {
+      const nextHeight = Math.max(0, height);
+      keyboardOpenRef.current = true;
+      keyboardHeightRef.current = nextHeight;
+      if (toolbarWhenKeyboard) return;
+      setKeyboardOpen(true);
+      setKeyboardHeight(nextHeight);
+    },
+    [toolbarWhenKeyboard]
+  );
 
   const applyKeyboardClosed = React.useCallback(() => {
     keyboardOpenRef.current = false;
     keyboardHeightRef.current = 0;
     pendingFormatRef.current = null;
+    editorSession.value = 0;
+    onEditorFocusChange?.(false);
+    if (toolbarWhenKeyboard) return;
     setKeyboardOpen(false);
     setKeyboardHeight(0);
-  }, []);
+  }, [editorSession, onEditorFocusChange, toolbarWhenKeyboard]);
 
   useKeyboardHandler(
     {
@@ -954,7 +999,13 @@ function ThoughtsEditorInner(
   }, [keyboardHeight, readOnly, scrollCaretIntoView]);
 
   React.useEffect(() => {
-    if (readOnly || !keyboardOpen || dockToolbarToKeyboard) return;
+    if (
+      readOnly ||
+      !keyboardOpen ||
+      dockToolbarToKeyboard ||
+      toolbarWhenKeyboard
+    )
+      return;
     const pad =
       CARET_BOTTOM_MARGIN +
       getThoughtsEditorToolbarHeight(toolbarMode) +
@@ -1421,10 +1472,14 @@ function ThoughtsEditorInner(
       } else {
         void (async () => {
           await flushPendingNlp();
-          if (hideCategoriesRef.current) {
+          if (hideCategoriesRef.current && !hideCategoriesForced) {
             useNoteDetailsViewStore.getState().setSimplified(false);
           }
-          injectIfReady(setShowCategoryColorsScript(true));
+          injectIfReady(
+            setShowCategoryColorsScript(
+              !hideCategoriesRef.current && !hideCategoriesForced
+            )
+          );
         })();
       }
       if (mode === "format" && readOnly) {
@@ -1432,7 +1487,13 @@ function ThoughtsEditorInner(
       }
       setToolbarMode(mode);
     },
-    [flushPendingNlp, injectIfReady, onRequestEdit, readOnly]
+    [
+      flushPendingNlp,
+      hideCategoriesForced,
+      injectIfReady,
+      onRequestEdit,
+      readOnly,
+    ]
   );
 
   const handleToggleCategories = React.useCallback(() => {
@@ -1793,6 +1854,7 @@ function ThoughtsEditorInner(
   );
 
   const handleOpenSelectedCategory = React.useCallback(() => {
+    if (!categoryPickerEnabled) return;
     if (splitSide) {
       richRef.current?.dismissKeyboard();
       Keyboard.dismiss();
@@ -1810,7 +1872,13 @@ function ThoughtsEditorInner(
     richRef.current?.dismissKeyboard();
     Keyboard.dismiss();
     setCategoryPickerIndex(selectedThoughtIndex);
-  }, [caretThoughtType, merging, selectedThoughtIndex, splitSide]);
+  }, [
+    caretThoughtType,
+    categoryPickerEnabled,
+    merging,
+    selectedThoughtIndex,
+    splitSide,
+  ]);
 
   const handleOpenSelectedGraph = React.useCallback(() => {
     if (!thoughtCapabilities(caretThoughtType).graph) return;
@@ -1921,6 +1989,13 @@ function ThoughtsEditorInner(
         const bottom = Number(payload?.bottom);
         if (Number.isFinite(top) && Number.isFinite(bottom)) {
           applyCaretRectToPage({ top, bottom });
+        }
+        return;
+      }
+      if (message.type === "EDITOR_FOCUS") {
+        if (!readOnly) {
+          editorSession.value = 1;
+          onEditorFocusChange?.(true);
         }
         return;
       }
@@ -2086,6 +2161,7 @@ function ThoughtsEditorInner(
         return;
       }
       if (message.type !== "SELECT_CATEGORY") return;
+      if (!categoryPickerEnabled) return;
       const index = Number(message.data);
       if (!Number.isFinite(index) || index < 0) return;
       richRef.current?.dismissKeyboard();
@@ -2097,9 +2173,12 @@ function ThoughtsEditorInner(
       applyMergeTap,
       applySplitThought,
       categoryLabels,
+      categoryPickerEnabled,
+      editorSession,
       getValues,
       holdPageScroll,
       injectIfReady,
+      onEditorFocusChange,
       onToggleCompleted,
       push,
       readOnly,
@@ -2171,7 +2250,8 @@ function ThoughtsEditorInner(
   const placeholderColor = mutedFg;
   const errorPlaceholderColor = hsl("foreground-errors", colorScheme);
   const caretColor = hsl("primary", colorScheme);
-  const showToolbar = true;
+  const showToolbar = toolbarWhenKeyboard ? !readOnly : true;
+  const showDockedToolbar = showToolbar && dockToolbarToKeyboard;
   const toolbarBarHeight = getThoughtsEditorToolbarHeight(toolbarMode);
   const toolbarPad = useSharedValue(toolbarBarHeight);
   React.useEffect(() => {
@@ -2189,6 +2269,13 @@ function ThoughtsEditorInner(
     }),
     [editorToolbarPad]
   );
+
+  React.useEffect(() => {
+    return () => {
+      editorSession.value = 0;
+      onEditorFocusChange?.(false);
+    };
+  }, [editorSession, onEditorFocusChange]);
 
   React.useEffect(() => {
     onToolSessionChange?.(Boolean(splitSide) || merging);
@@ -2238,6 +2325,10 @@ function ThoughtsEditorInner(
         (getValues("thoughts") ?? []).some(
           (thought) => stripHtml(thought.title).length > 0
         ),
+      blurToolbarSession: () => {
+        editorSession.value = 0;
+        richRef.current?.dismissKeyboard();
+      },
       flushThoughts: () =>
         new Promise<ThoughtsFormValue[]>((resolve) => {
           if (lastHtmlRef.current) {
@@ -2261,7 +2352,13 @@ function ThoughtsEditorInner(
         }),
       flushPendingNlp,
     }),
-    [flushPendingNlp, getValues, syncThoughtsFromHtml, validationMessages]
+    [
+      editorSession,
+      flushPendingNlp,
+      getValues,
+      syncThoughtsFromHtml,
+      validationMessages,
+    ]
   );
 
   return (
@@ -2302,6 +2399,7 @@ function ThoughtsEditorInner(
                   ? "relative flex-1 min-h-0 border border-input"
                   : "relative flex-1 min-h-0 rounded-lg border border-input"
           }
+          collapsable={false}
           style={[
             plain
               ? { backgroundColor: "transparent", overflow: "visible" }
@@ -2309,7 +2407,7 @@ function ThoughtsEditorInner(
                   backgroundColor: hsl("card", colorScheme),
                   overflow: "visible",
                 },
-            embedInPageScroll && !pageEditorVisible ? { opacity: 0 } : null,
+            embedInPageScroll ? { minHeight: 160 } : null,
           ]}
         >
           <Animated.View
@@ -2321,7 +2419,9 @@ function ThoughtsEditorInner(
                   : "flex-1 min-h-0 overflow-hidden"
             }
             style={
-              showToolbar && dockToolbarToKeyboard ? editorPadStyle : undefined
+              showToolbar && dockToolbarToKeyboard && !toolbarWhenKeyboard
+                ? editorPadStyle
+                : undefined
             }
             onLayout={(event) => {
               scrollViewHeightRef.current = event.nativeEvent.layout.height;
@@ -2330,7 +2430,11 @@ function ThoughtsEditorInner(
             {/* Don't load Quicksand via @font-face — Android SIGBUS in FreeType. */}
             <RichEditor
               ref={richRef}
-              style={embedInPageScroll ? { width: "100%" } : { flex: 1 }}
+              style={
+                embedInPageScroll
+                  ? { width: "100%", minHeight: 160 }
+                  : { flex: 1 }
+              }
               useContainer={embedInPageScroll}
               initialHeight={embedInPageScroll ? 160 : 0}
               {...(embedInPageScroll
@@ -2381,14 +2485,16 @@ function ThoughtsEditorInner(
                   padding: ${plain ? "8px 0" : "12px"};
                   padding-left: 0;
                   padding-bottom: ${
-                    showToolbar && dockToolbarToKeyboard
-                      ? CARET_BOTTOM_MARGIN +
-                        THOUGHTS_EDITOR_TOOLBAR_TOGGLE_SIZE / 2
-                      : !readOnly && keyboardOpen
+                    toolbarWhenKeyboard
+                      ? 12
+                      : showToolbar && dockToolbarToKeyboard
                         ? CARET_BOTTOM_MARGIN +
-                          toolbarBarHeight +
                           THOUGHTS_EDITOR_TOOLBAR_TOGGLE_SIZE / 2
-                        : 12
+                        : !readOnly && keyboardOpen
+                          ? CARET_BOTTOM_MARGIN +
+                            toolbarBarHeight +
+                            THOUGHTS_EDITOR_TOOLBAR_TOGGLE_SIZE / 2
+                          : 12
                   }px;
                   ${
                     embedInPageScroll
@@ -3337,9 +3443,11 @@ function ThoughtsEditorInner(
             />
           ) : null}
         </View>
-        {showToolbar && dockToolbarToKeyboard ? (
+        {showDockedToolbar ? (
           <ThoughtsEditorToolbar
             dockToKeyboard
+            keyboardOnly={toolbarWhenKeyboard}
+            visible={toolbarWhenKeyboard ? editorSession : true}
             mode={toolbarMode}
             onModeChange={handleToolbarModeChange}
             activeFormats={activeFormats}

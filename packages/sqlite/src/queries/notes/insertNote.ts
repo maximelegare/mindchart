@@ -1,12 +1,14 @@
 import { NoteTable } from "../../schema.root";
 import { DB } from "../../utils/initialize/getOPDatabase";
 import { Note } from "@repo/zod-schemas";
+import { writeTitleContent } from "../titleContent/writeTitleContent";
 
 export const insertNoteQuery = async (db: DB, data: Note) => {
   try {
+    await writeTitleContent(db, data);
     return await db.insert(NoteTable).values({
       id: data.id,
-      title: data.title,
+      titleContentId: data.titleContentId!,
       // Store plain text — historically this used JSON.stringify for array summaries.
       summary:
         typeof data.summary === "string"
@@ -20,6 +22,7 @@ export const insertNoteQuery = async (db: DB, data: Note) => {
       updatedAt: data.updatedAt ?? new Date().toISOString(),
       lastViewedAt: data.lastViewedAt ?? null,
       showTitles: data.showTitles ?? false,
+      isSeed: data.isSeed ?? false,
     });
   } catch (error) {
     console.error(error);

@@ -13,8 +13,9 @@ import { Typography } from "@/components/ui";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons/icon";
 import { IconName } from "@/components/ui/icons/icon-registry";
-import { useModal } from "@/components/ui/modal/modal";
 import { useControllers } from "@/api/controllers/useControllers";
+import { useColorScheme } from "@/lib/useColorScheme";
+import { hsl } from "@/utils/hsl";
 import { OptionChip } from "@/features/contentList/components/optionsBar/components/options/optionChip";
 import { useOptionsBar } from "@/features/contentList/components/optionsBar/context/optionBarContext";
 import { hasActiveAttributeFilters } from "@/features/contentList/utils/filterNotesByAttributes";
@@ -105,7 +106,10 @@ export const NotesFilterSheet = ({
   source?: NotesFilterSource;
 } = {}) => {
   const sheet = useBottomSheet();
-  const { openModal } = useModal();
+  const folderSheet = useBottomSheet();
+  const peopleSheet = useBottomSheet();
+  const feelingSheet = useBottomSheet();
+  const locationSheet = useBottomSheet();
   const {
     filterPersonIds,
     filterFeelings,
@@ -135,60 +139,20 @@ export const NotesFilterSheet = ({
     (selectedFolderId != null ? 1 : 0);
 
   const openFolderPicker = useCallback(() => {
-    openModal({
-      title: filterModalFolderTitle(),
-      aboveBottomSheet: true,
-      dismissOnBackgroundPress: true,
-      customContent: () => (
-        <FolderFilterModalContent
-          source={source}
-          onChange={handleSelectedFolderChange}
-        />
-      ),
-    });
-  }, [handleSelectedFolderChange, openModal, source]);
+    folderSheet.open();
+  }, [folderSheet]);
 
   const openPeoplePicker = useCallback(() => {
-    openModal({
-      title: filterModalPeopleTitle(),
-      aboveBottomSheet: true,
-      dismissOnBackgroundPress: true,
-      customContent: () => (
-        <PeopleFilterModalContent
-          source={source}
-          onChange={setFilterPersonIds}
-        />
-      ),
-    });
-  }, [openModal, setFilterPersonIds, source]);
+    peopleSheet.open();
+  }, [peopleSheet]);
 
   const openFeelingPicker = useCallback(() => {
-    openModal({
-      title: filterModalFeelingTitle(),
-      aboveBottomSheet: true,
-      dismissOnBackgroundPress: true,
-      customContent: () => (
-        <FeelingFilterModalContent
-          source={source}
-          onChange={setFilterFeelings}
-        />
-      ),
-    });
-  }, [openModal, setFilterFeelings, source]);
+    feelingSheet.open();
+  }, [feelingSheet]);
 
   const openLocationPicker = useCallback(() => {
-    openModal({
-      title: filterModalLocationTitle(),
-      aboveBottomSheet: true,
-      dismissOnBackgroundPress: true,
-      customContent: () => (
-        <LocationFilterModalContent
-          source={source}
-          onChange={setFilterLocationIds}
-        />
-      ),
-    });
-  }, [openModal, setFilterLocationIds, source]);
+    locationSheet.open();
+  }, [locationSheet]);
 
   const folderSummary = useMemo((): ReactNode => {
     if (!selectedFolderId) {
@@ -223,7 +187,7 @@ export const NotesFilterSheet = ({
       <OptionChip
         icon="funnel"
         label={<FiltersChipLabel activeCount={activeCount} />}
-        selected
+        selected={hasFilters}
         onPress={() => sheet.open()}
       />
 
@@ -294,9 +258,78 @@ export const NotesFilterSheet = ({
           </BottomSheetView>
         </BottomSheetContent>
       </BottomSheet>
+
+      <FilterPickerSheet sheet={folderSheet} title={filterModalFolderTitle()}>
+        <FolderFilterSheetContent
+          source={source}
+          onChange={handleSelectedFolderChange}
+        />
+      </FilterPickerSheet>
+      <FilterPickerSheet sheet={peopleSheet} title={filterModalPeopleTitle()}>
+        <PeopleFilterSheetContent
+          source={source}
+          onChange={setFilterPersonIds}
+        />
+      </FilterPickerSheet>
+      <FilterPickerSheet sheet={feelingSheet} title={filterModalFeelingTitle()}>
+        <FeelingFilterSheetContent
+          source={source}
+          onChange={setFilterFeelings}
+        />
+      </FilterPickerSheet>
+      <FilterPickerSheet
+        sheet={locationSheet}
+        title={filterModalLocationTitle()}
+      >
+        <LocationFilterSheetContent
+          source={source}
+          onChange={setFilterLocationIds}
+        />
+      </FilterPickerSheet>
     </View>
   );
 };
+
+function FilterPickerSheet({
+  sheet,
+  title,
+  children,
+}: {
+  sheet: ReturnType<typeof useBottomSheet>;
+  title: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const { colorScheme } = useColorScheme();
+
+  return (
+    <BottomSheet
+      style={{
+        position: "absolute",
+        width: 0,
+        height: 0,
+        overflow: "hidden",
+      }}
+    >
+      <BottomSheetContent
+        ref={sheet.ref}
+        style={{ zIndex: 200 }}
+        stackBehavior="push"
+        enableDynamicSizing={false}
+        snapPoints={["88%"]}
+        enablePanDownToClose
+        backgroundStyle={{ backgroundColor: hsl("background", colorScheme) }}
+      >
+        <BottomSheetHeader
+          className="bg-background"
+          onDismiss={() => sheet.close()}
+        >
+          <Typography variant="h3">{title}</Typography>
+        </BottomSheetHeader>
+        {children}
+      </BottomSheetContent>
+    </BottomSheet>
+  );
+}
 
 function FilterRow({
   icon,
@@ -324,7 +357,7 @@ function FilterRow({
   );
 }
 
-function FolderFilterModalContent({
+function FolderFilterSheetContent({
   source,
   onChange,
 }: {
@@ -358,7 +391,7 @@ function FolderFilterModalContent({
   );
 }
 
-function PeopleFilterModalContent({
+function PeopleFilterSheetContent({
   source,
   onChange,
 }: {
@@ -389,7 +422,7 @@ function PeopleFilterModalContent({
   );
 }
 
-function FeelingFilterModalContent({
+function FeelingFilterSheetContent({
   source,
   onChange,
 }: {
@@ -417,7 +450,7 @@ function FeelingFilterModalContent({
   );
 }
 
-function LocationFilterModalContent({
+function LocationFilterSheetContent({
   source,
   onChange,
 }: {

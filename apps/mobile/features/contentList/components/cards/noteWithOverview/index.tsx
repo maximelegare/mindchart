@@ -1,11 +1,15 @@
-import { Fragment, memo } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { memo, useRef, type ReactNode } from "react";
+import { Pressable, StyleSheet, View, type TextStyle } from "react-native";
 import { useRouter } from "expo-router";
 
 import { Typography } from "@/components/ui/typography";
-import { DisplayDate } from "@/components/ui/date";
+import { Separator } from "@/components/ui/separator";
 import { CardTitleRow, pushNoteDetails } from "../shared/cardTitleRow";
-import { NoteBottomSheet } from "@/features/notes/noteBottomSheet";
+import {
+  NoteBottomSheet,
+  type NoteBottomSheetHandle,
+} from "@/features/notes/noteBottomSheet";
+import { LONG_PRESS_MS } from "@/components/ui/longPressable";
 import {
   CHECKBOX_MARK_SIZE,
   StaticCheckboxMark,
@@ -26,8 +30,21 @@ const MAX_VISIBLE_BULLETS = 4;
 
 const BULLET_SIZE = 6;
 const TEXT_LINE_HEIGHT = 18;
-const HEADING_FONT_SIZE = 18;
-const HEADING_LINE_HEIGHT = 22;
+
+const HEADING_TEXT_STYLES: Record<
+  "h1" | "h2" | "h3" | "h4" | "h5" | "h6",
+  TextStyle
+> = {
+  h1: { fontFamily: "QuicksandBold", fontSize: 28, lineHeight: 35 },
+  h2: { fontFamily: "QuicksandBold", fontSize: 24, lineHeight: 31 },
+  h3: { fontFamily: "QuicksandBold", fontSize: 20, lineHeight: 27 },
+  h4: { fontFamily: "QuicksandBold", fontSize: 18, lineHeight: 25 },
+  h5: { fontFamily: "QuicksandBold", fontSize: 16, lineHeight: 22 },
+  h6: { fontFamily: "QuicksandBold", fontSize: 14, lineHeight: 20 },
+};
+
+const headingTextStyle = (type: ThoughtType): TextStyle | null =>
+  isHeadingType(type) ? HEADING_TEXT_STYLES[type] : null;
 
 const COMPACT_GAP = 4;
 const TYPE_CHANGE_GAP = 8;
@@ -39,7 +56,15 @@ export type NoteOverviewItem = {
   style?: "block" | "inline";
   isCompleted?: boolean;
   markerColor?: string;
+  highlighted?: boolean;
 };
+
+const normalizeOverviewText = (value: string) =>
+  value
+    .replace(/\r\n/g, "\n")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{2,}/g, "\n")
+    .trim();
 
 export function thoughtToOverviewItem(thought: {
   title?: string | null;
@@ -55,14 +80,16 @@ export function thoughtToOverviewItem(thought: {
 }): NoteOverviewItem {
   const type = thought.type ?? "text";
 
-  const text = stripHtml(
-    thought.content?.text ||
-      thought.summary ||
-      thought.title ||
-      (thought.content
-        ? getThoughtPlainText({ content: thought.content })
-        : "") ||
-      ""
+  const text = normalizeOverviewText(
+    stripHtml(
+      thought.content?.text ||
+        thought.summary ||
+        thought.title ||
+        (thought.content
+          ? getThoughtPlainText({ content: thought.content })
+          : "") ||
+        ""
+    )
   );
 
   const isCompleted =
@@ -83,12 +110,12 @@ export function thoughtToOverviewItem(thought: {
 type ThoughtOverviewItemProps = {
   item: NoteOverviewItem;
   markerColor: string;
+  highlightColor: string;
 };
 
 const ThoughtOverviewItem = memo(
-  ({ item, markerColor }: ThoughtOverviewItemProps) => {
+  ({ item, markerColor, highlightColor }: ThoughtOverviewItemProps) => {
     const isParagraph = isTextLikeType(item.type);
-    const isHeading = isHeadingType(item.type);
     const isCheckbox = item.type === "checkbox";
     const isCompleted = isCheckbox && Boolean(item.isCompleted);
 
@@ -96,7 +123,6 @@ const ThoughtOverviewItem = memo(
       <View className="flex-row items-start">
         {!isParagraph && (
           <View
-            className="ml-1"
             style={{
               width: CHECKBOX_MARK_SIZE,
               minHeight: TEXT_LINE_HEIGHT,
@@ -129,12 +155,15 @@ const ThoughtOverviewItem = memo(
             variant="p"
             padding={false}
             style={{
-              lineHeight: isHeading ? HEADING_LINE_HEIGHT : TEXT_LINE_HEIGHT,
+              lineHeight: TEXT_LINE_HEIGHT,
               includeFontPadding: false,
-              ...(isHeading
+              ...headingTextStyle(item.type),
+              ...(item.highlighted
                 ? {
-                    fontFamily: "QuicksandBold",
-                    fontSize: HEADING_FONT_SIZE,
+                    alignSelf: "flex-start",
+                    backgroundColor: highlightColor,
+                    borderRadius: 4,
+                    paddingHorizontal: 4,
                   }
                 : null),
               ...(isCompleted
@@ -165,6 +194,21 @@ type ListItemProps = {
 
   /** When true, render every thought instead of the truncated overview. */
   showAllContent?: boolean;
+
+  /** Hide the long-press actions sheet. Used by Ask AI retrieve results. */
+  hideMenu?: boolean;
+
+  /** Filled note card, or outline used in Ask AI retrieve. */
+  variant?: "filled" | "outline";
+
+  /** Optional chip or badge shown above the title. */
+  headerTrailing?: ReactNode;
+
+  /** Label shown with an arrow at the bottom of the card (Ask AI chat). */
+  footerLabel?: ReactNode;
+
+  /** Background for highlighted thoughts. Defaults to match-chip green. */
+  highlightColor?: string;
 
   onPress?: (id: string) => void;
 };
@@ -211,14 +255,56 @@ function getItemGap(
   return TYPE_CHANGE_GAP;
 }
 
+function groupOverviewRows(items: NoteOverviewItem[]): NoteOverviewItem[][] {
+  const rows: NoteOverviewItem[][] = [];
+  let index = 0;
+  while (index < items.length) {
+    const item = items[index];
+    const next = items[index + 1];
+    const startsInlineRun =
+      isTextLikeType(item.type) &&
+      item.style !== "inline" &&
+      Boolean(next && isInlineParagraph(next));
+
+    if (isInlineParagraph(item) || startsInlineRun) {
+      const run = [item];
+      index += 1;
+      while (index < items.length && isInlineParagraph(items[index])) {
+        run.push(items[index]);
+        index += 1;
+      }
+      rows.push(run);
+      continue;
+    }
+
+    rows.push([item]);
+    index += 1;
+  }
+  return rows;
+}
+
 export const NoteWithThoughts: React.FC<ListItemProps> = memo(
-  ({ title, id, date, overviewItems, showAllContent = false, onPress }) => {
+  ({
+    title,
+    id,
+    overviewItems,
+    showAllContent = false,
+    hideMenu = false,
+    variant = "filled",
+    headerTrailing,
+    footerLabel,
+    highlightColor = "hsla(142, 52%, 42%, 0.09)",
+    onPress,
+  }) => {
     const { push } = useRouter();
     const { colorScheme } = useColorScheme();
+    const actionsRef = useRef<NoteBottomSheetHandle>(null);
 
     const markerColor = hsl("muted-foreground", colorScheme);
 
-    const contentItems = overviewItems.filter((item) => item.text.trim());
+    const contentItems = overviewItems.filter((item) =>
+      item.text.replace(/[\s\u200B-\u200D\uFEFF]/g, "")
+    );
     const hasMore =
       !showAllContent && contentItems.length > MAX_VISIBLE_BULLETS;
 
@@ -237,82 +323,107 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
 
     return (
       <View
-        className="bg-card w-full rounded-2xl p-3.5 pb-4"
+        className={
+          variant === "outline"
+            ? "w-full rounded-2xl border border-border p-3.5 pb-4"
+            : "bg-card w-full rounded-2xl p-3.5 pb-4"
+        }
         collapsable={false}
       >
         <Pressable
           onPress={openDetails}
+          onLongPress={hideMenu ? undefined : () => actionsRef.current?.open()}
+          delayLongPress={LONG_PRESS_MS}
           accessibilityRole="button"
           accessibilityLabel={title}
+          android_ripple={{ color: "transparent" }}
           style={StyleSheet.absoluteFillObject}
         />
 
+        {hideMenu ? null : <NoteBottomSheet ref={actionsRef} noteId={id} />}
+
         <View pointerEvents="box-none">
-          <View
-            className="mb-1 flex-row items-center justify-between"
-            pointerEvents="none"
-          >
-            <DisplayDate date={date} />
+          {headerTrailing ? (
+            <View
+              className="mb-1 flex-row items-center justify-end"
+              pointerEvents="none"
+            >
+              {headerTrailing}
+            </View>
+          ) : null}
+
+          <View pointerEvents="none">
+            <CardTitleRow title={title} />
           </View>
 
-          <CardTitleRow title={title} menu={<NoteBottomSheet noteId={id} />} />
+          <Separator
+            className="mt-2 mb-3"
+            color="border"
+            pointerEvents="none"
+          />
 
           {visibleItems.length > 0 && (
-            <View className="mt-4 ml-2 flex-row flex-wrap" pointerEvents="none">
-              {visibleItems.map((item, index) => {
-                const nextItem = visibleItems[index + 1];
-                const prevItem = visibleItems[index - 1];
-                const gap = getItemGap(item, nextItem);
-                const inline = isInlineParagraph(item);
-                const startsInlineRun =
-                  isTextLikeType(item.type) &&
-                  item.style !== "inline" &&
-                  Boolean(nextItem && isInlineParagraph(nextItem));
-                const shareRow = inline || startsInlineRun;
-                const breakBefore =
-                  startsInlineRun &&
-                  Boolean(prevItem && isInlineParagraph(prevItem));
+            <View pointerEvents="none">
+              {groupOverviewRows(visibleItems).map((row, rowIndex, rows) => {
+                const isLastRow = rowIndex === rows.length - 1;
+                const nextRow = rows[rowIndex + 1];
+                const gap = getItemGap(row[row.length - 1], nextRow?.[0]);
+                const wrapInline = row.length > 1 || isInlineParagraph(row[0]);
 
                 return (
-                  <Fragment key={index}>
-                    {breakBefore ? (
-                      <View style={{ width: "100%", height: PARAGRAPH_GAP }} />
-                    ) : null}
-                    <View style={shareRow ? undefined : { width: "100%" }}>
-                      <ThoughtOverviewItem
-                        item={item}
-                        markerColor={markerColor}
-                      />
-
-                      {gap > 0 && <View style={{ height: gap }} />}
-
-                      {index === visibleItems.length - 1 && hasMore ? (
-                        <View className="mt-1 ml-1 flex-row items-center gap-1">
-                          <Typography
-                            variant="muted"
-                            padding={false}
-                            style={{
-                              fontSize: 13,
-                              opacity: 0.75,
-                            }}
-                          >
-                            See more
-                          </Typography>
-
-                          <Icon
-                            name="arrow-right"
-                            size={12}
-                            color="muted-foreground"
-                            style={{ marginTop: 2 }}
-                          />
-                        </View>
-                      ) : null}
-                    </View>
-                  </Fragment>
+                  <View
+                    key={rowIndex}
+                    className={wrapInline ? "flex-row flex-wrap" : undefined}
+                    style={{
+                      ...(wrapInline ? { alignContent: "flex-start" } : null),
+                      marginBottom: isLastRow ? 0 : gap,
+                    }}
+                  >
+                    {row.map((item, itemIndex) => (
+                      <View
+                        key={itemIndex}
+                        style={
+                          wrapInline && isInlineParagraph(item)
+                            ? undefined
+                            : { width: "100%" }
+                        }
+                      >
+                        <ThoughtOverviewItem
+                          item={item}
+                          markerColor={markerColor}
+                          highlightColor={highlightColor}
+                        />
+                      </View>
+                    ))}
+                  </View>
                 );
               })}
             </View>
           )}
+
+          {footerLabel ? (
+            <View
+              className="mt-3 flex-row items-center justify-end gap-1"
+              pointerEvents="none"
+            >
+              <Typography
+                variant="muted"
+                padding={false}
+                style={{
+                  fontSize: 13,
+                  opacity: 0.75,
+                }}
+              >
+                {footerLabel}
+              </Typography>
+              <Icon
+                name="arrow-right"
+                size={12}
+                color="muted-foreground"
+                style={{ marginTop: 1 }}
+              />
+            </View>
+          ) : null}
         </View>
       </View>
     );
@@ -322,6 +433,10 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
     prevProps.id === nextProps.id &&
     prevProps.overviewItems === nextProps.overviewItems &&
     prevProps.showAllContent === nextProps.showAllContent &&
+    prevProps.hideMenu === nextProps.hideMenu &&
+    prevProps.headerTrailing === nextProps.headerTrailing &&
+    prevProps.footerLabel === nextProps.footerLabel &&
+    prevProps.highlightColor === nextProps.highlightColor &&
     prevProps.onPress === nextProps.onPress
 );
 

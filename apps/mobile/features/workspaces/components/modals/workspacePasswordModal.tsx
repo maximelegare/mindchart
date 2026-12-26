@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
-import { TouchableOpacity } from "react-native-gesture-handler";
 import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,7 +29,7 @@ import {
   workspaceRecoveryPassphraseRequiredError,
 } from "@/features/workspaces/workspaceModalLabels";
 
-const MIN_PASSWORD_LENGTH = 8;
+export const MIN_PASSWORD_LENGTH = 8;
 
 type ExportFormValues = {
   password: string;
@@ -96,7 +95,7 @@ const passwordFromDisplay = (
   return displayed.replaceAll(MASK_CHAR, "");
 };
 
-const PasswordField = ({
+export const PasswordField = ({
   value,
   onChangeText,
   inBottomSheet,
@@ -161,11 +160,13 @@ const PasswordField = ({
       ) : (
         <Input {...sharedProps} />
       )}
-      <TouchableOpacity
+      <Button
+        variant="ghost"
+        size="xs"
         accessibilityRole="button"
         accessibilityLabel={visible ? "Hide password" : "Show password"}
         onPress={() => setVisible((current) => !current)}
-        style={{ height: "100%", paddingLeft: 12, justifyContent: "center" }}
+        className="h-full justify-center pl-3"
         hitSlop={8}
       >
         <Icon
@@ -173,7 +174,7 @@ const PasswordField = ({
           color="muted-foreground"
           size={20}
         />
-      </TouchableOpacity>
+      </Button>
     </View>
   );
 };

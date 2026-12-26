@@ -38,6 +38,7 @@ const thoughtFromSeed = (t: LocalAIResThought, noteId: string): Thought => {
     id: recordId,
     thoughtId,
     contentId: generateID(),
+    titleContentId: generateID(),
     title: thoughtTitle,
     semanticLabel,
     categoryId: resolveSeedCategory(
@@ -47,6 +48,7 @@ const thoughtFromSeed = (t: LocalAIResThought, noteId: string): Thought => {
     titleSource: "generated" as const,
     categorySource: "generated" as const,
     nlpStructureLocked: false,
+    isSeed: true,
     createdAt: new Date().toISOString(),
   };
 
@@ -62,7 +64,10 @@ const thoughtFromSeed = (t: LocalAIResThought, noteId: string): Thought => {
     return {
       ...base,
       type,
-      content: { text: thoughtText, style: "block" },
+      content: {
+        text: thoughtText,
+        style: t.content?.style === "inline" ? "inline" : "block",
+      },
     };
   }
 
@@ -84,6 +89,7 @@ export const seedFormatNote = (
   const formatedNote = {
     folderId,
     id: noteId,
+    titleContentId: generateID(),
     title,
     summary,
     rawText: "",
@@ -91,6 +97,7 @@ export const seedFormatNote = (
     updatedAt: new Date().toISOString(),
     lastViewedAt: null,
     showTitles: thoughts.some((thought) => Boolean(thought.title?.trim())),
+    isSeed: true,
   };
 
   const formatedToughts = thoughts.map((t) => thoughtFromSeed(t, noteId));

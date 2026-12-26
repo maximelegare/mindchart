@@ -1,14 +1,15 @@
 import React, { useMemo, useState } from "react";
-import { Pressable, ScrollView, TextInput, View } from "react-native";
+import { Pressable, View } from "react-native";
+import {
+  BottomSheetScrollView,
+  BottomSheetTextInput,
+} from "@/components/primitives/bottomSheet/bottom-sheet.native";
 import { Typography } from "@/components/ui";
-import { Button } from "@/components/ui/button";
 import { Check } from "@/lib/icons/Check";
 import { cn } from "@/lib/cn";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { hsl } from "@/utils/hsl";
-import { useModal } from "@/components/ui/modal/modal";
 import {
-  FilterPickerDoneLabel,
   filterDefaultEmptyLabel,
   filterDefaultSearchPlaceholder,
 } from "./notesFilterLabels";
@@ -39,12 +40,9 @@ export const FilterAttributePicker = ({
   searchPlaceholder = filterDefaultSearchPlaceholder(),
   emptyLabel = filterDefaultEmptyLabel(),
 }: FilterAttributePickerProps) => {
-  const { closeModal } = useModal();
   const { colorScheme } = useColorScheme();
   const [search, setSearch] = useState("");
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
-  const inputBg = hsl("card", colorScheme);
-  const inputFg = hsl("foreground", colorScheme);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -67,24 +65,24 @@ export const FilterAttributePicker = ({
   };
 
   return (
-    <View className="gap-3" style={{ maxHeight: 420 }}>
+    <View className="flex-1 bg-background" style={{ flex: 1 }}>
       {searchable ? (
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          placeholder={searchPlaceholder}
-          placeholderTextColor={hsl("muted-foreground", colorScheme)}
-          className="rounded-lg px-3 py-2.5 text-base"
-          style={{ backgroundColor: inputBg, color: inputFg }}
-          autoCorrect={false}
-          autoCapitalize="none"
-        />
+        <View className="px-4 pt-3">
+          <BottomSheetTextInput
+            value={search}
+            onChangeText={setSearch}
+            placeholder={searchPlaceholder}
+            placeholderTextColor={hsl("muted-foreground", colorScheme)}
+            className="h-12 rounded-lg border-0 bg-card px-3 text-base leading-5"
+            autoCorrect={false}
+            autoCapitalize="none"
+          />
+        </View>
       ) : null}
 
-      <ScrollView
-        style={{ maxHeight: 300 }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
+      <BottomSheetScrollView
+        className="bg-background px-4"
+        contentContainerStyle={{ paddingBottom: 16 }}
       >
         {filtered.length === 0 ? (
           <Typography variant="p" className="py-4 text-muted-foreground">
@@ -121,15 +119,7 @@ export const FilterAttributePicker = ({
             })}
           </View>
         )}
-      </ScrollView>
-
-      <View className="flex-row justify-end">
-        <Button variant="default" onPress={closeModal}>
-          <Typography>
-            <FilterPickerDoneLabel />
-          </Typography>
-        </Button>
-      </View>
+      </BottomSheetScrollView>
     </View>
   );
 };

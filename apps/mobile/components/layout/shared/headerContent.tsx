@@ -8,11 +8,13 @@ import {
   MoreOptionsMenu,
   MoreOptionsMenuProps,
 } from "../header/moreOptions/moreOptionsMenu";
-import { LogoWithText } from "@/components/ui/logo";
 import { IconName } from "@/components/ui/icons/icon-registry";
+import { useAppSidebarStore } from "@/components/layout/sidebar/appSidebarStore";
+import { appSidebarMenuAccessibilityLabel } from "@/components/layout/sidebar/appSidebarLabels";
+import { settingsPageTitleString } from "@/features/settings/settingsLabels";
 
 type HeaderContentProps = {
-  title?: string;
+  title?: React.ReactNode;
   subtitle?: {
     text: string;
     icon?: IconName;
@@ -20,7 +22,8 @@ type HeaderContentProps = {
   /** Replaces the default subtitle row when provided. */
   subtitleContent?: React.ReactNode;
   hideBackButton?: boolean;
-  showLogo?: boolean;
+  /** Menu button on the left that opens the app sidebar. */
+  showMenu?: boolean;
   /** Actions rendered on the left, after the back button when it is shown. */
   leftButtons?: React.ReactNode[];
   /** Header action buttons. Logic stays with the caller; this only renders them. */
@@ -39,12 +42,13 @@ export const HeaderContent = ({
   leftButtons,
   buttons,
   moreOptionsMenu,
-  showLogo = false,
+  showMenu = false,
   subtitle,
   subtitleContent,
 }: HeaderContentProps) => {
   const { links, state, trigger, currentWorkspace } = moreOptionsMenu ?? {};
-  const { back } = useRouter();
+  const { back, push } = useRouter();
+  const setSidebarOpen = useAppSidebarStore((s) => s.setOpen);
 
   return (
     <View className="w-full flex-row items-center justify-between">
@@ -52,7 +56,16 @@ export const HeaderContent = ({
         className="min-w-0 flex-1 flex-row items-center"
         collapsable={false}
       >
-        {showLogo && <LogoWithText />}
+        {showMenu ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            onPress={() => setSidebarOpen(true)}
+            accessibilityLabel={appSidebarMenuAccessibilityLabel()}
+          >
+            <Icon color="popover-foreground" name="menu" />
+          </Button>
+        ) : null}
         {!hideBackButton && (
           <Button variant="ghost" size="icon" onPress={() => back()}>
             <Icon color="popover-foreground" name="arrow-left" />
@@ -72,37 +85,36 @@ export const HeaderContent = ({
               : "min-w-0 flex-1"
           }
         >
-          {title && (
+          {title ? (
             <Typography
               variant="h3"
               numberOfLines={1}
+              padding={false}
               className="shrink text-popover-foreground font-light"
             >
               {title}
             </Typography>
-          )}
+          ) : null}
           {subtitleContent ? (
             <View className="self-start">{subtitleContent}</View>
-          ) : (
+          ) : subtitle ? (
             <View className="flex-row items-center gap-1 mr-1">
-              {subtitle?.icon && (
+              {subtitle.icon && (
                 <Icon
                   size={12}
                   color="popover-foreground"
                   name={subtitle.icon}
                 />
               )}
-              {subtitle && (
-                <Typography
-                  variant="h4"
-                  numberOfLines={1}
-                  className="shrink text-sm text-popover-foreground leading-tight"
-                >
-                  {subtitle.text}
-                </Typography>
-              )}
+              <Typography
+                variant="h4"
+                numberOfLines={1}
+                className="shrink text-sm text-popover-foreground leading-tight"
+              >
+                {subtitle.text}
+              </Typography>
             </View>
-          )}
+          ) : null}
         </View>
       </View>
       <View
@@ -114,14 +126,23 @@ export const HeaderContent = ({
             <React.Fragment key={index}>{button}</React.Fragment>
           ))}
         </View>
-        {links && state && (
+        {showMenu ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            onPress={() => push("/settings")}
+            accessibilityLabel={settingsPageTitleString()}
+          >
+            <Icon color="popover-foreground" name="settings" />
+          </Button>
+        ) : links && state ? (
           <MoreOptionsMenu
             links={links}
             state={state}
             trigger={trigger}
             currentWorkspace={currentWorkspace}
           />
-        )}
+        ) : null}
       </View>
     </View>
   );

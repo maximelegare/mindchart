@@ -5,13 +5,14 @@ import {
   insertThoughtFts,
   insertTypedContent,
 } from "../thoughtContent/typedContent";
+import { writeTitleContent } from "../titleContent/writeTitleContent";
 
 const thoughtRow = (thought: Thought, position = 0) => ({
   id: thought.id,
   noteId: thought.noteId,
   type: thought.type,
   contentId: thought.contentId,
-  title: thought.title,
+  titleContentId: thought.titleContentId!,
   semanticLabel: thought.semanticLabel,
   nlpSourceHash: thought.nlpSourceHash ?? null,
   titleSource: thought.titleSource === "user" ? "user" : "generated",
@@ -21,6 +22,7 @@ const thoughtRow = (thought: Thought, position = 0) => ({
   nlpStructureAnchor: thought.nlpStructureAnchor ?? null,
   categoryId: thought.categoryId,
   position: thought.position ?? position,
+  isSeed: Boolean(thought.isSeed),
   createdAt: thought.createdAt ?? new Date().toISOString(),
 });
 
@@ -32,6 +34,7 @@ export const insertThoughtsQuery = async (db: DB, data: Thought[]) => {
     const thought = data[index];
     if (!thought) continue;
     await insertTypedContent(db, thought);
+    await writeTitleContent(db, thought);
     await db.insert(ThoughtTable).values(thoughtRow(thought, index));
     await insertThoughtFts(db, thought);
   }

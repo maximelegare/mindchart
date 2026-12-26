@@ -19,6 +19,7 @@ import {
 import { updateSyncGraphData } from "../endpoints/graph";
 import { Folder } from "@repo/zod-schemas";
 import { invalidateNotesAndThoughtsQueries } from "../utils/invalidateNotesAndThoughtsQueries";
+import { persistFolderEmbeddings } from "../../features/embeddings/services/persistFolderEmbeddings";
 
 const markGraphDirty = async (
   queryClient: ReturnType<typeof useQueryClient>
@@ -90,7 +91,11 @@ export const useFoldersController = () => {
       { data: Folder }
     >({
       mutationKey: [REACT_QUERY_KEYS.insertFolder],
-      mutationFn: ({ data }) => insertFolder(data),
+      mutationFn: async ({ data }) => {
+        const result = await insertFolder(data);
+        void persistFolderEmbeddings([data]);
+        return result;
+      },
       onSuccess: async () => {
         // Category graph joins thoughts → note.folder + folder paths; folder-only
         // invalidation leaves stale thought folderPath/attach data in cache.
@@ -105,10 +110,16 @@ export const useFoldersController = () => {
     return useMutation<
       Awaited<ReturnType<typeof updateFolderLabel>>,
       Error,
-      { id: string; label: string }
+      { id: string; label: string; color?: string | null; icon?: string | null }
     >({
       mutationKey: [REACT_QUERY_KEYS.updateFolderLabel],
-      mutationFn: (data) => updateFolderLabel(data),
+      mutationFn: async (data) => {
+        const result = await updateFolderLabel(data);
+        if (result.labelChanged) {
+          void persistFolderEmbeddings([{ id: data.id, label: data.label }]);
+        }
+        return result;
+      },
       onSuccess: async () => {
         await invalidateNotesAndThoughtsQueries(queryClient);
         await markGraphDirty(queryClient);

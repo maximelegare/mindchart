@@ -8,14 +8,9 @@ import React, {
   useCallback,
   useEffect,
 } from "react";
-import {
-  View,
-  StyleSheet,
-  Animated,
-  Dimensions,
-  Keyboard,
-  Modal as RNModal,
-} from "react-native";
+import { View, StyleSheet, Animated, Dimensions, Keyboard } from "react-native";
+import { Portal as GorhomPortal } from "@gorhom/portal";
+import { useBottomSheetModalInternal } from "@gorhom/bottom-sheet";
 import { Modal, Portal, useTheme } from "react-native-paper";
 import { Typography } from "../typography";
 import { Button } from "../button";
@@ -59,12 +54,20 @@ type ModalContextType = {
 const ModalContext = createContext<ModalContextType | null>(null);
 const modalFunctionsRef = React.createRef<ModalContextType>();
 
+const SLIDE_OFFSCREEN = SCREEN_HEIGHT / 2 + 200;
+
+type ModalVisibility = "hidden" | "shown" | "closing";
+
 export const ModalProvider = ({ children }: { children: ReactNode }) => {
   const paperTheme = useTheme();
-  const [isVisible, setIsVisible] = useState(false);
+  const sheetModalInternal = useBottomSheetModalInternal(true);
+  const portalHostName = sheetModalInternal?.hostName;
+  const [visibility, setVisibility] = useState<ModalVisibility>("hidden");
   const [modalOptions, setModalOptions] = useState<ModalOptions>({});
   const [contentKey, setContentKey] = useState(0);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const isVisible = visibility !== "hidden";
+  const isClosing = visibility === "closing";
   const paperModalTheme = {
     ...paperTheme,
     colors: {
@@ -75,19 +78,47 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
 
   const slideAnim = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
   const backdropOpacity = useRef(new Animated.Value(0)).current;
+  const visibleRef = useRef(false);
+  const closingRef = useRef(false);
 
-  const openModal = useCallback((options: ModalOptions) => {
-    setContentKey((k) => k + 1);
-    setModalOptions(options);
-    setIsVisible(true);
-  }, []);
+  const openModal = useCallback(
+    (options: ModalOptions) => {
+      closingRef.current = false;
+      slideAnim.stopAnimation();
+      backdropOpacity.stopAnimation();
+      slideAnim.setValue(SLIDE_OFFSCREEN);
+      backdropOpacity.setValue(0);
+      setContentKey((k) => k + 1);
+      setModalOptions(options);
+      visibleRef.current = true;
+      setVisibility("shown");
+    },
+    [slideAnim, backdropOpacity]
+  );
 
   const closeModal = useCallback(() => {
-    // Unmount immediately. Waiting for the close animation left an invisible
-    // full-screen backdrop that swallowed every tap after import/export.
+    if (!visibleRef.current || closingRef.current) return;
+    closingRef.current = true;
+    setVisibility("closing");
     slideAnim.stopAnimation();
     backdropOpacity.stopAnimation();
-    setIsVisible(false);
+    Animated.parallel([
+      Animated.timing(slideAnim, {
+        toValue: SLIDE_OFFSCREEN,
+        duration: 220,
+        useNativeDriver: true,
+      }),
+      Animated.timing(backdropOpacity, {
+        toValue: 0,
+        duration: 180,
+        useNativeDriver: true,
+      }),
+    ]).start(({ finished }) => {
+      if (!finished || !closingRef.current) return;
+      visibleRef.current = false;
+      closingRef.current = false;
+      setVisibility("hidden");
+    });
   }, [slideAnim, backdropOpacity]);
 
   const setModalContent = useCallback((newOptions: Partial<ModalOptions>) => {
@@ -102,26 +133,24 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    if (isVisible) {
-      slideAnim.setValue(SCREEN_HEIGHT / 2 + 200);
-      backdropOpacity.setValue(0);
-
-      Animated.parallel([
-        Animated.spring(slideAnim, {
-          toValue: 0,
-          velocity: 15,
-          bounciness: 8,
-          speed: 10,
-          useNativeDriver: true,
-        }),
-        Animated.timing(backdropOpacity, {
-          toValue: 1,
-          duration: 150,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    }
-  }, [isVisible, slideAnim, backdropOpacity]);
+    if (visibility !== "shown") return;
+    slideAnim.setValue(SLIDE_OFFSCREEN);
+    backdropOpacity.setValue(0);
+    Animated.parallel([
+      Animated.spring(slideAnim, {
+        toValue: 0,
+        velocity: 15,
+        bounciness: 8,
+        speed: 10,
+        useNativeDriver: true,
+      }),
+      Animated.timing(backdropOpacity, {
+        toValue: 1,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [visibility, contentKey, slideAnim, backdropOpacity]);
 
   useEffect(() => {
     const showSub = Keyboard.addListener("keyboardDidShow", (e) =>
@@ -224,6 +253,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
             <Button
               variant={cancelButton.variant}
               cornerRadius="full"
+              nativePress
               onPress={() => {
                 onCancel?.();
                 closeModal();
@@ -235,7 +265,10 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
               <Button
                 variant={confirmButton.variant}
                 cornerRadius="full"
-                onPress={() => void onConfirm()}
+                nativePress
+                onPress={() => {
+                  void onConfirm();
+                }}
               >
                 <Typography>{confirmButton.text}</Typography>
               </Button>
@@ -248,7 +281,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
 
   const backdrop = (
     <Animated.View
-      pointerEvents={isVisible ? "auto" : "none"}
+      pointerEvents={isVisible && !isClosing ? "auto" : "none"}
       style={[
         StyleSheet.absoluteFill,
         { backgroundColor: "rgba(0,0,0,0.6)", opacity: backdropOpacity },
@@ -261,17 +294,19 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
   return (
     <ModalContext.Provider value={{ openModal, closeModal, setModalContent }}>
       {children}
-      {isVisible && aboveBottomSheet ? (
-        <RNModal
-          visible
-          transparent
-          animationType="none"
-          statusBarTranslucent
-          onRequestClose={
-            dismissOnBackgroundPress ? onCancel || closeModal : undefined
-          }
-        >
-          <View style={StyleSheet.absoluteFill}>
+      {isVisible && aboveBottomSheet && portalHostName ? (
+        <GorhomPortal hostName={portalHostName}>
+          <View
+            pointerEvents="box-none"
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                zIndex: 100000,
+                elevation: 100000,
+                backgroundColor: "transparent",
+              },
+            ]}
+          >
             {backdrop}
             <View
               pointerEvents="box-none"
@@ -281,13 +316,14 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
                   justifyContent: "center",
                   paddingHorizontal: 16,
                   paddingBottom: keyboardHeight,
+                  backgroundColor: "transparent",
                 },
               ]}
             >
               {card}
             </View>
           </View>
-        </RNModal>
+        </GorhomPortal>
       ) : null}
       {isVisible && !aboveBottomSheet ? (
         <Portal>

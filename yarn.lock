@@ -6412,16 +6412,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@shopify/flash-list@npm:2.0.2":
-  version: 2.0.2
-  resolution: "@shopify/flash-list@npm:2.0.2"
-  dependencies:
-    tslib: "npm:2.8.1"
+"@shopify/flash-list@npm:^2.3.3":
+  version: 2.3.3
+  resolution: "@shopify/flash-list@npm:2.3.3"
   peerDependencies:
     "@babel/runtime": "*"
     react: "*"
     react-native: "*"
-  checksum: 10c0/c4e88348ce66e8f51c6213a42574a097d54cebf2125dc3fd8c077f3f7b83e25209c67bcb9a9102a3178c146cf5c23a978febd9a5ed5328ba1d7c663b5a8149d2
+  checksum: 10c0/c94af22f8b034d9f24e8ea3628ac20597cdb00f8c250d24a8e7adb86bc2a41cf10234c2fd87315bf7a34211db87d7eba40bddda610847cb6afedd2d6a1a3ffe5
   languageName: node
   linkType: hard
 
@@ -12038,15 +12036,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"expo-sharing@npm:^14.0.8":
-  version: 14.0.8
-  resolution: "expo-sharing@npm:14.0.8"
-  peerDependencies:
-    expo: "*"
-  checksum: 10c0/64c6f42272b7e762988dbb92af6eabb71bd8229366cdc675cda78513fea39c46c9a46bb250ffaf5587b8361bd824a89820e46771cb5f97fc16bbfc87e3f00518
-  languageName: node
-  linkType: hard
-
 "expo-splash-screen@npm:~31.0.10":
   version: 31.0.13
   resolution: "expo-splash-screen@npm:31.0.13"
@@ -14931,13 +14920,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"llama.rn@npm:^0.11.0":
-  version: 0.11.0
-  resolution: "llama.rn@npm:0.11.0"
+"llama.rn@npm:0.13.0-rc.12":
+  version: 0.13.0-rc.12
+  resolution: "llama.rn@npm:0.13.0-rc.12"
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 10c0/bfca431291372bb674eafc1f0ae6571e17a8d2361ecb4d131f43c96465b9bc7c1c2bbc1a30b3476643fcc3b5aff1645619d5aacd89db6b5efbb01887fd6cce2e
+  bin:
+    llama-rn-download-artifacts: install/download-native-artifacts.js
+  checksum: 10c0/a442b969255d3f66be74c81cf14de258f66fbb31eaf73cfcce6aa0589f1a665aad4bda5923394437d35d48d6d208da8e2d6d741177b846f507b660a7f25c3b8b
   languageName: node
   linkType: hard
 
@@ -16410,7 +16401,7 @@ __metadata:
     "@repo/typescript-config": "workspace:*"
     "@repo/zod-schemas": "workspace:*"
     "@rolldown/plugin-babel": "npm:^0.2.3"
-    "@shopify/flash-list": "npm:2.0.2"
+    "@shopify/flash-list": "npm:^2.3.3"
     "@shopify/react-native-skia": "npm:^2.4.18"
     "@siteed/expo-audio-studio": "npm:^2.18.1"
     "@tanstack/react-query": "npm:^5.82.0"
@@ -16447,7 +16438,6 @@ __metadata:
     expo-router: "npm:~6.0.10"
     expo-screen-corner-radius: "npm:^1.1.0"
     expo-secure-store: "npm:~15.0.8"
-    expo-sharing: "npm:^14.0.8"
     expo-splash-screen: "npm:~31.0.10"
     expo-status-bar: "npm:~3.0.8"
     expo-system-ui: "npm:~6.0.7"
@@ -16458,11 +16448,12 @@ __metadata:
     fs-extra: "npm:^11.3.3"
     glob: "npm:^13.0.0"
     jsonrepair: "npm:^3.13.2"
-    llama.rn: "npm:^0.11.0"
+    llama.rn: "npm:0.13.0-rc.12"
     lucide-react-native: "npm:^0.514.0"
     nativewind: "npm:^4.1.23"
     next-themes: "npm:^0.4.6"
     node-html-parser: "npm:^7.0.2"
+    pressto: "npm:^0.8.2"
     prettier: "npm:^3.6.2"
     react: "npm:19.1.0"
     react-dom: "npm:19.1.0"
@@ -17748,6 +17739,19 @@ __metadata:
   version: 1.2.1
   resolution: "prelude-ls@npm:1.2.1"
   checksum: 10c0/b00d617431e7886c520a6f498a2e14c75ec58f6d93ba48c3b639cf241b54232d90daa05d83a9e9b9fef6baa63cb7e1e4602c2372fea5bc169668401eb127d0cd
+  languageName: node
+  linkType: hard
+
+"pressto@npm:^0.8.2":
+  version: 0.8.2
+  resolution: "pressto@npm:0.8.2"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+    react-native-gesture-handler: ^2.0.0 || ^3.0.0
+    react-native-reanimated: "*"
+    react-native-worklets: "*"
+  checksum: 10c0/20634ce2f52f3bf95d405ac8601af20f2416539c53c4939fd9fbd6e55e175422f7b70c92e782c856bcaad2a4e2abe1fb03bd56f24ccc585c9aced21b6ca5e74b
   languageName: node
   linkType: hard
 
@@ -20675,7 +20679,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tslib@npm:2.8.1, tslib@npm:^2.0.0, tslib@npm:^2.1.0, tslib@npm:^2.4.0":
+"tslib@npm:^2.0.0, tslib@npm:^2.1.0, tslib@npm:^2.4.0":
   version: 2.8.1
   resolution: "tslib@npm:2.8.1"
   checksum: 10c0/9c4759110a19c53f992d9aae23aac5ced636e99887b51b9e61def52611732872ff7668757d4e4c61f19691e36f4da981cd9485e869b4a7408d689f6bf1f14e62

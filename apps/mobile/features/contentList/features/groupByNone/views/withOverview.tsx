@@ -1,4 +1,5 @@
 import { View } from "react-native";
+import { ContentListNotesLayout } from "@/features/contentList/components/contentListLayout";
 import {
   NoteWithThoughts,
   thoughtToOverviewItem,
@@ -19,17 +20,19 @@ export const NotesListWithOverviewFeature = () => {
   );
 
   return (
-    <View className="gap-2" style={{ paddingTop: 20 }}>
-      {items.map((n) => (
-        <NoteWithThoughts
-          key={n.id}
-          id={n.id}
-          title={n.title}
-          category="idea"
-          date={n.createdAt ?? ""}
-          overviewItems={n.thoughts.map(thoughtToOverviewItem)}
-        />
-      ))}
+    <View style={{ paddingTop: 20 }}>
+      <ContentListNotesLayout>
+        {items.map((n) => (
+          <NoteWithThoughts
+            key={n.id}
+            id={n.id}
+            title={n.title}
+            category="idea"
+            date={n.createdAt ?? ""}
+            overviewItems={n.thoughts.map(thoughtToOverviewItem)}
+          />
+        ))}
+      </ContentListNotesLayout>
       <PaginationControls
         page={page}
         pageCount={pageCount}

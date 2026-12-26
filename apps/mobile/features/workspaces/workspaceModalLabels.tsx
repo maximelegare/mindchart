@@ -245,6 +245,32 @@ export function workspaceExportingButtonLabel() {
   return fbs("Exporting…", "Export workspace password modal submitting state");
 }
 
+export function workspaceExportSheetTitle() {
+  return fbs("Export workspace", "Export workspace bottom sheet title");
+}
+
+export function workspaceExportFileNameLabel() {
+  return fbs("File name", "Export workspace file name field label");
+}
+
+export function workspaceExportDestinationLabel() {
+  return fbs("Export to", "Export workspace destination field label");
+}
+
+export function workspaceExportChooseFolderLabel() {
+  return fbs(
+    "Choose a folder",
+    "Export workspace destination placeholder when none selected"
+  );
+}
+
+export function workspaceExportFilesDestinationLabel() {
+  return fbs(
+    "Files",
+    "Export workspace destination label for the system Files share sheet"
+  );
+}
+
 export function workspaceImportingButtonLabel() {
   return fbs("Importing…", "Import workspace password modal submitting state");
 }
