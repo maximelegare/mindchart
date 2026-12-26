@@ -13,13 +13,16 @@
       "distribution": "internal",
       "env": {
         "NODE_ENV": "production",
-        "APP_VARIANT": "qa"
+        "APP_VARIANT": "production"
       }
     },
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "channel": "development"
+      "channel": "development",
+      "env": {
+        "APP_VARIANT": "development"
+      }
     },
     "preview": {
       "distribution": "internal",
