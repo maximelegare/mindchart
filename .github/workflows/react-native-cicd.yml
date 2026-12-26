@@ -1,11 +1,22 @@
-name: QA Production Release
+name: React Native CI/CD
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && inputs.channel || github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 on:
   push:
-    branches: [QA]
+    branches: [DEV, ALPHA-DEV, ALPHA, MAIN]
+    paths-ignore:
+      - "**.md"
+      - "LICENSE"
+      - "docs/**"
+
+  pull_request:
+    branches: [MAIN, ALPHA]
     paths-ignore:
       - "**.md"
       - "LICENSE"
@@ -13,25 +24,133 @@ on:
 
   workflow_dispatch:
     inputs:
+      channel:
+        description: "Build channel"
+        required: true
+        type: choice
+        options:
+          - dev
+          - alpha-dev
+          - alpha
+          - main
       reason:
-        description: "Optional note for this manual QA release"
+        description: "Optional note for ALPHA / MAIN releases"
+        required: false
+        type: string
+      alpha-iteration:
+        description: "ALPHA only. Empty = next vX.Y.Z-alpha.N"
         required: false
         type: string
 
 env:
   EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
   NODE_OPTIONS: --openssl-legacy-provider
-  PUBLIC_REPO: maximelegare/mindchart
 
 jobs:
   check-skip:
     runs-on: ubuntu-latest
     if: >-
       github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'pull_request' ||
       !contains(github.event.head_commit.message, '[skip ci]')
     steps:
       - name: Skip CI check
         run: echo "Proceeding with workflow"
+
+  resolve:
+    needs: check-skip
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      channel: ${{ steps.set.outputs.channel }}
+      release: ${{ steps.set.outputs.release }}
+      retention-days: ${{ steps.set.outputs.retention-days }}
+      app-variant: ${{ steps.set.outputs.app-variant }}
+      apk-name: ${{ steps.set.outputs.apk-name }}
+      artifact-name: ${{ steps.set.outputs.artifact-name }}
+    steps:
+      - name: Resolve channel
+        id: set
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            CHANNEL="${{ inputs.channel }}"
+          else
+            case "${{ github.ref_name }}" in
+              DEV) CHANNEL=dev ;;
+              ALPHA-DEV) CHANNEL=alpha-dev ;;
+              ALPHA|QA) CHANNEL=alpha ;;
+              MAIN) CHANNEL=main ;;
+              *)
+                echo "::error::Unsupported branch ${{ github.ref_name }}"
+                exit 1
+                ;;
+            esac
+          fi
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            case "${CHANNEL}:${GITHUB_REF_NAME}" in
+              dev:DEV|alpha-dev:ALPHA-DEV|alpha:ALPHA|main:MAIN)
+                ;;
+              *)
+                echo "::error::Channel ${CHANNEL} cannot be built from branch ${GITHUB_REF_NAME}."
+                exit 1
+                ;;
+            esac
+          fi
+
+          RELEASE=false
+          RETENTION_DAYS=7
+          APP_VARIANT=""
+          APK_NAME="MindChart.apk"
+          ARTIFACT_NAME="app-builds"
+
+          case "${CHANNEL}" in
+            dev)
+              APK_NAME="MindChart-dev.apk"
+              ARTIFACT_NAME="app-builds-dev"
+              APP_VARIANT=development
+              RETENTION_DAYS=14
+              ;;
+            alpha-dev)
+              APK_NAME="MindChart-alpha-dev.apk"
+              ARTIFACT_NAME="app-builds-alpha-dev"
+              APP_VARIANT=alpha-dev
+              RETENTION_DAYS=30
+              ;;
+            alpha)
+              APK_NAME="MindChart-alpha.apk"
+              ARTIFACT_NAME="app-builds-alpha"
+              APP_VARIANT=alpha
+              RELEASE=true
+              RETENTION_DAYS=14
+              ;;
+            main)
+              APK_NAME="MindChart-prod.apk"
+              ARTIFACT_NAME="app-builds-main"
+              APP_VARIANT=production
+              RELEASE=true
+              ;;
+            *)
+              echo "::error::Unknown channel ${CHANNEL}"
+              exit 1
+              ;;
+          esac
+
+          echo "channel=${CHANNEL}" >> "$GITHUB_OUTPUT"
+          echo "release=${RELEASE}" >> "$GITHUB_OUTPUT"
+          echo "retention-days=${RETENTION_DAYS}" >> "$GITHUB_OUTPUT"
+          echo "app-variant=${APP_VARIANT}" >> "$GITHUB_OUTPUT"
+          echo "apk-name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+          echo "artifact-name=${ARTIFACT_NAME}" >> "$GITHUB_OUTPUT"
+
+          echo "Channel: ${CHANNEL}"
+          echo "Release: ${RELEASE}"
+          echo "Retention: ${RETENTION_DAYS} days"
+          echo "APP_VARIANT: ${APP_VARIANT:-<unset>}"
+          echo "APK: ${APK_NAME}"
 
   test:
     needs: check-skip
@@ -58,18 +177,94 @@ jobs:
       - name: Run ESLint
         run: yarn lint
 
-  build-and-release:
-    needs: test
-    if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/QA') ||
-      github.event_name == 'workflow_dispatch'
+  expo-dev-build:
+    needs: [test, resolve]
+    if: needs.resolve.outputs.channel == 'dev'
     runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Build Expo development client
+        working-directory: apps/mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          APP_VARIANT: ${{ needs.resolve.outputs.app-variant }}
+        run: |
+          set -euo pipefail
+
+          BUILD_JSON=$(npx eas-cli build \
+            --platform android \
+            --profile development \
+            --non-interactive \
+            --wait \
+            --json)
+
+          echo "$BUILD_JSON"
+
+          BUILD_ID=$(printf '%s\n' "$BUILD_JSON" | jq -r 'if type=="array" then .[0].id else .id end')
+          BUILD_STATUS=$(printf '%s\n' "$BUILD_JSON" | jq -r 'if type=="array" then .[0].status else .status end')
+
+          if [ -z "$BUILD_ID" ] || [ "$BUILD_ID" = "null" ]; then
+            echo "::error::EAS build did not return an id"
+            exit 1
+          fi
+
+          if [ "$BUILD_STATUS" != "FINISHED" ]; then
+            echo "::error::EAS build ended with status ${BUILD_STATUS}"
+            exit 1
+          fi
+
+          echo "Downloading EAS build ${BUILD_ID}"
+          npx eas-cli build:download \
+            --id "$BUILD_ID" \
+            --output ../../MindChart-dev.apk
+
+          ls -lh ../../MindChart-dev.apk
+
+      - name: Generate SHA256
+        if: success()
+        run: sha256sum ./MindChart-dev.apk > MindChart-dev.apk.sha256
+
+      - name: Upload build artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ needs.resolve.outputs.artifact-name }}
+          path: |
+            ./MindChart-dev.apk
+            ./MindChart-dev.apk.sha256
+          retention-days: ${{ fromJSON(needs.resolve.outputs.retention-days) }}
+
+  android-apk:
+    needs: [test, resolve]
+    if: needs.resolve.outputs.channel != 'dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      NODE_ENV: production
+      APP_VARIANT: ${{ needs.resolve.outputs.app-variant }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
 
       - name: Free runner disk space
         run: |
@@ -79,47 +274,40 @@ jobs:
           df -h /
           df -ih /
 
-          echo "===== LARGE RUNNER DIRECTORIES ====="
-          sudo du -xhd1 / 2>/dev/null | sort -h | tail -20 || true
-
-          echo "===== REMOVE UNUSED SOFTWARE ====="
-
           sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/share/dotnet
           sudo rm -rf /opt/ghc
+          sudo rm -rf /usr/local/.ghcup
           sudo rm -rf /usr/local/share/powershell
           sudo rm -rf /usr/local/share/chromium
+          sudo rm -rf /usr/local/lib/swift
+          sudo rm -rf /usr/share/swift
+          sudo rm -rf /opt/hostedtoolcache/CodeQL
           sudo rm -rf /usr/local/lib/android/sdk/system-images
           sudo rm -rf /usr/local/lib/android/sdk/emulator
-
-          echo "===== CLEAN DOCKER ====="
+          sudo rm -rf "$ANDROID_HOME/system-images"
+          sudo rm -rf "$ANDROID_HOME/emulator"
 
           sudo docker system prune -af --volumes || true
 
-          echo "===== CLEAN USER CACHES ====="
-
           rm -rf ~/.cache || true
           rm -rf ~/.npm || true
-
-          echo "===== CLEAN GRADLE TEMPORARY STATE ====="
-
           rm -rf ~/.gradle/daemon || true
           rm -rf ~/.gradle/notifications || true
           rm -rf ~/.gradle/native || true
-
-          echo "===== CLEAN TEMP ====="
+          rm -rf ~/.gradle/caches/build-cache-1 || true
 
           sudo find /tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + || true
           sudo find /var/tmp -mindepth 1 -maxdepth 1 -exec rm -rf {} + || true
 
           echo "===== AFTER CLEANUP ====="
-
           df -h /
           df -ih /
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: yarn
 
       - name: Install dependencies
@@ -131,23 +319,21 @@ jobs:
 
           cat > ~/.gradle/gradle.properties <<'EOF'
           org.gradle.daemon=false
-          org.gradle.caching=true
+          org.gradle.caching=false
           org.gradle.parallel=false
           org.gradle.configureondemand=false
-          org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m
+          org.gradle.workers.max=1
+          org.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8
+          kotlin.compiler.execution.strategy=in-process
           EOF
 
           cat ~/.gradle/gradle.properties
-
-      - name: Configure Android architecture
-        run: |
-          echo "Using ARM64 Android build"
-          echo "ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a" >> "$GITHUB_ENV"
 
       - name: Restore Android Keystore
         run: |
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" |
             base64 --decode > apps/mobile/MindChart.keystore
+          test -s apps/mobile/MindChart.keystore
 
       - name: Create local credentials.json
         working-directory: apps/mobile
@@ -171,49 +357,64 @@ jobs:
 
       - name: Generate Android project
         working-directory: apps/mobile
-        env:
-          NODE_ENV: production
-          APP_VARIANT: qa
         run: |
           npx expo prebuild \
             --platform android \
             --non-interactive \
             --no-install
 
-      - name: Check disk before Gradle
+      - name: Configure Android architecture
         run: |
-          echo "===== DISK ====="
-          df -h /
-          df -ih /
+          set -eux
+          GRADLE_PROPERTIES="apps/mobile/android/gradle.properties"
 
-          echo "===== GRADLE ====="
-          du -sh ~/.gradle 2>/dev/null || true
+          if grep -q '^reactNativeArchitectures=' "$GRADLE_PROPERTIES"; then
+            sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=arm64-v8a/' \
+              "$GRADLE_PROPERTIES"
+          else
+            echo "reactNativeArchitectures=arm64-v8a" >> "$GRADLE_PROPERTIES"
+          fi
 
-          echo "===== NODE MODULES ====="
-          du -sh node_modules 2>/dev/null || true
-          du -sh apps/mobile/node_modules 2>/dev/null || true
+          echo "ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a" >> "$GITHUB_ENV"
+          grep '^reactNativeArchitectures=' "$GRADLE_PROPERTIES"
 
-          echo "===== ANDROID ====="
-          du -sh apps/mobile/android 2>/dev/null || true
+      - name: Remove unused iOS binaries
+        run: |
+          rm -rf apps/mobile/node_modules/llama.rn/ios
+          rm -rf apps/mobile/node_modules/@shopify/react-native-skia/libs/apple
 
       - name: Build Android APK
         working-directory: apps/mobile/android
         env:
-          NODE_ENV: production
-          APP_VARIANT: qa
           GRADLE_OPTS: >-
-            -Dorg.gradle.jvmargs=-Xmx4096m
-            -XX:MaxMetaspaceSize=1024m
+            -Dorg.gradle.jvmargs=-Xmx3072m
+            -XX:MaxMetaspaceSize=768m
             -Dorg.gradle.daemon=false
-            -Dorg.gradle.caching=true
-            -Dorg.gradle.parallel=false
         run: |
+          set -o pipefail
+
+          (
+            while true; do
+              echo "===== GRADLE DISK MONITOR ====="
+              date
+              df -h /
+              free -h
+              sleep 60
+            done
+          ) &
+          MONITOR_PID=$!
+          trap 'kill "$MONITOR_PID" 2>/dev/null || true' EXIT
+
           ./gradlew assembleRelease \
+            -PreactNativeArchitectures=arm64-v8a \
             --no-daemon \
-            --build-cache \
-            --max-workers=2
+            --no-build-cache \
+            --max-workers=1 \
+            --stacktrace
 
       - name: Copy APK
+        env:
+          APK_NAME: ${{ needs.resolve.outputs.apk-name }}
         run: |
           set -eux
 
@@ -223,10 +424,8 @@ jobs:
             | head -n 1)
 
           test -n "$APK"
-
-          cp "$APK" ./MindChart-prod.apk
-
-          ls -lh ./MindChart-prod.apk
+          cp "$APK" "./${APK_NAME}"
+          ls -lh "./${APK_NAME}"
 
       - name: Final disk check
         if: always()
@@ -234,195 +433,35 @@ jobs:
           echo "===== FILESYSTEM ====="
           df -h /
           df -ih /
-
-          echo "===== GRADLE ====="
           du -sh ~/.gradle 2>/dev/null || true
-
-          echo "===== WORKSPACE ====="
-          du -xhd2 "$GITHUB_WORKSPACE" 2>/dev/null |
-            sort -h |
-            tail -30 || true
-
-          echo "===== TEMP ====="
-          sudo du -sh /tmp 2>/dev/null || true
-          sudo du -sh /var/tmp 2>/dev/null || true
 
       - name: Generate SHA256
         if: success()
-        run: sha256sum ./MindChart-prod.apk > MindChart-prod.apk.sha256
-
-      - name: Fetch git history and tags
-        run: |
-          git fetch --prune --tags --force
-
-      - name: Generate build info and changelog
-        id: build-info
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          VERSION=$(node -p "require('./apps/mobile/package.json').version")
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
-          BUILD_DATE=$(date -u +"%Y-%m-%d")
-
-          LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
-
-          if [ -z "$LAST_TAG" ]; then
-            ALL_LOGS=$(git log -50 --pretty=format:"%s")
-          else
-            ALL_LOGS=$(git log "${LAST_TAG}..HEAD" --pretty=format:"%s")
-          fi
-
-          echo "## v${VERSION} (${BUILD_DATE})" > changelog.md
-
-          FEATURE_LOGS=$(printf '%s\n' "$ALL_LOGS" |
-            grep -Ei '^feat(\([^)]*\))?:' || true)
-
-          NON_FEATURE_LOGS=$(printf '%s\n' "$ALL_LOGS" |
-            grep -Eiv '^feat(\([^)]*\))?:' || true)
-
-          if [ -n "$FEATURE_LOGS" ]; then
-            echo "" >> changelog.md
-            echo "## 🚀 Highlights" >> changelog.md
-            printf '%s\n' "$FEATURE_LOGS" | sed 's/^/- /' >> changelog.md
-          fi
-
-          while IFS='|' read -r TITLE PATTERN; do
-            CATEGORY_LOG=$(printf '%s\n' "$NON_FEATURE_LOGS" |
-              grep -Ei "^(${PATTERN})(\([^)]*\))?:" || true)
-
-            if [ -n "$CATEGORY_LOG" ]; then
-              echo "" >> changelog.md
-              echo "### ${TITLE}" >> changelog.md
-              printf '%s\n' "$CATEGORY_LOG" | sed 's/^/- /' >> changelog.md
-            fi
-          done <<'CATEGORIES'
-          🐛 Fixes|fix
-          ⚡ Improvements|perf|refactor|improve
-          📝 Docs|docs
-          ⚙️ Chore|chore
-          🔧 Build|build
-          🤖 CI|ci
-          🔄 Reverts|revert
-          🎨 Style|style
-          🧪 Tests|test
-          CATEGORIES
-
-          if [ -n "${{ inputs.reason || '' }}" ]; then
-            echo "" >> changelog.md
-            echo "## Release note" >> changelog.md
-            echo "${{ inputs.reason }}" >> changelog.md
-          fi
-
-          echo "===== Generated changelog ====="
-          cat changelog.md
-
-      - name: Publish tag and draft release to public repository
         env:
-          GH_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
-          VERSION: ${{ steps.build-info.outputs.version }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          REPO="${PUBLIC_REPO}"
-          TAG="v${VERSION}"
-
-          if [ -z "${GH_TOKEN}" ]; then
-            echo "::error::PUBLIC_REPO_TOKEN is missing."
-            exit 1
-          fi
-
-          echo "Publishing ${TAG} to ${REPO}"
-
-          # Verify that the token can access the destination repository.
-          gh api "repos/${REPO}" \
-            --jq '"Repository: " + .full_name'
-
-          # Public main is README-only. Never push private source commits or tags.
-          WORKDIR=$(mktemp -d)
-          git init -b main "$WORKDIR"
-          cp README.md "$WORKDIR/README.md"
-          git -C "$WORKDIR" add README.md
-
-          # Set an identity for both the README commit and the annotated release tag.
-          git -C "$WORKDIR" config user.name "github-actions[bot]"
-          git -C "$WORKDIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git -C "$WORKDIR" commit -m "docs: publish readme"
-
-          git -C "$WORKDIR" remote add public-release \
-            "https://github.com/${REPO}.git"
-
-          AUTH_HEADER=$(printf 'x-access-token:%s' "$GH_TOKEN" |
-            base64 -w 0)
-
-          git_with_public_token() {
-            git -C "$WORKDIR" \
-              -c credential.helper= \
-              -c http.https://github.com/.extraheader="AUTHORIZATION: basic ${AUTH_HEADER}" \
-              "$@"
-          }
-
-          echo "Force-pushing README-only main to ${REPO}..."
-          git_with_public_token push --force public-release main
-
-          if git_with_public_token ls-remote --exit-code \
-              public-release "refs/tags/${TAG}" >/dev/null 2>&1; then
-            echo "Tag ${TAG} already exists in ${REPO}."
-          else
-            git -C "$WORKDIR" tag -a "${TAG}" -m "Release ${TAG}"
-            echo "Pushing tag ${TAG} to ${REPO}..."
-            git_with_public_token push public-release "refs/tags/${TAG}"
-            echo "Tag ${TAG} pushed successfully."
-          fi
-
-          if ! git_with_public_token ls-remote --exit-code \
-              public-release "refs/tags/${TAG}" >/dev/null; then
-            echo "::error::Tag ${TAG} was not found on ${REPO}."
-            exit 1
-          fi
-
-          # Create or update the GitHub draft release.
-          if gh release view "${TAG}" --repo "${REPO}" >/dev/null 2>&1; then
-            echo "Updating existing draft release ${TAG}..."
-
-            gh release upload "${TAG}" \
-              ./MindChart-prod.apk \
-              ./MindChart-prod.apk.sha256 \
-              --repo "${REPO}" \
-              --clobber
-
-            gh release edit "${TAG}" \
-              --repo "${REPO}" \
-              --title "${TAG}" \
-              --notes-file changelog.md \
-              --draft
-          else
-            echo "Creating draft release ${TAG}..."
-
-            gh release create "${TAG}" \
-              ./MindChart-prod.apk \
-              ./MindChart-prod.apk.sha256 \
-              --repo "${REPO}" \
-              --title "${TAG}" \
-              --notes-file changelog.md \
-              --draft
-          fi
-
-          echo "===== Publication complete ====="
-          echo "Repository: https://github.com/${REPO}"
-          echo "Tag: https://github.com/${REPO}/releases/tag/${TAG}"
+          APK_NAME: ${{ needs.resolve.outputs.apk-name }}
+        run: sha256sum "./${APK_NAME}" > "./${APK_NAME}.sha256"
 
       - name: Upload build artifacts
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: app-builds
+          name: ${{ needs.resolve.outputs.artifact-name }}
           path: |
-            ./MindChart-prod.apk
-            ./MindChart-prod.apk.sha256
-          retention-days: 7
+            ./${{ needs.resolve.outputs.apk-name }}
+            ./${{ needs.resolve.outputs.apk-name }}.sha256
+          retention-days: ${{ fromJSON(needs.resolve.outputs.retention-days) }}
 
-
+  publish-github-release:
+    needs: [resolve, android-apk]
+    if: needs.resolve.outputs.release == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish-github-release.yml
+    with:
+      artifact-name: ${{ needs.resolve.outputs.artifact-name }}
+      apk-name: ${{ needs.resolve.outputs.apk-name }}
+      sha256-name: ${{ needs.resolve.outputs.apk-name }}.sha256
+      channel: ${{ needs.resolve.outputs.channel }}
+      release-note: ${{ github.event_name == 'workflow_dispatch' && inputs.reason || '' }}
+      prerelease: ${{ needs.resolve.outputs.channel == 'alpha' }}
+      alpha-iteration: ${{ github.event_name == 'workflow_dispatch' && inputs.alpha-iteration || '' }}
