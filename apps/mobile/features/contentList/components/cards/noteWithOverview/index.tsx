@@ -1,16 +1,15 @@
-import { memo, type ReactNode } from "react";
+import { memo, useRef, type ReactNode } from "react";
 import { Pressable, StyleSheet, View, type TextStyle } from "react-native";
 import { useRouter } from "expo-router";
 
 import { Typography } from "@/components/ui/typography";
-import { DisplayDate } from "@/components/ui/date";
 import { Separator } from "@/components/ui/separator";
+import { CardTitleRow, pushNoteDetails } from "../shared/cardTitleRow";
 import {
-  CARD_MENU_SLOT_WIDTH,
-  CardTitleRow,
-  pushNoteDetails,
-} from "../shared/cardTitleRow";
-import { NoteBottomSheet } from "@/features/notes/noteBottomSheet";
+  NoteBottomSheet,
+  type NoteBottomSheetHandle,
+} from "@/features/notes/noteBottomSheet";
+import { LONG_PRESS_MS } from "@/components/ui/longPressable";
 import {
   CHECKBOX_MARK_SIZE,
   StaticCheckboxMark,
@@ -124,7 +123,6 @@ const ThoughtOverviewItem = memo(
       <View className="flex-row items-start">
         {!isParagraph && (
           <View
-            className="ml-1"
             style={{
               width: CHECKBOX_MARK_SIZE,
               minHeight: TEXT_LINE_HEIGHT,
@@ -197,16 +195,16 @@ type ListItemProps = {
   /** When true, render every thought instead of the truncated overview. */
   showAllContent?: boolean;
 
-  /** Hide the overflow menu. Used by Ask AI retrieve results. */
+  /** Hide the long-press actions sheet. Used by Ask AI retrieve results. */
   hideMenu?: boolean;
 
   /** Filled note card, or outline used in Ask AI retrieve. */
   variant?: "filled" | "outline";
 
-  /** Replaces the overflow menu in the date row when provided. */
+  /** Optional chip or badge shown above the title. */
   headerTrailing?: ReactNode;
 
-  /** Label shown with an arrow at the bottom of the card. */
+  /** Label shown with an arrow at the bottom of the card (Ask AI chat). */
   footerLabel?: ReactNode;
 
   /** Background for highlighted thoughts. Defaults to match-chip green. */
@@ -289,7 +287,6 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
   ({
     title,
     id,
-    date,
     overviewItems,
     showAllContent = false,
     hideMenu = false,
@@ -301,6 +298,7 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
   }) => {
     const { push } = useRouter();
     const { colorScheme } = useColorScheme();
+    const actionsRef = useRef<NoteBottomSheetHandle>(null);
 
     const markerColor = hsl("muted-foreground", colorScheme);
 
@@ -334,35 +332,25 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
       >
         <Pressable
           onPress={openDetails}
+          onLongPress={hideMenu ? undefined : () => actionsRef.current?.open()}
+          delayLongPress={LONG_PRESS_MS}
           accessibilityRole="button"
           accessibilityLabel={title}
           android_ripple={{ color: "transparent" }}
           style={StyleSheet.absoluteFillObject}
         />
 
+        {hideMenu ? null : <NoteBottomSheet ref={actionsRef} noteId={id} />}
+
         <View pointerEvents="box-none">
-          <View
-            className="mb-1 flex-row items-center justify-between"
-            pointerEvents="box-none"
-          >
-            <View pointerEvents="none">
-              <DisplayDate date={date} />
+          {headerTrailing ? (
+            <View
+              className="mb-1 flex-row items-center justify-end"
+              pointerEvents="none"
+            >
+              {headerTrailing}
             </View>
-            {headerTrailing ? (
-              <View pointerEvents="none">{headerTrailing}</View>
-            ) : hideMenu ? null : (
-              <View
-                className="relative items-center justify-center"
-                pointerEvents="auto"
-                style={{
-                  width: CARD_MENU_SLOT_WIDTH,
-                  height: CARD_MENU_SLOT_WIDTH,
-                }}
-              >
-                <NoteBottomSheet noteId={id} />
-              </View>
-            )}
-          </View>
+          ) : null}
 
           <View pointerEvents="none">
             <CardTitleRow title={title} />
@@ -375,7 +363,7 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
           />
 
           {visibleItems.length > 0 && (
-            <View className="ml-2" pointerEvents="none">
+            <View pointerEvents="none">
               {groupOverviewRows(visibleItems).map((row, rowIndex, rows) => {
                 const isLastRow = rowIndex === rows.length - 1;
                 const nextRow = rows[rowIndex + 1];
@@ -407,26 +395,6 @@ export const NoteWithThoughts: React.FC<ListItemProps> = memo(
                         />
                       </View>
                     ))}
-                    {isLastRow && hasMore ? (
-                      <View className="mt-1 ml-1 w-full flex-row items-center gap-1">
-                        <Typography
-                          variant="muted"
-                          padding={false}
-                          style={{
-                            fontSize: 13,
-                            opacity: 0.75,
-                          }}
-                        >
-                          See more
-                        </Typography>
-                        <Icon
-                          name="arrow-right"
-                          size={12}
-                          color="muted-foreground"
-                          style={{ marginTop: 2 }}
-                        />
-                      </View>
-                    ) : null}
                   </View>
                 );
               })}
