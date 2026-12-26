@@ -9,13 +9,21 @@ import pkg from "./package.json";
 const version = pkg.version;
 
 const isDev = process.env.NODE_ENV !== "production";
-/** `qa` uses the sideload package id even for production APKs. */
-const appVariant = process.env.APP_VARIANT ?? (isDev ? "qa" : "production");
-const isQaPackage = appVariant === "qa";
-const androidPackage = isQaPackage
-  ? "com.mindchart.qa.app"
-  : "com.mindchart.app";
-const iosBundle = isQaPackage ? "com.mindchart.qa.app" : "com.mindchart.app";
+
+const PACKAGE_IDS: Record<string, string> = {
+  development: "com.mindchart.dev",
+  dev: "com.mindchart.dev",
+  "alpha-dev": "com.mindchart.alpha.dev",
+  alpha: "com.mindchart.alpha",
+  qa: "com.mindchart.alpha",
+  production: "com.mindchart.app",
+  main: "com.mindchart.app",
+};
+
+const appVariant =
+  process.env.APP_VARIANT || (isDev ? "development" : "production");
+const androidPackage = PACKAGE_IDS[appVariant] ?? PACKAGE_IDS.production;
+const iosBundle = androidPackage;
 
 function versionCode(v: string) {
   const [major, minor, patch] = v.split(".").map(Number);

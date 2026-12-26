@@ -32,7 +32,7 @@ export default defineConfig({
         {
           icon: "github",
           label: "GitHub",
-          href: "https://github.com/maximelegare/mindchart",
+          href: "https://github.com/maximelegare/mindchart-closed",
         },
       ],
       components: {

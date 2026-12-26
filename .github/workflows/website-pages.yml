@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PUBLIC_REPO: maximelegare/mindchart
+  PUBLIC_SITE_REPO: maximelegare/mindchart-website
 
 jobs:
   deploy:
@@ -34,14 +34,16 @@ jobs:
       - name: Build site
         run: yarn workspace website build
 
-      - name: Add .nojekyll
-        run: touch apps/website/dist/.nojekyll
+      - name: Add Pages files
+        run: |
+          touch apps/website/dist/.nojekyll
+          echo mindchart.app > apps/website/dist/CNAME
 
-      - name: Publish to public repo
+      - name: Publish to public site repo
         uses: peaceiris/actions-gh-pages@v4
         with:
           personal_token: ${{ secrets.PUBLIC_REPO_TOKEN }}
-          external_repository: maximelegare/mindchart
+          external_repository: maximelegare/mindchart-website
           publish_branch: main
           publish_dir: apps/website/dist
           force_orphan: true
