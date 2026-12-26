@@ -1,14 +1,16 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useImperativeHandle,
+  useMemo,
+  useState,
+} from "react";
 import { Alert } from "react-native";
 import {
   BottomSheet,
   BottomSheetContent,
   BottomSheetView,
   useBottomSheet,
-  useBottomSheetContext,
 } from "@/components/primitives/bottomSheet/bottom-sheet.native";
-import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icons/icon";
 import { noteMoveFailedAlertTitle } from "./noteBottomSheetLabels";
 import {
   folderPickerNoFolderLabel,
@@ -25,29 +27,23 @@ import { DeleteNote } from "./components/deleteNote";
 import { MoveNote } from "./components/moveNote";
 import { useRouter } from "expo-router";
 
+export type NoteBottomSheetHandle = {
+  open: () => void;
+};
+
 type NoteBottomSheetProps = {
   noteId: string;
 };
 
-const NoteCardMoreOptionsTrigger = () => {
-  const { sheetRef } = useBottomSheetContext();
-
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      hitSlop={8}
-      accessibilityRole="button"
-      onPress={() => sheetRef.current?.present()}
-    >
-      <Icon name="ellipsis-vertical" color="text" size={20} />
-    </Button>
-  );
-};
-
-export const NoteBottomSheet = ({ noteId }: NoteBottomSheetProps) => {
+export const NoteBottomSheet = React.forwardRef<
+  NoteBottomSheetHandle,
+  NoteBottomSheetProps
+>(({ noteId }, ref) => {
   const router = useRouter();
+  const sheet = useBottomSheet();
   const moveSheet = useBottomSheet();
+
+  useImperativeHandle(ref, () => ({ open: sheet.open }), [sheet.open]);
   const [moveActive, setMoveActive] = useState(false);
 
   const { notesAndThoughts, folders } = useControllers();
@@ -104,9 +100,17 @@ export const NoteBottomSheet = ({ noteId }: NoteBottomSheetProps) => {
 
   return (
     <>
-      <BottomSheet>
-        <NoteCardMoreOptionsTrigger />
+      <BottomSheet
+        style={{
+          position: "absolute",
+          width: 0,
+          height: 0,
+          overflow: "hidden",
+        }}
+        pointerEvents="none"
+      >
         <BottomSheetContent
+          ref={sheet.ref}
           style={{ zIndex: 100 }}
           enablePanDownToClose={true}
           enableContentPanningGesture={false}
@@ -131,4 +135,6 @@ export const NoteBottomSheet = ({ noteId }: NoteBottomSheetProps) => {
       />
     </>
   );
-};
+});
+
+NoteBottomSheet.displayName = "NoteBottomSheet";
