@@ -12,6 +12,7 @@ import { hsl } from "@/utils/hsl";
 import {
   DisplayMode,
   FoldersMode,
+  LayoutMode,
   OptionsBar as OptionsBarType,
   SortField,
 } from "../../../types";
@@ -35,6 +36,7 @@ import {
   FoldersModeChipLabel,
   GroupOptionLabel,
   GroupSheetTitle,
+  LayoutModeChipLabel,
   renderGroupChipLabel,
   renderSortFieldChipLabel,
   SortDirectionChipLabel,
@@ -118,6 +120,9 @@ export const OptionsBar = () => {
   const handleFoldersModeChange = useOptionsBar(
     (state) => state.handleFoldersModeChange
   );
+  const handleLayoutModeChange = useOptionsBar(
+    (state) => state.handleLayoutModeChange
+  );
   const folderTreeSidebarOpen = useOptionsBar(
     (state) => state.folderTreeSidebarOpen
   );
@@ -149,6 +154,9 @@ export const OptionsBar = () => {
   );
   const [localFoldersMode, setLocalFoldersMode] = useState<FoldersMode>(
     () => useOptionsBar.getState().foldersMode
+  );
+  const [layoutMode, setLayoutMode] = useState<LayoutMode>(
+    () => useOptionsBar.getState().layoutMode
   );
 
   const { folders } = useControllers();
@@ -239,6 +247,12 @@ export const OptionsBar = () => {
     handleFoldersModeChange(value);
   };
 
+  const onLayoutModeToggle = () => {
+    const next = layoutMode === "grid" ? "list" : "grid";
+    setLayoutMode(next);
+    handleLayoutModeChange(next);
+  };
+
   const hasAttributeFilters =
     hasActiveAttributeFilters({
       personIds: filterPersonIds,
@@ -256,6 +270,7 @@ export const OptionsBar = () => {
     sortField !== OPTIONS_BAR_DEFAULTS.sortField ||
     sortDirection !== OPTIONS_BAR_DEFAULTS.sortDirection ||
     localFoldersMode !== OPTIONS_BAR_DEFAULTS.foldersMode ||
+    layoutMode !== OPTIONS_BAR_DEFAULTS.layoutMode ||
     hasAttributeFilters ||
     hasNonDefaultWithoutFolderOptions;
 
@@ -330,6 +345,29 @@ export const OptionsBar = () => {
                 selected
               />
               <NotesFilterSheet />
+              {displayMode === "notes" && groupBy !== "categories" ? (
+                <OptionChip
+                  icon={
+                    layoutMode === "grid"
+                      ? "layout-grid"
+                      : "list-sort-descending"
+                  }
+                  label={<LayoutModeChipLabel mode={layoutMode} />}
+                  selected
+                  onPress={onLayoutModeToggle}
+                  accessibilityLabel={
+                    layoutMode === "grid"
+                      ? fbs(
+                          "Switch notes to a stacked list",
+                          "Accessibility label to switch content list from grid to list"
+                        )
+                      : fbs(
+                          "Switch notes to a two-column grid",
+                          "Accessibility label to switch content list from list to grid"
+                        )
+                  }
+                />
+              ) : null}
               {localFoldersMode === "with" ? <BreadcrumbLinkToggle /> : null}
               {displayMode === "notes" && localFoldersMode === "without" ? (
                 <PageSizeChip />

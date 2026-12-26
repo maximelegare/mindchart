@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/icons/icon";
 import type {
   DisplayMode,
   FoldersMode,
+  LayoutMode,
   OptionsBar,
   SortDirection,
   SortField,
@@ -138,6 +139,14 @@ export function DisplayModeChipLabel({ mode }: { mode: DisplayMode }) {
   }
 
   return <fbt desc="Display mode: categories">Display Categories</fbt>;
+}
+
+export function LayoutModeChipLabel({ mode }: { mode: LayoutMode }) {
+  if (mode === "grid") {
+    return <fbt desc="Content list layout: grid">Grid</fbt>;
+  }
+
+  return <fbt desc="Content list layout: list">List</fbt>;
 }
 
 export type OptionLabelRenderer<T extends string> = (value: T) => ReactNode;

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { View } from "react-native";
 import { Typography } from "@/components/ui";
+import { ContentListNotesLayout } from "@/features/contentList/components/contentListLayout";
 import { useControllers } from "@/api/controllers/useControllers";
 import {
   NoteWithThoughts,
@@ -69,17 +70,19 @@ export const FolderContentsView = () => {
   }
 
   return (
-    <View className="gap-2" style={{ paddingTop: 12 }}>
-      {notes.map((note) => (
-        <NoteWithThoughts
-          key={note.id}
-          id={note.id}
-          title={note.title}
-          category="idea"
-          date={note.createdAt ?? ""}
-          overviewItems={note.thoughts.map(thoughtToOverviewItem)}
-        />
-      ))}
+    <View style={{ paddingTop: 12 }}>
+      <ContentListNotesLayout>
+        {notes.map((note) => (
+          <NoteWithThoughts
+            key={note.id}
+            id={note.id}
+            title={note.title}
+            category="idea"
+            date={note.createdAt ?? ""}
+            overviewItems={note.thoughts.map(thoughtToOverviewItem)}
+          />
+        ))}
+      </ContentListNotesLayout>
     </View>
   );
 };

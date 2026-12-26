@@ -9,6 +9,7 @@ export const OPTIONS_BAR_DEFAULTS = {
   sortDirection: "asc",
   groupBy: "folders",
   displayMode: "notes",
+  layoutMode: "list",
   foldersMode: "with",
   selectedFolderId: null,
   selectedCategoryId: null,
@@ -28,6 +29,7 @@ export type OptionsBarStore = OptionsBar & {
   toggleSortDirection: () => void;
   handleGroupByChange: (groupBy: OptionsBar["groupBy"]) => void;
   handleDisplayModeChange: (displayMode: OptionsBar["displayMode"]) => void;
+  handleLayoutModeChange: (layoutMode: OptionsBar["layoutMode"]) => void;
   handleFoldersModeChange: (foldersMode: OptionsBar["foldersMode"]) => void;
   handleSelectedFolderChange: (folderId: string | null) => void;
   handleSelectedCategoryChange: (categoryId: string | null) => void;
@@ -61,6 +63,7 @@ export const useOptionsBar = create<OptionsBarStore>((set) => ({
       ...resetPage,
     })),
   handleDisplayModeChange: (displayMode) => set({ displayMode, ...resetPage }),
+  handleLayoutModeChange: (layoutMode) => set({ layoutMode }),
   handleFoldersModeChange: (foldersMode) =>
     set((state) => ({
       foldersMode,
