@@ -496,17 +496,6 @@
       ],
       "types": []
     },
-    "GDRPGdZTxW/FsPlWxzDIBQ==": {
-      "description": "Folder form title: rename folder",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Renommer le dossier",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "FyByOpcTuUTsy7cd1dSrcg==": {
       "description": "Error when folder nesting exceeds maximum depth",
       "tokens": [],
@@ -617,28 +606,6 @@
       ],
       "types": []
     },
-    "ECE26zIZieWqQNS8FYRZAQ==": {
-      "description": "Display mode: notes",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Afficher les notes",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "3Gzhx5ABV97y5rvGm8sKXA==": {
-      "description": "Display mode: categories",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Afficher les catégories",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "bFZqoAASq5Y2QC/R2b5qXA==": {
       "description": "Delete note confirmation modal title",
       "tokens": [],
@@ -689,17 +656,6 @@
       "translations": [
         {
           "translation": "Nouvelle note",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "5sSyXtBiU4lAUVwdKJVKTQ==": {
-      "description": "Folder actions: rename folder",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Renommer",
           "variations": {}
         }
       ],
@@ -964,17 +920,6 @@
       "translations": [
         {
           "translation": "Effacer les filtres",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "5A8rUlB/CiuNxFkl8SuuGQ==": {
-      "description": "Notes filter picker: done button",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Terminé",
           "variations": {}
         }
       ],
@@ -1266,28 +1211,6 @@
       ],
       "types": []
     },
-    "m4QHdlxgQmEZZzVTNG2fNA==": {
-      "description": "Alert title when folder rename fails",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Échec du renommage",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "JpGHYAdNQh9+3X0x4ap5iA==": {
-      "description": "Floating create menu: AI generated note",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Généré par IA…",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "9ur1yDYzHuQ4DzrAGX/A6w==": {
       "description": "Accessibility label to dismiss floating create menu",
       "tokens": [],
@@ -1338,17 +1261,6 @@
       "translations": [
         {
           "translation": "Nouveau dossier",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "9utsaTEU3+q3tNR0uCzgnA==": {
-      "description": "Accessibility label for floating menu AI generated note action",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Généré par IA",
           "variations": {}
         }
       ],
@@ -1805,39 +1717,6 @@
       ],
       "types": []
     },
-    "VIp1M5yqYlwtPVElFKpjEw==": {
-      "description": "Settings AI row: auto connect",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Connexion automatique",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "cwavxQxiHgsSueiyMgxFVw==": {
-      "description": "Settings AI auto connect description",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Connecter Whisper et Llama Chat au lancement. Les embeddings se connectent toujours.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "DEGncCLuxkHNYXTe3kZgig==": {
-      "description": "Settings AI auto connect switch accessibility label",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Connexion automatique",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "z27kGVly2CYdoMVQli4jxg==": {
       "description": "Settings AI row: providers",
       "tokens": [],
@@ -1992,17 +1871,6 @@
       ],
       "types": []
     },
-    "CQnDssZp4TlTiMRQX4oNFA==": {
-      "description": "Embeddings engine settings description",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Moteur d'embeddings local responsable de la création d'embeddings pour les pensées. Il aide à trouver des liens entre les notes.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "6DQr2aFZ/xVgYPMXGqY6vA==": {
       "description": "AI engine settings: status heading",
       "tokens": [],
@@ -2130,28 +1998,6 @@
       "translations": [
         {
           "translation": "Nuage · téléchargement de {size}",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "qmO0qFY3GBS0C9V9OVSVgg==": {
-      "description": "Auto connect loading title",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Connexion aux modèles IA",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "os2vIF5bt1f/nSvOqn/3Ew==": {
-      "description": "AI setup modal: go to settings button",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Aller aux paramètres",
           "variations": {}
         }
       ],
@@ -2328,17 +2174,6 @@
       "translations": [
         {
           "translation": "Version de l'application",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "4d1BLZL9Exk5FPBnED1qnw==": {
-      "description": "Developer settings page title",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Options développeur",
           "variations": {}
         }
       ],
@@ -3719,50 +3554,6 @@
       ],
       "types": []
     },
-    "QmLijO2kD8JgrZJSdiqcng==": {
-      "description": "AI setup required modal title",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Configuration IA requise",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "LKI4UAZOBekMyp66bCeZEg==": {
-      "description": "AI setup required modal description",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Vous devrez télécharger un modèle d'embeddings pour utiliser les fonctionnalités IA locales. Allez dans Paramètres pour le configurer.",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "NTmTE085WuoOEE5BY8smpg==": {
-      "description": "AI setup required modal confirm button",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Aller aux paramètres",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "b7pAuOzNNZovoVkzULUwOw==": {
-      "description": "AI setup required modal cancel button",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Annuler",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
     "2HKCyuY93KTKpjFdGBROvQ==": {
       "description": "Disable recovery passphrase modal title",
       "tokens": [],
@@ -4407,17 +4198,6 @@
       "translations": [
         {
           "translation": "Enregistrement de votre note",
-          "variations": {}
-        }
-      ],
-      "types": []
-    },
-    "/kK9PUBWCYmGS4wlhEexfw==": {
-      "description": "Loading modal: generating note title",
-      "tokens": [],
-      "translations": [
-        {
-          "translation": "Génération de votre note",
           "variations": {}
         }
       ],
@@ -5771,6 +5551,1777 @@
       "translations": [
         {
           "translation": "Annuler",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "DHdYjwU7KFpxSWvZ+zV6dw==": {
+      "description": "Export workspace bottom sheet title",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Exporter l'espace de travail",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Kt9FTmUqWeycCzXZm1Ie2g==": {
+      "description": "Export workspace file name field label",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Nom du fichier",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "c1zadZHXkkQHWs6gTZ3F2Q==": {
+      "description": "Export workspace destination field label",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Exporter vers",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "XxzUKL529ujQA+ghifM+pw==": {
+      "description": "Export workspace destination placeholder when none selected",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Choisir un dossier",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "hOVZn4+Dfg5sO8qNRLTXkQ==": {
+      "description": "Export workspace destination label for the system Files share sheet",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Fichiers",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "FrksrzEMOzKrAnULP/sCLg==": {
+      "description": "Settings row description: appearance options",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Thème",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Yr+szgznewdBoQxZVIyH/g==": {
+      "description": "Settings section: privacy",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Confidentialité",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "LGspNGnhylTkLGj/f5JR+A==": {
+      "description": "Settings row description: privacy options",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Écran de verrouillage",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "8oH91l3l5rguMse0RKG9+g==": {
+      "description": "Settings group title: security",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Sécurité",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "gSBPMFx/d7NxUyDONZ4E3g==": {
+      "description": "Privacy settings page title",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Confidentialité",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "SD6uJ8O5bwTs5rPvAr/PAg==": {
+      "description": "Settings row description: about options",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Site web, versions, numéro de version",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "o6J3Tx7Fjy4AzSy9XasGPw==": {
+      "description": "About settings page title",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "À propos",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "+s6lB4T0jfA/mci/PK08DA==": {
+      "description": "Settings section: help and feedback",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Aide et commentaires",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "7Ips1d1ZhJhuM1D/RPq9Yg==": {
+      "description": "Help and feedback settings page title",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Aide et commentaires",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "phxdRIo7ELq9q260pjJYNw==": {
+      "description": "Settings row description: help and feedback options",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Site web, versions, commentaires",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "imEiCmnpa9DEoZpsJp0+0A==": {
+      "description": "Settings group title: socials",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Réseaux sociaux",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "nqRkjMTKrqOfftI+4vMFCg==": {
+      "description": "Settings group title: app",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Application",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "tFcZyL8qFPkPPPSarPSbvA==": {
+      "description": "Settings row: website",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Site web",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "OrElccHXFggafSun5DIzCg==": {
+      "description": "Settings row: releases",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Versions",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Jj0+uZNAv4ceqlWGbLmJFg==": {
+      "description": "Settings row description: developer options",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Base de données de démo, inspecteur",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "OnZRgbD7R/D/CNL8YiAOyQ==": {
+      "description": "Settings row description: language options",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Langue",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "eXoPeDHq52vDY5cBqQCv9w==": {
+      "description": "Appearance settings page title",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Apparence",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "2moAPy222aRuVNdBfYDLhw==": {
+      "description": "Developer settings page title",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Développeur",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ydxv8zx3D103Px5m7lw5Jw==": {
+      "description": "Settings row description: workspaces options",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Gérer les espaces de travail, phrase secrète de récupération",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "mg1JiOLZOaOSh6dvXdkQ3w==": {
+      "description": "Settings group title: workspace",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Espace de travail",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "JhLdwhW3Bp89cvNrSMD91w==": {
+      "description": "Workspaces settings page title",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Espaces de travail",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "QNj8LtWEz1gKamVRj5CXWQ==": {
+      "description": "Workspaces settings row: create",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Créer un espace de travail",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "pqyB3nJlnFXhuYTmv/piag==": {
+      "description": "Workspaces settings row: import",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Importer un espace de travail",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "y9pyzKbAWCmHDx07Dt7+Vw==": {
+      "description": "Workspaces settings row: edit",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Modifier l'espace de travail",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "VjTu94QppTa8H737gxpQvQ==": {
+      "description": "Workspaces sheet intro",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Créez un nouvel espace de travail pour séparer le contenu de celui-ci.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "8ZuPTPlJetG5fvQIGodi0Q==": {
+      "description": "Workspaces sheet: create workspace button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Nouvel espace de travail",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "/qPRPQzcqUGBRbEiVanQRw==": {
+      "description": "Settings: edit current workspace avatar",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Modifier l'espace de travail",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ibVSA1ojeXTTysgx8Y80+w==": {
+      "description": "Settings row description: feedback options",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Signalement de bogue, idée de fonctionnalité",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "qI5j9/ul+FmFINWFcLOCmA==": {
+      "description": "Settings group title: database",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Base de données",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "TSHmzb/HhXfCn1DlgEN36A==": {
+      "description": "Settings group title: tools",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Outils",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "slTGPCEdrUZ3XNl6FOVxcg==": {
+      "description": "Settings row description: AI options",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Moteurs IA locaux",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "+9KaAYxx5hNHYQwCfvXHPA==": {
+      "description": "AI settings page title",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "IA",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "7kLVu2jbJVrHWrlFz+s6Gw==": {
+      "description": "Settings group title: local AI",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "IA locale",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "fqG32gbwjAuxirfM+xpWmQ==": {
+      "description": "Settings AI row: decision engine",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Moteur de décision",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "mZL4ZsMwkZk8yMYJjVW/EQ==": {
+      "description": "Settings AI row: function-calling engine",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Moteur de fonctions",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "PDjWi2Z0pGCHF++kQNIe+Q==": {
+      "description": "AI model storage: local model that is not downloaded yet",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Local — téléchargement requis",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "fRSGlQlLV7xgl5neEz+vUQ==": {
+      "description": "AI engine status: optional",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Facultatif",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "vOf6tdCgXghJPKSrA/B69A==": {
+      "description": "Embeddings engine settings description",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Embeddings facultatifs sur l'appareil pour relier les pensées dans le graphe. S'ils ne sont pas téléchargés ou sont désactivés, les notes s'enregistrent quand même sans embeddings.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "RYG9nPoVg9XKc/LK3OJoDw==": {
+      "description": "Decision engine settings description",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Classificateur facultatif sur l'appareil pour les catégories de pensées lors de la génération d'une note. S'il n'est pas téléchargé, MindChart utilise plutôt le TAL par mots-clés.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ZMzMWpMkzFfDjRzbneMBmw==": {
+      "description": "Function engine settings description",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Choisit quel outil Ask AI utiliser. S'il n'est pas téléchargé, vous devez choisir un outil avant d'envoyer un message.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "NkPCCBd9NWghBLMGXdrtjw==": {
+      "description": "AI engine settings: default model label",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Par défaut",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "fQ/yOvAPfsV5lMUJpD3GBw==": {
+      "description": "AI engine settings: recommended model label",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Recommandé",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "vMiBeAl45PiuaJel4dG56g==": {
+      "description": "Folder actions: create an area",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Nouvelle zone",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "rXpcsoGsYmqxkFhMDVIWYg==": {
+      "description": "Folder actions: edit folder",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Modifier",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "QY7rVvqSvmzJWHI+Gwo0pw==": {
+      "description": "Folder form title: create an area",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Créer une zone",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "4yZfnJXfmz90Joa4omKHJw==": {
+      "description": "Folder form title: edit area",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Modifier la zone",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "INBOPcLlruF09h90LBGJug==": {
+      "description": "Folder form title: edit folder",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Modifier le dossier",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "RIz2T81kYvwknH1BieNUqg==": {
+      "description": "Folder form name input placeholder for an Area",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Nom de la zone",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "FIj7jqcqmayPg17oKHI0Aw==": {
+      "description": "Folder form field label: color",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Couleur",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "W5Ky/fdfyuyFs0siypTi5Q==": {
+      "description": "Folder form field label: icon",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Icône",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "RYOsXJlv9rQQSGhzcia+5A==": {
+      "description": "Alert title when folder edit fails",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Échec de la modification",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "8ip7nmmZLRVVmjv3CYsxpw==": {
+      "description": "Accessibility label for new area button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Nouvelle zone",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "NQgm9jyxZb3N/Ek78hj/Og==": {
+      "description": "Accessibility label to switch content list from grid to list",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Afficher les notes en liste",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Dwb6OIdXN6T+ZcHXJMn0XQ==": {
+      "description": "Accessibility label to switch content list from list to grid",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Afficher les notes en grille à deux colonnes",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "s8Z5alMufZpBKn62xwxRlA==": {
+      "description": "Content list layout: grid",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Grille",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "PpRnKs92dk/ijfwQKvefgQ==": {
+      "description": "Content list layout: list",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Liste",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "uFjQQY3InnN/NE02C/suSQ==": {
+      "description": "Ask AI overlay title",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ask AI",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "XmbizKXrRVkEeg9GnMHQyw==": {
+      "description": "Ask AI header action to delete the conversation",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Effacer la conversation",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "elBl/s1h9GLtHFJ/+Xq5VA==": {
+      "description": "Accessibility label to close the Ask AI overlay",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Fermer Ask AI",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "YiKc61xBzcqW29srgn1R5g==": {
+      "description": "Accessibility label to expand the minimized Ask AI recorder",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Agrandir Ask AI",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "EaovmcrjNkeF9klkixayHQ==": {
+      "description": "Placeholder for Ask AI chat input, including the slash shortcut for tools",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Créer, rechercher, / pour les outils",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "1to+DAN3J9sCvZbx1iuiAQ==": {
+      "description": "Ask AI input placeholder when the function model is not downloaded",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Choisissez d'abord un outil…",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "PiVnM7pto2N0hP1Ra0EsPA==": {
+      "description": "Accessibility label for Ask AI send button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Envoyer le message",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Wzcs2rurCG/zn1de6ts8Lw==": {
+      "description": "Accessibility label for Ask AI stop button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Arrêter la génération",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "7at5vGb5qPPHUTI4l04qdg==": {
+      "description": "Accessibility label for Ask AI microphone button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Enregistrer l'audio",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Qebn3Y3JIc79lXgvU4nndQ==": {
+      "description": "Accessibility label to show Ask AI composer tools",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Afficher les outils",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Mnfd2n0ZyZcBntLFy9WmUQ==": {
+      "description": "Accessibility label to hide Ask AI composer tools",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Masquer les outils",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "221VjiaEtDpgvoiWnLy3Vw==": {
+      "description": "Accessibility label to stop Ask AI audio recording",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Arrêter l'enregistrement",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "UPCtod/NCUKLcUiuj+nvDQ==": {
+      "description": "Accessibility label to close the Ask AI recording overlay",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Quitter l'enregistrement",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Q9/mQNxgrGearmcjzfI2Ow==": {
+      "description": "Label next to the redo icon to restart Ask AI recording",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Recommencer",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "i+g5eCHQc8C2jeVxH354Dg==": {
+      "description": "Accessibility label to restart Ask AI audio recording",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Recommencer l'enregistrement",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "e5U201uM1sZMyHG6d6GzuA==": {
+      "description": "Accessibility label to play the Ask AI recording",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Lire l'enregistrement",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "4SYxYoR4oS3riHwThN1Fdg==": {
+      "description": "Accessibility label to stop Ask AI recording playback",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Arrêter la lecture",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "r5rsRZX7GRcp6Dw3rkgXnA==": {
+      "description": "Accessibility label to minimize the Ask AI setup card",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Réduire la configuration",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "qamEoglhI04E+JOl48HWYA==": {
+      "description": "Ask AI setup card: close button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Fermer",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "OGV7WUy3/QS56pIGw8jIdQ==": {
+      "description": "Accessibility label for the Ask AI setup status dot",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "État de la configuration IA",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "UaaIHzACrVIgQexcIUGWZg==": {
+      "description": "Ask AI setup card: actions are required before chat is available",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Certaines actions sont nécessaires pour utiliser Ask AI.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "JPUayoJXZLVpG8kENxxayw==": {
+      "description": "Ask AI setup: Llama Chat is required to use the feature",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "**Requis pour Ask AI**",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "cP2yHUxXf4BwZuP57SH2eQ==": {
+      "description": "Ask AI setup: decision and embeddings are highly recommended",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Fortement recommandé",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "BSDgalrUahk9IKSKCEotgg==": {
+      "description": "Ask AI setup: tools and whisper are optional",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Facultatif",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "AkuFSQ747f0QBfjAh83/7g==": {
+      "description": "Ask AI setup row: llama chat engine",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Llama Chat",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "OwNgTDe6N1nVlf2wq9u7bQ==": {
+      "description": "Ask AI setup row: decision engine",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Décision",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "OdHIndrz7UkSCDa/hM3Lyw==": {
+      "description": "Ask AI setup row: embeddings engine",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Embeddings",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ooiQeg1W3/qBhC9Ig8wUqw==": {
+      "description": "Ask AI setup row: tools dispatcher",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Outils",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ubfLIxOshmb9d8t8sI7LTg==": {
+      "description": "Ask AI setup row: whisper engine",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Whisper",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "uov+u7wnrn4R9gFz9LJxXQ==": {
+      "description": "Status shown while Ask AI create_note tool is running",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Création de la note…",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "LJw5XRapwhNY2t1arW330w==": {
+      "description": "Status shown while Ask AI is generating a reply",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Réflexion…",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "zUDUhZ+lffJPjEmG4SR/yw==": {
+      "description": "Ask AI filter sheet title for message type",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Type",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Df2jd9VKw0dxP4unz6DcSQ==": {
+      "description": "Ask AI filter sheet title for date",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Date",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "hTFKX53djol68MaQIMS15w==": {
+      "description": "Ask AI filter: show all chat items",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Tous les messages",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "N124rf+XvIEz1P1SowiL+w==": {
+      "description": "Ask AI filter: generated notes only",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Notes",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ADSxexi9kZS5G2g/wUTnQA==": {
+      "description": "Ask AI filter: notes that were saved",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Enregistrées",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "T8QCNQE/4iJLz/bpGqaPIA==": {
+      "description": "Ask AI filter: notes still in draft",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Brouillons",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "z6jUrUCx6RG4VzULkuurtA==": {
+      "description": "Ask AI filter: no date filter",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Toutes les dates",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "846QEh0duDCNEs4O9zOavA==": {
+      "description": "Accessibility label for a generated note title in Ask AI chat",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ouvrir la note {title}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "QNmnGFdaavfhpORowtopAA==": {
+      "description": "Accessibility label for the edit button on an Ask AI generated note",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Modifier la note",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "EO9scM6F8xOmuPNgaIv/7w==": {
+      "description": "Kind label beside the note icon on an Ask AI generated note",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Note générée",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "X/Llxsfy7fDodevEh6dZ9A==": {
+      "description": "Ask AI generated note save button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Enregistrer",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "0TJVK+hnDO+ke79oPqBTtQ==": {
+      "description": "Alert title when an Ask AI note draft is missing required fields",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Impossible d'enregistrer pour l'instant",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "+mqVALWsKQ7f5YCp/9Y8KQ==": {
+      "description": "Alert message when an Ask AI note draft is missing required fields",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Veuillez ajouter {missing} avant d'enregistrer.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "MVq0NJ01cndFY7pm+4oDbQ==": {
+      "description": "Ask AI composer tools section heading",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Outils",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Y460ZLyFzUJDb5ziAb9Z8Q==": {
+      "description": "Ask AI bottom sheet title for AI models",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Modèles IA",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "51TfupkF36kwQMmGBOXj3Q==": {
+      "description": "Ask AI models sheet: chat models heading",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Modèles de conversation",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Yvw/esrBtdZ1ZlRtFN/Iyg==": {
+      "description": "Accessibility label to open chat model settings from the Ask AI models sheet",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Réglages du modèle de conversation",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "I2bei5RZjnFczUuO/VvxQw==": {
+      "description": "Accessibility label for the Ask AI chat model selector",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Modèle de conversation : {modelName}",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "62CRsc5TNiSqMDo+EBBeuw==": {
+      "description": "Ask AI composer model chip when Llama Chat is not ready",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Configuration requise",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "VGPUfutK7ht6u3yXfAw5ug==": {
+      "description": "Ask AI chat model sheet: other engines heading",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Autres modèles",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "VSCDnPavxgOmfJPYiwbnRw==": {
+      "description": "Ask AI other models row: decision engine",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Décision",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ReyCHPrATyM/MiO8MyGLMw==": {
+      "description": "Ask AI other models row: function / tools dispatcher",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Répartiteur d'outils",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "iVGL9VXOfwDDdA/RHDsu0Q==": {
+      "description": "Ask AI other models row: whisper engine",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Reconnaissance vocale",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "n6Beu0mUDhf4sYMloZb4vw==": {
+      "description": "Ask AI other models row: embeddings engine",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Embeddings",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "QdTUdsvAjdZm/VQFsdNi+A==": {
+      "description": "Ask AI keyboard chip to search saved notes",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "/retrieve_content",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "YD6V8cw8iwrDKvmirWLr5Q==": {
+      "description": "Ask AI keyboard chip to create a note",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "/create_note",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "+a+vbzk1r3LmDxEXAdGLvQ==": {
+      "description": "Ask AI slash menu description for retrieve content",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Rechercher du contenu lié dans vos notes",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "sTBHDX2SDADg7nj5vk51zQ==": {
+      "description": "Ask AI slash menu description for create note",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Rédiger une nouvelle note à partir de ce message",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "yehlnhAPlcFvX/Ze5KdYqw==": {
+      "description": "Placeholder shown while Ask AI transcribes a voice recording",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Transcription…",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "rWPIx15QgCYKxoioG3FmqQ==": {
+      "description": "Ask AI input placeholder after choosing retrieve content",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Que dois-je chercher…",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "gtKfNruGpW1qhvZZ0hSfVA==": {
+      "description": "Ask AI input placeholder after choosing create note",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Que dois-je noter…",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Ca6ITAVQt/Gnvzei1mJTtw==": {
+      "description": "Ask AI retrieve_notes tool returned no matches",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Aucune note ni aucun dossier correspondant.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "3YRa3g4Yg2LwHMGtO7ztmw==": {
+      "description": "Kind label on Ask AI retrieve results for matching notes",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Notes",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "+ZyepQspwC7NlIKS84AEHA==": {
+      "description": "Kind label on Ask AI retrieve results for matching folders",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Dossiers",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "soxIh8VDSq0oRR304EO6YA==": {
+      "description": "Link at the bottom of an Ask AI retrieve note card",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ouvrir la note",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ZEGf4alkeMIlSU9PzE3mTA==": {
+      "description": "Intro above Ask AI retrieve_notes results",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Voici tout ce que j'ai trouvé :",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "kPJ2pF5btshUR7Cj3ElJGQ==": {
+      "description": "Ask AI empty-state suggestion to retrieve reading notes",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Montre-moi le contenu lié à la lecture",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "kgpFVyEFO67rUjge1cJw0w==": {
+      "description": "Ask AI empty-state suggestion to start a create-note prompt",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Crée une note avec ce contenu :…",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "31Hs59lRDueGlWR6K7xM0g==": {
+      "description": "Ask AI empty-state suggestion to ask about Montreal weather",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Quel temps fait-il à Montréal",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Qy8/0h6XYWLCK0moAn9hOA==": {
+      "description": "Ask AI empty-state suggestion to ask for gift ideas",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Donne-moi une liste d'idées de cadeaux pour ma copine",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "0f5vl/AMezhtLcKOcwZZfQ==": {
+      "description": "AI engine status: download required",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Téléchargement requis",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "k3D4S3wyvE1aBHYtgCuhlQ==": {
+      "description": "AI manager loading overlay title",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Connexion aux modèles IA",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "cYW+q6u7TDIMs+2MSvaYMg==": {
+      "description": "AI engine option: initialization",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Initialisation",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "EFqEVxO9yzruPqyCLy1Wmg==": {
+      "description": "AI init mode: load at launch",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Au lancement",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "NP94+Ytzt3JtmxlWgODyfA==": {
+      "description": "AI init mode: load when needed",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Auto",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Ilbi6vjq+SD5AIjnAgyJ0Q==": {
+      "description": "AI init mode: disabled",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Désactivé",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "UcEitaFrK4jvjWnfO3pztg==": {
+      "description": "AI init mode description: launch",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Charger ce moteur au démarrage de l'application.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "g9p1QtoOziXEsn2s3Vbwxw==": {
+      "description": "AI init mode description: auto",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Charger au besoin, puis retirer de la RAM.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "qsa2eBNYHszBCvpgXc93xg==": {
+      "description": "AI init mode description: disabled",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ne pas utiliser ce moteur.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "B1YeK9MRrADRvlmINzI6Wg==": {
+      "description": "Clear Ask AI chat confirmation modal title",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Effacer la conversation ?",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "4oHUr38ZG7ZvwBjWVwHwFg==": {
+      "description": "Clear Ask AI chat confirmation modal description",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ceci supprime la conversation Ask AI de cet appareil.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "Fd8u+0PsHRG4UwBySEKPnw==": {
+      "description": "Clear Ask AI chat confirmation confirm button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Effacer la conversation",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "74SjEUspRk3SrpD4GlXHEg==": {
+      "description": "Clear Ask AI chat confirmation cancel button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Annuler",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "t41RWDJ7MfsL16C3GsEvZg==": {
+      "description": "Discard Ask AI recording confirmation modal title",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Jeter l'enregistrement ?",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "RQP0uC5oLrYJGRQM1G71qA==": {
+      "description": "Discard Ask AI recording confirmation modal description",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Cet enregistrement sera supprimé.",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "iuJB8os2VK+/B6MFSlFHbQ==": {
+      "description": "Discard Ask AI recording confirmation confirm button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Jeter",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "omEViwIKC1PAlZoWgduAWg==": {
+      "description": "Discard Ask AI recording confirmation cancel button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Annuler",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "YD/mOsLkYsY5uPaTDfwPUA==": {
+      "description": "Tab bar label: Ask AI",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ask AI",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "UsFc3xSpBRSNITw6xEN7ww==": {
+      "description": "Tab bar accessibility label: Ask AI",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ask AI",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "RY72jjFm/9fsTcmQYfKUjQ==": {
+      "description": "Main header title: notes",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Notes",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "MUacq+bIjfxFjkehkm0rlg==": {
+      "description": "Main header title: Ask AI",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ask AI",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "LN/YLO4GewFyf2iY6VxtQw==": {
+      "description": "Main header title: graph",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Graphe",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "ntzPs52Dv+97M+v/c4qagg==": {
+      "description": "Accessibility label for the header menu button",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ouvrir le menu",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "gRbO58ynD8eX5rBv8gSIrQ==": {
+      "description": "App sidebar section: quick actions",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Actions rapides",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "kXZhkKpGEobY4xa3X8j2Lw==": {
+      "description": "App sidebar section: tabs",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Onglets",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "lyXX1GHp1o7EAh+fzwrIGw==": {
+      "description": "App sidebar footer: app version",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Version",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "oPvWCSc0Y+1EHaJC3b27cA==": {
+      "description": "Floating create menu: Ask AI",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ask AI",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "zWhkh7UQH/UtLTGyn2pqUQ==": {
+      "description": "Accessibility label for floating menu new area action",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Nouvelle zone",
+          "variations": {}
+        }
+      ],
+      "types": []
+    },
+    "adQwtpNKOd/HJVyHUGjHwA==": {
+      "description": "Accessibility label for floating menu Ask AI action",
+      "tokens": [],
+      "translations": [
+        {
+          "translation": "Ask AI",
           "variations": {}
         }
       ],
