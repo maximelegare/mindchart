@@ -1,15 +1,33 @@
-// import { CategoryKey } from "@repo/sqlite";
-// import { create } from "zustand";
+import { mmkv } from "@/context/bridge/zustand_mmkv";
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
-// export type UserGraphSettingsPreferences = {
-//   categoriesColors: Record<CategoryKey, string> | object;
-//   setCategoriesColors: (categoriesColors: Record<string, string>) => void;
-// };
+export type UserGraphSettingsPreferences = {
+  limitFolderDepth: boolean;
+  setLimitFolderDepth: (limitFolderDepth: boolean) => void;
+};
 
-// export const useGraphSettingsPreferences = create<UserGraphSettingsPreferences>(
-//   (set) => ({
-//     categoriesColors: {},
-//     setCategoriesColors: (categoriesColors: Record<string, string>) =>
-//       set({ categoriesColors }),
-//   })
-// );
+export const useGraphSettingsPreferences =
+  create<UserGraphSettingsPreferences>()(
+    persist(
+      (set) => ({
+        limitFolderDepth: true,
+        setLimitFolderDepth: (limitFolderDepth: boolean) =>
+          set({ limitFolderDepth }),
+      }),
+      {
+        ...mmkv("graph-settings"),
+        partialize: (state) => ({
+          limitFolderDepth: state.limitFolderDepth,
+        }),
+        merge: (persistedState, currentState) => {
+          const persisted = (persistedState ??
+            {}) as Partial<UserGraphSettingsPreferences>;
+          return {
+            ...currentState,
+            ...persisted,
+          };
+        },
+      }
+    )
+  );

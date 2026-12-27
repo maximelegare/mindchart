@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
 import { fbs } from "fbtee";
-import { canCreateChildFolder, getFolderIdsFromPath } from "@repo/sqlite";
+import { getFolderIdsFromPath } from "@repo/sqlite";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { CollapsibleContainer } from "@/components/ui/collapsibleContainer";
 import { PageOptionsHeaderContainer } from "@/components/layout/page/pageOptionsHeaderContainer";
@@ -20,6 +20,7 @@ import {
   useOptionsBar,
 } from "../context/optionBarContext";
 import { useFolderActions } from "../../../features/folderContents/hooks/useFolderActions";
+import { useCanCreateChildFolder } from "../../../features/folderContents/utils/folderDepthLimit";
 import { FolderBreadcrumbCrumb } from "../../../features/folderContents/components/folderActionsMenu";
 import { TriggerFilterChip } from "./triggerFilterChip";
 import { OptionChip } from "./options/optionChip";
@@ -161,6 +162,7 @@ export const OptionsBar = () => {
     () => allFolders?.find((f) => f.id === currentFolderId) ?? null,
     [allFolders, currentFolderId]
   );
+  const canCreateHere = useCanCreateChildFolder(currentFolder?.path ?? null);
 
   const breadcrumbRootLabel = folderBreadcrumbRootLabel();
 
@@ -370,7 +372,7 @@ export const OptionsBar = () => {
               )}
             />
           </BreadcrumbsSurface>
-          {canCreateChildFolder(currentFolder?.path ?? null) ? (
+          {canCreateHere ? (
             <NewFolderButton onPress={onCreateFolder} isArea={!currentFolder} />
           ) : null}
           <View className="shrink-0">{folderTreeToggle}</View>
