@@ -1,4 +1,3 @@
-import { ClientOpenAIRoutes } from "@repo/constants";
 import {
   deleteNoteByIdQuery,
   getAllNotesQuery,
@@ -86,30 +85,6 @@ export const updateNoteLocation = async (data: {
 export const updateNoteLastViewedAt = async (noteId: string) => {
   const db = getOPDatabase();
   return await updateNoteLastViewedAtQuery(db, noteId);
-};
-
-export const generateNote = async (body: FormData) => {
-  const res = await fetch(
-    process.env.EXPO_PUBLIC_SERVER_HOST + ClientOpenAIRoutes.generateNote,
-    {
-      body,
-      method: "post",
-      headers: { Accept: "application/json" },
-    }
-  );
-
-  const text = await res.text();
-
-  if (!res.ok) {
-    throw new Error(`Server responded ${res.status}: ${text}`);
-  }
-
-  try {
-    return JSON.parse(text);
-  } catch (err) {
-    console.error("Response was not JSON:", text);
-    throw err;
-  }
 };
 
 export const fetchAllNotes = async () => {

@@ -12,8 +12,6 @@
       "@repo/zod-schemas/server": ["../../packages/zod-schemas/server.ts"],
       "@repo/zod-schemas/schemas": ["../../packages/zod-schemas/schemas.ts"],
       "@repo/zod-schemas/*": ["../../packages/zod-schemas/*"],
-      "@repo/constants": ["../../packages/constants/index.ts"],
-      "@repo/constants/*": ["../../packages/constants/*"],
       "@repo/eslint-config": ["../../packages/eslint-config"],
       "@repo/eslint-config/*": ["../../packages/eslint-config/*"],
       "@repo/theme": ["../../packages/theme/index.ts"],
