@@ -29,12 +29,6 @@ This Turborepo monorepo includes the following packages and apps:
   - Query utilities for notes, thoughts, embeddings, and graph data
   - Local-first data persistence
 
-- **`@repo/openai`**: OpenAI API integration
-  - Chat completions
-  - Embedding generation
-  - Speech-to-text
-  - Note generation
-
 - **`@repo/zod-schemas`**: Shared Zod validation schemas
   - Client and server-side validation
   - Type-safe API contracts
@@ -164,7 +158,6 @@ MindChart/
 │   └── website/         # Public site and docs
 ├── packages/
 │   ├── sqlite/          # Database layer
-│   ├── openai/          # OpenAI integration
 │   ├── zod-schemas/     # Validation schemas
 │   ├── constants/       # Shared constants
 │   ├── theme/           # Theming system

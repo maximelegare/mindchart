@@ -5792,19 +5792,6 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@repo/openai@workspace:packages/openai":
-  version: 0.0.0-use.local
-  resolution: "@repo/openai@workspace:packages/openai"
-  dependencies:
-    "@repo/constants": "workspace:*"
-    "@repo/eslint-config": "workspace:*"
-    "@repo/typescript-config": "workspace:*"
-    "@types/node": "npm:^22.15.3"
-    eslint: "npm:^9.34.0"
-    openai: "npm:^5.7.0"
-  languageName: unknown
-  linkType: soft
-
 "@repo/sqlite@workspace:*, @repo/sqlite@workspace:packages/sqlite":
   version: 0.0.0-use.local
   resolution: "@repo/sqlite@workspace:packages/sqlite"
@@ -15676,23 +15663,6 @@ __metadata:
     is-docker: "npm:^2.1.1"
     is-wsl: "npm:^2.2.0"
   checksum: 10c0/bb6b3a58401dacdb0aad14360626faf3fb7fba4b77816b373495988b724fb48941cad80c1b65d62bb31a17609b2cd91c41a181602caea597ca80dfbcc27e84c9
-  languageName: node
-  linkType: hard
-
-"openai@npm:^5.7.0":
-  version: 5.23.2
-  resolution: "openai@npm:5.23.2"
-  peerDependencies:
-    ws: ^8.18.0
-    zod: ^3.23.8
-  peerDependenciesMeta:
-    ws:
-      optional: true
-    zod:
-      optional: true
-  bin:
-    openai: bin/cli
-  checksum: 10c0/8ee37f37c64fd04a61622c4782d231e8f0245e2d85956d833e43d30946edbf07d5276cd74e09aa5d23006de8da43dad312246a9dd7ca6ca6d65d983fc976ffa6
   languageName: node
   linkType: hard
 
