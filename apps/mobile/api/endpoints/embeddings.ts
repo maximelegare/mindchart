@@ -11,14 +11,10 @@ import {
 
 import {
   Embedding,
-  PendingEmbeddingSchema,
   Thought,
   TitleContentEmbedding,
   FolderEmbedding,
 } from "@repo/zod-schemas";
-
-import { ClientOpenAIRoutes } from "@repo/constants";
-import { z } from "zod";
 
 export const fetchPendingEmbeddings = async () => {
   const db = getOPDatabase();
@@ -28,28 +24,6 @@ export const fetchPendingEmbeddings = async () => {
 export const insertPendingEmbeddings = async (data: Array<Thought>) => {
   const db = getOPDatabase();
   return await insertPendingEmbeddingsQuery(db, data);
-};
-
-type PendingEmbedding = z.infer<typeof PendingEmbeddingSchema>;
-
-export const generateEmbeddings = async (body: Array<PendingEmbedding>) => {
-  const response = await fetch(
-    process.env.EXPO_PUBLIC_SERVER_HOST + ClientOpenAIRoutes.generateEmbeddings,
-    {
-      body: JSON.stringify(body),
-      method: "post",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-    }
-  );
-
-  if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
-  }
-
-  return await response.json();
 };
 
 export const insertEmbeddings = async (data: Embedding[]) => {
