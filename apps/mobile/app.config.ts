@@ -60,6 +60,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     infoPlist: {
       NSContactsUsageDescription:
         "MindChart uses your contacts to help you tag people in notes.",
+      LSApplicationQueriesSchemes: ["mailto"],
     },
   },
   android: {
@@ -84,6 +85,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-router",
     "expo-font",
     "expo-web-browser",
+    "expo-mail-composer",
     "expo-updates",
     [
       "expo-contacts",
