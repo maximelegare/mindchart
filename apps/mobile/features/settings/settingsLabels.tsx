@@ -59,7 +59,7 @@ export function settingsHelpAndFeedbackPageTitle() {
 
 export function settingsHelpAndFeedbackRowDescription() {
   return fbs(
-    "Website, releases, feedback",
+    "Website, Discord, releases, feedback",
     "Settings row description: help and feedback options"
   );
 }
@@ -78,6 +78,10 @@ export function settingsWebsiteRowLabel() {
 
 export function settingsReleasesRowLabel() {
   return fbs("Releases", "Settings row: releases");
+}
+
+export function settingsDiscordRowLabel() {
+  return fbs("Discord", "Settings row: Discord");
 }
 
 export function SettingsDeveloperSectionTitle() {
