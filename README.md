@@ -12,7 +12,7 @@ This Turborepo monorepo includes the following packages and apps:
 
 - **`mobile`**: A React Native/Expo mobile application (iOS, Android, Web)
   - Local-first architecture with SQLite
-  - AI-powered note generation (OpenAI & Llama)
+  - AI-powered note generation (Llama)
   - Speech-to-text transcription (Whisper)
   - Knowledge graph visualization
   - Semantic search with embeddings
@@ -32,10 +32,6 @@ This Turborepo monorepo includes the following packages and apps:
 - **`@repo/zod-schemas`**: Shared Zod validation schemas
   - Client and server-side validation
   - Type-safe API contracts
-
-- **`@repo/constants`**: Shared constants and utilities
-  - AI query templates
-  - Application constants
 
 - **`@repo/theme`**: Theming system
   - Category themes
@@ -57,7 +53,7 @@ This Turborepo monorepo includes the following packages and apps:
 - **Styling**: NativeWind v4 (Tailwind CSS for React Native)
 - **Database**: SQLite with Drizzle ORM
 - **State Management**: Zustand, React Query (TanStack Query)
-- **AI/ML**: Llama.rn (local LLM), Whisper.rn (speech-to-text), OpenAI API
+- **AI/ML**: Llama.rn (local LLM), Whisper.rn (speech-to-text)
 - **UI Components**: Radix UI primitives, React Native Reusables
 - **Visualization**: D3.js, React Native Skia
 - **Navigation**: Expo Router
@@ -159,7 +155,6 @@ MindChart/
 ├── packages/
 │   ├── sqlite/          # Database layer
 │   ├── zod-schemas/     # Validation schemas
-│   ├── constants/       # Shared constants
 │   ├── theme/           # Theming system
 │   ├── eslint-config/   # ESLint configs
 │   └── typescript-config/ # TypeScript configs
@@ -169,7 +164,7 @@ MindChart/
 ## 🔑 Key Features
 
 - **Note Taking**: Create and manage notes with rich text support
-- **AI-Powered Generation**: Generate notes using OpenAI or local Llama models
+- **AI-Powered Generation**: Generate notes using local Llama models
 - **Speech-to-Text**: Transcribe audio using Whisper
 - **Semantic Search**: Find notes using AI embeddings and vector similarity
 - **Knowledge Graph**: Visualize relationships between notes and thoughts

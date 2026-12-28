@@ -1,7 +1,6 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { View } from "react-native";
 import { WhisperSettings } from "../whisper/whisperSettings";
-import { AiProvidersSettings } from "../aiProvidersSettings/aiProvidersSettings";
 import { LlamaChatSettings } from "../llamaChat/llamaChatSettings";
 import { SpaceFiller } from "@/components/ui/spaceFiller";
 import { LlamaEmbeddingsSettings } from "../llamaEmbeddingsSettings/llamaEmbeddingsSettings";
@@ -11,8 +10,6 @@ import { useWhisper } from "@/features/whisper/hooks/useWhisperModels";
 import { useLlamaChat } from "@/features/llama/hooks/useLlamaChat";
 import { useLlamaEmbeddings } from "@/features/llama/hooks/useLlamaEmbeddings";
 import { useLlamaDecision } from "@/features/llama/hooks/useLlamaDecision";
-import { useAISettingsPreferences } from "@/features/settings/context/ai";
-import { Theme } from "@repo/theme/global";
 
 export const AISettingsFeature = () => {
   const [expandedCardId, setExpandedCardId] = useState<string | null>();
@@ -25,29 +22,9 @@ export const AISettingsFeature = () => {
   const { isReady: llamaChatReady } = useLlamaChat();
   const { isReady: llamaEmbeddingsReady } = useLlamaEmbeddings();
   const { isReady: llamaDecisionReady } = useLlamaDecision();
-  const { aiProviders } = useAISettingsPreferences();
-
-  const aiProvidersLabel = useMemo(() => {
-    return Object.values(aiProviders).reduce<{ text: string; color: Theme }>(
-      (acc, value, idx) => {
-        acc.text += `${value.charAt(0).toUpperCase()}${idx < Object.entries(aiProviders).length - 1 ? " - " : ""}`;
-        return { text: acc.text, color: "foreground" };
-      },
-      { text: "", color: "card-foreground" }
-    );
-  }, [aiProviders]);
 
   return (
     <View className="flex-col gap-4">
-      <ExpandableSetting
-        id="aiProviders"
-        title="AI Providers"
-        expanded={expandedCardId === "aiProviders"}
-        label={aiProvidersLabel}
-        onPress={handleExpandableCardPress}
-      >
-        <AiProvidersSettings />
-      </ExpandableSetting>
       <ExpandableSetting
         id="whisper"
         title="Whisper Engine"

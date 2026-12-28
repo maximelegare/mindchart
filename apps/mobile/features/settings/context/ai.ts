@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { AIProviders } from "../features/ai/types/ai";
 import { CHAT_MODELS } from "@/features/llama/data/models/chat/chatModels";
 import { EMBEDDINGS_MODELS } from "@/features/llama/data/models/embeddings/embeddingsModels";
 import { DECISION_MODELS } from "@/features/llama/data/models/decision/decisionModels";
@@ -50,18 +49,12 @@ export type UserAISettingsPreferences = {
   llamaEmbeddings: keyof typeof EMBEDDINGS_MODELS;
   llamaDecision: keyof typeof DECISION_MODELS;
   llamaFunction: keyof typeof FUNCTION_MODELS;
-  aiProviders: AIProviders;
   aiInitModes: AiInitModes;
   setWhisperModel: (modelId: string) => void;
   setLlamaChatModel: (modelId: keyof typeof CHAT_MODELS) => void;
   setLlamaEmbeddingsModel: (modelId: keyof typeof EMBEDDINGS_MODELS) => void;
   setLlamaDecisionModel: (modelId: keyof typeof DECISION_MODELS) => void;
   setLlamaFunctionModel: (modelId: keyof typeof FUNCTION_MODELS) => void;
-  setAIProviders: (
-    providers:
-      | Partial<AIProviders>
-      | ((previousProviders: AIProviders) => AIProviders)
-  ) => void;
   setAiInitMode: (engine: AiEngineId, mode: AiInitMode) => void;
 };
 
@@ -73,11 +66,6 @@ export const useAISettingsPreferences = create<UserAISettingsPreferences>()(
       llamaEmbeddings: DEFAULT_LLAMA_EMBEDDINGS_MODEL,
       llamaDecision: DEFAULT_LLAMA_DECISION_MODEL,
       llamaFunction: DEFAULT_LLAMA_FUNCTION_MODEL,
-      aiProviders: {
-        whisper: "local",
-        llamaChat: "local",
-        embeddings: "local",
-      },
       aiInitModes: DEFAULT_AI_INIT_MODES,
       setWhisperModel: (modelId: string) => set({ whisper: modelId }),
       setLlamaChatModel: (modelId: keyof typeof CHAT_MODELS) =>
@@ -88,13 +76,6 @@ export const useAISettingsPreferences = create<UserAISettingsPreferences>()(
         set({ llamaDecision: ensureValidLlamaDecisionModel(modelId) }),
       setLlamaFunctionModel: (modelId: keyof typeof FUNCTION_MODELS) =>
         set({ llamaFunction: ensureValidLlamaFunctionModel(modelId) }),
-      setAIProviders: (providers) =>
-        set((state) => ({
-          aiProviders:
-            typeof providers === "function"
-              ? providers(state.aiProviders)
-              : { ...state.aiProviders, ...providers },
-        })),
       setAiInitMode: (engine, mode) =>
         set((state) => ({
           aiInitModes: { ...state.aiInitModes, [engine]: mode },
@@ -108,11 +89,13 @@ export const useAISettingsPreferences = create<UserAISettingsPreferences>()(
           autoConnect?: boolean;
           llamaChatReasoning?: boolean;
           embeddingsVectorsModelId?: string | null;
+          aiProviders?: unknown;
         };
         const {
           autoConnect: _removedAutoConnect,
           llamaChatReasoning: _removedReasoning,
           embeddingsVectorsModelId: _removedEmbeddingsVectorsModelId,
+          aiProviders: _removedAiProviders,
           ...persistedRest
         } = persisted;
         return {

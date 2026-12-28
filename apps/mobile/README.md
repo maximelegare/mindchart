@@ -147,7 +147,6 @@ Main app configuration is in `app.config.ts`:
 
 - **@repo/sqlite** - Shared database layer
 - **@repo/zod-schemas** - Validation schemas
-- **@repo/constants** - Shared constants
 - **@repo/theme** - Theming system
 
 ### Native Modules
