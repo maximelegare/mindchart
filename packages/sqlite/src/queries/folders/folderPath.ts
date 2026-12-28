@@ -1,5 +1,8 @@
-/** Max nested folders under root: `/a`, `/a/b`, `/a/b/c` (3). */
+/** Default nested folders under root: `/a`, `/a/b`, `/a/b/c` (3). */
 export const MAX_FOLDER_DEPTH = 3;
+
+/** Hard cap so paths cannot grow without bound if the UI limit is off. */
+export const HARD_MAX_FOLDER_DEPTH = 32;
 
 /** Root-level path for a folder id: `/{id}` */
 export const buildRootFolderPath = (id: string) => `/${id}`;
@@ -28,8 +31,10 @@ export const isAreaFolderPath = (path: string): boolean =>
   getFolderDepth(path) === 1;
 
 /** True when a child folder can be created under `parentPath` (null = root). */
-export const canCreateChildFolder = (parentPath: string | null): boolean =>
-  (parentPath ? getFolderDepth(parentPath) : 0) < MAX_FOLDER_DEPTH;
+export const canCreateChildFolder = (
+  parentPath: string | null,
+  maxDepth: number = MAX_FOLDER_DEPTH
+): boolean => (parentPath ? getFolderDepth(parentPath) : 0) < maxDepth;
 
 /** True when `candidate` is `path` or a descendant of `path`. */
 export const isFolderPathUnder = (path: string, candidate: string): boolean =>
@@ -57,10 +62,9 @@ export const getSubtreeExtraDepth = (
 export const canMoveFolderTo = (
   folderPath: string,
   newParentPath: string | null,
-  allPaths: string[]
+  allPaths: string[],
+  maxDepth: number = MAX_FOLDER_DEPTH
 ): boolean => {
   const newDepth = (newParentPath ? getFolderDepth(newParentPath) : 0) + 1;
-  return (
-    newDepth + getSubtreeExtraDepth(folderPath, allPaths) <= MAX_FOLDER_DEPTH
-  );
+  return newDepth + getSubtreeExtraDepth(folderPath, allPaths) <= maxDepth;
 };

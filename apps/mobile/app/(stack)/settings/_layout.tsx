@@ -11,6 +11,7 @@ import {
 } from "@/features/settings/settingsLabels";
 import { settingsLocalAiPageTitle } from "@/features/settings/features/ai/labels/settingsAiLabels";
 import { settingsWorkspacesPageTitle } from "@/features/settings/features/workspaces/labels/settingsWorkspacesLabels";
+import { settingsGraphsPageTitle } from "@/features/settings/features/graphs/labels/settingsGraphLabels";
 
 export default function SettingsLayout() {
   const { colorScheme } = useColorScheme();
@@ -65,6 +66,14 @@ export default function SettingsLayout() {
         name="workspaces"
         options={{
           title: settingsWorkspacesPageTitle(),
+          headerShown: false,
+          header: () => null,
+        }}
+      />
+      <Stack.Screen
+        name="graphs"
+        options={{
+          title: settingsGraphsPageTitle(),
           headerShown: false,
           header: () => null,
         }}

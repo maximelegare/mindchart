@@ -1,10 +1,6 @@
 import React, { useCallback, useEffect, useMemo } from "react";
 import { Alert, Pressable, View } from "react-native";
-import {
-  canCreateChildFolder,
-  canMoveFolderTo,
-  isAreaFolderPath,
-} from "@repo/sqlite";
+import { isAreaFolderPath } from "@repo/sqlite";
 import { Folder } from "@repo/zod-schemas";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons/icon";
@@ -40,6 +36,10 @@ import {
 } from "./folderActionsLabels";
 import { useControllers } from "@/api/controllers/useControllers";
 import { useFolderActions } from "../hooks/useFolderActions";
+import {
+  canMoveFolderToNow,
+  useCanCreateChildFolder,
+} from "../utils/folderDepthLimit";
 import { useCreateBlankNote } from "@/features/notes/noteCreation/hooks/useCreateBlankNote";
 import { resolveAreaIcon } from "@/features/contentList/data/areaIcons";
 
@@ -80,7 +80,7 @@ export const FolderActionsMenu = ({
   const isArea =
     target.kind === "folder" && isAreaFolderPath(target.folder.path);
   const movingFolder = target.kind === "folder" ? target.folder : null;
-  const canCreateHere = canCreateChildFolder(
+  const canCreateHere = useCanCreateChildFolder(
     target.kind === "root" ? null : target.folder.path
   );
   const { folders } = useControllers();
@@ -139,7 +139,7 @@ export const FolderActionsMenu = ({
   const isMoveDestinationEnabled = useCallback(
     (destination: FolderSelection) => {
       if (!movingFolder) return true;
-      return canMoveFolderTo(
+      return canMoveFolderToNow(
         movingFolder.path,
         destination?.path ?? null,
         allPaths

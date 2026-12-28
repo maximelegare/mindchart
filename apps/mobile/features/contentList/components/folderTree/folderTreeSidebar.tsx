@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { Pressable, View } from "react-native";
 import { useRouter, useSegments } from "expo-router";
-import { canCreateChildFolder, getFolderIdsFromPath } from "@repo/sqlite";
+import { getFolderIdsFromPath } from "@repo/sqlite";
 import { Button } from "@/components/ui";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Icon } from "@/components/ui/icons/icon";
@@ -16,6 +16,7 @@ import {
   folderPickerNoteUntitledLabel,
 } from "@/features/notes/shared/ui/folderPickerLabels";
 import { useFolderActions } from "../../features/folderContents/hooks/useFolderActions";
+import { useCanCreateChildFolder } from "../../features/folderContents/utils/folderDepthLimit";
 import { useOptionsBar } from "../optionsBar/context/optionBarContext";
 import { FolderBreadcrumbCrumb } from "../../features/folderContents/components/folderActionsMenu";
 import { FolderTree, FolderTreeFile } from "./folderTree";
@@ -48,7 +49,7 @@ export function FolderTreeSidebar() {
     [allFolders, currentFolderId]
   );
 
-  const canCreateHere = canCreateChildFolder(currentFolder?.path ?? null);
+  const canCreateHere = useCanCreateChildFolder(currentFolder?.path ?? null);
   const isGraphFocused = (segments as string[]).includes("graph");
 
   const breadcrumbItems = useMemo(() => {

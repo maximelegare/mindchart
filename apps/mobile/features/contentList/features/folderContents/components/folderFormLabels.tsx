@@ -30,8 +30,8 @@ export function folderBreadcrumbRootLabel() {
 
 export function folderNestingLimitErrorMessage() {
   return fbs(
-    "Folders can only be nested 3 levels deep.",
-    "Error when folder nesting exceeds maximum depth"
+    "This folder is already at the maximum nesting depth.",
+    "Error when folder nesting exceeds the active depth limit"
   );
 }
 
