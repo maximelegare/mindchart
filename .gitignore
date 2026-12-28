@@ -30,10 +30,6 @@ out/
 build
 dist
 
-# Uploads
-uploads/
-
-
 # Debug
 npm-debug.log*
 yarn-debug.log*

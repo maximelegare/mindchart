@@ -8,10 +8,6 @@ export function settingsAiRowDescription() {
   return fbs("Local AI engines", "Settings row description: AI options");
 }
 
-export function settingsAiProvidersLabel() {
-  return fbs("AI Providers", "Settings AI row: providers");
-}
-
 export function settingsLocalAiPageTitle() {
   return fbs("AI", "AI settings page title");
 }
@@ -51,40 +47,12 @@ export function settingsAiProviderLocalDownloadRequired() {
   );
 }
 
-export function settingsAiProviderCloud() {
-  return fbs("Cloud", "AI provider option: cloud");
-}
-
-export function settingsAiProviderMixed() {
-  return fbs("Mixed", "AI providers summary: mixed");
-}
-
 export function settingsAiNoModel() {
   return fbs("No model", "AI settings: no model selected");
 }
 
 export function settingsAiOptional() {
   return fbs("Optional", "AI engine status: optional");
-}
-
-export function SettingsAiProvidersDescription() {
-  return (
-    <fbt desc="AI providers settings description">
-      The AI providers are the locations where the AI models are hosted.
-    </fbt>
-  );
-}
-
-export function SettingsAiProviderWhisperLabel() {
-  return <fbt desc="AI provider row: whisper">Whisper</fbt>;
-}
-
-export function SettingsAiProviderLlamaChatLabel() {
-  return <fbt desc="AI provider row: llama chat">Llama Chat</fbt>;
-}
-
-export function SettingsAiProviderEmbeddingsLabel() {
-  return <fbt desc="AI provider row: embeddings">Embeddings</fbt>;
 }
 
 export function SettingsWhisperEngineDescription() {
