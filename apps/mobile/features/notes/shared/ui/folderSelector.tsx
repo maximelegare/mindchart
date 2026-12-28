@@ -9,7 +9,6 @@ import { Alert, Pressable, ScrollView, View } from "react-native";
 import {
   buildChildFolderPath,
   buildRootFolderPath,
-  canCreateChildFolder,
   getFolderIdsFromPath,
   isFolderPathUnder,
 } from "@repo/sqlite";
@@ -38,6 +37,10 @@ import {
   folderNestingLimitErrorMessage,
 } from "@/features/contentList/features/folderContents/components/folderFormLabels";
 import { generateID } from "@/utils/genrateID";
+import {
+  canCreateChildFolderNow,
+  useCanCreateChildFolder,
+} from "@/features/contentList/features/folderContents/utils/folderDepthLimit";
 import { areaTintBackground } from "@/features/contentList/data/areaColors";
 import {
   FOLDER_TREE_ROOT_ID,
@@ -450,11 +453,11 @@ export function FolderPickerBrowser({
   const currentBg = hsl("card", colorScheme);
   const [showContentPanel, setShowContentPanel] = useState(true);
 
-  const canCreateHere = canCreateChildFolder(browseFolder?.path ?? null);
+  const canCreateHere = useCanCreateChildFolder(browseFolder?.path ?? null);
 
   const handleCreateFolder = useCallback(() => {
     const parentPath = browseFolder?.path ?? null;
-    if (!canCreateChildFolder(parentPath)) {
+    if (!canCreateChildFolderNow(parentPath)) {
       Alert.alert(
         folderFormMaximumDepthAlertTitle(),
         folderNestingLimitErrorMessage()
