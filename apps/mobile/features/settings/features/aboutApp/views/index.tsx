@@ -10,7 +10,7 @@ import {
   SettingsAppGroupTitle,
   SettingsSocialsGroupTitle,
   settingsDiscordRowLabel,
-  settingsReleasesRowLabel,
+  settingsGithubRowLabel,
   settingsWebsiteRowLabel,
 } from "@/features/settings/settingsLabels";
 import { getGithubRepoUrl } from "../utils/getGithubRepoUrl";
@@ -62,7 +62,8 @@ export function AboutAppFeature() {
           url={getWebsiteUrl()}
         />
         <ExternalLinkRow
-          label={settingsReleasesRowLabel()}
+          icon="github"
+          label={settingsGithubRowLabel()}
           url={getGithubRepoUrl()}
         />
         <ExternalLinkRow

@@ -38,7 +38,7 @@ export function SettingsAboutSectionTitle() {
 
 export function settingsAboutRowDescription() {
   return fbs(
-    "Website, releases, version",
+    "Website, GitHub, Discord, version",
     "Settings row description: about options"
   );
 }
@@ -59,7 +59,7 @@ export function settingsHelpAndFeedbackPageTitle() {
 
 export function settingsHelpAndFeedbackRowDescription() {
   return fbs(
-    "Website, Discord, releases, feedback",
+    "Website, GitHub, Discord, feedback",
     "Settings row description: help and feedback options"
   );
 }
@@ -76,8 +76,8 @@ export function settingsWebsiteRowLabel() {
   return fbs("Website", "Settings row: website");
 }
 
-export function settingsReleasesRowLabel() {
-  return fbs("Releases", "Settings row: releases");
+export function settingsGithubRowLabel() {
+  return fbs("GitHub", "Settings row: GitHub");
 }
 
 export function settingsDiscordRowLabel() {
