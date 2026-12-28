@@ -7,13 +7,10 @@ import {
   settingsFeedbackMailUnavailableAlertTitle,
 } from "../labels/settingsFeedbackLabels";
 
-const getFeedbackEmail = (): string => {
-  const email = process.env.EXPO_PUBLIC_FEEDBACK_EMAIL;
-  if (!email) {
-    throw new Error("EXPO_PUBLIC_FEEDBACK_EMAIL is not set");
-  }
-  return email;
-};
+const DEFAULT_FEEDBACK_EMAIL = "mindchart@proton.me";
+
+const getFeedbackEmail = (): string =>
+  process.env.EXPO_PUBLIC_FEEDBACK_EMAIL || DEFAULT_FEEDBACK_EMAIL;
 
 const getAppVersion = (): string => {
   const extra = Constants.expoConfig?.extra as { version?: string } | undefined;
@@ -93,26 +90,26 @@ const writeDiagnosticsFile = (): File => {
 };
 
 const openMailtoFallback = async (subject: string): Promise<void> => {
-  const url = `mailto:${getFeedbackEmail()}?subject=${encodeURIComponent(subject)}`;
-  const canOpen = await Linking.canOpenURL(url);
-  if (!canOpen) {
-    throw new Error("mailto unavailable");
-  }
+  const url = `mailto:${getFeedbackEmail()}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(buildDiagnosticsText())}`;
   await Linking.openURL(url);
 };
 
 export const openFeedbackMail = async (subject: string): Promise<void> => {
   let diagnosticsFile: File | null = null;
   try {
-    const available = await MailComposer.isAvailableAsync();
-    if (available) {
-      diagnosticsFile = writeDiagnosticsFile();
-      await MailComposer.composeAsync({
-        recipients: [getFeedbackEmail()],
-        subject,
-        attachments: [diagnosticsFile.uri],
-      });
-      return;
+    try {
+      const available = await MailComposer.isAvailableAsync();
+      if (available) {
+        diagnosticsFile = writeDiagnosticsFile();
+        await MailComposer.composeAsync({
+          recipients: [getFeedbackEmail()],
+          subject,
+          attachments: [diagnosticsFile.uri],
+        });
+        return;
+      }
+    } catch (error) {
+      console.error(error);
     }
     await openMailtoFallback(subject);
   } catch (error) {

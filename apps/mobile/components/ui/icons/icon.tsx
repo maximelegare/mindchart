@@ -34,14 +34,17 @@ export const Icon = ({
   const scheme = colorScheme === "dark" ? "dark" : "light";
   const resolvedColor = hslColor ?? hsl(color, "theme", scheme);
 
+  const stroke = icon.filled ? "none" : resolvedColor;
+  const strokeWidth = icon.filled ? "0" : "2";
+
   const xml = `
   <svg viewBox="${icon.viewBox}">
     <g
       fill="${resolvedColor}"
-      stroke="${resolvedColor}"
+      stroke="${stroke}"
       stroke-linecap="round"
       stroke-linejoin="round"
-      stroke-width="2"
+      stroke-width="${strokeWidth}"
     >
       ${icon.content}
     </g>
