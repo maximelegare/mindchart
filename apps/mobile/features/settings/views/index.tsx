@@ -1,7 +1,6 @@
 import * as React from "react";
 import { View } from "react-native";
 import { SpaceFiller } from "@/components/ui/spaceFiller";
-import { AppearanceSettingsSection } from "@/features/settings/features/appearance/components/appearanceSettingsSection";
 import { LanguageSettingSection } from "@/features/settings/features/translations/components/languageSetting";
 import { AiSettingsSection } from "@/features/settings/features/ai/components/aiSettingsSection";
 import { WorkspacesSettingsSection } from "@/features/settings/features/workspaces/components/workspacesSettingsSection";
@@ -38,7 +37,6 @@ export const SettingsFeature = () => {
             <WorkspacesSettingsSection />
             <AiSettingsSection />
             <PrivacySettingsSection />
-            <AppearanceSettingsSection />
             <LanguageSettingSection />
             <GraphSettingsSection />
             <HelpAndFeedbackSettingsSection />

@@ -37,7 +37,6 @@ import { DARK_THEME, LIGHT_THEME } from "@repo/theme/global";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { themeVars } from "@/lib/themeVars";
 import {
-  getThemePreference,
   resolveThemePreference,
   setThemePreference,
 } from "@/lib/themePreference";
@@ -140,8 +139,8 @@ export default function RootLayout() {
    */
   useEffect(() => {
     async function initializeApp() {
-      // Re-apply stored preference so NativeWind / Appearance match MMKV.
-      setThemePreference(getThemePreference());
+      // Light theme is not ready; pin NativeWind / Appearance to dark.
+      setThemePreference();
       setAndroidNavigationBar(resolveThemePreference());
 
       // Workspace + DB Logic — persist hydrates asynchronously; reading
