@@ -1,34 +1,25 @@
 import { Appearance } from "react-native";
 import { colorScheme as nativewindColorScheme } from "nativewind";
-import { getItem, setItem } from "@/lib/storage";
+import { setItem } from "@/lib/storage";
 
 export type ThemePreference = "light" | "dark" | "system";
 export type ResolvedColorScheme = "light" | "dark";
 
 type Listener = () => void;
 
-let preference: ThemePreference = readStoredPreference();
-const listeners = new Set<Listener>();
+const FORCED_THEME: ThemePreference = "dark";
 
-function readStoredPreference(): ThemePreference {
-  const stored = getItem<ThemePreference>("theme");
-  if (stored === "light" || stored === "dark" || stored === "system") {
-    return stored;
-  }
-  return "dark";
-}
+let preference: ThemePreference = FORCED_THEME;
+const listeners = new Set<Listener>();
 
 function emit() {
   listeners.forEach((listener) => listener());
 }
 
 export function resolveThemePreference(
-  pref: ThemePreference = preference
+  _pref: ThemePreference = preference
 ): ResolvedColorScheme {
-  if (pref === "system") {
-    return Appearance.getColorScheme() === "dark" ? "dark" : "light";
-  }
-  return pref;
+  return "dark";
 }
 
 export function getThemePreference() {
@@ -42,25 +33,17 @@ export function subscribeThemePreference(listener: Listener) {
   };
 }
 
-/** Persist preference and notify the app. Also syncs NativeWind / Appearance. */
-export function setThemePreference(next: ThemePreference) {
-  preference = next;
-  setItem("theme", next);
+/** Persist dark theme and notify the app. Light is not offered yet. */
+export function setThemePreference(_next?: ThemePreference) {
+  preference = FORCED_THEME;
+  setItem("theme", FORCED_THEME);
 
   try {
-    nativewindColorScheme.set(next);
+    nativewindColorScheme.set(FORCED_THEME);
   } catch (error) {
     console.warn("NativeWind setColorScheme failed:", error);
   }
 
-  // Force RN appearance so platform chrome tracks the choice.
-  Appearance.setColorScheme(next === "system" ? null : next);
+  Appearance.setColorScheme(FORCED_THEME);
   emit();
 }
-
-// Keep subscribers in sync when the OS theme changes under "system".
-Appearance.addChangeListener(() => {
-  if (preference === "system") {
-    emit();
-  }
-});

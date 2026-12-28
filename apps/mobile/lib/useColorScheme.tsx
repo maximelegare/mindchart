@@ -28,8 +28,7 @@ export function useColorScheme() {
     colorScheme,
     themePreference: preference,
     isDarkColorScheme: colorScheme === "dark",
-    setColorScheme: (value: ThemePreference) => setThemePreference(value),
-    toggleColorScheme: () =>
-      setThemePreference(colorScheme === "dark" ? "light" : "dark"),
+    setColorScheme: (_value: ThemePreference) => setThemePreference(),
+    toggleColorScheme: () => setThemePreference(),
   };
 }

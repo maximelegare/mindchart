@@ -8,14 +8,6 @@ export function settingsPageTitleString() {
   return fbs("Settings", "Settings page title");
 }
 
-export function SettingsAppearanceSectionTitle() {
-  return <fbt desc="Settings section: appearance">Appearance</fbt>;
-}
-
-export function settingsAppearanceRowDescription() {
-  return fbs("Theme", "Settings row description: appearance options");
-}
-
 export function SettingsPrivacySectionTitle() {
   return <fbt desc="Settings section: privacy">Privacy</fbt>;
 }
@@ -38,7 +30,7 @@ export function SettingsAboutSectionTitle() {
 
 export function settingsAboutRowDescription() {
   return fbs(
-    "Website, releases, version",
+    "Website, GitHub, Discord, version",
     "Settings row description: about options"
   );
 }
@@ -59,7 +51,7 @@ export function settingsHelpAndFeedbackPageTitle() {
 
 export function settingsHelpAndFeedbackRowDescription() {
   return fbs(
-    "Website, releases, feedback",
+    "Website, GitHub, Discord, feedback",
     "Settings row description: help and feedback options"
   );
 }
@@ -76,8 +68,12 @@ export function settingsWebsiteRowLabel() {
   return fbs("Website", "Settings row: website");
 }
 
-export function settingsReleasesRowLabel() {
-  return fbs("Releases", "Settings row: releases");
+export function settingsGithubRowLabel() {
+  return fbs("GitHub", "Settings row: GitHub");
+}
+
+export function settingsDiscordRowLabel() {
+  return fbs("Discord", "Settings row: Discord");
 }
 
 export function SettingsDeveloperSectionTitle() {
@@ -109,18 +105,6 @@ export function settingsLanguageRowLabel() {
 
 export function SettingsSelectLanguageSheetTitle() {
   return <fbt desc="Language picker sheet title">Select language</fbt>;
-}
-
-export function settingsThemeRowLabel() {
-  return fbs("Theme", "Settings row: theme");
-}
-
-export function settingsAppearancePageTitle() {
-  return fbs("Appearance", "Appearance settings page title");
-}
-
-export function SettingsSelectThemeSheetTitle() {
-  return <fbt desc="Theme picker sheet title">Select Theme</fbt>;
 }
 
 export function settingsAppVersionLabel() {

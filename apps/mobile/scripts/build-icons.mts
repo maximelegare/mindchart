@@ -60,11 +60,16 @@ async function run() {
         el.removeAttribute('stroke');
       });
 
+      const content = svg.innerHTML.trim().replace(/\s+/g, ' ');
+
       return {
         name: iconName(file),
         viewBox: svg.getAttribute('viewBox') || '0 0 24 24',
         // Clean up content: remove comments and extra whitespace
-        content: svg.innerHTML.trim().replace(/\s+/g, ' '),
+        content,
+        // Logos use fill instead of Lucide's stroke outlines
+        filled:
+          /fill="(?!none)[^"]+"/.test(content) && !/fill="none"/.test(content),
       };
     })
   );
@@ -75,12 +80,12 @@ async function run() {
 export type IconName = 
 \t| ${iconData.map((id) => `"${id.name}"`).join('\n\t| ')};
 
-export const ICON_METADATA: Record<IconName, { viewBox: string; content: string }> = {
+export const ICON_METADATA: Record<IconName, { viewBox: string; content: string; filled?: boolean }> = {
 ${iconData
   .map(
     (icon) => `  "${icon.name}": { 
     viewBox: "${icon.viewBox}", 
-    content: \`${icon.content}\` 
+    content: \`${icon.content}\`${icon.filled ? ',\n    filled: true' : ''} 
   },`
   )
   .join('\n')}

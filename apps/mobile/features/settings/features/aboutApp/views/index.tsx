@@ -1,6 +1,7 @@
 import { View } from "react-native";
 import ListItem from "@/components/ui/list-item";
 import { Icon } from "@/components/ui/icons/icon";
+import type { IconName } from "@/components/ui/icons/icon-registry";
 import { SettingsGroupTitle } from "@/features/settings/components/settingsGroupTitle";
 import { AppVersionFeature } from "../features/appVersion";
 import { openExternalURL } from "@/features/settings/utils/openEternalUrl";
@@ -8,19 +9,23 @@ import { getWebsiteUrl } from "../utils/getWebsiteUrl";
 import {
   SettingsAppGroupTitle,
   SettingsSocialsGroupTitle,
-  settingsReleasesRowLabel,
+  settingsDiscordRowLabel,
+  settingsGithubRowLabel,
   settingsWebsiteRowLabel,
 } from "@/features/settings/settingsLabels";
 import { getGithubRepoUrl } from "../utils/getGithubRepoUrl";
+import { getDiscordServerUrl } from "../utils/getDiscordServerUrl";
 
 function ExternalLinkRow({
   label,
   url,
   borderBottom,
+  icon,
 }: {
   label: string;
   url: string;
   borderBottom?: boolean;
+  icon?: IconName;
 }) {
   return (
     <ListItem
@@ -29,6 +34,11 @@ function ExternalLinkRow({
       noChevron
       borderBottom={borderBottom}
       onPress={() => openExternalURL(url)}
+      itemLeft={
+        icon
+          ? () => <Icon name={icon} color="foreground" size={18} />
+          : undefined
+      }
       itemRight={() => (
         <Icon
           name="square-arrow-up-right-exit"
@@ -48,12 +58,19 @@ export function AboutAppFeature() {
           <SettingsSocialsGroupTitle />
         </SettingsGroupTitle>
         <ExternalLinkRow
+          icon="globe"
           label={settingsWebsiteRowLabel()}
           url={getWebsiteUrl()}
         />
         <ExternalLinkRow
-          label={settingsReleasesRowLabel()}
+          icon="github"
+          label={settingsGithubRowLabel()}
           url={getGithubRepoUrl()}
+        />
+        <ExternalLinkRow
+          icon="discord"
+          label={settingsDiscordRowLabel()}
+          url={getDiscordServerUrl()}
           borderBottom={false}
         />
       </View>
