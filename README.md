@@ -2,7 +2,7 @@
 
 # MindChart
 
-A local-first, AI-powered note-taking and knowledge management application built with React Native and Express. MindChart helps you capture thoughts, generate notes using AI, visualize knowledge graphs, and search semantically through your notes.
+A local-first, AI-powered note-taking and knowledge management application built with React Native. MindChart helps you capture thoughts, generate notes using AI, visualize knowledge graphs, and search semantically through your notes.
 
 ## What's Inside?
 
@@ -21,13 +21,6 @@ This Turborepo monorepo includes the following packages and apps:
 - **`website`**: Public site and docs ([Starlight](https://starlight.astro.build/))
   - Product overview, download, guides, and legal pages
   - MindChart brand theme (green, Quicksand)
-
-- **`server`**: Express.js backend API server
-  - RESTful API endpoints
-  - File upload handling
-  - OpenAI integration
-  - Swagger API documentation
-  - Request validation with Zod
 
 ### Packages
 
@@ -55,7 +48,7 @@ This Turborepo monorepo includes the following packages and apps:
   - Global theme configuration
 
 - **`@repo/eslint-config`**: ESLint configurations
-  - Base, mobile, server, and Next.js configs
+  - Base, mobile, and Next.js configs
   - Consistent code quality across packages
 
 - **`@repo/typescript-config`**: TypeScript configurations
@@ -75,21 +68,13 @@ This Turborepo monorepo includes the following packages and apps:
 - **Visualization**: D3.js, React Native Skia
 - **Navigation**: Expo Router
 
-### Server
-
-- **Framework**: Express.js 5.x with TypeScript
-- **Validation**: Zod
-- **Documentation**: Swagger/OpenAPI
-- **Logging**: Pino
-- **Security**: Helmet, CORS, Rate limiting
-
 ### Development Tools
 
 - **Monorepo**: Turborepo
 - **Package Manager**: Yarn 4 (workspaces)
-- **Linting**: ESLint, Biome
+- **Linting**: ESLint
 - **Type Checking**: TypeScript 5.9
-- **Code Formatting**: Prettier, Biome
+- **Code Formatting**: Prettier
 
 ## Prerequisites
 
@@ -113,12 +98,11 @@ yarn install
 To run all apps and packages in development mode:
 
 ```bash
-# Start mobile app and server in parallel
+# Start apps in parallel
 yarn dev
 
-# Or run specific apps
+# Or run a specific app
 yarn workspace mobile dev
-yarn workspace server dev
 ```
 
 ### Mobile App Development
@@ -134,16 +118,6 @@ yarn android      # Android Emulator
 yarn build:web    # Web build
 ```
 
-### Server Development
-
-```bash
-# Start Express server
-cd apps/server
-yarn dev          # Development mode with hot reload
-yarn build        # Build for production
-yarn prod         # Run production build
-```
-
 ### Building
 
 To build all apps and packages:
@@ -154,7 +128,6 @@ yarn build
 
 # Build specific package/app
 yarn turbo build --filter=mobile
-yarn turbo build --filter=server
 ```
 
 ### Type Checking
@@ -188,11 +161,7 @@ MindChart/
 │   │   ├── components/  # UI components
 │   │   ├── api/         # API controllers and endpoints
 │   │   └── services/    # Business logic services
-│   └── server/          # Express.js backend
-│       ├── src/
-│       │   ├── api/     # API routes
-│       │   └── common/  # Shared utilities
-│       └── uploads/     # File upload directory
+│   └── website/         # Public site and docs
 ├── packages/
 │   ├── sqlite/          # Database layer
 │   ├── openai/          # OpenAI integration
@@ -214,26 +183,6 @@ MindChart/
 - **Local-First**: All data stored locally in SQLite
 - **Dark Mode**: Full dark/light theme support
 - **Cross-Platform**: iOS, Android, and Web support
-
-## Configuration
-
-### Environment Variables
-
-Create `.env` files in the respective app directories:
-
-**`apps/server/.env`**:
-
-```env
-NODE_ENV=development
-PORT=3000
-OPENAI_API_KEY=your_openai_api_key
-```
-
-**`apps/mobile/.env`** (if needed):
-
-```env
-EXPO_PUBLIC_API_URL=http://localhost:3000
-```
 
 ## License
 
