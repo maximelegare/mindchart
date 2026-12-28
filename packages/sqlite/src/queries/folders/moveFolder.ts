@@ -4,7 +4,7 @@ import {
   buildRootFolderPath,
   canMoveFolderTo,
   isFolderPathUnder,
-  MAX_FOLDER_DEPTH,
+  HARD_MAX_FOLDER_DEPTH,
 } from "./folderPath";
 import { FolderTable } from "../../schema.root";
 import { DB } from "../../utils/initialize/getOPDatabase";
@@ -52,9 +52,16 @@ export const moveFolderQuery = async (
       .select({ path: FolderTable.path })
       .from(FolderTable);
     const allPaths = allFolders.map((row) => row.path);
-    if (!canMoveFolderTo(oldPath, data.newParentPath, allPaths)) {
+    if (
+      !canMoveFolderTo(
+        oldPath,
+        data.newParentPath,
+        allPaths,
+        HARD_MAX_FOLDER_DEPTH
+      )
+    ) {
       throw new Error(
-        `Folders can only be nested ${MAX_FOLDER_DEPTH} levels deep`
+        `Folders can only be nested ${HARD_MAX_FOLDER_DEPTH} levels deep`
       );
     }
 

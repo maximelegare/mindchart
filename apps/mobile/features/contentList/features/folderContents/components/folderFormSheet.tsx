@@ -8,7 +8,7 @@ import React, {
   type ReactNode,
 } from "react";
 import { View } from "react-native";
-import { canCreateChildFolder, getFolderIdsFromPath } from "@repo/sqlite";
+import { getFolderIdsFromPath } from "@repo/sqlite";
 import { Folder } from "@repo/zod-schemas";
 import {
   BottomSheet,
@@ -32,6 +32,10 @@ import {
 } from "./folderFormLabels";
 import { areaTintBackground } from "@/features/contentList/data/areaColors";
 import { FolderFormModalContent } from "./folderFormModalContent";
+import {
+  canCreateChildFolderNow,
+  useCanCreateChildFolder,
+} from "../utils/folderDepthLimit";
 
 type FolderFormSheetOptions = {
   mode: "create" | "edit";
@@ -158,7 +162,7 @@ export const FolderFormSheetProvider = ({
   const formKind =
     current?.kind ?? (isCreate && !parentFolder ? "area" : "folder");
   const isArea = formKind === "area";
-  const canCreateHere = canCreateChildFolder(parentFolder?.path ?? null);
+  const canCreateHere = useCanCreateChildFolder(parentFolder?.path ?? null);
 
   return (
     <FolderFormSheetContext.Provider
@@ -209,7 +213,7 @@ export const FolderFormSheetProvider = ({
                   onSave={async (label, color, icon) => {
                     if (current.mode === "create") {
                       const parent = parentFolderRef.current;
-                      if (!canCreateChildFolder(parent?.path ?? null)) {
+                      if (!canCreateChildFolderNow(parent?.path ?? null)) {
                         throw new Error(folderNestingLimitErrorMessage());
                       }
                       await current.onSave(label, parent, color, icon);

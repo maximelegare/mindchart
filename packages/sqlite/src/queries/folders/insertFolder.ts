@@ -1,14 +1,14 @@
 import { Folder } from "@repo/zod-schemas";
 import { FolderTable } from "../../schema.root";
 import { DB } from "../../utils/initialize/getOPDatabase";
-import { getFolderDepth, MAX_FOLDER_DEPTH } from "./folderPath";
+import { getFolderDepth, HARD_MAX_FOLDER_DEPTH } from "./folderPath";
 
 export const insertFolderQuery = async (db: DB, data: Folder) => {
   return db.transaction(async (tx) => {
     try {
-      if (getFolderDepth(data.path) > MAX_FOLDER_DEPTH) {
+      if (getFolderDepth(data.path) > HARD_MAX_FOLDER_DEPTH) {
         throw new Error(
-          `Folders can only be nested ${MAX_FOLDER_DEPTH} levels deep`
+          `Folders can only be nested ${HARD_MAX_FOLDER_DEPTH} levels deep`
         );
       }
       return await tx.insert(FolderTable).values({

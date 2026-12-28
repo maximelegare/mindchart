@@ -5,7 +5,7 @@ import { NewFolderButton } from "@/features/contentList/components/optionsBar/co
 import { useFolderActions } from "@/features/contentList/features/folderContents/hooks/useFolderActions";
 import { useOptionsBar } from "@/features/contentList/components/optionsBar/context/optionBarContext";
 import { useControllers } from "@/api/controllers/useControllers";
-import { canCreateChildFolder } from "@repo/sqlite";
+import { useCanCreateChildFolder } from "@/features/contentList/features/folderContents/utils/folderDepthLimit";
 import { memo, useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 import { useGraphStore } from "../context/graphContext";
@@ -73,7 +73,7 @@ export const GraphModeToggle = memo(function GraphModeToggle() {
   };
 
   const showFolderTools = mode === "folder";
-  const canCreateHere = canCreateChildFolder(currentFolder?.path ?? null);
+  const canCreateHere = useCanCreateChildFolder(currentFolder?.path ?? null);
 
   return (
     <PageOptionsHeaderContainer

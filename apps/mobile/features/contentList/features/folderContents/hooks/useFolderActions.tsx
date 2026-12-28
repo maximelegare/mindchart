@@ -2,7 +2,6 @@ import { useCallback } from "react";
 import {
   buildChildFolderPath,
   buildRootFolderPath,
-  canCreateChildFolder,
   getParentFolderPath,
   isAreaFolderPath,
   isFolderPathUnder,
@@ -22,6 +21,7 @@ import {
   folderNestingLimitErrorMessage,
 } from "../components/folderFormLabels";
 import { FolderSelection } from "@/features/notes/shared/ui/folderSelector";
+import { canCreateChildFolderNow } from "../utils/folderDepthLimit";
 
 type FolderTarget = { kind: "root" } | { kind: "folder"; folder: Folder };
 
@@ -69,7 +69,7 @@ export const useFolderActions = () => {
   const openCreateFolderModal = useCallback(
     (target: FolderTarget) => {
       const parentPath = target.kind === "root" ? null : target.folder.path;
-      if (!canCreateChildFolder(parentPath)) {
+      if (!canCreateChildFolderNow(parentPath)) {
         Alert.alert(
           folderFormMaximumDepthAlertTitle(),
           folderNestingLimitErrorMessage()
