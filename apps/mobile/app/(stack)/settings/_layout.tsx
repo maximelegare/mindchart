@@ -4,7 +4,6 @@ import { hsl } from "@/utils/hsl";
 import {
   settingsAboutPageTitle,
   settingsHelpAndFeedbackPageTitle,
-  settingsAppearancePageTitle,
   settingsDeveloperOptionsPageTitle,
   settingsPageTitleString,
   settingsPrivacyPageTitle,
@@ -29,14 +28,6 @@ export default function SettingsLayout() {
       <Stack.Screen
         name="index"
         options={{ title: settingsPageTitleString(), headerShown: false }}
-      />
-      <Stack.Screen
-        name="appearance"
-        options={{
-          title: settingsAppearancePageTitle(),
-          headerShown: false,
-          header: () => null,
-        }}
       />
       <Stack.Screen
         name="developer"

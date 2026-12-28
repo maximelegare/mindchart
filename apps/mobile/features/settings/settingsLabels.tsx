@@ -8,14 +8,6 @@ export function settingsPageTitleString() {
   return fbs("Settings", "Settings page title");
 }
 
-export function SettingsAppearanceSectionTitle() {
-  return <fbt desc="Settings section: appearance">Appearance</fbt>;
-}
-
-export function settingsAppearanceRowDescription() {
-  return fbs("Theme", "Settings row description: appearance options");
-}
-
 export function SettingsPrivacySectionTitle() {
   return <fbt desc="Settings section: privacy">Privacy</fbt>;
 }
@@ -113,18 +105,6 @@ export function settingsLanguageRowLabel() {
 
 export function SettingsSelectLanguageSheetTitle() {
   return <fbt desc="Language picker sheet title">Select language</fbt>;
-}
-
-export function settingsThemeRowLabel() {
-  return fbs("Theme", "Settings row: theme");
-}
-
-export function settingsAppearancePageTitle() {
-  return fbs("Appearance", "Appearance settings page title");
-}
-
-export function SettingsSelectThemeSheetTitle() {
-  return <fbt desc="Theme picker sheet title">Select Theme</fbt>;
 }
 
 export function settingsAppVersionLabel() {
