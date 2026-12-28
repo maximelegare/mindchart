@@ -58,6 +58,7 @@ export function AboutAppFeature() {
           <SettingsSocialsGroupTitle />
         </SettingsGroupTitle>
         <ExternalLinkRow
+          icon="globe"
           label={settingsWebsiteRowLabel()}
           url={getWebsiteUrl()}
         />
