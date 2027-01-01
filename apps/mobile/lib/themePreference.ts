@@ -7,7 +7,7 @@ export type ResolvedColorScheme = "light" | "dark";
 
 type Listener = () => void;
 
-const FORCED_THEME: ThemePreference = "dark";
+const FORCED_THEME: ResolvedColorScheme = "dark";
 
 let preference: ThemePreference = FORCED_THEME;
 const listeners = new Set<Listener>();
